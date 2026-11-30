@@ -106,6 +106,12 @@ public/assets/img/asyncode-logo-board.png
 - At 375px, 768px, 1024px and 1440px+, inspect horizontal overflow, navigation operation, comparison readability, board scaling, keyboard focus and reduced motion.
 - Launch Designer as `cli:opus-5-5`; retain provider identity in run record. Select a cross-family Reviewer against all Developer providers. Allow at most two automated fix loops; if still unresolved, pause for user input.
 
+### Verification Outcomes (T017)
+
+- **Vitest regression suite (`vitest run`)**: 2 test files passed (`tests/project-setup.test.ts` — 5 tests; `tests/landing-page-ui.test.tsx` — 6 tests; 11/11 tests passing, 0 failures).
+- **TypeScript & production static build (`tsc --noEmit && vite build`)**: Passed with 0 TypeScript errors and clean static output in `dist/` (`dist/index.html`, `dist/assets/*.css`, `dist/assets/*.js`, `dist/assets/brand/*.svg`, `dist/assets/img/asyncode-logo-board.png`, `dist/favicon.svg`, `dist/robots.txt`).
+- **Vite preview host verification (`vite.config.ts`)**: Confirmed `preview.allowedHosts: ['.asyncode.dev']` is configured and asserted by the regression suite while preserving static build settings (`base: '/'`, `publicDir: 'public'`, `build.outDir: 'dist'`).
+
 ## Complexity Tracking
 
 No constitution violations or exceptional architecture are proposed. The work is a standard multi-component static frontend change; no new service layer, schema, parallel navigation source, or backend integration is justified.

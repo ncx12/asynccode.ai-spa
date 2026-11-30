@@ -475,5 +475,6 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     expect(sectionsCss).toContain('@media (max-width: 639px)');
     expect(sectionsCss).toContain('content: attr(data-label);');
     expect(viteConfig).toContain('.asyncode.dev');
+    expect(viteConfig).toMatch(/preview:\s*\{[\s\S]*?allowedHosts:\s*\[\s*['"]\.asyncode\.dev['"]\s*\]/);
   });
 });
