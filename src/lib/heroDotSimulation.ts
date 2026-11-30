@@ -91,6 +91,7 @@ const MAX_OFFSET_SPEED_PX_PER_SEC = 175;
 const TAU_MIN_SECONDS = 1.5;
 const TAU_MAX_SECONDS = 4;
 const TWO_PI = 2 * Math.PI;
+const INV_TWO_PI = 1 / TWO_PI;
 
 interface SanitizedInteraction {
   m: number;
@@ -245,7 +246,7 @@ export function wrapPi(angle: number): number {
   if (!Number.isFinite(angle)) {
     return 0;
   }
-  const wrapped = angle - TWO_PI * Math.round(angle / TWO_PI);
+  const wrapped = angle - TWO_PI * Math.round(angle * INV_TWO_PI);
   if (wrapped <= -Math.PI) {
     return Math.PI;
   }
@@ -347,6 +348,7 @@ function applyInteractiveWave(
   interaction: Readonly<WaveInteraction> | null | undefined,
   dtSeconds: number,
   params: Readonly<typeof WAVE_INTERACTION_DEFAULTS> = WAVE_INTERACTION_DEFAULTS,
+  preSanitized = false,
 ): number {
   // Sanitize dt (caller also clamps, keep consistent here)
   const dt = Math.max(0, Math.min(MAX_DT_SECONDS, Number.isFinite(dtSeconds) ? dtSeconds : 0));
@@ -369,7 +371,9 @@ function applyInteractiveWave(
   const slew = Math.max(0, params.maxPhaseSlewRadPerSec || 0);
 
   // Sanitize interaction & precompute frame target-phase constants via shared zero-alloc helpers
-  sanitizeInteraction(field, interaction, SANITIZED_INTERACTION_SCRATCH);
+  if (!preSanitized) {
+    sanitizeInteraction(field, interaction, SANITIZED_INTERACTION_SCRATCH);
+  }
   computeTargetPhaseCoeffs(
     field,
     SANITIZED_INTERACTION_SCRATCH,
@@ -383,6 +387,10 @@ function applyInteractiveWave(
   const Fy = SANITIZED_INTERACTION_SCRATCH.fy;
   const oneMinusM = 1 - m;
   const eps2 = TARGET_PHASE_COEFFS_SCRATCH.eps2;
+  const coeffA = TARGET_PHASE_COEFFS_SCRATCH.a;
+  const coeffB = TARGET_PHASE_COEFFS_SCRATCH.b;
+  const coeffMk = TARGET_PHASE_COEFFS_SCRATCH.mk;
+  const coeffC0 = TARGET_PHASE_COEFFS_SCRATCH.c0;
 
   const maxStep = (omega + slew) * dt;
   const maxOffsetStep = MAX_OFFSET_SPEED_PX_PER_SEC * dt * (1 - 1e-6);
@@ -395,6 +403,10 @@ function applyInteractiveWave(
   // without requiring a second per-dot Math.sqrt.
   const safeMaxAmp = WAVE_MAX_AMPLITUDE_PX * (1 - 1e-6);
   const safePullPx = pullPx * (1 - 1e-6);
+  const swellScale = A * swell * m * R2;
+  const pullScale = -2 * safePullPx * m * R;
+  const oneMinusMSx = oneMinusM * sx;
+  const oneMinusMSy = oneMinusM * sy;
 
   for (let i = 0; i < count; i += 1) {
     const bx = baseX[i];
@@ -407,28 +419,31 @@ function applyInteractiveWave(
     const inv = 1 / (d2 + R2 || 1); // shared for swell and pull
 
     // Target phase and anti-jerk phase slew
-    const target = evaluateTargetPhaseFromRho(TARGET_PHASE_COEFFS_SCRATCH, bx, by, rho);
-    const diff = wrapPi(target - phase[i]);
-    const step = Math.max(-maxStep, Math.min(maxStep, diff));
-    const nextPhase = wrapPi(phase[i] + step);
-    phase[i] = nextPhase;
+    const target = coeffA * bx + coeffB * by + coeffMk * rho + coeffC0;
+    const rawDiff = target - phase[i];
+    let diff = rawDiff - TWO_PI * Math.round(rawDiff * INV_TWO_PI);
+    if (diff <= -Math.PI) diff = Math.PI;
+    const step = diff < -maxStep ? -maxStep : diff > maxStep ? maxStep : diff;
+    const rawNext = phase[i] + step;
+    let nextPhase = rawNext - TWO_PI * Math.round(rawNext * INV_TWO_PI);
+    if (nextPhase <= -Math.PI) nextPhase = Math.PI;
+    phase[i] = nextPhase || 0;
     const err = Math.abs(diff - step);
     if (err > maxErr) maxErr = err;
 
     // Amplitude with local swell, capped with tiny Float32 margin
-    const ampLocal = Math.min(
-      safeMaxAmp,
-      A * (1 + swell * m * R2 * inv),
-    );
+    const rawAmp = A + swellScale * inv;
+    const ampLocal = rawAmp < safeMaxAmp ? rawAmp : safeMaxAmp;
 
     const s = ampLocal * Math.sin(nextPhase);
 
     // Polarization blends steer with radial towards focus (|p| <= 1)
-    const px = oneMinusM * sx + m * dx * inv_rho;
-    const py = oneMinusM * sy + m * dy * inv_rho;
+    const mInvRho = m * inv_rho;
+    const px = oneMinusMSx + mInvRho * dx;
+    const py = oneMinusMSy + mInvRho * dy;
 
     // Static lens pull towards focus (|pull * d| <= safePullPx * m)
-    const pull = -2 * safePullPx * m * R * inv;
+    const pull = pullScale * inv;
 
     let ox = s * px + pull * dx;
     let oy = s * py + pull * dy;
@@ -762,7 +777,13 @@ export function stepDots(
       field.phaseSettled = false;
     }
 
-    const maxErr = applyInteractiveWave(field, interaction, dt);
+    const maxErr = applyInteractiveWave(
+      field,
+      interaction,
+      dt,
+      WAVE_INTERACTION_DEFAULTS,
+      true,
+    );
 
     if (idle && maxErr < WAVE_INTERACTION_DEFAULTS.settleEpsilonRad) {
       applyWave(field);

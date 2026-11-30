@@ -39,6 +39,7 @@ const CAP_FPS = 60;
 const MIN_FRAME_MS = 1000 / CAP_FPS;
 const FRAME_TOLERANCE_MS = 1;
 const MAX_DPR = 2;
+const TWO_PI = 2 * Math.PI;
 const PULSE_LAMBDA = 1.2;
 const DEFAULT_ALPHA = 0.2;
 const DEFAULT_RADIUS = 1.25;
@@ -303,42 +304,61 @@ export default function HeroDotField({ areaRef }: HeroDotFieldProps): React.Reac
       safeCtx.globalAlpha = dotAlpha;
 
       const activePulses = pulsePool.count;
-      for (let i = 0; i < field.count; i += 1) {
+      const baseX = field.baseX;
+      const baseY = field.baseY;
+      const offsetX = field.offsetX;
+      const offsetY = field.offsetY;
+      const count = field.count;
+      const pulseDotIndex = pulsePool.dotIndex;
+      const r = dotRadius;
+
+      if (activePulses === 0) {
+        for (let i = 0; i < count; i += 1) {
+          const cx = baseX[i]! + offsetX[i]! + driftX;
+          const cy = baseY[i]! + offsetY[i]! + driftY;
+          safeCtx.moveTo(cx + r, cy);
+          safeCtx.arc(cx, cy, r, 0, TWO_PI);
+        }
+        safeCtx.fill();
+        return;
+      }
+
+      for (let i = 0; i < count; i += 1) {
         let isPulsed = false;
         for (let p = 0; p < activePulses; p += 1) {
-          if (pulsePool.dotIndex[p] === i) {
+          if (pulseDotIndex[p] === i) {
             isPulsed = true;
             break;
           }
         }
         if (isPulsed) continue;
 
-        const cx = field.baseX[i]! + field.offsetX[i]! + driftX;
-        const cy = field.baseY[i]! + field.offsetY[i]! + driftY;
-        safeCtx.moveTo(cx + dotRadius, cy);
-        safeCtx.arc(cx, cy, dotRadius, 0, 2 * Math.PI);
+        const cx = baseX[i]! + offsetX[i]! + driftX;
+        const cy = baseY[i]! + offsetY[i]! + driftY;
+        safeCtx.moveTo(cx + r, cy);
+        safeCtx.arc(cx, cy, r, 0, TWO_PI);
       }
 
       safeCtx.fill();
 
       // Individual pulse passes (up to PULSE_POOL_SIZE = 8)
       for (let p = 0; p < activePulses; p += 1) {
-        const idx = pulsePool.dotIndex[p]!;
+        const idx = pulseDotIndex[p]!;
         const age = pulsePool.age[p]!;
         const dur = pulsePool.duration[p]!;
         const progress = dur > 0 ? Math.min(1, age / dur) : 1;
         const env = pulseEnvelope(progress);
 
         const pulseAlpha = Math.min(1, dotAlpha * (1 + PULSE_ALPHA_BOOST * env));
-        const pulseRadius = dotRadius + PULSE_RADIUS_BOOST_PX * env;
+        const pulseRadius = r + PULSE_RADIUS_BOOST_PX * env;
 
-        const cx = field.baseX[idx]! + field.offsetX[idx]! + driftX;
-        const cy = field.baseY[idx]! + field.offsetY[idx]! + driftY;
+        const cx = baseX[idx]! + offsetX[idx]! + driftX;
+        const cy = baseY[idx]! + offsetY[idx]! + driftY;
 
         safeCtx.beginPath();
         safeCtx.fillStyle = dotColor;
         safeCtx.globalAlpha = pulseAlpha;
-        safeCtx.arc(cx, cy, pulseRadius, 0, 2 * Math.PI);
+        safeCtx.arc(cx, cy, pulseRadius, 0, TWO_PI);
         safeCtx.fill();
       }
     }
