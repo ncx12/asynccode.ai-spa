@@ -43,6 +43,8 @@ afterEach(() => {
   root = null;
   host = null;
   document.body.innerHTML = '';
+  document.documentElement.removeAttribute('data-theme');
+  localStorage.clear();
   vi.restoreAllMocks();
 });
 
@@ -1110,5 +1112,86 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     expect(sectionsCss).toContain('env(safe-area-inset-bottom, 0px)');
     expect(viteConfig).toContain('.asyncode.dev');
     expect(viteConfig).toMatch(/preview:\s*\{[\s\S]*?allowedHosts:\s*\[\s*['"]\.asyncode\.dev['"]\s*\]/);
+  });
+
+  it('mounts ThemeToggle first in .topbar-actions, syncs with data-theme, toggles light/dark with localStorage persistence, and defines token-only CSS rules', () => {
+    // 1. Default fallback when html[data-theme] is absent -> 'light'
+    document.documentElement.removeAttribute('data-theme');
+    const lightContainer = renderApp();
+    const actions = lightContainer.querySelector('.topbar-actions')!;
+    expect(actions).not.toBeNull();
+    expect(actions.children).toHaveLength(3);
+    expect(actions.children[0]?.classList.contains('theme-toggle')).toBe(true);
+    expect(actions.children[1]?.classList.contains('topbar-login')).toBe(true);
+    expect(actions.children[2]?.classList.contains('topbar-cta')).toBe(true);
+
+    const toggleBtn = actions.querySelector<HTMLButtonElement>('button.theme-toggle')!;
+    expect(toggleBtn).not.toBeNull();
+    expect(toggleBtn.getAttribute('type')).toBe('button');
+    expect(toggleBtn.getAttribute('aria-label')).toBe('Toggle theme');
+    expect(toggleBtn.getAttribute('aria-pressed')).toBe('true');
+
+    // Light mode renders MoonIcon (path fill="currentColor", 16x16, aria-hidden="true")
+    const initialSvg = toggleBtn.querySelector('svg')!;
+    expect(initialSvg).not.toBeNull();
+    expect(initialSvg.getAttribute('width')).toBe('16');
+    expect(initialSvg.getAttribute('height')).toBe('16');
+    expect(initialSvg.getAttribute('aria-hidden')).toBe('true');
+    expect(initialSvg.querySelector('path')).not.toBeNull();
+    expect(initialSvg.querySelector('circle')).toBeNull();
+
+    // Click -> switches to 'dark', updates html[data-theme] and localStorage('ui.theme'), renders SunIcon
+    act(() => {
+      toggleBtn.click();
+    });
+    expect(toggleBtn.getAttribute('aria-pressed')).toBe('false');
+    expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
+    expect(localStorage.getItem('ui.theme')).toBe('dark');
+    const darkSvg = toggleBtn.querySelector('svg')!;
+    expect(darkSvg.getAttribute('aria-hidden')).toBe('true');
+    expect(darkSvg.querySelector('circle')).not.toBeNull();
+
+    // Click again -> switches back to 'light' and tolerates localStorage.setItem throwing
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new Error('QuotaExceededError');
+    });
+    act(() => {
+      toggleBtn.click();
+    });
+    expect(toggleBtn.getAttribute('aria-pressed')).toBe('true');
+    expect(document.documentElement.getAttribute('data-theme')).toBe('light');
+
+    // 2. Lazy initializer reads pre-hydrated html[data-theme="dark"]
+    document.documentElement.setAttribute('data-theme', 'dark');
+    const preHydratedDarkContainer = renderApp();
+    const darkToggleBtn =
+      preHydratedDarkContainer.querySelector<HTMLButtonElement>('button.theme-toggle')!;
+    expect(darkToggleBtn.getAttribute('aria-pressed')).toBe('false');
+    expect(darkToggleBtn.querySelector('svg circle')).not.toBeNull();
+
+    // 3. CSS contract for .theme-toggle, light-mode tokens, and per-theme color-scheme
+    const tokensCss = readFileSync(resolve(projectRoot, 'src/styles/tokens.css'), 'utf-8');
+    const globalsCss = readFileSync(resolve(projectRoot, 'src/styles/globals.css'), 'utf-8');
+    const sectionsCss = readFileSync(resolve(projectRoot, 'src/styles/sections.css'), 'utf-8');
+
+    expect(tokensCss).toContain(":root[data-theme='light']");
+    expect(globalsCss).toMatch(/html\[data-theme='dark'\]\s*\{\s*color-scheme:\s*dark;\s*\}/);
+    expect(globalsCss).toMatch(/html\[data-theme='light'\]\s*\{\s*color-scheme:\s*light;\s*\}/);
+    expect(globalsCss).not.toMatch(/html\s*\{[^}]*color-scheme:\s*dark/);
+
+    const themeToggleRule = sectionsCss.match(/\.theme-toggle\s*\{([\s\S]*?)\}/);
+    expect(themeToggleRule).not.toBeNull();
+    expect(themeToggleRule![1]).toContain('width: 32px;');
+    expect(themeToggleRule![1]).toContain('height: 32px;');
+    expect(themeToggleRule![1]).toContain('border: 1px solid var(--color-border);');
+    expect(themeToggleRule![1]).toContain('background: var(--color-bg-card);');
+    expect(themeToggleRule![1]).toContain('color: var(--color-fg);');
+    expect(themeToggleRule![1]).not.toContain('min-height: 44px');
+    expect(sectionsCss).toMatch(
+      /\.theme-toggle:hover\s*\{[\s\S]*?background:\s*var\(--color-bg-card-hover\);[\s\S]*?border-color:\s*var\(--color-border-hover\);[\s\S]*?\}/,
+    );
+    expect(sectionsCss).toMatch(
+      /\.theme-toggle:focus-visible\s*\{[\s\S]*?outline:\s*2px solid var\(--color-accent\);[\s\S]*?outline-offset:\s*3px;[\s\S]*?\}/,
+    );
   });
 });
