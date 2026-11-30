@@ -13,3 +13,7 @@ Wdrożyłem rozwiązanie dla zadania „Hero: animowana siatka kropek nad gradie
 
 3. **Obsługa dostępności `prefers-reduced-motion` dla siatki kropek** (`src/styles/sections.css`)
    - Po regule bazowej `.section-hero.has-gradient::after` oraz `@keyframes heroDotsDrift` dodano blok `@media (prefers-reduced-motion: reduce)`, który dla `.section-hero.has-gradient::after` wyłącza animację (`animation: none`) i obniża krycie wzoru do `opacity: 0.4`.
+
+4. **Testy regresyjne CSS dla siatki kropek w sekcji Hero** (`tests/landing-page-ui.test.tsx`)
+   - Rozszerzono blok testowy „Hero gradient rules” (wraz z jego komentarzem opisowym) o asercje weryfikujące trzy tokeny (`--hero-dots` jako data-URL SVG z `circle`, `--hero-dots-size` oraz `--hero-dots-speed` w zakresie 25–30 s).
+   - Dodano asercje potwierdzające obecność wszystkich deklaracji warstwy `.section-hero.has-gradient::after` (zgodnie z FR-002–FR-005), klatek kluczowych `@keyframes heroDotsDrift` opartych na `background-position` oraz reguły `@media (prefers-reduced-motion: reduce)` z `animation: none` i `opacity: 0.4`, przy jednoczesnym zachowaniu zakazu animacji na regule głównej `.section-hero.has-gradient` i `.section-hero.has-gradient::before`.
