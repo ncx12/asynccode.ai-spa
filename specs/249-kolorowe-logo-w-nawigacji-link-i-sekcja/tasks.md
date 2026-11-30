@@ -8,7 +8,7 @@
 ## Phase 1: Foundation
 
 - [X] T001 [P] [US1] [C:1] **Color logo assets**: Copy `public/assets/brand/asyncode-logo-white.svg` to `public/assets/brand/asyncode-logo-color.svg` and `public/assets/brand/asyncode-mark-white.svg` to `public/assets/brand/asyncode-mark-color.svg`, unmodified.
-- [ ] T002 [P] [US3] [C:2] **Design tokens**: In `src/styles/tokens.css` add brand, hero, noise and logo-shadow variables from plan.md.
+- [X] T002 [P] [US3] [C:2] **Design tokens**: In `src/styles/tokens.css` add brand, hero, noise and logo-shadow variables from plan.md.
 
 ## Phase 2: User Story 2 - Pricing (P1, MVP)
 
