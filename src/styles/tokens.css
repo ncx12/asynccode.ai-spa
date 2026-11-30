@@ -91,3 +91,32 @@
   --container-pad-x: clamp(16px, 5vw, 48px);
   --topbar-h: 64px;
 }
+
+:root[data-theme='light'] {
+  /* ── Kolory tła ── */
+  --color-bg: #ffffff;
+  --color-bg-soft: #f8fafc;
+  --color-bg-card: #ffffff;
+  --color-bg-card-hover: #f1f5f9;
+  --color-bg-topbar: rgba(255, 255, 255, 0.88);
+
+  /* ── Kolory tekstu ── */
+  --color-fg: #0f172a;
+  --color-fg-muted: #334155;
+  --color-fg-subtle: rgba(51, 65, 85, 0.78);
+  --color-fg-inverse: #ffffff;
+
+  /* ── Obramowania ── */
+  --color-border: #e5e7eb;
+  --color-border-hover: #cbd5e1;
+
+  /* ── Hero ── */
+  --hero-bg: #ffffff;
+  --hero-bg-start: rgba(47, 91, 255, 0.14);
+  --hero-bg-end: rgba(91, 123, 255, 0.08);
+  --hero-dots: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Ccircle cx='12' cy='12' r='1.25' fill='black' fill-opacity='0.12'/%3E%3C/svg%3E");
+
+  /* ── HeroDotField canvas tokens ── */
+  --hero-dot-field-color: #000;
+  --hero-dot-field-alpha: 0.14;
+}

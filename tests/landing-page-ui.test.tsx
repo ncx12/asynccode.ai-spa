@@ -904,7 +904,18 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
       '#f4f4f5',
       '#ffffff',
     ]);
-    const tokensHexPalette = new Set([...monochromeHexPalette, '#2f5bff', '#5b7bff']);
+    const tokensHexPalette = new Set([
+      ...monochromeHexPalette,
+      '#000',
+      '#0f172a',
+      '#2f5bff',
+      '#334155',
+      '#5b7bff',
+      '#cbd5e1',
+      '#e5e7eb',
+      '#f1f5f9',
+      '#f8fafc',
+    ]);
     const colorLogoSvgHexPalette = new Set([
       ...monochromeHexPalette,
       '#2f5bff',
