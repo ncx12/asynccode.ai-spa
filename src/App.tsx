@@ -63,12 +63,12 @@ export default function App() {
   return (
     <>
       <a href="#hero" className="skip-link">
-        Przejdź do treści
+        Skip to content
       </a>
 
       <header className={`topbar${isScrolled ? ' is-scrolled' : ''}`}>
         <div className="container topbar-inner">
-          <a href="#hero" className="topbar-brand" aria-label="asyncode.ai — strona główna">
+          <a href="#hero" className="topbar-brand" aria-label="asyncode.ai home">
             <img
               src="/assets/brand/asyncode-logo-white.svg"
               alt="asyncode.ai"
@@ -92,7 +92,7 @@ export default function App() {
             type="button"
             aria-expanded={isMobileNavOpen}
             aria-controls="primary-navigation"
-            aria-label={isMobileNavOpen ? 'Zamknij menu' : 'Otwórz menu'}
+            aria-label={isMobileNavOpen ? 'Close menu' : 'Open menu'}
             onClick={() => setIsMobileNavOpen((isOpen) => !isOpen)}
           >
             <span aria-hidden="true">{isMobileNavOpen ? '×' : '☰'}</span>
@@ -101,7 +101,7 @@ export default function App() {
           <nav
             id="primary-navigation"
             className={`topbar-nav${isMobileNavOpen ? ' is-open' : ''}`}
-            aria-label="Główna nawigacja"
+            aria-label="Primary navigation"
           >
             {NAV_LINKS.map((link) => (
               <a key={link.href} href={link.href} className="topbar-link" onClick={() => setIsMobileNavOpen(false)}>
@@ -110,9 +110,14 @@ export default function App() {
             ))}
           </nav>
 
-          <a href="#contact" className="topbar-cta">
-            Kontakt
-          </a>
+          <div className="topbar-actions">
+            <a href="#contact" className="topbar-cta">
+              Book a live demo
+            </a>
+            <a href="https://panel.asyncode.ai" className="topbar-login">
+              Log in
+            </a>
+          </div>
         </div>
       </header>
 
