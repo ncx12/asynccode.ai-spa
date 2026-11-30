@@ -1,15 +1,21 @@
-interface ShowcaseCallout {
+import type { ReactNode } from 'react';
+
+export interface ShowcaseCallout {
   readonly id: string;
   readonly title: string;
-  readonly description: string;
+  readonly description: ReactNode;
 }
 
 const SHOWCASE_CALLOUTS: readonly ShowcaseCallout[] = [
   {
     id: 'lifecycle-timeline',
     title: 'Lifecycle Timeline',
-    description:
-      'Track every stage (Specify → Design → Implement → Visual Audit → Review → Merge) with exact durations and providers.',
+    description: (
+      <>
+        Track every stage (<code>Specify → Design → Implement → Visual Audit → Review → Merge</code>
+        ) with exact durations and providers.
+      </>
+    ),
   },
   {
     id: 'live-agent-stream',
@@ -53,18 +59,18 @@ export default function ProductVisuals() {
         <figure className="visuals-figure">
           <div className="visuals-frame">
             <img
-              src="/assets/img/asyncode-logo-board.png"
-              alt="asyncode.ai brand identity board with monochrome wordmark variations, application icon scaling, mark geometry, and neutral palette"
+              src="/assets/img/board.png"
+              alt="asyncode.ai product telemetry view displaying stage status, live agent execution logs, cross-model review guardrails, and per-role token and KV-cache accounting"
               loading="lazy"
               decoding="async"
               width={1600}
-              height={1530}
+              height={1040}
               className="visuals-img"
             />
           </div>
           <figcaption className="visuals-caption">
-            asyncode.ai brand identity board — monochrome wordmark variants, mark geometry, and
-            neutral surface palette
+            Task lifecycle stages, chronological agent logs, cross-model verdict status, and
+            per-role token &amp; KV-cache ledger
           </figcaption>
         </figure>
 

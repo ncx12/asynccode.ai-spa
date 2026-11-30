@@ -20,7 +20,7 @@ export default function Hero() {
             <strong>asyncode.ai</strong> is an asynchronous software factory for product and
             engineering teams. Describe a feature in plain language—our multi-LLM pipeline routes
             every step across <strong>Claude, OpenAI, and Gemini</strong> to balance quality and
-            cost, writes code in an isolated <code className="hero-inline-code">git worktree</code>,
+            cost, writes code in an isolated <code>git worktree</code>,
             runs visual &amp; cross-model code review, and delivers a merge-ready Pull Request with
             a live preview.
           </p>
@@ -44,17 +44,18 @@ export default function Hero() {
         <figure className="hero-visual">
           <div className="hero-board-frame">
             <img
-              src="/assets/img/asyncode-logo-board.png"
-              alt="asyncode.ai brand identity board showing logo variations, mark concept, and color palette"
+              src="/assets/img/board.png"
+              alt="asyncode.ai orchestration dashboard showing the Specify to Merge lifecycle timeline, spec artifacts, live agent stream, cross-model review verdict, and per-role token ledger"
               width={1600}
-              height={1530}
+              height={1040}
               className="hero-board-img"
               loading="eager"
               decoding="async"
             />
           </div>
           <figcaption className="hero-board-caption">
-            asyncode.ai brand identity board — wordmark variants, mark construction, and palette
+            Live task orchestration, spec artifacts, cross-model verdicts, and exact token/cost
+            telemetry
           </figcaption>
         </figure>
       </div>

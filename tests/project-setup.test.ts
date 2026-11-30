@@ -44,10 +44,10 @@ describe('Project setup & static assets', () => {
     const ogImage = doc.querySelector('meta[property="og:image"]');
     const twitterImage = doc.querySelector('meta[name="twitter:image"]');
     expect(ogImage?.getAttribute('content')).toBe(
-      'https://asyncode.ai/assets/img/asyncode-logo-board.png',
+      'https://asyncode.ai/assets/img/board.png',
     );
     expect(twitterImage?.getAttribute('content')).toBe(
-      'https://asyncode.ai/assets/img/asyncode-logo-board.png',
+      'https://asyncode.ai/assets/img/board.png',
     );
 
     const faviconLinks = Array.from(doc.querySelectorAll('link[rel*="icon"]'));
@@ -69,6 +69,8 @@ describe('Project setup & static assets', () => {
       'public/assets/brand/asyncode-logo-no-tld.svg',
       'public/assets/brand/asyncode-mark.svg',
       'public/assets/brand/asyncode-mark-white.svg',
+      'public/assets/brand/asyncode-mark-mono-white.svg',
+      'public/assets/brand/asyncode-mark-mono-black.svg',
       'public/assets/brand/asyncode-loader.svg',
       'public/favicon.svg',
     ];
@@ -81,14 +83,17 @@ describe('Project setup & static assets', () => {
       expect(content).toContain('</svg>');
     }
 
-    const boardPngPath = resolve(projectRoot, 'public/assets/img/asyncode-logo-board.png');
+    const boardPngPath = resolve(projectRoot, 'public/assets/img/board.png');
     expect(existsSync(boardPngPath)).toBe(true);
     const pngStats = statSync(boardPngPath);
     expect(pngStats.size).toBeGreaterThan(10_000);
+    expect(existsSync(resolve(projectRoot, 'public/assets/img/asyncode-logo-board.png'))).toBe(
+      false,
+    );
 
-    const markSvg = readFileSync(resolve(projectRoot, 'public/assets/brand/asyncode-mark.svg'), 'utf-8');
     const faviconSvg = readFileSync(resolve(projectRoot, 'public/favicon.svg'), 'utf-8');
-    expect(faviconSvg).toBe(markSvg);
+    expect(faviconSvg.toLowerCase()).not.toContain('#2f5bff');
+    expect(faviconSvg.toLowerCase()).not.toContain('#5b7bff');
   });
 
   it('serves a valid public/robots.txt allowing search indexing', () => {

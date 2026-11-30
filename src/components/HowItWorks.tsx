@@ -1,7 +1,9 @@
+import type { ReactNode } from 'react';
+
 export interface ProcessStep {
   readonly number: string;
   readonly title: string;
-  readonly description: string;
+  readonly description: ReactNode;
 }
 
 const PROCESS_STEPS: readonly ProcessStep[] = [
@@ -14,20 +16,37 @@ const PROCESS_STEPS: readonly ProcessStep[] = [
   {
     number: '02',
     title: 'Architecture, Spec & UI Contract',
-    description:
-      "Using your repository's Code Graph, the Architect generates spec.md, plan.md, and atomic tasks.md (plus ui-spec.md from the Designer for UI scope). Large multi-module requests can split into an Epic automatically.",
+    description: (
+      <>
+        Using your repository&apos;s Code Graph, the Architect generates <code>spec.md</code>,{' '}
+        <code>plan.md</code>, and atomic <code>tasks.md</code> (plus <code>ui-spec.md</code> from
+        the Designer for UI scope). Large multi-module requests can split into an Epic
+        automatically.
+      </>
+    ),
   },
   {
     number: '03',
     title: 'Parallel Implementation in Isolated Worktrees',
-    description:
-      'Dynamic Developer agents execute subtasks inside dedicated git worktree sandboxes, running typechecks, unit and integration tests, and resolving Git conflicts automatically.',
+    description: (
+      <>
+        Dynamic Developer agents execute subtasks inside dedicated <code>git worktree</code>{' '}
+        sandboxes, running typechecks, unit and integration tests, and resolving Git conflicts
+        automatically.
+      </>
+    ),
   },
   {
     number: '04',
     title: 'Visual Audit, Cross-Model Review & Merge',
-    description:
-      'UI work is visually audited on a live ephemeral environment; an independent Reviewer from another LLM family audits the PR and triggers automated fixes until APPROVED. Preview live on *.asyncode.dev and merge with one click—or let auto-merge close the loop.',
+    description: (
+      <>
+        UI work is visually audited on a live ephemeral environment; an independent Reviewer from
+        another LLM family audits the PR and triggers automated fixes until <code>APPROVED</code>.
+        Preview live on <code>*.asyncode.dev</code> and merge with one click—or let auto-merge close
+        the loop.
+      </>
+    ),
   },
 ];
 
@@ -41,8 +60,9 @@ export default function HowItWorks() {
             From plain-language ticket to reviewed Pull Request in four stages.
           </h2>
           <p className="section-lead">
-            Every ticket advances through dedicated roles—Architect → Designer → Developer →
-            Reviewer—with verifiable artifacts at every stage.
+            Every ticket advances through dedicated roles—
+            <code>Architect → Designer → Developer → Reviewer</code>—with verifiable artifacts at
+            every stage.
           </p>
         </header>
 

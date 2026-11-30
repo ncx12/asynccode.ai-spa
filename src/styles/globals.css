@@ -73,6 +73,19 @@ button {
   padding: 0;
 }
 
+code {
+  padding: 2px 6px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--space-4);
+  background-color: var(--color-bg-soft);
+  color: var(--color-fg);
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
 :focus-visible {
   outline: 2px solid var(--color-accent);
   outline-offset: 3px;

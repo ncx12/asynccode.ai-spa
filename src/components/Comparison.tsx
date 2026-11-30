@@ -1,9 +1,11 @@
+import type { ReactNode } from 'react';
+
 export interface ComparisonRow {
   readonly capability: string;
-  readonly ide: string;
-  readonly agents: string;
-  readonly reviewBots: string;
-  readonly asyncode: string;
+  readonly ide: ReactNode;
+  readonly agents: ReactNode;
+  readonly reviewBots: ReactNode;
+  readonly asyncode: ReactNode;
 }
 
 const COMPARISON_ROWS: readonly ComparisonRow[] = [
@@ -19,7 +21,11 @@ const COMPARISON_ROWS: readonly ComparisonRow[] = [
     ide: 'Manual',
     agents: 'Opaque',
     reviewBots: 'No',
-    asyncode: 'Yes (spec.md + ui-spec.md)',
+    asyncode: (
+      <>
+        Yes (<code>spec.md</code> + <code>ui-spec.md</code>)
+      </>
+    ),
   },
   {
     capability: 'Independent cross-model Code Review',
@@ -33,7 +39,11 @@ const COMPARISON_ROWS: readonly ComparisonRow[] = [
     ide: 'No',
     agents: 'Limited',
     reviewBots: 'No',
-    asyncode: 'Yes (multi-DB + *.asyncode.dev)',
+    asyncode: (
+      <>
+        Yes (multi-DB + <code>*.asyncode.dev</code>)
+      </>
+    ),
   },
   {
     capability: 'Complexity-based Multi-LLM cost routing',

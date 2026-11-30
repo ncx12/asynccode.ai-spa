@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import StrokeIcon from './icons/StrokeIcon';
 
 export interface UseCaseCard {
   readonly id: string;
@@ -6,24 +7,6 @@ export interface UseCaseCard {
   readonly title: string;
   readonly description: string;
   readonly icon: ReactNode;
-}
-
-function UseCaseIcon({ children }: { readonly children: ReactNode }) {
-  return (
-    <svg
-      width={20}
-      height={20}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={1.5}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      {children}
-    </svg>
-  );
 }
 
 export const USE_CASE_CARDS: readonly UseCaseCard[] = [
@@ -34,12 +17,12 @@ export const USE_CASE_CARDS: readonly UseCaseCard[] = [
     description:
       'Manage multiple client repositories under strict project isolation and RBAC. Deliver bugfixes, new screens, and tested PRs across Laravel, Next.js, React, Python, and Go without expanding headcount.',
     icon: (
-      <UseCaseIcon>
+      <StrokeIcon size={20}>
         <rect x={3} y={3} width={7} height={7} rx={1.5} />
         <rect x={14} y={3} width={7} height={7} rx={1.5} />
         <rect x={3} y={14} width={7} height={7} rx={1.5} />
         <rect x={14} y={14} width={7} height={7} rx={1.5} />
-      </UseCaseIcon>
+      </StrokeIcon>
     ),
   },
   {
@@ -49,13 +32,13 @@ export const USE_CASE_CARDS: readonly UseCaseCard[] = [
     description:
       'Offload well-scoped backlog features, UI iterations, integrations, and regression test coverage to parallel async agents while senior engineers focus on core architecture.',
     icon: (
-      <UseCaseIcon>
+      <StrokeIcon size={20}>
         <circle cx={6} cy={6} r={2.5} />
         <circle cx={18} cy={6} r={2.5} />
         <circle cx={18} cy={18} r={2.5} />
         <path d="M6 8.5v7a2.5 2.5 0 0 0 2.5 2.5H15.5" />
         <path d="M8.5 6h7" />
-      </UseCaseIcon>
+      </StrokeIcon>
     ),
   },
   {
@@ -65,11 +48,11 @@ export const USE_CASE_CARDS: readonly UseCaseCard[] = [
     description:
       'Turn product ideas and annotated screenshots directly into specs, live branch previews, and cross-model reviewed Pull Requests—with transparent token cost per ticket.',
     icon: (
-      <UseCaseIcon>
+      <StrokeIcon size={20}>
         <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
         <path d="M14 2v6h6" />
         <path d="m9 15 2 2 4-4" />
-      </UseCaseIcon>
+      </StrokeIcon>
     ),
   },
 ];

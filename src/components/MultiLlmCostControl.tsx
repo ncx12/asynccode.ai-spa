@@ -1,15 +1,22 @@
+import type { ReactNode } from 'react';
+
 export interface CostControlMechanism {
   readonly label: string;
   readonly title: string;
-  readonly description: string;
+  readonly description: ReactNode;
 }
 
 const MECHANISMS: readonly CostControlMechanism[] = [
   {
     label: 'NO VENDOR LOCK-IN',
     title: 'Best-of-Breed Multi-LLM Routing',
-    description:
-      'Combine Anthropic Claude, OpenAI GPT / o-series, and Google Gemini in one workflow. Pair one family for implementation with a different family for independent Code Review, and configure minModel–maxModel guardrails per project or ticket.',
+    description: (
+      <>
+        Combine Anthropic Claude, OpenAI GPT / o-series, and Google Gemini in one workflow. Pair one
+        family for implementation with a different family for independent Code Review, and configure{' '}
+        <code>minModel</code>–<code>maxModel</code> guardrails per project or ticket.
+      </>
+    ),
   },
   {
     label: '10-LEVEL COMPLEXITY SCALE',
@@ -20,14 +27,25 @@ const MECHANISMS: readonly CostControlMechanism[] = [
   {
     label: 'TIERED ESCALATION & LOOP CAPS',
     title: 'Zero Runaway Token Burn',
-    description:
-      'First-pass review fixes run on a fast, low-cost model; only unresolved issues escalate to a top-tier model. After two failed fix loops, the task pauses cleanly for human guidance (awaiting_user_input) instead of burning tokens endlessly.',
+    description: (
+      <>
+        First-pass review fixes run on a fast, low-cost model; only unresolved issues escalate to a
+        top-tier model. After two failed fix loops, the task pauses cleanly for human guidance (
+        <code>awaiting_user_input</code>) instead of burning tokens endlessly.
+      </>
+    ),
   },
   {
     label: 'KV-CACHE + CLI-FIRST HYBRID',
     title: 'Maximum Input Efficiency',
-    description:
-      'Cacheable static repository prefixes maximize prompt KV-cache reuse across multi-step runs, while optional per-project local CLI providers (cli:openai, cli:anthropic) run first before seamlessly falling back to HTTP APIs—with exact gross & net cost visibility on every PR.',
+    description: (
+      <>
+        Cacheable static repository prefixes maximize prompt KV-cache reuse across multi-step runs,
+        while optional per-project local CLI providers (<code>cli:openai</code>,{' '}
+        <code>cli:anthropic</code>) run first before seamlessly falling back to HTTP APIs—with exact
+        gross &amp; net cost visibility on every PR.
+      </>
+    ),
   },
 ];
 

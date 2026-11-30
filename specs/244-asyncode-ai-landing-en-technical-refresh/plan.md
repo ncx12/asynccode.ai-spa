@@ -70,13 +70,15 @@ src/
 │   ├── FinalCta.tsx                 # focused new conversion section
 │   ├── LiveChatFab.tsx
 │   ├── Footer.tsx
-│   └── icons/LinkedIn.tsx
+│   └── icons/
+│       ├── LinkedIn.tsx
+│       └── StrokeIcon.tsx            # shared monochrome outline SVG icon
 ├── styles/                           # actual existing style paths; extend in place
 └── ...
 tests/
 └── landing-page-ui.test.tsx
 vite.config.ts
-public/assets/img/asyncode-logo-board.png
+public/assets/img/board.png
 ```
 
 **Structure Decision**: Extend the existing single-project React SPA and component architecture. No backend, API, data model, route system, or new runtime dependency is needed. If the current style files are not under `src/styles/`, keep the repository's actual existing paths and extend those files.
@@ -108,16 +110,16 @@ public/assets/img/asyncode-logo-board.png
 
 ### Verification Outcomes (T017)
 
-- **Vitest regression suite (`vitest run`)**: 2 test files passed (`tests/project-setup.test.ts` — 5 tests; `tests/landing-page-ui.test.tsx` — 6 tests; 11/11 tests passing, 0 failures).
-- **TypeScript & production static build (`tsc --noEmit && vite build`)**: Passed with 0 TypeScript errors and clean static output in `dist/` (`dist/index.html`, `dist/assets/*.css`, `dist/assets/*.js`, `dist/assets/brand/*.svg`, `dist/assets/img/asyncode-logo-board.png`, `dist/favicon.svg`, `dist/robots.txt`).
+- **Vitest regression suite (`vitest run`)**: 2 test files passed (`tests/project-setup.test.ts` and `tests/landing-page-ui.test.tsx`, 0 failures), including SVG/PNG monochrome asset checks, `board.png` dashboard verification, shared `<code>` token formatting, `var(--font-mono)` CSS hygiene, and single-tooltip `LiveChatFab` assertions.
+- **TypeScript & production static build (`tsc --noEmit && vite build`)**: Passed with 0 TypeScript errors and clean static output in `dist/` (`dist/index.html`, `dist/assets/*.css`, `dist/assets/*.js`, `dist/assets/brand/*.svg`, `dist/assets/img/board.png`, `dist/favicon.svg`, `dist/robots.txt`).
 - **Vite preview host verification (`vite.config.ts`)**: Confirmed `preview.allowedHosts: ['.asyncode.dev']` is configured and asserted by the regression suite while preserving static build settings (`base: '/'`, `publicDir: 'public'`, `build.outDir: 'dist'`).
 
 ### Agent Provider & Review Policy Record (T018)
 
-- **UI/UX Designer Role**: Enforced via local CLI provider `cli:opus-5-5` (Anthropic Claude Opus 5.5 family via local CLI) to author `specs/244-asyncode-ai-landing-en-technical-refresh/ui-spec.md`; non-Opus designers rejected per FR-015.
-- **Developer Role**: Executed across Gemini / OpenAI developer families under 10-level complexity routing (`[C:3]`–`[C:5]`) with cacheable static feature prefixes (`[STATIC FEATURE CONTEXT — CACHEABLE PREFIX]`).
-- **Reviewer Role (Cross-Model Enforcement)**: Assigned from a distinct LLM family than all Developer runs executed on the branch (cross-family verification rule enforced).
-- **Automated Fix Loop Cap & Guardrail**: Automated review-to-fix cycles capped at `max_loops = 2` (`current_automated_fix_loops = 0 / 2` prior to final cross-model review handoff); if a second automated fix loop does not resolve review findings, execution pauses immediately in `awaiting_user_input` state to prevent token burn.
+- **UI/UX Designer Role**: Specified in `specs/244-asyncode-ai-landing-en-technical-refresh/ui-spec.md` under policy `cli:opus-5-5` (local CLI). Note: CLI subprocess execution records (`agent_run_logs`, provider key, OS PID) are persisted in the external SFaaS orchestrator database rather than inside this isolated static SPA git worktree, so runtime CLI dispatch must be verified in SFaaS run telemetry rather than `git diff` alone.
+- **Developer Role**: Executed on **Google Gemini (`Gemini 4 Carbon` via local Antigravity CLI `cli:agy`)** under 10-level complexity routing (`[C:3]`–`[C:5]`) with cacheable static feature prefixes (`[STATIC FEATURE CONTEXT — CACHEABLE PREFIX]`), covering feature subtasks `T001`–`T021` and automated review-fix iteration `1 / 2`.
+- **Reviewer Role (Cross-Model Enforcement)**: Dispatched by the SFaaS orchestrator from a non-Gemini LLM family distinct from the Google Gemini Developer runs (exact Reviewer provider/model ID is recorded by the orchestrator in `agent_run_logs` outside the worktree). Review Round 1 returned `VERDICT: CHANGES_REQUESTED` with 7 findings (`R001`–`R007`).
+- **Automated Fix Loop Cap & Guardrail**: Capped at `max_loops = 2`; `current_automated_fix_loops = 1 / 2` (Round 1 findings `R001`–`R007` resolved in automated fix iteration `1 / 2`, awaiting Review Round 2). If a second automated fix loop (`2 / 2`) does not resolve review findings, the orchestrator pauses execution in `awaiting_user_input` state to prevent token burn.
 
 ## Complexity Tracking
 

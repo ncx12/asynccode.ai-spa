@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { inflateSync } from 'node:zlib';
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -190,12 +191,22 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     expect(archItems).toHaveLength(5);
     expect(archItems).toEqual([...HERO_ARCHITECTURE_ITEMS]);
 
-    // Brand logos with explicit dimensions and alt text
-    const desktopLogo = header.querySelector('img[src="/assets/brand/asyncode-logo-white.svg"]');
+    // Brand logos with explicit dimensions and alt text (strictly monochrome variants)
+    const desktopLogo = header.querySelector(
+      'img[src="/assets/brand/asyncode-logo-mono-white.svg"]',
+    );
     expect(desktopLogo).not.toBeNull();
     expect(desktopLogo?.getAttribute('alt')).toBe('asyncode.ai');
     expect(desktopLogo?.getAttribute('width')).toBe('155');
     expect(desktopLogo?.getAttribute('height')).toBe('28');
+
+    const mobileLogo = header.querySelector(
+      'img[src="/assets/brand/asyncode-mark-mono-white.svg"]',
+    );
+    expect(mobileLogo).not.toBeNull();
+    expect(mobileLogo?.getAttribute('alt')).toBe('asyncode.ai');
+    expect(mobileLogo?.getAttribute('width')).toBe('23');
+    expect(mobileLogo?.getAttribute('height')).toBe('28');
 
     const footerLogo = footer.querySelector('img[src="/assets/brand/asyncode-logo-mono-white.svg"]');
     expect(footerLogo).not.toBeNull();
@@ -203,26 +214,27 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     expect(footerLogo?.getAttribute('width')).toBe('133');
     expect(footerLogo?.getAttribute('height')).toBe('24');
 
-    // Hero & Showcase board.png visuals with accurate non-dashboard alt text
+    // Hero & Showcase board.png product dashboard visuals with telemetry captions & alt text
     const heroBoard = heroSection.querySelector<HTMLImageElement>(
-      'img[src="/assets/img/asyncode-logo-board.png"]',
+      'img[src="/assets/img/board.png"]',
     );
     expect(heroBoard).not.toBeNull();
     expect(heroBoard?.getAttribute('width')).toBe('1600');
-    expect(heroBoard?.getAttribute('height')).toBe('1530');
+    expect(heroBoard?.getAttribute('height')).toBe('1040');
     expect(heroBoard?.getAttribute('loading')).toBe('eager');
-    expect(heroBoard?.alt.toLowerCase()).toContain('brand');
-    expect(heroBoard?.alt.toLowerCase()).not.toContain('dashboard');
+    expect(heroBoard?.alt.toLowerCase()).toContain('dashboard');
+    expect(heroSection.querySelector('.hero-board-caption')?.textContent?.replace(/\s+/g, ' ').trim()).toBe(
+      'Live task orchestration, spec artifacts, cross-model verdicts, and exact token/cost telemetry',
+    );
 
     const showcaseBoard = showcaseSection.querySelector<HTMLImageElement>(
-      'img[src="/assets/img/asyncode-logo-board.png"]',
+      'img[src="/assets/img/board.png"]',
     );
     expect(showcaseBoard).not.toBeNull();
     expect(showcaseBoard?.getAttribute('width')).toBe('1600');
-    expect(showcaseBoard?.getAttribute('height')).toBe('1530');
+    expect(showcaseBoard?.getAttribute('height')).toBe('1040');
     expect(showcaseBoard?.getAttribute('loading')).toBe('lazy');
-    expect(showcaseBoard?.alt.toLowerCase()).toContain('brand');
-    expect(showcaseBoard?.alt.toLowerCase()).not.toContain('dashboard');
+    expect(showcaseBoard?.alt.toLowerCase()).toContain('telemetry');
   });
 
   it('enforces exact section item counts, Capabilities/Comparison headings, and Multi-LLM cost-control labels', () => {
@@ -341,7 +353,7 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
       ]);
     }
 
-    // Section 7: Use Cases (3 audience cards)
+    // Section 7: Use Cases (3 audience cards + shared 20x20 StrokeIcon SVGs)
     const useCaseTitles = Array.from(
       container.querySelectorAll('#use-cases .use-case-title'),
     ).map((el) => el.textContent?.trim());
@@ -350,6 +362,48 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
       'SaaS Product Teams (5–50)',
       'Technical Founders & CTOs',
     ]);
+    const useCaseSvgs = Array.from(container.querySelectorAll('#use-cases .use-case-icon svg'));
+    expect(useCaseSvgs).toHaveLength(3);
+    for (const svg of useCaseSvgs) {
+      expect(svg.getAttribute('width')).toBe('20');
+      expect(svg.getAttribute('height')).toBe('20');
+      expect(svg.getAttribute('aria-hidden')).toBe('true');
+    }
+
+    // Technical tokens formatted via semantic <code> across sections
+    const uspCodeTokens = Array.from(capabilitiesSection.querySelectorAll('code')).map((el) =>
+      el.textContent?.trim(),
+    );
+    expect(uspCodeTokens).toEqual(
+      expect.arrayContaining([
+        'spec.md',
+        'ui-spec.md',
+        'git worktree',
+        '*.asyncode.dev',
+        'cli:openai',
+        'cli:anthropic',
+        'awaiting_user_input',
+        'APPROVED',
+      ]),
+    );
+    const howCodeTokens = Array.from(howSection.querySelectorAll('code')).map((el) =>
+      el.textContent?.trim(),
+    );
+    expect(howCodeTokens).toEqual(
+      expect.arrayContaining(['spec.md', 'ui-spec.md', 'git worktree', '*.asyncode.dev', 'APPROVED']),
+    );
+    const multiLlmCodeTokens = Array.from(multiLlmSection.querySelectorAll('code')).map((el) =>
+      el.textContent?.trim(),
+    );
+    expect(multiLlmCodeTokens).toEqual(
+      expect.arrayContaining(['minModel', 'maxModel', 'awaiting_user_input', 'cli:openai', 'cli:anthropic']),
+    );
+    const comparisonCodeTokens = Array.from(comparisonSection.querySelectorAll('code')).map((el) =>
+      el.textContent?.trim(),
+    );
+    expect(comparisonCodeTokens).toEqual(
+      expect.arrayContaining(['spec.md', 'ui-spec.md', '*.asyncode.dev']),
+    );
 
     // Section 8: Final CTA (static mailto + workflow anchor, zero backend forms)
     const contactSection = container.querySelector('section#contact')!;
@@ -373,7 +427,7 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     expect(fab.getAttribute('type')).toBe('button');
     expect(fab.getAttribute('aria-label')).toBe('Live chat (coming soon)');
     expect(fab.getAttribute('aria-disabled')).toBe('true');
-    expect(fab.getAttribute('title')).toBe('Live chat coming soon');
+    expect(fab.hasAttribute('title')).toBe(false);
     expect(fab.querySelector('.livechat-fab-tooltip')?.textContent?.trim()).toBe(
       'Live chat coming soon',
     );
@@ -520,6 +574,74 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     for (const hex of hexMatches) {
       expect(allowedHexPalette.has(hex.toLowerCase()), `Disallowed color hex: ${hex}`).toBe(true);
     }
+
+    // Verify all rendered and index.html-referenced SVG & PNG assets are strictly monochrome
+    const indexHtml = readFileSync(resolve(projectRoot, 'index.html'), 'utf-8');
+    const referencedSvgPaths = new Set<string>(['/favicon.svg', '/assets/brand/asyncode-mark-mono-black.svg']);
+    for (const img of Array.from(reducedContainer.querySelectorAll<HTMLImageElement>('img[src$=".svg"]'))) {
+      referencedSvgPaths.add(img.getAttribute('src')!);
+    }
+    expect(indexHtml).toContain('/assets/brand/asyncode-mark-mono-black.svg');
+    for (const svgHref of referencedSvgPaths) {
+      const svgDiskPath = resolve(projectRoot, 'public', svgHref.replace(/^\//, ''));
+      const svgRaw = readFileSync(svgDiskPath, 'utf-8');
+      const svgHexes = svgRaw.match(/#[0-9a-fA-F]{3,8}\b/g) ?? [];
+      expect(svgHexes.length).toBeGreaterThan(0);
+      for (const hex of svgHexes) {
+        expect(
+          allowedHexPalette.has(hex.toLowerCase()),
+          `Disallowed SVG color ${hex} in ${svgHref}`,
+        ).toBe(true);
+      }
+    }
+
+    // Decode PNG IDAT scanlines of board.png to verify 1600x1040 dimensions and zero colorful pixels
+    const pngBytes = readFileSync(resolve(projectRoot, 'public/assets/img/board.png'));
+    expect(pngBytes.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]))).toBe(true);
+    const pngWidth = pngBytes.readUInt32BE(16);
+    const pngHeight = pngBytes.readUInt32BE(20);
+    const bitDepth = pngBytes[24];
+    const colorType = pngBytes[25];
+    expect(pngWidth).toBe(1600);
+    expect(pngHeight).toBe(1040);
+    expect(bitDepth).toBe(8);
+    expect(colorType).toBe(2); // 8-bit RGB
+
+    const idatParts: Buffer[] = [];
+    let offset = 8;
+    while (offset < pngBytes.length) {
+      const len = pngBytes.readUInt32BE(offset);
+      const type = pngBytes.subarray(offset + 4, offset + 8).toString('ascii');
+      if (type === 'IDAT') {
+        idatParts.push(pngBytes.subarray(offset + 8, offset + 8 + len));
+      }
+      offset += 12 + len;
+    }
+    const rawScanlines = inflateSync(Buffer.concat(idatParts));
+    const stride = 1 + pngWidth * 3;
+    expect(rawScanlines.length).toBe(pngHeight * stride);
+    let maxChannelSpread = 0;
+    for (let y = 0; y < pngHeight; y += 4) {
+      const rowStart = y * stride;
+      expect(rawScanlines[rowStart]).toBe(0);
+      for (let x = 0; x < pngWidth; x += 4) {
+        const idx = rowStart + 1 + x * 3;
+        const r = rawScanlines[idx]!;
+        const g = rawScanlines[idx + 1]!;
+        const b = rawScanlines[idx + 2]!;
+        const spread = Math.max(r, g, b) - Math.min(r, g, b);
+        if (spread > maxChannelSpread) {
+          maxChannelSpread = spread;
+        }
+      }
+    }
+    // Brief neutral grays (#71717A) have max RGB spread of 9; chromatic blues (#2F5BFF) have spread > 200
+    expect(maxChannelSpread).toBeLessThanOrEqual(10);
+
+    // Ensure sections.css never hardcodes monospace font stacks instead of var(--font-mono)
+    expect(sectionsCss).not.toContain('monospace');
+    expect(globalsCss).toContain('code {');
+    expect(globalsCss).toContain('font-family: var(--font-mono);');
 
     expect(tokensCss).toContain('--color-bg: #000000;');
     expect(tokensCss).toContain('--color-bg-soft: #09090b;');

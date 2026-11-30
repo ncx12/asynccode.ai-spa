@@ -28,20 +28,17 @@ const SHIFT_COLUMNS: readonly ShiftColumn[] = [
     title: 'Asynchronous Software Factory',
     subtitle: (
       <>
-        (<code className="shift-inline-code">asyncode.ai</code>)
+        (<code>asyncode.ai</code>)
       </>
     ),
     emphasized: true,
     points: [
       <>
-        Queue multiple tickets in parallel across isolated{' '}
-        <code className="shift-inline-code">git worktree</code> sandboxes.
+        Queue multiple tickets in parallel across isolated <code>git worktree</code> sandboxes.
       </>,
       <>
-        Explicit artifacts before code: <code className="shift-inline-code">spec.md</code>,{' '}
-        <code className="shift-inline-code">ui-spec.md</code>,{' '}
-        <code className="shift-inline-code">plan.md</code>, and atomic{' '}
-        <code className="shift-inline-code">tasks.md</code>.
+        Explicit artifacts before code: <code>spec.md</code>, <code>ui-spec.md</code>,{' '}
+        <code>plan.md</code>, and atomic <code>tasks.md</code>.
       </>,
       'Independent cross-model review catches regressions and drives automated fix loops.',
       'Full visibility for both engineering and product: live streams, Q&A checkpoints, and exact cost per PR.',

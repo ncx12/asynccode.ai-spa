@@ -5,7 +5,6 @@ export default function LiveChatFab() {
       className="livechat-fab"
       aria-label="Live chat (coming soon)"
       aria-disabled="true"
-      title="Live chat coming soon"
     >
       <span className="livechat-fab-tooltip" aria-hidden="true">
         Live chat coming soon
