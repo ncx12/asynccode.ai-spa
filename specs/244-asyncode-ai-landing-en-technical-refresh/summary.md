@@ -21,3 +21,11 @@ Wdrożyłem rozwiązanie dla zadania „asyncode.ai landing: EN technical refres
    - Dodano parę przycisków akcji: główne CTA `See it on your backlog` (`#contact`) oraz drugorzędne CTA `Explore the pipeline` (`#how`), a poniżej semantyczną listę pięciu monospacowych elementów architektury (`HERO_ARCHITECTURE_ITEMS`) zawijającą się responsywnie na wąskich ekranach bez poziomego przepełnienia.
 
    - Osadzono dostarczoną grafikę `public/assets/img/asyncode-logo-board.png` w semantycznym znaczniku `<figure>` z rzetelnym angielskim tekstem alternatywnym i podpisem opisującym planszę identyfikacji wizualnej marki (bez fałszywego określania jej jako dashboard), zachowując `loading="eager"`, `decoding="async"` oraz natywne wymiary `1600×1530`, a także usunięto niebieską poświatę z tła i ramki Hero na rzecz czystej, monochromatycznej estetyki `1px`.
+
+4. **Sekcja konwersji końcowej (Final CTA)** (`src/components/FinalCta.tsx`, `src/App.tsx`, `src/styles/sections.css`)
+
+   - Utworzono komponent `FinalCta` realizujący Sekcję 8 briefu (`docs/landing-page-brief.md`) oraz kontrakt UI/UX (`specs/244-asyncode-ai-landing-en-technical-refresh/ui-spec.md`) z semantycznym `<section id="contact">`, monospacowym eyebrow `GET STARTED`, nagłówkiem `Ready to put your backlog on async autopilot?` oraz tekstem zachęcającym do przetestowania trzech rzeczywistych zadań z repozytorium.
+
+   - Dodano dwa statyczne wezwania do działania bez formularzy ani zapytań backendowych: główne CTA `Book a live demo` (link `mailto:hello@asyncode.ai?subject=asyncode.ai%20Live%20Demo%20Request`) oraz drugorzędne CTA `View sample workflow` (kotwica `#how`).
+
+   - Włączono `FinalCta` do głównego przepływu strony w `src/App.tsx` oraz dodano ściśle monochromatyczne style panelu konwersji (`.section-final-cta`, `.final-cta-panel`) w `src/styles/sections.css`.
