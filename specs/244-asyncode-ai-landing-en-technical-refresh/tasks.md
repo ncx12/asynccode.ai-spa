@@ -24,7 +24,7 @@
 
 **Independent Test**: Verify the product visual and four callouts, all comparison columns/rows, three audience cards, final CTA content, and English footer/social navigation.
 
-- [ ] T008 [P] [US2] [C:4] **Refactor product showcase around supplied board**: Update `src/components/ProductVisuals.tsx` with the `FULL VISIBILITY` section, accurate board image alternative text, and callouts for lifecycle timeline, live agent stream, cross-model verdict, and token/cost ledger; include the brief credibility note only as supplied.
+- [X] T008 [P] [US2] [C:4] **Refactor product showcase around supplied board**: Update `src/components/ProductVisuals.tsx` with the `FULL VISIBILITY` section, accurate board image alternative text, and callouts for lifecycle timeline, live agent stream, cross-model verdict, and token/cost ledger; include the brief credibility note only as supplied.
 - [X] T009 [P] [US2] [C:5] **Build comparison matrix**: Create `src/components/Comparison.tsx` with IDE Copilots, Black-Box Cloud Agents, PR Review Bots and asyncode.ai columns and the seven brief-defined capability rows; make it readable without page-level horizontal overflow at 375px.
 - [ ] T010 [P] [US2] [C:4] **Build audience use-case cards**: Create `src/components/UseCases.tsx` with the three audience cards and claims grounded in the brief.
 - [X] T011 [P] [US2] [C:3] **Add final conversion section**: Create `src/components/FinalCta.tsx` with the specified headline/body, `Book a live demo`, and `View sample workflow` or `Contact us`; use only a static anchor or mailto destination, with no backend form.
