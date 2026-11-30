@@ -70,6 +70,7 @@ export interface DotField {
   phaseSettled: boolean;
   waveNumber: number;
   phaseOffset: number;
+  waveElevation: Float32Array;
 }
 
 export interface PulsePool {
@@ -329,10 +330,30 @@ function computeGridLayout(
 }
 
 function applyWave(field: DotField): void {
-  const { count, spatialPhase, offsetX, offsetY, wavePhase, waveAmplitude, waveDirX, waveDirY } = field;
+  const {
+    count,
+    spatialPhase,
+    offsetX,
+    offsetY,
+    waveElevation,
+    wavePhase,
+    waveAmplitude,
+    waveDirX,
+    waveDirY,
+  } = field;
+  if (!(waveAmplitude > 0)) {
+    offsetX.fill(0);
+    offsetY.fill(0);
+    waveElevation.fill(0);
+    return;
+  }
   const maxSq = waveAmplitude * waveAmplitude;
+  const ampScale = Math.min(1, waveAmplitude / DEFAULT_WAVE.amplitudePx);
   for (let index = 0; index < count; index += 1) {
-    const s = waveAmplitude * Math.sin(spatialPhase[index] + wavePhase);
+    const sinVal = Math.sin(spatialPhase[index] + wavePhase);
+    const elev = 0.5 * (1 + sinVal) * ampScale;
+    waveElevation[index] = elev <= 0 ? 0 : elev >= 1 ? 1 : elev;
+    const s = waveAmplitude * sinVal;
     offsetX[index] = (s * waveDirX) || 0;
     offsetY[index] = (s * waveDirY) || 0;
     const storedX = offsetX[index];
@@ -364,9 +385,12 @@ function applyInteractiveWave(
   const offsetX = field.offsetX;
   const offsetY = field.offsetY;
   const phase = field.phase;
+  const waveElevation = field.waveElevation;
 
   const A = field.waveAmplitude || 0;
   const omega = field.waveOmega || 0;
+  const ampScale = A > 0 ? Math.min(1, A / DEFAULT_WAVE.amplitudePx) : 0;
+  const invBaseAmp = A > 0 ? 1 / A : 0;
 
   // Defaults from params
   const R = Math.max(0, params.lensRadiusPx || 0);
@@ -433,7 +457,14 @@ function applyInteractiveWave(
     const rawAmp = A + swellScale * inv;
     const ampLocal = rawAmp < safeMaxAmp ? rawAmp : safeMaxAmp;
 
-    const s = ampLocal * Math.sin(nextPhase);
+    const sinVal = Math.sin(nextPhase);
+    const s = ampLocal * sinVal;
+    if (A > 0) {
+      const rawElev = 0.5 * (1 + sinVal) * ampScale * (ampLocal * invBaseAmp);
+      waveElevation[i] = rawElev <= 0 ? 0 : rawElev >= 1 ? 1 : rawElev;
+    } else {
+      waveElevation[i] = 0;
+    }
 
     // Polarization blends steer with radial towards focus (|p| <= 1)
     const mInvRho = m * inv_rho;
@@ -500,6 +531,7 @@ export function createDotField(config: DotFieldConfig, rng: () => number = Math.
     const normalCache = new Float32Array(count);
     const spatialPhase = new Float32Array(count);
     const phase = new Float32Array(count);
+    const waveElevation = new Float32Array(count);
 
     const originX = snap((safe.width - (columns - 1) * gap) / 2) || 0;
     const originY = snap((safe.height - (rows - 1) * gap) / 2) || 0;
@@ -545,6 +577,7 @@ export function createDotField(config: DotFieldConfig, rng: () => number = Math.
       phaseSettled: true,
       waveNumber,
       phaseOffset,
+      waveElevation,
     };
     applyWave(field);
     return field;
@@ -559,6 +592,7 @@ export function createDotField(config: DotFieldConfig, rng: () => number = Math.
   const velocityY = new Float32Array(count);
   const tau = new Float32Array(count);
   const normalCache = new Float32Array(count);
+  const waveElevation = new Float32Array(count);
   let index = 0;
 
   for (let row = 0; row < rows && index < count; row += 1) {
@@ -593,6 +627,7 @@ export function createDotField(config: DotFieldConfig, rng: () => number = Math.
     phaseSettled: true,
     waveNumber: 0,
     phaseOffset: 0,
+    waveElevation,
   };
 }
 
@@ -656,6 +691,17 @@ export function transferDotFieldState(
   const maxCol = prevCols - 1;
   const maxRow = prevRows - 1;
 
+  const A = nextField.waveAmplitude || 0;
+  const ampScale = A > 0 ? Math.min(1, A / DEFAULT_WAVE.amplitudePx) : 0;
+  const invBaseAmp = A > 0 ? 1 / A : 0;
+  const R = Math.max(0, params.lensRadiusPx || 0);
+  const R2 = R * R;
+  const swell = Math.max(0, params.amplitudeSwell || 0);
+  const safeMaxAmp = WAVE_MAX_AMPLITUDE_PX * (1 - 1e-6);
+  const swellScale = A * swell * SANITIZED_INTERACTION_SCRATCH.m * R2;
+  const fx = SANITIZED_INTERACTION_SCRATCH.fx;
+  const fy = SANITIZED_INTERACTION_SCRATCH.fy;
+
   for (let i = 0; i < nextField.count; i += 1) {
     const x = nextField.baseX[i]!;
     const y = nextField.baseY[i]!;
@@ -712,9 +758,22 @@ export function transferDotFieldState(
     }
 
     const targetNext = evaluateTargetPhaseAtPoint(TARGET_PHASE_COEFFS_SCRATCH, x, y);
-    nextField.phase[i] = wrapPi(targetNext + residual);
+    const nextPhase = wrapPi(targetNext + residual);
+    nextField.phase[i] = nextPhase;
     nextField.offsetX[i] = Number.isFinite(ox) ? ox || 0 : 0;
     nextField.offsetY[i] = Number.isFinite(oy) ? oy || 0 : 0;
+    if (A > 0) {
+      const dx = x - fx;
+      const dy = y - fy;
+      const inv = 1 / (dx * dx + dy * dy + R2 || 1);
+      const rawAmp = A + swellScale * inv;
+      const ampLocal = rawAmp < safeMaxAmp ? rawAmp : safeMaxAmp;
+      const sinVal = Math.sin(nextPhase);
+      const rawElev = 0.5 * (1 + sinVal) * ampScale * (ampLocal * invBaseAmp);
+      nextField.waveElevation[i] = rawElev <= 0 ? 0 : rawElev >= 1 ? 1 : rawElev;
+    } else {
+      nextField.waveElevation[i] = 0;
+    }
   }
 
   nextField.phaseSettled = false;

@@ -1,6 +1,7 @@
 import { type RefObject, useEffect, useRef } from 'react';
 import {
   DEFAULT_WAVE,
+  MAX_DOTS,
   PARALLAX_PX_PER_DEG,
   PULSE_ALPHA_BOOST,
   PULSE_RADIUS_BOOST_PX,
@@ -28,6 +29,7 @@ import { HERO_TILT_MAX_DEG } from '../hooks/useHeroTilt';
 // ---------------------------------------------------------------------------
 
 export const HERO_DOT_FIELD_MEDIA_QUERY = '(prefers-reduced-motion: no-preference)';
+export const HERO_DOT_ELEVATION_BUCKETS = 24;
 
 const ENABLE_WAVE = true;
 const WAVE_CONFIG = WAVE_DEFAULTS;
@@ -46,13 +48,76 @@ const DEFAULT_RADIUS = 1.25;
 const DEFAULT_GAP = 24;
 const DEFAULT_COLOR = '#ffffff';
 
+interface RgbColor {
+  r: number;
+  g: number;
+  b: number;
+}
+
+const DEFAULT_BASE_RGB: RgbColor = { r: 255, g: 255, b: 255 };
+
 // ---------------------------------------------------------------------------
-// CSS token reader
+// CSS color parser & token reader
 // ---------------------------------------------------------------------------
+
+function clampColorChannel(value: number): number {
+  return Math.max(0, Math.min(255, Math.round(value)));
+}
+
+function parseCssColorToRgb(value: string): RgbColor | null {
+  const trimmed = value.trim();
+  if (trimmed === '') return null;
+
+  if (trimmed.startsWith('#')) {
+    const hex = trimmed.slice(1);
+    if (/^[0-9a-fA-F]{3}$/.test(hex)) {
+      return {
+        r: parseInt(hex[0]! + hex[0]!, 16),
+        g: parseInt(hex[1]! + hex[1]!, 16),
+        b: parseInt(hex[2]! + hex[2]!, 16),
+      };
+    }
+    if (/^[0-9a-fA-F]{6}$/.test(hex)) {
+      return {
+        r: parseInt(hex.slice(0, 2), 16),
+        g: parseInt(hex.slice(2, 4), 16),
+        b: parseInt(hex.slice(4, 6), 16),
+      };
+    }
+    return null;
+  }
+
+  const commaMatch =
+    /^rgba?\(\s*([+-]?\d*\.?\d+)\s*,\s*([+-]?\d*\.?\d+)\s*,\s*([+-]?\d*\.?\d+)(?:\s*,\s*[+-]?\d*\.?\d+\s*)?\)$/i.exec(
+      trimmed,
+    );
+  const spaceMatch =
+    commaMatch ??
+    /^rgba?\(\s*([+-]?\d*\.?\d+)\s+([+-]?\d*\.?\d+)\s+([+-]?\d*\.?\d+)(?:\s*\/\s*[+-]?\d*\.?\d+%?\s*)?\)$/i.exec(
+      trimmed,
+    );
+  if (spaceMatch) {
+    const r = Number(spaceMatch[1]);
+    const g = Number(spaceMatch[2]);
+    const b = Number(spaceMatch[3]);
+    if (Number.isFinite(r) && Number.isFinite(g) && Number.isFinite(b)) {
+      return {
+        r: clampColorChannel(r),
+        g: clampColorChannel(g),
+        b: clampColorChannel(b),
+      };
+    }
+  }
+
+  return null;
+}
 
 function readCssTokens(canvas: HTMLCanvasElement): {
   color: string;
   alpha: number;
+  baseColorRgb: RgbColor;
+  crestColorRgb: RgbColor;
+  crestAlpha: number;
   radius: number;
   gap: number;
   driftPeriodS: number;
@@ -60,10 +125,37 @@ function readCssTokens(canvas: HTMLCanvasElement): {
   const style = window.getComputedStyle(canvas);
 
   const colorRaw = style.getPropertyValue('--hero-dot-field-color').trim();
-  const color = colorRaw !== '' ? colorRaw : DEFAULT_COLOR;
+  const parsedBase = colorRaw !== '' ? parseCssColorToRgb(colorRaw) : null;
+  const color = parsedBase !== null ? colorRaw : DEFAULT_COLOR;
+  const baseColorRgb = parsedBase ?? DEFAULT_BASE_RGB;
 
   const alphaRaw = parseFloat(style.getPropertyValue('--hero-dot-field-alpha').trim());
   const alpha = Number.isFinite(alphaRaw) ? Math.max(0, Math.min(1, alphaRaw)) : DEFAULT_ALPHA;
+
+  const relativeLuminance =
+    (0.2126 * baseColorRgb.r + 0.7152 * baseColorRgb.g + 0.0722 * baseColorRgb.b) / 255;
+  const isLightDotsOnDarkBg = relativeLuminance >= 0.5;
+
+  const crestColorRaw = style.getPropertyValue('--hero-dot-field-crest-color').trim();
+  const parsedCrest = crestColorRaw !== '' ? parseCssColorToRgb(crestColorRaw) : null;
+  const crestColorRgb: RgbColor =
+    parsedCrest ??
+    (isLightDotsOnDarkBg
+      ? DEFAULT_BASE_RGB
+      : {
+          r: Math.round(baseColorRgb.r + (255 - baseColorRgb.r) * 0.45),
+          g: Math.round(baseColorRgb.g + (255 - baseColorRgb.g) * 0.45),
+          b: Math.round(baseColorRgb.b + (255 - baseColorRgb.b) * 0.48),
+        });
+
+  const crestAlphaStr = style.getPropertyValue('--hero-dot-field-crest-alpha').trim();
+  const crestAlphaRaw = crestAlphaStr !== '' ? parseFloat(crestAlphaStr) : Number.NaN;
+  const defaultCrestAlpha = isLightDotsOnDarkBg
+    ? Math.min(1, alpha * 2.3)
+    : Math.min(1, Math.max(0.05, alpha * 0.62));
+  const crestAlpha = Number.isFinite(crestAlphaRaw)
+    ? Math.max(0, Math.min(1, crestAlphaRaw))
+    : defaultCrestAlpha;
 
   const radiusRaw = parseFloat(style.getPropertyValue('--hero-dot-field-radius').trim());
   const radius = Number.isFinite(radiusRaw) && radiusRaw > 0 ? radiusRaw : DEFAULT_RADIUS;
@@ -76,7 +168,16 @@ function readCssTokens(canvas: HTMLCanvasElement): {
     ? Math.max(28, Math.min(56, periodRaw))
     : DEFAULT_DRIFT_PERIOD_S;
 
-  return { color, alpha, radius, gap, driftPeriodS };
+  return {
+    color,
+    alpha,
+    baseColorRgb,
+    crestColorRgb,
+    crestAlpha,
+    radius,
+    gap,
+    driftPeriodS,
+  };
 }
 
 // ---------------------------------------------------------------------------
@@ -170,6 +271,12 @@ export default function HeroDotField({ areaRef }: HeroDotFieldProps): React.Reac
     let lastCssHeight = 0;
     let lastGap = 0;
     let lastDpr = 0;
+
+    const paletteColors = new Array<string>(HERO_DOT_ELEVATION_BUCKETS).fill(DEFAULT_COLOR);
+    const paletteAlphas = new Float64Array(HERO_DOT_ELEVATION_BUCKETS);
+    paletteAlphas.fill(DEFAULT_ALPHA);
+    const bucketHead = new Int32Array(HERO_DOT_ELEVATION_BUCKETS);
+    const bucketNext = new Int32Array(MAX_DOTS);
 
     const driftConfig = {
       amplitude: DRIFT_AMPLITUDE_PX,
@@ -298,48 +405,68 @@ export default function HeroDotField({ areaRef }: HeroDotFieldProps): React.Reac
       safeCtx.clearRect(0, 0, w, h);
       safeCtx.setTransform(currentDpr, 0, 0, currentDpr, 0, 0);
 
-      // Batch base pass: all non-pulsed dots in a single path
-      safeCtx.beginPath();
-      safeCtx.fillStyle = dotColor;
-      safeCtx.globalAlpha = dotAlpha;
-
       const activePulses = pulsePool.count;
       const baseX = field.baseX;
       const baseY = field.baseY;
       const offsetX = field.offsetX;
       const offsetY = field.offsetY;
-      const count = field.count;
+      const elevations = field.waveElevation;
+      const count = field.count <= MAX_DOTS ? field.count : MAX_DOTS;
       const pulseDotIndex = pulsePool.dotIndex;
       const r = dotRadius;
+      const maxBucket = HERO_DOT_ELEVATION_BUCKETS - 1;
 
+      bucketHead.fill(-1);
+
+      // Traverse backwards (count - 1 -> 0) so each bucket's linked list yields ascending dot indices
       if (activePulses === 0) {
-        for (let i = 0; i < count; i += 1) {
-          const cx = baseX[i]! + offsetX[i]! + driftX;
-          const cy = baseY[i]! + offsetY[i]! + driftY;
+        for (let i = count - 1; i >= 0; i -= 1) {
+          const elev = elevations[i]!;
+          const rawB = elev > 0 ? Math.round(elev * maxBucket) : 0;
+          const b = rawB <= 0 ? 0 : rawB >= maxBucket ? maxBucket : rawB;
+          bucketNext[i] = bucketHead[b]!;
+          bucketHead[b] = i;
+        }
+      } else {
+        for (let i = count - 1; i >= 0; i -= 1) {
+          let isPulsed = false;
+          for (let p = 0; p < activePulses; p += 1) {
+            if (pulseDotIndex[p] === i) {
+              isPulsed = true;
+              break;
+            }
+          }
+          if (isPulsed) continue;
+
+          const elev = elevations[i]!;
+          const rawB = elev > 0 ? Math.round(elev * maxBucket) : 0;
+          const b = rawB <= 0 ? 0 : rawB >= maxBucket ? maxBucket : rawB;
+          bucketNext[i] = bucketHead[b]!;
+          bucketHead[b] = i;
+        }
+      }
+
+      // Up to HERO_DOT_ELEVATION_BUCKETS (24) batched paths per frame
+      for (let b = 0; b <= maxBucket; b += 1) {
+        let idx = bucketHead[b]!;
+        if (idx < 0) continue;
+
+        safeCtx.beginPath();
+        safeCtx.fillStyle = paletteColors[b]!;
+        safeCtx.globalAlpha = paletteAlphas[b]!;
+
+        while (idx >= 0) {
+          const cx = baseX[idx]! + offsetX[idx]! + driftX;
+          const cy = baseY[idx]! + offsetY[idx]! + driftY;
           safeCtx.moveTo(cx + r, cy);
           safeCtx.arc(cx, cy, r, 0, TWO_PI);
+          idx = bucketNext[idx]!;
         }
+
         safeCtx.fill();
-        return;
       }
 
-      for (let i = 0; i < count; i += 1) {
-        let isPulsed = false;
-        for (let p = 0; p < activePulses; p += 1) {
-          if (pulseDotIndex[p] === i) {
-            isPulsed = true;
-            break;
-          }
-        }
-        if (isPulsed) continue;
-
-        const cx = baseX[i]! + offsetX[i]! + driftX;
-        const cy = baseY[i]! + offsetY[i]! + driftY;
-        safeCtx.moveTo(cx + r, cy);
-        safeCtx.arc(cx, cy, r, 0, TWO_PI);
-      }
-
-      safeCtx.fill();
+      if (activePulses === 0) return;
 
       // Individual pulse passes (up to PULSE_POOL_SIZE = 8)
       for (let p = 0; p < activePulses; p += 1) {
@@ -370,6 +497,33 @@ export default function HeroDotField({ areaRef }: HeroDotFieldProps): React.Reac
       dotAlpha = tokens.alpha;
       dotRadius = tokens.radius;
       driftConfig.period = tokens.driftPeriodS;
+
+      const { r: baseR, g: baseG, b: baseB } = tokens.baseColorRgb;
+      const { r: crestR, g: crestG, b: crestB } = tokens.crestColorRgb;
+      const sameRgb = baseR === crestR && baseG === crestG && baseB === crestB;
+      const maxBucket = HERO_DOT_ELEVATION_BUCKETS - 1;
+
+      paletteColors[0] = tokens.color;
+      paletteAlphas[0] = tokens.alpha;
+
+      for (let b = 1; b <= maxBucket; b += 1) {
+        const t = b / maxBucket;
+        paletteAlphas[b] =
+          b === maxBucket ? tokens.crestAlpha : tokens.alpha + t * (tokens.crestAlpha - tokens.alpha);
+        if (sameRgb) {
+          paletteColors[b] = tokens.color;
+        } else {
+          const r = Math.round(baseR + t * (crestR - baseR));
+          const g = Math.round(baseG + t * (crestG - baseG));
+          const bl = Math.round(baseB + t * (crestB - baseB));
+          if (r === baseR && g === baseG && bl === baseB) {
+            paletteColors[b] = tokens.color;
+          } else {
+            paletteColors[b] = `rgb(${r}, ${g}, ${bl})`;
+          }
+        }
+      }
+
       return tokens;
     }
 
