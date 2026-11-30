@@ -1,5 +1,6 @@
 import { type RefObject, useEffect, useRef } from 'react';
 import {
+  DEFAULT_WAVE,
   PARALLAX_PX_PER_DEG,
   PULSE_ALPHA_BOOST,
   PULSE_RADIUS_BOOST_PX,
@@ -10,24 +11,35 @@ import {
   pulseEnvelope,
   stepDots,
   stepPulses,
+  transferDotFieldState,
 } from '../lib/heroDotSimulation';
 import {
-  HERO_TILT_MAX_DEG,
-  HERO_TILT_MEDIA_QUERY,
-} from '../hooks/useHeroTilt';
+  type PointerKind,
+  createPointerFollower,
+  releasePointer,
+  resetPointerFollower,
+  setPointerTarget,
+  stepPointerFollower,
+} from '../lib/heroPointerFollower';
+import { HERO_TILT_MAX_DEG } from '../hooks/useHeroTilt';
 
 // ---------------------------------------------------------------------------
 // Constants
 // ---------------------------------------------------------------------------
+
+export const HERO_DOT_FIELD_MEDIA_QUERY = '(prefers-reduced-motion: no-preference)';
 
 const ENABLE_WAVE = true;
 const WAVE_CONFIG = WAVE_DEFAULTS;
 const DRIFT_AMPLITUDE_PX = 8;
 const DEFAULT_DRIFT_PERIOD_S = 56;
 const PARALLAX_SMOOTH_MS = 180;
+const TOUCH_MOUSE_GUARD_MS = 800;
 const CAP_FPS = 60;
 const MIN_FRAME_MS = 1000 / CAP_FPS;
+const FRAME_TOLERANCE_MS = 1;
 const MAX_DPR = 2;
+const TWO_PI = 2 * Math.PI;
 const PULSE_LAMBDA = 1.2;
 const DEFAULT_ALPHA = 0.2;
 const DEFAULT_RADIUS = 1.25;
@@ -121,6 +133,8 @@ export default function HeroDotField({ areaRef }: HeroDotFieldProps): React.Reac
     // ── Mutable state (pre-allocated for zero-allocation loop) ────────────
     let rafId: number | null = null;
     let lastTimestamp = 0;
+    let nextFrameTimestamp = 0;
+    let loopInitialized = false;
     let intersecting = false;
     let startTime = 0;
 
@@ -128,10 +142,19 @@ export default function HeroDotField({ areaRef }: HeroDotFieldProps): React.Reac
     let cachedBoundsTop = 0;
     let cachedBoundsWidth = 0;
     let cachedBoundsHeight = 0;
+    let boundsDirty = false;
 
     let pointerX = 0;
     let pointerY = 0;
     let hasPointer = false;
+    let pointerKind: PointerKind = 'mouse';
+    let lastTouchAt = -Infinity;
+
+    const baseThetaRad = (DEFAULT_WAVE.directionDeg * Math.PI) / 180;
+    const follower = createPointerFollower(
+      Math.cos(baseThetaRad) || 0,
+      -Math.sin(baseThetaRad) || 0,
+    );
 
     let smoothParaX = 0;
     let smoothParaY = 0;
@@ -143,6 +166,10 @@ export default function HeroDotField({ areaRef }: HeroDotFieldProps): React.Reac
     let dotAlpha = DEFAULT_ALPHA;
     let dotRadius = DEFAULT_RADIUS;
     let currentDpr = 1;
+    let lastCssWidth = 0;
+    let lastCssHeight = 0;
+    let lastGap = 0;
+    let lastDpr = 0;
 
     const driftConfig = {
       amplitude: DRIFT_AMPLITUDE_PX,
@@ -156,28 +183,41 @@ export default function HeroDotField({ areaRef }: HeroDotFieldProps): React.Reac
     let themeObserver: MutationObserver | null = null;
     let isActive = false;
 
+    function refreshBounds(): void {
+      const rect = safeArea.getBoundingClientRect();
+      cachedBoundsLeft = rect.left;
+      cachedBoundsTop = rect.top;
+      cachedBoundsWidth = rect.width;
+      cachedBoundsHeight = rect.height;
+      boundsDirty = false;
+    }
+
     // ── rAF tick (zero object / array allocations) ────────────────────────
     function tick(ts: number): void {
-      if (startTime === 0) {
+      if (!loopInitialized) {
+        loopInitialized = true;
         startTime = ts;
         lastTimestamp = ts;
+        nextFrameTimestamp = ts + MIN_FRAME_MS;
+      } else if (ts !== startTime) {
+        if (ts + FRAME_TOLERANCE_MS < nextFrameTimestamp) {
+          rafId = window.requestAnimationFrame(tick);
+          return;
+        }
+        const overrunMs = ts - nextFrameTimestamp;
+        nextFrameTimestamp =
+          overrunMs < MIN_FRAME_MS
+            ? nextFrameTimestamp + MIN_FRAME_MS
+            : ts - (overrunMs % MIN_FRAME_MS) + MIN_FRAME_MS;
       }
 
       const rawDtMs = ts - lastTimestamp;
-      if (rawDtMs < MIN_FRAME_MS && ts !== startTime) {
-        rafId = window.requestAnimationFrame(tick);
-        return;
-      }
-
       const dtMs = Math.min(Math.max(0, rawDtMs), 100);
       const dtSec = dtMs / 1000;
       lastTimestamp = ts;
 
-      if (field !== null) {
-        stepDots(field, dtSec);
-        if (!ENABLE_WAVE) {
-          stepPulses(pulsePool, dtSec, field.count, Math.random, PULSE_LAMBDA);
-        }
+      if (hasPointer && boundsDirty) {
+        refreshBounds();
       }
 
       // Parallax smoothing (~180 ms exponential)
@@ -199,6 +239,25 @@ export default function HeroDotField({ areaRef }: HeroDotFieldProps): React.Reac
       smoothParaX += (targetParaX - smoothParaX) * paraAlpha;
       smoothParaY += (targetParaY - smoothParaY) * paraAlpha;
 
+      if (hasPointer && cachedBoundsWidth > 0 && cachedBoundsHeight > 0) {
+        setPointerTarget(
+          follower,
+          pointerX - cachedBoundsLeft - smoothParaX,
+          pointerY - cachedBoundsTop - smoothParaY,
+          pointerKind,
+        );
+      } else {
+        releasePointer(follower);
+      }
+      stepPointerFollower(follower, dtSec);
+
+      if (field !== null) {
+        stepDots(field, dtSec, undefined, ENABLE_WAVE ? follower : null);
+        if (!ENABLE_WAVE) {
+          stepPulses(pulsePool, dtSec, field.count, Math.random, PULSE_LAMBDA);
+        }
+      }
+
       // Global drift (writes into pre-allocated driftOut when wave is disabled)
       if (!ENABLE_WAVE) {
         const tMs = ts - startTime;
@@ -215,6 +274,8 @@ export default function HeroDotField({ areaRef }: HeroDotFieldProps): React.Reac
     function startLoop(): void {
       if (rafId !== null || !intersecting || document.hidden) return;
       lastTimestamp = 0;
+      nextFrameTimestamp = 0;
+      loopInitialized = false;
       startTime = 0;
       rafId = window.requestAnimationFrame(tick);
     }
@@ -243,42 +304,61 @@ export default function HeroDotField({ areaRef }: HeroDotFieldProps): React.Reac
       safeCtx.globalAlpha = dotAlpha;
 
       const activePulses = pulsePool.count;
-      for (let i = 0; i < field.count; i += 1) {
+      const baseX = field.baseX;
+      const baseY = field.baseY;
+      const offsetX = field.offsetX;
+      const offsetY = field.offsetY;
+      const count = field.count;
+      const pulseDotIndex = pulsePool.dotIndex;
+      const r = dotRadius;
+
+      if (activePulses === 0) {
+        for (let i = 0; i < count; i += 1) {
+          const cx = baseX[i]! + offsetX[i]! + driftX;
+          const cy = baseY[i]! + offsetY[i]! + driftY;
+          safeCtx.moveTo(cx + r, cy);
+          safeCtx.arc(cx, cy, r, 0, TWO_PI);
+        }
+        safeCtx.fill();
+        return;
+      }
+
+      for (let i = 0; i < count; i += 1) {
         let isPulsed = false;
         for (let p = 0; p < activePulses; p += 1) {
-          if (pulsePool.dotIndex[p] === i) {
+          if (pulseDotIndex[p] === i) {
             isPulsed = true;
             break;
           }
         }
         if (isPulsed) continue;
 
-        const cx = field.baseX[i]! + field.offsetX[i]! + driftX;
-        const cy = field.baseY[i]! + field.offsetY[i]! + driftY;
-        safeCtx.moveTo(cx + dotRadius, cy);
-        safeCtx.arc(cx, cy, dotRadius, 0, 2 * Math.PI);
+        const cx = baseX[i]! + offsetX[i]! + driftX;
+        const cy = baseY[i]! + offsetY[i]! + driftY;
+        safeCtx.moveTo(cx + r, cy);
+        safeCtx.arc(cx, cy, r, 0, TWO_PI);
       }
 
       safeCtx.fill();
 
       // Individual pulse passes (up to PULSE_POOL_SIZE = 8)
       for (let p = 0; p < activePulses; p += 1) {
-        const idx = pulsePool.dotIndex[p]!;
+        const idx = pulseDotIndex[p]!;
         const age = pulsePool.age[p]!;
         const dur = pulsePool.duration[p]!;
         const progress = dur > 0 ? Math.min(1, age / dur) : 1;
         const env = pulseEnvelope(progress);
 
         const pulseAlpha = Math.min(1, dotAlpha * (1 + PULSE_ALPHA_BOOST * env));
-        const pulseRadius = dotRadius + PULSE_RADIUS_BOOST_PX * env;
+        const pulseRadius = r + PULSE_RADIUS_BOOST_PX * env;
 
-        const cx = field.baseX[idx]! + field.offsetX[idx]! + driftX;
-        const cy = field.baseY[idx]! + field.offsetY[idx]! + driftY;
+        const cx = baseX[idx]! + offsetX[idx]! + driftX;
+        const cy = baseY[idx]! + offsetY[idx]! + driftY;
 
         safeCtx.beginPath();
         safeCtx.fillStyle = dotColor;
         safeCtx.globalAlpha = pulseAlpha;
-        safeCtx.arc(cx, cy, pulseRadius, 0, 2 * Math.PI);
+        safeCtx.arc(cx, cy, pulseRadius, 0, TWO_PI);
         safeCtx.fill();
       }
     }
@@ -294,18 +374,14 @@ export default function HeroDotField({ areaRef }: HeroDotFieldProps): React.Reac
     }
 
     function syncSize(): void {
-      const rect = safeArea.getBoundingClientRect();
-      cachedBoundsLeft = rect.left;
-      cachedBoundsTop = rect.top;
-      cachedBoundsWidth = rect.width;
-      cachedBoundsHeight = rect.height;
+      refreshBounds();
 
       const tokens = syncTokens();
 
       currentDpr = Math.min(window.devicePixelRatio || 1, MAX_DPR);
 
-      const cssWidth = rect.width > 0 ? rect.width : 1200;
-      const cssHeight = rect.height > 0 ? rect.height : 640;
+      const cssWidth = cachedBoundsWidth > 0 ? cachedBoundsWidth : 1200;
+      const cssHeight = cachedBoundsHeight > 0 ? cachedBoundsHeight : 640;
 
       const newW = Math.round(cssWidth * currentDpr);
       const newH = Math.round(cssHeight * currentDpr);
@@ -315,9 +391,18 @@ export default function HeroDotField({ areaRef }: HeroDotFieldProps): React.Reac
         safeCanvas.height = newH;
       }
 
-      const prevWavePhase = field?.wavePhase ?? 0;
+      if (
+        field !== null &&
+        cssWidth === lastCssWidth &&
+        cssHeight === lastCssHeight &&
+        tokens.gap === lastGap &&
+        currentDpr === lastDpr
+      ) {
+        return;
+      }
 
-      field = createDotField(
+      const prevField = field;
+      const nextField = createDotField(
         ENABLE_WAVE
           ? {
               width: cssWidth,
@@ -329,15 +414,38 @@ export default function HeroDotField({ areaRef }: HeroDotFieldProps): React.Reac
             }
           : { width: cssWidth, height: cssHeight, gap: tokens.gap },
       );
-      field.wavePhase = prevWavePhase;
-      stepDots(field, 0);
+
+      if (prevField !== null) {
+        transferDotFieldState(prevField, nextField, ENABLE_WAVE ? follower : null);
+      }
+
+      field = nextField;
+      lastCssWidth = cssWidth;
+      lastCssHeight = cssHeight;
+      lastGap = tokens.gap;
+      lastDpr = currentDpr;
+      stepDots(field, 0, undefined, ENABLE_WAVE ? follower : null);
       pulsePool = createPulsePool();
     }
 
-    // ── Pointer handling ──────────────────────────────────────────────────
+    // ── Pointer, touch & scroll handling ──────────────────────────────────
+    function applyPrimaryTouch(touch: Touch, timeStamp: number): void {
+      if (!Number.isFinite(touch.clientX) || !Number.isFinite(touch.clientY)) return;
+      pointerX = touch.clientX;
+      pointerY = touch.clientY;
+      pointerKind = 'touch';
+      hasPointer = true;
+      if (Number.isFinite(timeStamp)) {
+        lastTouchAt = timeStamp;
+      }
+    }
+
     function handleMouseMove(event: MouseEvent): void {
+      if (event.timeStamp - lastTouchAt < TOUCH_MOUSE_GUARD_MS) return;
+      if (!Number.isFinite(event.clientX) || !Number.isFinite(event.clientY)) return;
       pointerX = event.clientX;
       pointerY = event.clientY;
+      pointerKind = 'mouse';
       hasPointer = true;
     }
 
@@ -345,6 +453,36 @@ export default function HeroDotField({ areaRef }: HeroDotFieldProps): React.Reac
       pointerX = 0;
       pointerY = 0;
       hasPointer = false;
+    }
+
+    function handleTouchStart(event: TouchEvent): void {
+      const touch = event.touches?.[0];
+      if (!touch) return;
+      applyPrimaryTouch(touch, event.timeStamp);
+    }
+
+    function handleTouchMove(event: TouchEvent): void {
+      const touch = event.touches?.[0];
+      if (!touch) return;
+      applyPrimaryTouch(touch, event.timeStamp);
+    }
+
+    function handleTouchEnd(event: TouchEvent): void {
+      if (Number.isFinite(event.timeStamp)) {
+        lastTouchAt = event.timeStamp;
+      }
+      const touch = event.touches?.[0];
+      if (!touch || event.touches.length === 0) {
+        pointerX = 0;
+        pointerY = 0;
+        hasPointer = false;
+        return;
+      }
+      applyPrimaryTouch(touch, event.timeStamp);
+    }
+
+    function handleScroll(): void {
+      boundsDirty = true;
     }
 
     function handleVisibilityChange(): void {
@@ -370,11 +508,7 @@ export default function HeroDotField({ areaRef }: HeroDotFieldProps): React.Reac
         if (nowIntersecting === intersecting) return;
         intersecting = nowIntersecting;
         if (intersecting) {
-          const rect = safeArea.getBoundingClientRect();
-          cachedBoundsLeft = rect.left;
-          cachedBoundsTop = rect.top;
-          cachedBoundsWidth = rect.width;
-          cachedBoundsHeight = rect.height;
+          refreshBounds();
           startLoop();
         } else {
           stopLoop();
@@ -405,8 +539,13 @@ export default function HeroDotField({ areaRef }: HeroDotFieldProps): React.Reac
       }
 
       document.addEventListener('visibilitychange', handleVisibilityChange);
+      window.addEventListener('scroll', handleScroll, { passive: true });
       safeArea.addEventListener('mousemove', handleMouseMove, { passive: true });
       safeArea.addEventListener('mouseleave', handleMouseLeave);
+      safeArea.addEventListener('touchstart', handleTouchStart, { passive: true });
+      safeArea.addEventListener('touchmove', handleTouchMove, { passive: true });
+      safeArea.addEventListener('touchend', handleTouchEnd);
+      safeArea.addEventListener('touchcancel', handleTouchEnd);
     }
 
     function deactivate(): void {
@@ -423,15 +562,31 @@ export default function HeroDotField({ areaRef }: HeroDotFieldProps): React.Reac
 
       if (isActive) {
         document.removeEventListener('visibilitychange', handleVisibilityChange);
+        window.removeEventListener('scroll', handleScroll);
         safeArea.removeEventListener('mousemove', handleMouseMove);
         safeArea.removeEventListener('mouseleave', handleMouseLeave);
+        safeArea.removeEventListener('touchstart', handleTouchStart);
+        safeArea.removeEventListener('touchmove', handleTouchMove);
+        safeArea.removeEventListener('touchend', handleTouchEnd);
+        safeArea.removeEventListener('touchcancel', handleTouchEnd);
         isActive = false;
       }
 
       intersecting = false;
+      pointerX = 0;
+      pointerY = 0;
       hasPointer = false;
+      pointerKind = 'mouse';
+      lastTouchAt = -Infinity;
+      boundsDirty = false;
       smoothParaX = 0;
       smoothParaY = 0;
+      field = null;
+      lastCssWidth = 0;
+      lastCssHeight = 0;
+      lastGap = 0;
+      lastDpr = 0;
+      resetPointerFollower(follower);
 
       safeCtx.setTransform(1, 0, 0, 1, 0, 0);
       safeCtx.clearRect(0, 0, safeCanvas.width, safeCanvas.height);
@@ -439,7 +594,7 @@ export default function HeroDotField({ areaRef }: HeroDotFieldProps): React.Reac
     }
 
     // ── MQ listener ───────────────────────────────────────────────────────
-    const mq = window.matchMedia(HERO_TILT_MEDIA_QUERY);
+    const mq = window.matchMedia(HERO_DOT_FIELD_MEDIA_QUERY);
 
     function handleMqChange(): void {
       if (mq.matches) {
