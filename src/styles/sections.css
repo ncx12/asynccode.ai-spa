@@ -525,6 +525,159 @@
   text-align: center;
 }
 
+/* ── Section 2: The Shift (#shift) ─────────────────────────────────────── */
+.section-shift {
+  background-color: #09090b;
+  border-top: 1px solid #27272a;
+}
+
+.shift-header {
+  max-width: 720px;
+}
+
+.shift-eyebrow {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono',
+    'Courier New', monospace;
+  color: rgba(228, 228, 231, 0.76);
+}
+
+.shift-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-24);
+}
+
+.shift-card {
+  min-width: 0;
+  padding: var(--space-32);
+  background-color: #000000;
+  border: 1px solid #27272a;
+  border-radius: var(--radius-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-24);
+}
+
+.shift-card--async {
+  background-color: #18181b;
+  border-color: #71717a;
+}
+
+.shift-card-header {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-12);
+  padding-bottom: var(--space-20);
+  border-bottom: 1px solid #27272a;
+}
+
+.shift-col-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--space-4) var(--space-12);
+  border-radius: var(--radius-pill);
+  border: 1px solid #27272a;
+  background-color: #18181b;
+  color: #e4e4e7;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono',
+    'Courier New', monospace;
+  font-size: var(--text-eyebrow);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.shift-col-badge--async {
+  background-color: #ffffff;
+  border-color: #ffffff;
+  color: #09090b;
+}
+
+.shift-col-title {
+  font-size: var(--text-h3);
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  color: #ffffff;
+  overflow-wrap: anywhere;
+}
+
+.shift-col-subtitle {
+  font-weight: 400;
+  color: rgba(228, 228, 231, 0.78);
+}
+
+.shift-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+}
+
+.shift-list-item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-12);
+  min-width: 0;
+  font-size: var(--text-body);
+  line-height: var(--lh-body);
+  color: #e4e4e7;
+}
+
+.shift-card--async .shift-list-item {
+  color: #f4f4f5;
+}
+
+.shift-marker {
+  width: var(--space-24);
+  height: var(--space-24);
+  margin-top: 2px;
+  border-radius: var(--radius-pill);
+  border: 1px solid #27272a;
+  background-color: #18181b;
+  color: #e4e4e7;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.shift-marker--async {
+  border-color: #e4e4e7;
+  background-color: #ffffff;
+  color: #09090b;
+}
+
+.shift-point-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.shift-inline-code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono',
+    'Courier New', monospace;
+  font-size: 0.9em;
+  padding: 2px 6px;
+  border-radius: var(--space-4);
+  border: 1px solid #27272a;
+  background-color: #09090b;
+  color: #ffffff;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 1023px) {
+  .shift-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-16);
+  }
+}
+
+@media (max-width: 639px) {
+  .shift-card {
+    padding: var(--space-24);
+  }
+}
+
 /* ── Sekcja 5: Stopka (#contact) ───────────────────────────────────────── */
 .site-footer {
   background-color: var(--color-bg);
