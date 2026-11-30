@@ -35,3 +35,9 @@ Wdrożyłem rozwiązanie dla zadania „asyncode.ai landing: EN technical refres
    - Zaktualizowano komponent `LiveChatFab` zgodnie z Sekcją 9 briefu (`docs/landing-page-brief.md`) oraz kontraktem UI/UX (`specs/244-asyncode-ai-landing-en-technical-refresh/ui-spec.md`), ustawiając `aria-label="Live chat (coming soon)"`, `title="Live chat coming soon"` oraz widoczny monochromatyczny dymek podpowiedzi (`Live chat coming soon`) przy najechaniu lub fokusie klawiatury (`:hover` / `:focus-visible`).
 
    - Zachowano semantykę nieaktywnego placeholdera (`type="button"`, `aria-disabled="true"`) bez żadnej akcji kliknięcia ani wywołań sieciowych / skryptów zewnętrznych, uzupełniając przy tym brakujące osadzenie `<UseCases />` w `src/App.tsx`, aby kompilacja TypeScript (`tsc --noEmit`) przechodziła bez błędów.
+
+6. **Obsługa domen podglądu gałęzi w Vite Preview** (`vite.config.ts`)
+
+   - Rozszerzono konfigurację w `vite.config.ts` o blok `preview: { allowedHosts: ['.asyncode.dev'] }`, umożliwiający bezpieczne serwowanie podglądów gałęzi pod subdomenami `*.asyncode.dev`.
+
+   - Zachowano w pełni dotychczasową konfigurację statycznego buildu produkcyjnego (`base: '/'`, `publicDir: 'public'`, `outDir: 'dist'`, `assetsDir: 'assets'`, `sourcemap: false`).
