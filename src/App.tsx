@@ -4,6 +4,7 @@ import Hero from './components/Hero';
 import HowItWorks from './components/HowItWorks';
 import LiveChatFab from './components/LiveChatFab';
 import ProductVisuals from './components/ProductVisuals';
+import TheShift from './components/TheShift';
 import USP from './components/USP';
 import { NAV_LINKS } from './constants/navigation';
 
@@ -123,6 +124,7 @@ export default function App() {
 
       <main id="main-content">
         <Hero />
+        <TheShift />
         <USP />
         <HowItWorks />
         <ProductVisuals />
