@@ -1,5 +1,4 @@
 import { NAV_LINKS } from '../constants/navigation';
-import LinkedInIcon from './icons/LinkedIn';
 
 export default function Footer() {
   return (
@@ -28,18 +27,6 @@ export default function Footer() {
               </a>
             ))}
           </nav>
-
-          <div className="footer-socials">
-            <a
-              href="https://www.linkedin.com/company/asyncode"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="asyncode.ai on LinkedIn"
-              className="footer-social-link"
-            >
-              <LinkedInIcon />
-            </a>
-          </div>
         </div>
 
         <div className="footer-bottom">© 2026 asyncode.ai. All rights reserved.</div>

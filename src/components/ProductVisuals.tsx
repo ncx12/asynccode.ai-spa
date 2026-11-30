@@ -60,17 +60,17 @@ export default function ProductVisuals() {
           <div className="visuals-frame">
             <img
               src="/assets/img/board.png"
-              alt="Illustrative monochrome mockup of the asyncode.ai telemetry dashboard layout: pipeline stages, an empty agent stream panel, review guardrails, and a per-role token and cost ledger; no run statuses or results are shown"
+              alt="Supplied asyncode.ai brand identity board displaying primary and dark-surface wordmarks, favicon scaling from 72px to 16px, mark geometry, palette swatches, and alternative mark concepts"
               loading="lazy"
               decoding="async"
               width={1600}
-              height={1040}
+              height={1530}
               className="visuals-img"
             />
           </div>
           <figcaption className="visuals-caption">
-            Illustrative dashboard mockup, not a live run: task stages, agent stream, review
-            guardrails, and a per-role token and cost ledger
+            Supplied asyncode.ai brand identity board (product telemetry capabilities detailed in
+            the four callouts below)
           </figcaption>
         </figure>
 

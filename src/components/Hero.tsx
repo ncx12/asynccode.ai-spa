@@ -45,17 +45,17 @@ export default function Hero() {
           <div className="hero-board-frame">
             <img
               src="/assets/img/board.png"
-              alt="Illustrative monochrome asyncode.ai dashboard mockup with the pipeline stages, specification artifacts, subtask list, review guardrails, and a per-role cost ledger; no run statuses or results are shown"
+              alt="Supplied asyncode.ai brand identity board showing light and dark wordmark variants, app icon scaling, spinner-and-cursor mark construction, color palette swatches, and alternative mark concepts"
               width={1600}
-              height={1040}
+              height={1530}
               className="hero-board-img"
               loading="eager"
               decoding="async"
             />
           </div>
           <figcaption className="hero-board-caption">
-            Illustrative dashboard mockup, not a live run: pipeline stages, spec artifacts, review
-            guardrails, and per-role cost telemetry
+            Supplied asyncode.ai brand identity board — wordmark variants, icon scaling, mark
+            construction, and palette swatches
           </figcaption>
         </figure>
       </div>

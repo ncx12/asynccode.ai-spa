@@ -1,6 +1,6 @@
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { inflateSync } from 'node:zlib';
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -214,30 +214,32 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     expect(footerLogo?.getAttribute('width')).toBe('133');
     expect(footerLogo?.getAttribute('height')).toBe('24');
 
-    // Hero & Showcase board.png product dashboard visuals with telemetry captions & alt text
+    // Hero & Showcase supplied board.png visuals with truthful brand-board captions & alt text
     const heroBoard = heroSection.querySelector<HTMLImageElement>(
       'img[src="/assets/img/board.png"]',
     );
     expect(heroBoard).not.toBeNull();
     expect(heroBoard?.getAttribute('width')).toBe('1600');
-    expect(heroBoard?.getAttribute('height')).toBe('1040');
+    expect(heroBoard?.getAttribute('height')).toBe('1530');
     expect(heroBoard?.getAttribute('loading')).toBe('eager');
-    expect(heroBoard?.alt.toLowerCase()).toContain('dashboard');
+    expect(heroBoard?.alt.toLowerCase()).toContain('brand identity board');
+    expect(heroBoard?.alt.toLowerCase()).not.toContain('mockup');
     expect(heroSection.querySelector('.hero-board-caption')?.textContent?.replace(/\s+/g, ' ').trim()).toBe(
-      'Illustrative dashboard mockup, not a live run: pipeline stages, spec artifacts, review guardrails, and per-role cost telemetry',
+      'Supplied asyncode.ai brand identity board — wordmark variants, icon scaling, mark construction, and palette swatches',
     );
-    expect(heroBoard?.alt).toContain('no run statuses or results are shown');
 
     const showcaseBoard = showcaseSection.querySelector<HTMLImageElement>(
       'img[src="/assets/img/board.png"]',
     );
     expect(showcaseBoard).not.toBeNull();
     expect(showcaseBoard?.getAttribute('width')).toBe('1600');
-    expect(showcaseBoard?.getAttribute('height')).toBe('1040');
+    expect(showcaseBoard?.getAttribute('height')).toBe('1530');
     expect(showcaseBoard?.getAttribute('loading')).toBe('lazy');
-    expect(showcaseBoard?.alt.toLowerCase()).toContain('telemetry');
-    expect(showcaseBoard?.alt).toContain('no run statuses or results are shown');
-    expect(showcaseSection.querySelector('.visuals-caption')?.textContent).toContain('not a live run');
+    expect(showcaseBoard?.alt.toLowerCase()).toContain('brand identity board');
+    expect(showcaseBoard?.alt.toLowerCase()).not.toContain('mockup');
+    expect(showcaseSection.querySelector('.visuals-caption')?.textContent).toContain(
+      'Supplied asyncode.ai brand identity board',
+    );
   });
 
   it('enforces exact section item counts, Capabilities/Comparison headings, and Multi-LLM cost-control labels', () => {
@@ -336,31 +338,82 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     );
     expect(colHeaders).toEqual([
       'Capability',
-      'IDE Copilots',
-      'Black-Box Cloud Agents',
-      'PR Review Bots',
+      'IDE Copilots (Cursor / Copilot)',
+      'Black-Box Cloud Agents (Devin / Factory)',
+      'PR Review Bots (CodeRabbit / Greptile)',
       'asyncode.ai',
     ]);
 
-    // Category-level comparison only: no named vendors or unsourced pejorative ratings
-    const comparisonText = comparisonSection.textContent ?? '';
-    for (const vendor of ['Cursor', 'Copilot)', 'Devin', 'Factory)', 'CodeRabbit', 'Greptile', 'Opaque']) {
-      expect(comparisonText).not.toContain(vendor);
-    }
-    expect(comparisonSection.querySelector('.comparison-note')?.textContent).toContain(
-      'not specific vendors or plans',
-    );
+    const expectedRows = [
+      [
+        'Asynchronous background execution',
+        'No (IDE-bound)',
+        'Yes',
+        'Partial (review only)',
+        'Yes (parallel worktrees)',
+      ],
+      [
+        'Explicit spec & UI contract before code',
+        'Manual',
+        'Opaque',
+        'No',
+        'Yes (spec.md + ui-spec.md)',
+      ],
+      [
+        'Independent cross-model Code Review',
+        'No',
+        'Single-stack',
+        'Comments only',
+        'Yes + automated fix loops',
+      ],
+      [
+        'Live Visual UI Audit + Preview URLs',
+        'No',
+        'Limited',
+        'No',
+        'Yes (multi-DB + *.asyncode.dev)',
+      ],
+      [
+        'Complexity-based Multi-LLM cost routing',
+        'Manual switch',
+        'Fixed / opaque',
+        'Fixed',
+        '10-level routing (Claude/OpenAI/Gemini)',
+      ],
+      [
+        'Cost optimization (KV-Cache + loop caps + CLI-first)',
+        'None',
+        'Opaque credits',
+        'Flat fee',
+        'KV-Cache + 2-loop cap + CLI/API hybrid',
+      ],
+      [
+        'Built for POs, CTOs & Agencies (RBAC)',
+        'Dev-only',
+        'Dev-focused',
+        'Dev-only',
+        'Yes (intake chat + RBAC + telemetry)',
+      ],
+    ];
 
     const bodyRows = Array.from(table.querySelectorAll('tbody tr'));
     expect(bodyRows).toHaveLength(7);
+    expect(
+      bodyRows.map((row) =>
+        Array.from(row.querySelectorAll('th[scope="row"], td')).map((cell) =>
+          cell.textContent?.replace(/\s+/g, ' ').trim(),
+        ),
+      ),
+    ).toEqual(expectedRows);
+
     for (const row of bodyRows) {
       expect(row.querySelector('th[scope="row"]')).not.toBeNull();
       const cells = Array.from(row.querySelectorAll('td'));
       expect(cells).toHaveLength(4);
       expect(cells.map((td) => td.getAttribute('data-label'))).toEqual([
-        'IDE Copilots',
-        'Black-Box Cloud Agents',
-        'PR Review Bots',
+        'IDE Copilots (Cursor / Copilot)',
+        'Black-Box Cloud Agents (Devin / Factory)',
+        'PR Review Bots (CodeRabbit / Greptile)',
         'asyncode.ai',
       ]);
     }
@@ -452,7 +505,7 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     expect(fetchSpy).not.toHaveBeenCalled();
     expect(document.querySelectorAll('script').length).toBe(scriptCountBefore);
 
-    // Footer tagline, 2026 copyright, and accessible LinkedIn destination
+    // Footer tagline, 2026 copyright, and zero unverified external social destinations
     const footer = container.querySelector('footer.site-footer')!;
     expect(footer.querySelector('.footer-tagline')?.textContent?.trim()).toBe(
       'Autonomous Spec-to-PR Software Factory.',
@@ -460,14 +513,8 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     expect(footer.querySelector('.footer-bottom')?.textContent?.trim()).toBe(
       '© 2026 asyncode.ai. All rights reserved.',
     );
-
-    const linkedInLink = footer.querySelector<HTMLAnchorElement>('a.footer-social-link');
-    expect(linkedInLink).not.toBeNull();
-    expect(linkedInLink?.getAttribute('aria-label')).toBe('asyncode.ai on LinkedIn');
-    expect(linkedInLink?.getAttribute('href')).toBe('https://www.linkedin.com/company/asyncode');
-    expect(linkedInLink?.getAttribute('target')).toBe('_blank');
-    expect(linkedInLink?.getAttribute('rel')).toBe('noopener noreferrer');
-    expect(linkedInLink?.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true');
+    expect(footer.querySelectorAll('a.footer-social-link')).toHaveLength(0);
+    expect(footer.querySelector('a[href*="linkedin.com"]')).toBeNull();
   });
 
   it('supports scroll state, accessible mobile navigation, reduced motion, monochrome tokens, overflow rules, and *.asyncode.dev preview host', () => {
@@ -607,48 +654,17 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
       }
     }
 
-    // Decode PNG IDAT scanlines of board.png to verify 1600x1040 dimensions and zero colorful pixels
+    // Verify board.png matches the exact supplied repository asset (1600x1530, unmodified binary)
     const pngBytes = readFileSync(resolve(projectRoot, 'public/assets/img/board.png'));
     expect(pngBytes.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]))).toBe(true);
     const pngWidth = pngBytes.readUInt32BE(16);
     const pngHeight = pngBytes.readUInt32BE(20);
-    const bitDepth = pngBytes[24];
-    const colorType = pngBytes[25];
     expect(pngWidth).toBe(1600);
-    expect(pngHeight).toBe(1040);
-    expect(bitDepth).toBe(8);
-    expect(colorType).toBe(2); // 8-bit RGB
-
-    const idatParts: Buffer[] = [];
-    let offset = 8;
-    while (offset < pngBytes.length) {
-      const len = pngBytes.readUInt32BE(offset);
-      const type = pngBytes.subarray(offset + 4, offset + 8).toString('ascii');
-      if (type === 'IDAT') {
-        idatParts.push(pngBytes.subarray(offset + 8, offset + 8 + len));
-      }
-      offset += 12 + len;
-    }
-    const rawScanlines = inflateSync(Buffer.concat(idatParts));
-    const stride = 1 + pngWidth * 3;
-    expect(rawScanlines.length).toBe(pngHeight * stride);
-    let maxChannelSpread = 0;
-    for (let y = 0; y < pngHeight; y += 4) {
-      const rowStart = y * stride;
-      expect(rawScanlines[rowStart]).toBe(0);
-      for (let x = 0; x < pngWidth; x += 4) {
-        const idx = rowStart + 1 + x * 3;
-        const r = rawScanlines[idx]!;
-        const g = rawScanlines[idx + 1]!;
-        const b = rawScanlines[idx + 2]!;
-        const spread = Math.max(r, g, b) - Math.min(r, g, b);
-        if (spread > maxChannelSpread) {
-          maxChannelSpread = spread;
-        }
-      }
-    }
-    // Brief neutral grays (#71717A) have max RGB spread of 9; chromatic blues (#2F5BFF) have spread > 200
-    expect(maxChannelSpread).toBeLessThanOrEqual(10);
+    expect(pngHeight).toBe(1530);
+    expect(pngBytes.length).toBe(169641);
+    const gitBlobHeader = Buffer.from(`blob ${pngBytes.length}\0`, 'utf-8');
+    const gitBlobSha1 = createHash('sha1').update(gitBlobHeader).update(pngBytes).digest('hex');
+    expect(gitBlobSha1).toBe('ca1bcbec148db5b5ec45800858ad4ab6860db726');
 
     // Ensure sections.css never hardcodes monospace font stacks instead of var(--font-mono)
     expect(sectionsCss).not.toContain('monospace');
