@@ -20,7 +20,7 @@
 
 ## Phase 3: User Story 1 - Color logo (P2)
 
-- [ ] T008 [US1] [C:2] **Header logo**: In `src/App.tsx` switch both `src` values to the color files (keep alt, sizes, labels, toggle) and in `src/styles/sections.css` apply the drop-shadow variables to `.topbar-brand`, including `.is-scrolled`.
+- [X] T008 [US1] [C:2] **Header logo**: In `src/App.tsx` switch both `src` values to the color files (keep alt, sizes, labels, toggle) and in `src/styles/sections.css` apply the drop-shadow variables to `.topbar-brand`, including `.is-scrolled`.
 - [ ] T009 [US1] [C:4] **Logo tests and color guards**: In `tests/landing-page-ui.test.tsx` assert the color header logos (footer stays mono) and scope the brand hex allowance to `tokens.css` and `*-color.svg`; in `tests/project-setup.test.ts` add both assets and assert their combined size is ≤ 50 KB.
 
 ## Phase 4: User Story 3 - Hero background (P3)

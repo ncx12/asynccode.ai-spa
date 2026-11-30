@@ -41,3 +41,9 @@ Wdrożyłem rozwiązanie dla zadania „Kolorowe logo w nawigacji, link i sekcja
    - Dodano asercje weryfikujące odnośnik `Pricing` (`href="#pricing"`) w pasku nawigacji tuż po `Capabilities`, poprawne zamykanie otwartego menu mobilnego po kliknięciu linku `#pricing` oraz oznaczenie regionu dostępności (`role="region"`, `aria-labelledby="pricing-heading"`).
 
    - Dodano kompleksowy test sekcji `Pricing` sprawdzający trzy karty planów (`Starter`, `Pro`, `Enterprise`), listy 4–5 punktów z dekoracyjnymi ikonami SVG (`aria-hidden="true"`), nie-liczbowe placeholdery cen (`Price TBA`, `Custom`), natywne docelowe adresy i warianty linków CTA (`https://panel.asyncode.ai` oraz `#contact` z powiązaniem `aria-describedby` i bez `role="button"`) oraz reguły responsywnej siatki CSS (1 kolumna poniżej `1024px`, 3 kolumny od `1024px`).
+
+7. **Kolorowe logo w nagłówku nawigacji oraz efekt cienia `drop-shadow`** (`src/App.tsx`, `src/styles/sections.css`, `specs/249-kolorowe-logo-w-nawigacji-link-i-sekcja/tasks.md`)
+
+   - Podmieniono w nagłówku `src/App.tsx` ścieżki obrazów logo na kolorowe warianty `/assets/brand/asyncode-logo-color.svg` (`155×28`, `.topbar-logo-desktop`) oraz `/assets/brand/asyncode-mark-color.svg` (`23×28`, `.topbar-logo-mobile`), zachowując niezmienione atrybuty dostępności (`alt="asyncode.ai"`, `aria-label="asyncode.ai home"`), wymiary oraz zachowanie zamykania menu mobilnego.
+
+   - Zastosowano w `src/styles/sections.css` zmienne cienia `filter: var(--logo-shadow)` dla kontenera `.topbar-brand` oraz `filter: var(--logo-shadow-scrolled)` w stanie przewiniętym `.topbar.is-scrolled .topbar-brand`, zapewniając czytelność kolorowego logo na półprzezroczystym pasku nawigacji bez modyfikacji samych plików SVG.

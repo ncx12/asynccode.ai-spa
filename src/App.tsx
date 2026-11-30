@@ -110,7 +110,7 @@ export default function App() {
             onClick={() => setIsMobileNavOpen(false)}
           >
             <img
-              src="/assets/brand/asyncode-logo-mono-white.svg"
+              src="/assets/brand/asyncode-logo-color.svg"
               alt="asyncode.ai"
               width={155}
               height={28}
@@ -118,7 +118,7 @@ export default function App() {
               decoding="async"
             />
             <img
-              src="/assets/brand/asyncode-mark-mono-white.svg"
+              src="/assets/brand/asyncode-mark-color.svg"
               alt="asyncode.ai"
               width={23}
               height={28}
