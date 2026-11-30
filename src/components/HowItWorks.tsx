@@ -1,33 +1,33 @@
-interface ProcessStep {
-  number: string;
-  title: string;
-  description: string;
+export interface ProcessStep {
+  readonly number: string;
+  readonly title: string;
+  readonly description: string;
 }
 
-const PROCESS_STEPS: ProcessStep[] = [
+const PROCESS_STEPS: readonly ProcessStep[] = [
   {
     number: '01',
-    title: 'Zakładasz projekt',
+    title: 'Connect Repo & Delegate',
     description:
-      'Skonfiguruj przestrzeń pracy, zaproś zespół i zdefiniuj cel produktu — w kilka minut, bez zbędnych formalności.',
+      'Connect your GitHub or local Git repository, set model and budget guardrails, and submit a feature request—optionally refining scope and attaching screenshots with the built-in AI intake assistant.',
   },
   {
     number: '02',
-    title: 'Zlecasz zadania AI',
+    title: 'Architecture, Spec & UI Contract',
     description:
-      'Opisz funkcję lub cel biznesowy po polsku albo angielsku. AI rozumie kontekst repozytorium i domeny.',
+      "Using your repository's Code Graph, the Architect generates spec.md, plan.md, and atomic tasks.md (plus ui-spec.md from the Designer for UI scope). Large multi-module requests can split into an Epic automatically.",
   },
   {
     number: '03',
-    title: 'AI generuje kod lub backlog',
+    title: 'Parallel Implementation in Isolated Worktrees',
     description:
-      'Automatycznie powstają specyfikacje, podzielone zadania oraz gotowe zmiany w izolowanym środowisku.',
+      'Dynamic Developer agents execute subtasks inside dedicated git worktree sandboxes, running typechecks, unit and integration tests, and resolving Git conflicts automatically.',
   },
   {
     number: '04',
-    title: 'Review i integracja',
+    title: 'Visual Audit, Cross-Model Review & Merge',
     description:
-      'Przejrzyj wyniki, zatwierdź Pull Request i wdróż rozwiązanie. Pełna kontrola zawsze pozostaje po Twojej stronie.',
+      'UI work is visually audited on a live ephemeral environment; an independent Reviewer from another LLM family audits the PR and triggers automated fixes until APPROVED. Preview live on *.asyncode.dev and merge with one click—or let auto-merge close the loop.',
   },
 ];
 
@@ -36,12 +36,13 @@ export default function HowItWorks() {
     <section id="how" className="section-how section-pad section-fade" aria-labelledby="how-heading">
       <div className="container">
         <header className="section-header">
-          <span className="section-eyebrow">Proces</span>
+          <span className="section-eyebrow">WORKFLOW</span>
           <h2 id="how-heading" className="section-heading">
-            Jak to działa?
+            From plain-language ticket to reviewed Pull Request in four stages.
           </h2>
           <p className="section-lead">
-            Cztery przejrzyste kroki od pomysłu biznesowego do przetestowanego i zintegrowanego wdrożenia.
+            Every ticket advances through dedicated roles—Architect → Designer → Developer →
+            Reviewer—with verifiable artifacts at every stage.
           </p>
         </header>
 

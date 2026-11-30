@@ -1,18 +1,52 @@
+interface ShowcaseCallout {
+  readonly id: string;
+  readonly title: string;
+  readonly description: string;
+}
+
+const SHOWCASE_CALLOUTS: readonly ShowcaseCallout[] = [
+  {
+    id: 'lifecycle-timeline',
+    title: 'Lifecycle Timeline',
+    description:
+      'Track every stage (Specify → Design → Implement → Visual Audit → Review → Merge) with exact durations and providers.',
+  },
+  {
+    id: 'live-agent-stream',
+    title: 'Live Agent Stream',
+    description:
+      'Watch reasoning, tool calls, and test runs in real time—or steer a running task mid-flight.',
+  },
+  {
+    id: 'cross-model-verdict',
+    title: 'Cross-Model Verdict',
+    description:
+      'Inspect structured review findings, severity levels, and verification status before merging.',
+  },
+  {
+    id: 'token-cost-ledger',
+    title: 'Token & Cost Ledger',
+    description:
+      'Exact input, KV-cache, and output token breakdown per model, per role, and per step.',
+  },
+];
+
 export default function ProductVisuals() {
   return (
     <section
-      id="visuals"
+      id="showcase"
       className="section-visuals section-pad section-fade"
-      aria-labelledby="visuals-heading"
+      aria-labelledby="showcase-heading"
     >
       <div className="container">
         <header className="section-header">
-          <span className="section-eyebrow">Identyfikacja wizualna</span>
-          <h2 id="visuals-heading" className="section-heading">
-            System wizualny i znak marki asyncode.ai
+          <span className="section-eyebrow">FULL VISIBILITY</span>
+          <h2 id="showcase-heading" className="section-heading">
+            Every decision, diff, and cent accounted for.
           </h2>
           <p className="section-lead">
-            Minimalistyczna konstrukcja łącząca symbol asynchronicznego zadania w toku z kursorem kodu — czytelna zarówno w ciemnych, jak i jasnych interfejsach.
+            Inspect full task telemetry, cross-model verdicts, and exact token accounting from
+            initial specification to merge.
           </p>
         </header>
 
@@ -20,7 +54,7 @@ export default function ProductVisuals() {
           <div className="visuals-frame">
             <img
               src="/assets/img/asyncode-logo-board.png"
-              alt="asyncode.ai — plansza identyfikacji wizualnej: logo na jasnym i ciemnym tle, skalowanie ikony aplikacji, konstrukcja sygnetu oraz paleta kolorów"
+              alt="asyncode.ai brand identity board with monochrome wordmark variations, application icon scaling, mark geometry, and neutral palette"
               loading="lazy"
               decoding="async"
               width={1600}
@@ -29,9 +63,24 @@ export default function ProductVisuals() {
             />
           </div>
           <figcaption className="visuals-caption">
-            asyncode.ai · Plansza identyfikacji wizualnej — warianty znaku, idea sygnetu i paleta marki
+            asyncode.ai brand identity board — monochrome wordmark variants, mark geometry, and
+            neutral surface palette
           </figcaption>
         </figure>
+
+        <ul className="showcase-callouts" aria-label="Product telemetry capabilities">
+          {SHOWCASE_CALLOUTS.map((callout) => (
+            <li key={callout.id} className="showcase-callout-card">
+              <h3 className="showcase-callout-title">{callout.title}</h3>
+              <p className="showcase-callout-desc">{callout.description}</p>
+            </li>
+          ))}
+        </ul>
+
+        <p className="showcase-credibility">
+          <em>Asyncode builds Asyncode.</em> Built and battle-tested daily on production
+          Next.js/TypeScript and Laravel/PHP repositories—not toy demos.
+        </p>
       </div>
     </section>
   );

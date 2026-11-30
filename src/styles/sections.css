@@ -285,6 +285,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  min-height: 44px;
   gap: var(--space-8);
   padding: var(--space-8) var(--space-20);
   border: 1px solid var(--color-border);
@@ -501,7 +502,7 @@
   display: block;
 }
 
-/* ── Sekcja 2: Mocne strony / USP (#usp) ───────────────────────────────── */
+/* ── Section 3: Capabilities / USP (#capabilities) ─────────────────────── */
 .section-usp {
   background-color: var(--color-bg-soft);
   border-top: 1px solid var(--color-border);
@@ -510,7 +511,7 @@
 
 .usp-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: var(--space-16);
 }
 
@@ -612,7 +613,7 @@
   overflow-wrap: anywhere;
 }
 
-/* ── Sekcja 4: Wizualizacje produktu (#visuals) ────────────────────────── */
+/* ── Section 5: Product Showcase (#showcase) ───────────────────────────── */
 .section-visuals {
   background: var(--color-bg-soft);
   border-top: 1px solid var(--color-border);
@@ -637,9 +638,64 @@
 
 .visuals-caption {
   margin-top: var(--space-16);
-  font-size: var(--text-small);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
   color: var(--color-fg-subtle);
   text-align: center;
+}
+
+.showcase-callouts {
+  margin-top: var(--space-32);
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-16);
+}
+
+.showcase-callout-card {
+  min-width: 0;
+  padding: var(--space-24);
+  background-color: var(--color-bg-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  transition: border-color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.showcase-callout-card:hover {
+  border-color: var(--color-border-hover);
+  background-color: var(--color-bg-card-hover);
+}
+
+.showcase-callout-title {
+  font-size: var(--text-h3);
+  font-weight: 600;
+  line-height: var(--lh-subhead);
+  color: var(--color-fg);
+  overflow-wrap: anywhere;
+}
+
+.showcase-callout-desc {
+  font-size: var(--text-small);
+  line-height: var(--lh-body);
+  color: var(--color-fg-muted);
+  overflow-wrap: anywhere;
+}
+
+.showcase-credibility {
+  margin-top: var(--space-24);
+  padding-top: var(--space-20);
+  border-top: 1px solid var(--color-border);
+  font-size: var(--text-small);
+  line-height: var(--lh-body);
+  color: var(--color-fg-muted);
+}
+
+.showcase-credibility em {
+  color: var(--color-fg);
+  font-style: italic;
+  font-weight: 600;
 }
 
 /* ── Section 2: The Shift (#shift) ─────────────────────────────────────── */
@@ -957,6 +1013,13 @@
   border-bottom: 1px solid var(--color-border);
 }
 
+.footer-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-8);
+}
+
 .footer-logo-link {
   display: inline-flex;
   align-items: center;
@@ -970,6 +1033,11 @@
 .footer-logo {
   height: 24px;
   width: auto;
+}
+
+.footer-tagline {
+  font-size: var(--text-xs);
+  color: var(--color-fg-subtle);
 }
 
 .footer-nav {
@@ -1138,7 +1206,8 @@
 
   .usp-grid,
   .how-grid,
-  .multi-llm-grid {
+  .multi-llm-grid,
+  .showcase-callouts {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
@@ -1186,7 +1255,8 @@
 
   .usp-grid,
   .how-grid,
-  .multi-llm-grid {
+  .multi-llm-grid,
+  .showcase-callouts {
     grid-template-columns: minmax(0, 1fr);
   }
 
@@ -1194,6 +1264,10 @@
     flex-direction: column;
     align-items: center;
     text-align: center;
+  }
+
+  .footer-brand {
+    align-items: center;
   }
 
   .livechat-fab {
