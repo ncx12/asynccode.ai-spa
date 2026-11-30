@@ -45,7 +45,7 @@ export default function Hero() {
           <div className="hero-board-frame">
             <img
               src="/assets/img/board.png"
-              alt="asyncode.ai orchestration dashboard showing the Specify to Merge lifecycle timeline, spec artifacts, live agent stream, cross-model review verdict, and per-role token ledger"
+              alt="Monochrome asyncode.ai product dashboard concept showing a task pipeline, specification artifacts, agent activity, review status, and a per-role cost ledger"
               width={1600}
               height={1040}
               className="hero-board-img"
@@ -54,8 +54,8 @@ export default function Hero() {
             />
           </div>
           <figcaption className="hero-board-caption">
-            Live task orchestration, spec artifacts, cross-model verdicts, and exact token/cost
-            telemetry
+            Product dashboard concept: task orchestration, spec artifacts, review status, and
+            token and cost telemetry
           </figcaption>
         </figure>
       </div>

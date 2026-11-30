@@ -10,13 +10,13 @@ Wdrożyłem rozwiązanie dla zadania „asyncode.ai landing: EN technical refres
 
 2. **Angielska sekcja Hero, The Shift, Capabilities, How It Works i Multi-LLM** (`src/components/Hero.tsx`, `src/components/TheShift.tsx`, `src/components/USP.tsx`, `src/components/HowItWorks.tsx`, `src/components/MultiLlmCostControl.tsx`)
 
-   - Przebudowano `Hero` z jedynym nagłówkiem `H1` (`Stop babysitting AI in your IDE. Delegate tickets. Ship reviewed PRs.`), przyciskami `See it on your backlog` i `Explore the pipeline`, pięcioma monospacowymi elementami architektury (`HERO_ARCHITECTURE_ITEMS`) oraz ściśle monochromatycznym zrzutem dashboardu orkiestracji `public/assets/img/board.png` i kanonicznym podpisem z briefu (`Live task orchestration, spec artifacts, cross-model verdicts, and exact token/cost telemetry`).
+   - Przebudowano `Hero` z jedynym nagłówkiem `H1` (`Stop babysitting AI in your IDE. Delegate tickets. Ship reviewed PRs.`), przyciskami `See it on your backlog` i `Explore the pipeline`, pięcioma monospacowymi elementami architektury (`HERO_ARCHITECTURE_ITEMS`) oraz monochromatycznym obrazem koncepcji dashboardu `public/assets/img/board.png`, opisanym bez sugerowania, że to rzeczywisty, działający widok telemetryczny.
 
    - Dodano sekcję `TheShift` (`#shift`) zestawiającą narzędzia synchroniczne z asynchroniczną fabryką oprogramowania, rozbudowano `USP` (`#capabilities`) do 8 kart wyróżników w 4-kolumnowej siatce, przepisano 4 etapy `HowItWorks` (`#how`) z jawnym przepływem ról `Architect → Designer → Developer → Reviewer` oraz wdrożono `MultiLlmCostControl` (`#multi-llm`) z 4 blokami kontroli kosztów (`NO VENDOR LOCK-IN`, `10-LEVEL COMPLEXITY SCALE`, `TIERED ESCALATION & LOOP CAPS`, `KV-CACHE + CLI-FIRST HYBRID`).
 
 3. **Sekcja Product Showcase, Comparison, Use Cases, Final CTA, Footer i LiveChat FAB** (`src/components/ProductVisuals.tsx`, `src/components/Comparison.tsx`, `src/components/UseCases.tsx`, `src/components/FinalCta.tsx`, `src/components/Footer.tsx`, `src/components/LiveChatFab.tsx`)
 
-   - Zaktualizowano `ProductVisuals` (`#showcase`) do sekcji `FULL VISIBILITY` z 4 kartami telemetrii (`Lifecycle Timeline`, `Live Agent Stream`, `Cross-Model Verdict`, `Token & Cost Ledger`), monochromatycznym widokiem telemetrii `public/assets/img/board.png` oraz notą `Asyncode builds Asyncode.`
+   - Zaktualizowano `ProductVisuals` (`#showcase`) do sekcji `FULL VISIBILITY` z 4 kartami telemetrii (`Lifecycle Timeline`, `Live Agent Stream`, `Cross-Model Verdict`, `Token & Cost Ledger`), monochromatyczną koncepcją widoku produktu `public/assets/img/board.png` oraz notą `Asyncode builds Asyncode.`
 
    - Wdrożono semantyczną tabelę `Comparison` (`#comparison`, 4 kolumny narzędzi × 7 wierszy możliwości z mobilnym przełamaniem kart `data-label`), 3 karty grup docelowych w `UseCases` (`#use-cases`) ze wspólnym komponentem ikon obrysowych `src/components/icons/StrokeIcon.tsx`, sekcję `FinalCta` (`#contact`) ze statycznymi akcjami `mailto:` i `#how`, angielską stopkę `Footer` z usuniętym zduplikowanym `id="contact"`, linią `Autonomous Spec-to-PR Software Factory.` i prawami autorskimi `© 2026 asyncode.ai. All rights reserved.`, a także nieaktywny placeholder `LiveChatFab` (`aria-label="Live chat (coming soon)"`, własny dymek `.livechat-fab-tooltip` `Live chat coming soon` bez zduplikowanego atrybutu `title`, zero wywołań sieciowych).
 
@@ -28,7 +28,7 @@ Wdrożyłem rozwiązanie dla zadania „asyncode.ai landing: EN technical refres
 
 5. **Egzekwowanie polityki providerów Designer (`cli:opus-5-5`) i Reviewer oraz limitu pętli naprawczych (T018)** (`specs/244-asyncode-ai-landing-en-technical-refresh/plan.md`, `specs/244-asyncode-ai-landing-en-technical-refresh/tasks.md`)
 
-   - Udokumentowano w `specs/244-asyncode-ai-landing-en-technical-refresh/plan.md` sekcję `Agent Provider & Review Policy Record (T018)` potwierdzającą wymuszenie providera `cli:opus-5-5` (lokalne CLI Opus 5.5) dla roli UI/UX Designera przy tworzeniu `specs/244-asyncode-ai-landing-en-technical-refresh/ui-spec.md`.
+   - Zapisano wymaganą politykę `cli:opus-5-5` i odnotowano brak audytowalnych identyfikatorów dispatchu Designer/Reviewer w dostarczonych artefaktach. Weryfikacja wykonania pozostaje otwarta w `specs/244-asyncode-ai-landing-en-technical-refresh/tasks.md` (T018).
 
    - Zarejestrowano dobór rodzin modeli (Developer z routingu złożoności C:1–C:10 z prefiksem KV-cache oraz Reviewer z odmiennej rodziny LLM niż wszystkie uruchomienia Developera) wraz z limitem maksymalnie 2 automatycznych pętli naprawczych (`max_loops = 2`, licznik `0 / 2` przed finalnym review) i przejściem w stan `awaiting_user_input` w przypadku nierozwiązania uwag po drugiej iteracji.
 
