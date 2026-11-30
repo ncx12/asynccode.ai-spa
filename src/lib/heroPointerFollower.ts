@@ -3,15 +3,15 @@ import type { WaveInteraction } from './heroDotSimulation';
 export type PointerKind = 'mouse' | 'touch';
 
 export const POINTER_FOLLOWER_DEFAULTS = Object.freeze({
-  smoothTimeMouseMs: 90,
-  smoothTimeTouchMs: 120,
-  engageTauMs: 220,
-  releaseTauMs: 700,
-  maxEngagement: 0.85,
+  smoothTimeMouseMs: 170,
+  smoothTimeTouchMs: 240,
+  engageTauMs: 420,
+  releaseTauMs: 1100,
+  maxEngagement: 0.7,
   engagementSnapEpsilon: 1e-3,
-  steerGain: 0.9,
-  steerRefSpeedPxPerSec: 900,
-  steerTauMs: 600,
+  steerGain: 0.55,
+  steerRefSpeedPxPerSec: 1200,
+  steerTauMs: 950,
   steerSnapEpsilon: 1e-4,
 });
 
@@ -181,7 +181,7 @@ export function stepPointerFollower(
   // 1. Focus position & velocity via critically damped spring
   const smoothTimeMs =
     f.kind === 'touch' ? params.smoothTimeTouchMs : params.smoothTimeMouseMs;
-  const smoothTimeSec = Math.max(1e-6, (smoothTimeMs || 90) * 0.001);
+  const smoothTimeSec = Math.max(1e-6, (smoothTimeMs || POINTER_FOLLOWER_DEFAULTS.smoothTimeMouseMs) * 0.001);
 
   criticallyDampedStep(f.focusX, f.velocityX, f.targetX, smoothTimeSec, dt, scratchSpring);
   f.focusX = scratchSpring.position;
@@ -192,9 +192,17 @@ export function stepPointerFollower(
   f.velocityY = scratchSpring.velocity;
 
   // 2. Exponential engagement m
-  const maxEng = Math.max(0, Math.min(1, Number.isFinite(params.maxEngagement) ? params.maxEngagement : 0.85));
-  const engageTauSec = Math.max(1e-6, (params.engageTauMs || 220) * 0.001);
-  const releaseTauSec = Math.max(1e-6, (params.releaseTauMs || 700) * 0.001);
+  const maxEng = Math.max(
+    0,
+    Math.min(
+      1,
+      Number.isFinite(params.maxEngagement)
+        ? params.maxEngagement
+        : POINTER_FOLLOWER_DEFAULTS.maxEngagement,
+    ),
+  );
+  const engageTauSec = Math.max(1e-6, (params.engageTauMs || POINTER_FOLLOWER_DEFAULTS.engageTauMs) * 0.001);
+  const releaseTauSec = Math.max(1e-6, (params.releaseTauMs || POINTER_FOLLOWER_DEFAULTS.releaseTauMs) * 0.001);
   const tauSec = f.active ? engageTauSec : releaseTauSec;
   const targetM = f.active ? maxEng : 0;
   const curM = Number.isFinite(f.engagement) ? Math.max(0, Math.min(maxEng, f.engagement)) : 0;
@@ -217,8 +225,17 @@ export function stepPointerFollower(
   let targetSteerY = by;
 
   if (f.active && speed > MIN_NORM) {
-    const refSpeed = Math.max(1e-6, params.steerRefSpeedPxPerSec || 900);
-    const gain = Math.max(0, Math.min(0.99, Number.isFinite(params.steerGain) ? params.steerGain : 0.9));
+    const refSpeed = Math.max(
+      1e-6,
+      params.steerRefSpeedPxPerSec || POINTER_FOLLOWER_DEFAULTS.steerRefSpeedPxPerSec,
+    );
+    const gain = Math.max(
+      0,
+      Math.min(
+        0.99,
+        Number.isFinite(params.steerGain) ? params.steerGain : POINTER_FOLLOWER_DEFAULTS.steerGain,
+      ),
+    );
     const g = gain * Math.min(1, speed / refSpeed);
     const invSpeed = 1 / speed;
     const vHatX = vx * invSpeed;
@@ -247,7 +264,7 @@ export function stepPointerFollower(
     curSteerY = by;
   }
 
-  const steerTauSec = Math.max(1e-6, (params.steerTauMs || 600) * 0.001);
+  const steerTauSec = Math.max(1e-6, (params.steerTauMs || POINTER_FOLLOWER_DEFAULTS.steerTauMs) * 0.001);
   const alphaSteer = 1 - Math.exp(-dt / steerTauSec);
   const lerpX = curSteerX + (targetSteerX - curSteerX) * alphaSteer;
   const lerpY = curSteerY + (targetSteerY - curSteerY) * alphaSteer;

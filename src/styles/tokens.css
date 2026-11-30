@@ -30,8 +30,7 @@
   --hero-dots-speed-parallax: 56s;
   --hero-dot-field-color: #ffffff;
   --hero-dot-field-alpha: 0.2;
-  --hero-dot-field-crest-color: #ffffff;
-  --hero-dot-field-crest-alpha: 0.46;
+  --hero-dot-field-trough-alpha: 0.08;
   --hero-dot-field-radius: 1.25;
   --hero-dot-field-gap: var(--hero-dots-size);
 
@@ -140,8 +139,7 @@
   /* ── HeroDotField canvas tokens ── */
   --hero-dot-field-color: #000;
   --hero-dot-field-alpha: 0.26;
-  --hero-dot-field-crest-color: #71717a;
-  --hero-dot-field-crest-alpha: 0.16;
+  --hero-dot-field-trough-alpha: 0.36;
 
   /* ── Przejście Hero → Shift i odblask ── */
   --shift-glow-primary: rgba(47, 91, 255, 0.16);
