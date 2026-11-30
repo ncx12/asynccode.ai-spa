@@ -353,8 +353,15 @@ export function stepDots(field: DotField, dtSeconds: number, rng: () => number =
     field.wavePhase = ((((field.wavePhase + omega * dt) % TWO_PI) + TWO_PI) % TWO_PI) || 0;
     if (omega > 0) {
       const period = TWO_PI / omega;
-      field.waveTime = (dt === 0 ? field.wavePhase / omega : (field.waveTime + dt) % period) || 0;
-    } else {
+      if (dt > 0) {
+        field.waveTime = ((field.waveTime + dt) % period) || 0;
+      } else {
+        const expectedPhase = ((((field.waveTime * omega) % TWO_PI) + TWO_PI) % TWO_PI) || 0;
+        if (Math.abs(expectedPhase - field.wavePhase) > 1e-9) {
+          field.waveTime = (field.wavePhase / omega) || 0;
+        }
+      }
+    } else if (dt > 0) {
       field.waveTime += dt;
     }
     applyWave(field);
