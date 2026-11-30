@@ -24,6 +24,7 @@ export default function Hero() {
       aria-labelledby="hero-heading"
     >
       <HeroDotField areaRef={sectionRef} />
+      <div className="hero-section-blend" aria-hidden="true" />
       <div className="container hero-grid">
         <div className="hero-copy">
           <span className="hero-eyebrow">AUTONOMOUS SPEC-TO-PR ORCHESTRATION</span>
