@@ -14,6 +14,7 @@ export interface SocialLinkItem {
 export const NAV_LINKS: readonly NavLinkItem[] = [
   { href: '#how', label: 'How it works' },
   { href: '#capabilities', label: 'Capabilities' },
+  { href: '#pricing', label: 'Pricing' },
   { href: '#comparison', label: 'Comparison' },
   { href: '#use-cases', label: 'Use cases' },
 ];
