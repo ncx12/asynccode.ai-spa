@@ -1215,4 +1215,171 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
       /\.theme-toggle:focus-visible\s*\{[\s\S]*?outline:\s*2px solid var\(--color-accent\);[\s\S]*?outline-offset:\s*3px;[\s\S]*?\}/,
     );
   });
+
+  it('blends Hero into #shift without a border seam and renders a reduced-motion-safe glow under shift cards', () => {
+    const container = host!;
+    const heroSection = container.querySelector<HTMLElement>('section#hero')!;
+    const heroCanvas = heroSection.querySelector('canvas.hero-dot-field[aria-hidden="true"]');
+
+    // DOM contract: canvas remains firstElementChild; empty aria-hidden blend layer sits immediately after it
+    expect(heroCanvas).not.toBeNull();
+    expect(heroSection.firstElementChild).toBe(heroCanvas);
+
+    const blendLayers = heroSection.querySelectorAll<HTMLDivElement>(
+      ':scope > div.hero-section-blend[aria-hidden="true"]',
+    );
+    expect(blendLayers).toHaveLength(1);
+    const blendLayer = blendLayers[0]!;
+    expect(heroSection.children[1]).toBe(blendLayer);
+    expect(blendLayer.childElementCount).toBe(0);
+    expect(blendLayer.textContent).toBe('');
+    expect(blendLayer.getAttribute('role')).toBeNull();
+    expect(blendLayer.hasAttribute('tabindex')).toBe(false);
+
+    const tokensCss = readFileSync(resolve(projectRoot, 'src/styles/tokens.css'), 'utf-8');
+    const sectionsCss = readFileSync(resolve(projectRoot, 'src/styles/sections.css'), 'utf-8');
+
+    // Seam border removal across all .section-hero and .section-shift rules
+    const heroRuleMatches = Array.from(sectionsCss.matchAll(/\.section-hero\s*\{([\s\S]*?)\}/g));
+    expect(heroRuleMatches.length).toBeGreaterThan(0);
+    for (const match of heroRuleMatches) {
+      expect(match[1]).not.toMatch(/border-(?:top|bottom)\b/i);
+    }
+
+    const shiftRuleMatches = Array.from(sectionsCss.matchAll(/\.section-shift\s*\{([\s\S]*?)\}/g));
+    expect(shiftRuleMatches.length).toBeGreaterThan(0);
+    for (const match of shiftRuleMatches) {
+      expect(match[1]).not.toMatch(/border-(?:top|bottom)\b/i);
+    }
+
+    const baseShiftRuleMatch = sectionsCss.match(/(?:^|\n)\.section-shift\s*\{([\s\S]*?)\}/);
+    expect(baseShiftRuleMatch).not.toBeNull();
+    const baseShiftBody = baseShiftRuleMatch![1]!;
+    expect(baseShiftBody).toContain('position: relative;');
+    expect(baseShiftBody).toContain('isolation: isolate;');
+    expect(baseShiftBody).toContain('overflow: hidden;');
+    expect(baseShiftBody).toContain('background-color: var(--color-bg-soft);');
+
+    // Hero bottom blend gradient + phase-aligned dot echo
+    const heroBlendMatch = sectionsCss.match(
+      /\.section-hero\s+\.hero-section-blend\s*\{([\s\S]*?)\}/,
+    );
+    expect(heroBlendMatch).not.toBeNull();
+    const heroBlendBody = heroBlendMatch![1]!;
+    expect(heroBlendBody).toContain('position: absolute;');
+    expect(heroBlendBody).toContain('bottom: 0;');
+    expect(heroBlendBody).toContain('height: var(--section-blend-height);');
+    expect(heroBlendBody).toContain('z-index: -1;');
+    expect(heroBlendBody).toContain('pointer-events: none;');
+    expect(heroBlendBody).toContain(
+      'linear-gradient(180deg, transparent 0%, var(--color-bg-soft) 100%)',
+    );
+
+    const heroBlendAfterMatch = sectionsCss.match(
+      /\.section-hero\s+\.hero-section-blend::after\s*\{([\s\S]*?)\}/,
+    );
+    expect(heroBlendAfterMatch).not.toBeNull();
+    const heroBlendAfterBody = heroBlendAfterMatch![1]!;
+    expect(heroBlendAfterBody).toContain('pointer-events: none;');
+    expect(heroBlendAfterBody).toContain('background-image: var(--hero-dots);');
+    expect(heroBlendAfterBody).toContain('background-position: left bottom;');
+    expect(heroBlendAfterBody).toContain('mix-blend-mode: var(--hero-dots-blend);');
+    expect(heroBlendAfterBody).toContain('opacity: var(--section-blend-dots-opacity);');
+    expect(heroBlendAfterBody).toContain(
+      'mask-image: linear-gradient(180deg, transparent 0%, #000000 100%);',
+    );
+
+    // #shift top dot-echo band
+    const shiftBeforeMatch = sectionsCss.match(/\.section-shift::before\s*\{([\s\S]*?)\}/);
+    expect(shiftBeforeMatch).not.toBeNull();
+    const shiftBeforeBody = shiftBeforeMatch![1]!;
+    expect(shiftBeforeBody).toContain('height: var(--section-blend-height);');
+    expect(shiftBeforeBody).toContain('z-index: -1;');
+    expect(shiftBeforeBody).toContain('pointer-events: none;');
+    expect(shiftBeforeBody).toContain('background-image: var(--hero-dots);');
+    expect(shiftBeforeBody).toContain('mix-blend-mode: var(--hero-dots-blend);');
+    expect(shiftBeforeBody).toContain('opacity: var(--section-blend-dots-opacity);');
+    expect(shiftBeforeBody).toContain('mask-image: linear-gradient(');
+
+    // #shift cards stacking context and dynamic glow blob
+    const shiftGridMatch = sectionsCss.match(/(?:^|\n)\.shift-grid\s*\{([\s\S]*?)\}/);
+    expect(shiftGridMatch).not.toBeNull();
+    expect(shiftGridMatch![1]).toContain('position: relative;');
+    expect(shiftGridMatch![1]).toContain('isolation: isolate;');
+
+    const shiftCardMatch = sectionsCss.match(/(?:^|\n)\.shift-card\s*\{([\s\S]*?)\}/);
+    expect(shiftCardMatch).not.toBeNull();
+    expect(shiftCardMatch![1]).toContain('position: relative;');
+    expect(shiftCardMatch![1]).toContain('z-index: 1;');
+
+    const shiftGlowMatch = sectionsCss.match(
+      /(?:^|\n)\.section-shift\s+\.shift-grid::before\s*\{([\s\S]*?)\}/,
+    );
+    expect(shiftGlowMatch).not.toBeNull();
+    const shiftGlowBody = shiftGlowMatch![1]!;
+    expect(shiftGlowBody).toContain('z-index: 0;');
+    expect(shiftGlowBody).toContain('pointer-events: none;');
+    expect(shiftGlowBody).toContain('radial-gradient(');
+    expect(shiftGlowBody).toContain('var(--shift-glow-primary)');
+    expect(shiftGlowBody).toContain('var(--shift-glow-secondary)');
+    expect(shiftGlowBody).toContain('filter: blur(var(--shift-glow-blur));');
+    expect(shiftGlowBody).toContain(
+      'animation: shiftGlowDrift var(--shift-glow-speed) ease-in-out infinite alternate;',
+    );
+
+    // Compositor-only @keyframes shiftGlowDrift (no layout-triggering properties)
+    const shiftGlowKeyframesMatch = sectionsCss.match(
+      /@keyframes\s+shiftGlowDrift\s*\{((?:[^{}]|\{[^{}]*\})*)\}/,
+    );
+    expect(shiftGlowKeyframesMatch).not.toBeNull();
+    const shiftGlowKeyframesBody = shiftGlowKeyframesMatch![1]!;
+    expect(shiftGlowKeyframesBody).toContain('0%');
+    expect(shiftGlowKeyframesBody).toContain('50%');
+    expect(shiftGlowKeyframesBody).toContain('100%');
+    expect(shiftGlowKeyframesBody).toContain('transform:');
+    expect(shiftGlowKeyframesBody).toContain('opacity:');
+    expect(shiftGlowKeyframesBody).not.toMatch(
+      /\b(width|height|top|right|bottom|left|inset|margin|padding|filter|background-position)\s*:/i,
+    );
+
+    // Responsive overrides, prefers-reduced-motion, and forced-colors safety
+    expect(sectionsCss).toMatch(
+      /@media\s*\(max-width:\s*1023px\)\s*\{[\s\S]*?\.section-shift\s+\.shift-grid::before\s*\{\s*inset:\s*35%\s+-10%\s+-12%\s+-10%;\s*\}/,
+    );
+    expect(sectionsCss).toMatch(
+      /@media\s*\(max-width:\s*639px\)\s*\{[\s\S]*?\.section-shift\s*\{\s*--shift-glow-blur:\s*40px;\s*\}[\s\S]*?\.section-shift\s+\.shift-grid::before\s*\{\s*inset:\s*40%\s+-6%\s+-8%\s+-6%;\s*\}/,
+    );
+
+    const shiftGlowReducedMotionMatch = sectionsCss.match(
+      /@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{\s*\.section-shift\s+\.shift-grid::before\s*\{([\s\S]*?)\}\s*\}/,
+    );
+    expect(shiftGlowReducedMotionMatch).not.toBeNull();
+    expect(shiftGlowReducedMotionMatch![1]).toContain('animation: none;');
+
+    const forcedColorsMatch = sectionsCss.match(
+      /@media\s*\(forced-colors:\s*active\)\s*\{([\s\S]*?\{[\s\S]*?\})\s*\}/,
+    );
+    expect(forcedColorsMatch).not.toBeNull();
+    expect(forcedColorsMatch![1]).toContain('.section-hero .hero-section-blend');
+    expect(forcedColorsMatch![1]).toContain('.section-shift::before');
+    expect(forcedColorsMatch![1]).toContain('.section-shift .shift-grid::before');
+    expect(forcedColorsMatch![1]).toContain('display: none;');
+
+    // Design tokens in :root and :root[data-theme='light']
+    const darkRootMatch = tokensCss.match(/(?:^|\n):root\s*\{([\s\S]*?)\}/);
+    expect(darkRootMatch).not.toBeNull();
+    const darkRootBody = darkRootMatch![1]!;
+    expect(darkRootBody).toContain('--section-blend-height: clamp(96px, 14vw, 192px);');
+    expect(darkRootBody).toContain('--section-blend-dots-opacity: 0.45;');
+    expect(darkRootBody).toContain('--shift-glow-primary: rgba(47, 91, 255, 0.28);');
+    expect(darkRootBody).toContain('--shift-glow-secondary: rgba(91, 123, 255, 0.18);');
+    expect(darkRootBody).toContain('--shift-glow-blur: 64px;');
+    expect(darkRootBody).toContain('--shift-glow-speed: 18s;');
+
+    const lightRootMatch = tokensCss.match(/:root\[data-theme='light'\]\s*\{([\s\S]*?)\}/);
+    expect(lightRootMatch).not.toBeNull();
+    const lightRootBody = lightRootMatch![1]!;
+    expect(lightRootBody).toContain('--shift-glow-primary: rgba(47, 91, 255, 0.16);');
+    expect(lightRootBody).toContain('--shift-glow-secondary: rgba(91, 123, 255, 0.1);');
+  });
 });
