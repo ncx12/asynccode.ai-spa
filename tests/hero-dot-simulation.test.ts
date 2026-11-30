@@ -21,6 +21,7 @@ import {
 } from '../src/lib/heroDotSimulation';
 import {
   createPointerFollower,
+  POINTER_FOLLOWER_DEFAULTS,
   setPointerTarget,
   stepPointerFollower,
 } from '../src/lib/heroPointerFollower';
@@ -716,7 +717,7 @@ describe('pointer interaction (gravity-lens steered wave)', () => {
     };
 
     // Let phases settle to target at m = 1
-    for (let step = 0; step < 60; step += 1) {
+    for (let step = 0; step < 90; step += 1) {
       stepDots(field, 1 / 60, undefined, interaction);
     }
 
@@ -738,7 +739,7 @@ describe('pointer interaction (gravity-lens steered wave)', () => {
     // We verify directly by sampling dots / evaluating the settled phase field along the perpendicular ray at t1 and t2.
     const perpX = -field.waveDirY;
     const perpY = field.waveDirX;
-    const m = 0.85;
+    const m = POINTER_FOLLOWER_DEFAULTS.maxEngagement;
     const halfRayInteraction: WaveInteraction = {
       focusX: Fx,
       focusY: Fy,
@@ -747,7 +748,7 @@ describe('pointer interaction (gravity-lens steered wave)', () => {
       steerY: field.waveDirY,
     };
 
-    for (let step = 0; step < 60; step += 1) {
+    for (let step = 0; step < 90; step += 1) {
       stepDots(field, 1 / 60, undefined, halfRayInteraction);
     }
 
@@ -809,7 +810,7 @@ describe('pointer interaction (gravity-lens steered wave)', () => {
     field.baseX[ringDotIdx] = Fx + R;
     field.baseY[ringDotIdx] = Fy;
 
-    const m = 0.85;
+    const m = POINTER_FOLLOWER_DEFAULTS.maxEngagement;
     const interaction: WaveInteraction = {
       focusX: Fx,
       focusY: Fy,
@@ -819,7 +820,7 @@ describe('pointer interaction (gravity-lens steered wave)', () => {
     };
 
     // Settle phases first
-    for (let s = 0; s < 60; s += 1) {
+    for (let s = 0; s < 90; s += 1) {
       stepDots(field, 1 / 60, undefined, interaction);
     }
 
@@ -916,7 +917,7 @@ describe('pointer interaction (gravity-lens steered wave)', () => {
     const interactionA: WaveInteraction = {
       focusX: 100,
       focusY: 250,
-      engagement: 0.85,
+      engagement: POINTER_FOLLOWER_DEFAULTS.maxEngagement,
       steerX: field.waveDirX,
       steerY: field.waveDirY,
     };
@@ -933,7 +934,7 @@ describe('pointer interaction (gravity-lens steered wave)', () => {
     const interactionB: WaveInteraction = {
       focusX: 700,
       focusY: 250,
-      engagement: 0.85,
+      engagement: POINTER_FOLLOWER_DEFAULTS.maxEngagement,
       steerX: -field.waveDirY,
       steerY: field.waveDirX,
     };
@@ -968,11 +969,11 @@ describe('pointer interaction (gravity-lens steered wave)', () => {
 
       // Engage and settle follower + field at (100, 250)
       setPointerTarget(follower, 100, 250, kind);
-      for (let s = 0; s < 90; s += 1) {
+      for (let s = 0; s < 120; s += 1) {
         stepPointerFollower(follower, dt16);
         stepDots(followerField, dt16, undefined, follower);
       }
-      expect(follower.engagement).toBeGreaterThan(0.8);
+      expect(follower.engagement).toBeGreaterThan(POINTER_FOLLOWER_DEFAULTS.maxEngagement * 0.9);
 
       // Jump target by 600 px in a single frame and verify every 16 ms frame across the full transition
       setPointerTarget(follower, 700, 250, kind);
@@ -980,7 +981,7 @@ describe('pointer interaction (gravity-lens steered wave)', () => {
       const prevOy = new Float32Array(followerField.count);
       const prevPh = new Float32Array(followerField.count);
 
-      for (let frame = 0; frame < 60; frame += 1) {
+      for (let frame = 0; frame < 90; frame += 1) {
         prevOx.set(followerField.offsetX);
         prevOy.set(followerField.offsetY);
         prevPh.set(followerField.phase);
@@ -1014,12 +1015,12 @@ describe('pointer interaction (gravity-lens steered wave)', () => {
     });
 
     const dt = 1 / 60;
-    const m = 0.85;
+    const m = POINTER_FOLLOWER_DEFAULTS.maxEngagement;
     let Fx = 250;
     const Fy = 200;
 
     // Settle at initial focus first
-    for (let s = 0; s < 60; s += 1) {
+    for (let s = 0; s < 90; s += 1) {
       stepDots(field, dt, undefined, {
         focusX: Fx,
         focusY: Fy,
@@ -1084,7 +1085,7 @@ describe('pointer interaction (gravity-lens steered wave)', () => {
       stepDots(field, dt, undefined, {
         focusX: 240,
         focusY: 160,
-        engagement: 0.85,
+        engagement: POINTER_FOLLOWER_DEFAULTS.maxEngagement,
         steerX: 0,
         steerY: 1,
       });
@@ -1100,7 +1101,7 @@ describe('pointer interaction (gravity-lens steered wave)', () => {
       steerX: field.waveDirX,
       steerY: field.waveDirY,
     };
-    for (let s = 0; s < 60; s += 1) {
+    for (let s = 0; s < 90; s += 1) {
       stepDots(field, dt, undefined, idleInteraction);
       stepDots(reference, dt);
     }
@@ -1121,7 +1122,7 @@ describe('pointer interaction (gravity-lens steered wave)', () => {
     const interactionA: WaveInteraction = {
       focusX: 200,
       focusY: 150,
-      engagement: 0.7,
+      engagement: POINTER_FOLLOWER_DEFAULTS.maxEngagement,
       steerX: field.waveDirX,
       steerY: field.waveDirY,
     };
@@ -1137,7 +1138,7 @@ describe('pointer interaction (gravity-lens steered wave)', () => {
     stepDots(field, 0, undefined, {
       focusX: 50,
       focusY: 250,
-      engagement: 0.85,
+      engagement: POINTER_FOLLOWER_DEFAULTS.maxEngagement,
       steerX: 1,
       steerY: 0,
     });
@@ -1213,7 +1214,7 @@ describe('pointer interaction (gravity-lens steered wave)', () => {
     const interaction: WaveInteraction = {
       focusX: 200,
       focusY: 150,
-      engagement: 0.85,
+      engagement: POINTER_FOLLOWER_DEFAULTS.maxEngagement,
       steerX: 0.6,
       steerY: -0.8,
     };
@@ -1247,7 +1248,7 @@ describe('pointer interaction (gravity-lens steered wave)', () => {
     const interaction: WaveInteraction = {
       focusX: 960,
       focusY: 540,
-      engagement: 0.85,
+      engagement: POINTER_FOLLOWER_DEFAULTS.maxEngagement,
       steerX: 0.6,
       steerY: -0.8,
     };
@@ -1306,7 +1307,7 @@ describe('pointer interaction (gravity-lens steered wave)', () => {
     const mobileInteraction: WaveInteraction = {
       focusX: 195,
       focusY: 422,
-      engagement: 0.85,
+      engagement: POINTER_FOLLOWER_DEFAULTS.maxEngagement,
       steerX: 0.6,
       steerY: -0.8,
     };
@@ -1332,7 +1333,7 @@ describe('pointer interaction (gravity-lens steered wave)', () => {
     const interaction: WaveInteraction = {
       focusX: 820,
       focusY: 460,
-      engagement: 0.85,
+      engagement: POINTER_FOLLOWER_DEFAULTS.maxEngagement,
       steerX: 0.5,
       steerY: -Math.sqrt(0.75),
     };
@@ -1674,7 +1675,7 @@ describe('waveElevation (normalized fold height modulation)', () => {
       steerY: field.waveDirY,
     };
 
-    for (let s = 0; s < 60; s += 1) {
+    for (let s = 0; s < 90; s += 1) {
       stepDots(field, 1 / 60, undefined, interaction);
     }
 
@@ -1732,14 +1733,14 @@ describe('waveElevation (normalized fold height modulation)', () => {
     const follower = createPointerFollower(followerField.waveDirX, followerField.waveDirY);
     const dt16 = 0.016;
     setPointerTarget(follower, 100, 250, 'mouse');
-    for (let s = 0; s < 90; s += 1) {
+    for (let s = 0; s < 120; s += 1) {
       stepPointerFollower(follower, dt16);
       stepDots(followerField, dt16, undefined, follower);
     }
 
     setPointerTarget(follower, 700, 250, 'mouse');
     const prevElev = new Float32Array(followerField.count);
-    for (let f = 0; f < 60; f += 1) {
+    for (let f = 0; f < 90; f += 1) {
       prevElev.set(followerField.waveElevation);
       stepPointerFollower(follower, dt16);
       stepDots(followerField, dt16, undefined, follower);
@@ -1749,7 +1750,7 @@ describe('waveElevation (normalized fold height modulation)', () => {
         expect(Number.isFinite(elev)).toBe(true);
         expect(elev).toBeGreaterThanOrEqual(0);
         expect(elev).toBeLessThanOrEqual(1);
-        // Bounded by phase slew (maxStep = 7.5 * 0.016 = 0.12 rad -> 0.5 * 0.12 * 1.25 = 0.075) + smooth swell motion
+        // Bounded by phase slew + smooth swell motion
         expect(Math.abs(elev - prevElev[i]!)).toBeLessThanOrEqual(0.12);
       }
     }
@@ -1762,7 +1763,7 @@ describe('waveElevation (normalized fold height modulation)', () => {
       stepDots(decayField, dt, undefined, {
         focusX: 240,
         focusY: 160,
-        engagement: 0.85,
+        engagement: POINTER_FOLLOWER_DEFAULTS.maxEngagement,
         steerX: 0,
         steerY: 1,
       });
@@ -1777,7 +1778,7 @@ describe('waveElevation (normalized fold height modulation)', () => {
       steerX: decayField.waveDirX,
       steerY: decayField.waveDirY,
     };
-    for (let s = 0; s < 60; s += 1) {
+    for (let s = 0; s < 90; s += 1) {
       stepDots(decayField, dt, undefined, idle);
       stepDots(refPlanar, dt);
     }

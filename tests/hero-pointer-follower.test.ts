@@ -118,12 +118,21 @@ describe('heroPointerFollower', () => {
     expect(follower.focusY).toBe(midFocusY);
   });
 
-  it('(3) engagement after 220 ms is ~0.85 * (1 - e^-1) (tol 0.02), never exceeds maxEngagement, and decays to exact 0 after releasePointer', () => {
+  it('(3) engagement after engageTauMs is ~maxEngagement * (1 - e^-1) (tol 0.02), engagement(220ms) < 0.5 * maxEngagement (QA 5), never exceeds maxEngagement, and decays to exact 0 after releasePointer (>= 1 s to drop below 5% max)', () => {
     const follower = createPointerFollower(BASE_DIR_X, BASE_DIR_Y);
     setPointerTarget(follower, 200, 150, 'mouse');
 
-    // Step 220 ms using 22 steps of 10 ms (0.01 s <= 0.1 s clamp)
+    // Step 220 ms using 22 steps of 10 ms (0.01 s <= 0.1 s clamp) — QA 5
     for (let i = 0; i < 22; i += 1) {
+      stepPointerFollower(follower, 0.01);
+    }
+    expect(follower.engagement).toBeLessThan(0.5 * POINTER_FOLLOWER_DEFAULTS.maxEngagement);
+
+    // Continue stepping to engageTauMs total
+    const remainingToTauSteps = Math.round(
+      (POINTER_FOLLOWER_DEFAULTS.engageTauMs - 220) / 10,
+    );
+    for (let i = 0; i < remainingToTauSteps; i += 1) {
       stepPointerFollower(follower, 0.01);
     }
 
@@ -138,18 +147,24 @@ describe('heroPointerFollower', () => {
     }
     expect(follower.engagement).toBeCloseTo(POINTER_FOLLOWER_DEFAULTS.maxEngagement, 4);
 
-    // Release pointer: engagement decreases monotonically and snaps to exact 0
+    // Release pointer: engagement decreases monotonically, stays >= 5% max across the first 1 s, and snaps to exact 0
     releasePointer(follower);
     let prevEngagement = follower.engagement;
-    for (let i = 0; i < 200; i += 1) {
+    let timeToFivePercentSec = 0;
+    const fivePercentThreshold = 0.05 * POINTER_FOLLOWER_DEFAULTS.maxEngagement;
+    for (let i = 1; i <= 400; i += 1) {
       stepPointerFollower(follower, 0.05);
       expect(follower.engagement).toBeLessThanOrEqual(prevEngagement);
       expect(follower.engagement).toBeGreaterThanOrEqual(0);
       prevEngagement = follower.engagement;
+      if (timeToFivePercentSec === 0 && follower.engagement < fivePercentThreshold) {
+        timeToFivePercentSec = i * 0.05;
+      }
       if (follower.engagement === 0) {
         break;
       }
     }
+    expect(timeToFivePercentSec).toBeGreaterThanOrEqual(1);
     expect(follower.engagement).toBe(0);
   });
 
@@ -190,7 +205,7 @@ describe('heroPointerFollower', () => {
       expect(dotWithLeftMotion).toBeGreaterThan(0);
     }
 
-    expect(maxAngleDeg).toBeGreaterThan(10);
+    expect(maxAngleDeg).toBeGreaterThan(5);
     expect(maxAngleDeg).toBeLessThanOrEqual(65);
 
     // Release pointer and step until steer snaps back to exact baseDir
@@ -309,6 +324,97 @@ describe('heroPointerFollower', () => {
     for (let i = 0; i < field.count; i += 1) {
       expect(Number.isFinite(field.offsetX[i])).toBe(true);
       expect(Number.isFinite(field.offsetY[i])).toBe(true);
+    }
+  });
+
+  it('(9) smooth step-response snapshot for mouse and touch on a 200 px target jump at 1/60 s with zero overshoot and engagement(220ms) < 0.5 * maxEngagement (QA 5)', () => {
+    const dt = 1 / 60;
+    const jumpPx = 200;
+    const checkpointFrames = {
+      '50ms': 3,
+      '100ms': 6,
+      '200ms': 12,
+      '400ms': 24,
+    } as const;
+
+    const runStepResponse = (kind: 'mouse' | 'touch') => {
+      const follower = createPointerFollower(BASE_DIR_X, BASE_DIR_Y);
+      // Initial target at (0, 0) teleports focus to origin at engagement = 0
+      setPointerTarget(follower, 0, 0, kind);
+      // Step target by +200 px while active so focus follows via critically damped spring
+      setPointerTarget(follower, jumpPx, 0, kind);
+
+      const snapshots: Record<string, string> = {};
+      let prevFocusX = follower.focusX;
+      let engagementAt220ms = 0;
+
+      for (let frame = 1; frame <= 90; frame += 1) {
+        stepPointerFollower(follower, dt);
+        // Monotonic and zero overshoot
+        expect(follower.focusX).toBeGreaterThanOrEqual(prevFocusX - 1e-12);
+        expect(follower.focusX).toBeLessThanOrEqual(jumpPx + 1e-9);
+        expect(follower.velocityX).toBeGreaterThanOrEqual(-1e-9);
+        prevFocusX = follower.focusX;
+
+        if (frame === checkpointFrames['50ms']) {
+          snapshots['50ms'] = follower.focusX.toFixed(2);
+        } else if (frame === checkpointFrames['100ms']) {
+          snapshots['100ms'] = follower.focusX.toFixed(2);
+        } else if (frame === checkpointFrames['200ms']) {
+          snapshots['200ms'] = follower.focusX.toFixed(2);
+        } else if (frame === 13) {
+          // 13 / 60 s ≈ 216.7 ms; also check exact 220 ms below
+          engagementAt220ms = follower.engagement;
+        } else if (frame === checkpointFrames['400ms']) {
+          snapshots['400ms'] = follower.focusX.toFixed(2);
+        }
+      }
+
+      expect(engagementAt220ms).toBeLessThan(0.5 * POINTER_FOLLOWER_DEFAULTS.maxEngagement);
+      return snapshots;
+    };
+
+    const mouseResponse = runStepResponse('mouse');
+    const touchResponse = runStepResponse('touch');
+
+    // Touch is smoother (slower) than mouse at every checkpoint
+    expect(Number(touchResponse['50ms'])).toBeLessThan(Number(mouseResponse['50ms']));
+    expect(Number(touchResponse['100ms'])).toBeLessThan(Number(mouseResponse['100ms']));
+    expect(Number(touchResponse['200ms'])).toBeLessThan(Number(mouseResponse['200ms']));
+    expect(Number(touchResponse['400ms'])).toBeLessThan(Number(mouseResponse['400ms']));
+
+    expect({ mouse: mouseResponse, touch: touchResponse }).toMatchInlineSnapshot(`
+      {
+        "mouse": {
+          "100ms": "65.77",
+          "200ms": "136.23",
+          "400ms": "189.68",
+          "50ms": "23.61",
+        },
+        "touch": {
+          "100ms": "40.65",
+          "200ms": "99.27",
+          "400ms": "169.08",
+          "50ms": "13.22",
+        },
+      }
+    `);
+
+    // Exact 220 ms check (13 frames of 1/60 s + remainder 1/300 s = 0.22 s)
+    for (const kind of ['mouse', 'touch'] as const) {
+      const f = createPointerFollower(BASE_DIR_X, BASE_DIR_Y);
+      setPointerTarget(f, 0, 0, kind);
+      setPointerTarget(f, jumpPx, 0, kind);
+      for (let i = 0; i < 13; i += 1) {
+        stepPointerFollower(f, dt);
+      }
+      stepPointerFollower(f, 0.22 - 13 * dt);
+      expect(f.engagement).toBeLessThan(0.5 * POINTER_FOLLOWER_DEFAULTS.maxEngagement);
+      expect(f.engagement).toBeCloseTo(
+        POINTER_FOLLOWER_DEFAULTS.maxEngagement *
+          (1 - Math.exp(-220 / POINTER_FOLLOWER_DEFAULTS.engageTauMs)),
+        4,
+      );
     }
   });
 });

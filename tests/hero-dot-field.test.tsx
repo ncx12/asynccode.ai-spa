@@ -26,6 +26,7 @@ import {
   WAVE_ELEVATION_NEUTRAL,
   WAVE_INTERACTION_DEFAULTS,
 } from '../src/lib/heroDotSimulation';
+import { POINTER_FOLLOWER_DEFAULTS } from '../src/lib/heroPointerFollower';
 
 let createDotFieldOverride:
   | ((
@@ -1461,7 +1462,11 @@ describe('HeroDotField – pointer & touch attraction', () => {
 
     const engageTimestamps = Array.from({ length: 30 }, (_, i) => 16 + (i + 1) * 20);
     const releaseStartTs = engageTimestamps[engageTimestamps.length - 1]!;
-    const releaseTimestamps = Array.from({ length: 120 }, (_, i) => releaseStartTs + (i + 1) * 50);
+    const releaseFrames = Math.ceil((10 * POINTER_FOLLOWER_DEFAULTS.releaseTauMs) / 50);
+    const releaseTimestamps = Array.from(
+      { length: releaseFrames },
+      (_, i) => releaseStartTs + (i + 1) * 50,
+    );
 
     const randomSpy = vi.spyOn(Math, 'random');
 
@@ -1552,7 +1557,11 @@ describe('HeroDotField – pointer & touch attraction', () => {
 
     const engageTimestamps = Array.from({ length: 30 }, (_, i) => 16 + (i + 1) * 20);
     const releaseStartTs = engageTimestamps[engageTimestamps.length - 1]!;
-    const releaseTimestamps = Array.from({ length: 120 }, (_, i) => releaseStartTs + (i + 1) * 50);
+    const releaseFrames = Math.ceil((10 * POINTER_FOLLOWER_DEFAULTS.releaseTauMs) / 50);
+    const releaseTimestamps = Array.from(
+      { length: releaseFrames },
+      (_, i) => releaseStartTs + (i + 1) * 50,
+    );
 
     const randomSpy = vi.spyOn(Math, 'random');
 

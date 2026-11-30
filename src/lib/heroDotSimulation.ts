@@ -28,11 +28,11 @@ export interface WaveInteraction {
 }
 
 export const WAVE_INTERACTION_DEFAULTS = Object.freeze({
-  lensRadiusPx: 140,
-  pullPx: 6,
-  amplitudeSwell: 0.25,
-  maxPhaseSlewRadPerSec: 6,
-  softeningPx: 12,
+  lensRadiusPx: 180,
+  pullPx: 3.5,
+  amplitudeSwell: 0.12,
+  maxPhaseSlewRadPerSec: 3,
+  softeningPx: 20,
   settleEpsilonRad: 1e-4,
 });
 
