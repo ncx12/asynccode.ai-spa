@@ -6,6 +6,7 @@ import LiveChatFab from './components/LiveChatFab';
 import MultiLlmCostControl from './components/MultiLlmCostControl';
 import ProductVisuals from './components/ProductVisuals';
 import TheShift from './components/TheShift';
+import UseCases from './components/UseCases';
 import USP from './components/USP';
 import { NAV_LINKS } from './constants/navigation';
 

@@ -723,6 +723,102 @@
   }
 }
 
+/* ── Section 7: Use Cases (#use-cases) ─────────────────────────────────── */
+.section-use-cases {
+  background-color: var(--color-bg);
+  border-top: 1px solid var(--color-border);
+}
+
+.use-cases-header {
+  max-width: 680px;
+}
+
+.use-cases-eyebrow {
+  font-family: ui-monospace, 'JetBrains Mono', SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+.use-cases-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-24);
+}
+
+.use-case-card {
+  min-width: 0;
+  padding: var(--space-32);
+  background-color: var(--color-bg-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  transition: border-color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.use-case-card:hover {
+  border-color: var(--color-border-hover);
+  background-color: var(--color-bg-card-hover);
+}
+
+.use-case-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
+}
+
+.use-case-icon {
+  width: var(--space-40);
+  height: var(--space-40);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
+  background-color: var(--color-bg);
+  color: var(--color-fg);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.use-case-index {
+  font-family: ui-monospace, 'JetBrains Mono', SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-fg-subtle);
+}
+
+.use-case-title {
+  font-size: var(--text-h3);
+  font-weight: 600;
+  line-height: var(--lh-subhead);
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-fg);
+  overflow-wrap: anywhere;
+}
+
+.use-case-description {
+  font-size: var(--text-body);
+  line-height: var(--lh-body);
+  color: var(--color-fg-muted);
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 1023px) {
+  .use-cases-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-16);
+  }
+}
+
+@media (max-width: 639px) {
+  .use-case-card {
+    padding: var(--space-24);
+  }
+}
+
 /* ── Sekcja 5: Stopka (#contact) ───────────────────────────────────────── */
 .site-footer {
   background-color: var(--color-bg);
