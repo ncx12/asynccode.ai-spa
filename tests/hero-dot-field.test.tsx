@@ -4,7 +4,16 @@ import { act, StrictMode, useRef } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import HeroDotField from '../src/components/HeroDotField';
-import { HERO_TILT_MEDIA_QUERY } from '../src/hooks/useHeroTilt';
+import {
+  HERO_TILT_MAX_DEG,
+  HERO_TILT_MEDIA_QUERY,
+} from '../src/hooks/useHeroTilt';
+import {
+  createDotField,
+  PARALLAX_PX_PER_DEG,
+  stepDots,
+  WAVE_DEFAULTS,
+} from '../src/lib/heroDotSimulation';
 
 const projectRoot = resolve(__dirname, '..');
 
