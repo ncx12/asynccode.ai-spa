@@ -12,7 +12,10 @@ import {
   PULSE_POOL_SIZE,
   stepDots,
   stepPulses,
+  WAVE_INTERACTION_DEFAULTS,
   WAVE_MAX_AMPLITUDE_PX,
+  type WaveInteraction,
+  wrapPi,
 } from '../src/lib/heroDotSimulation';
 
 function seededRandom(seed: number): () => number {
@@ -598,5 +601,584 @@ describe('grid mode & traveling wave', () => {
       expect(field.offsetX).toEqual(expectedOffsetX);
       expect(field.offsetY).toEqual(expectedOffsetY);
     }
+  });
+});
+
+describe('pointer interaction (gravity-lens steered wave)', () => {
+  it('(1) keeps offsets identical to closed-form FR #255 (tol 1e-3) and phaseSettled === true when interaction is undefined, null, or m=0 & steer=waveDir', () => {
+    const config = {
+      width: 480,
+      height: 320,
+      gap: 24,
+      mode: 'grid' as const,
+      amplitudePx: 8,
+      wavelengthPx: 280,
+      speedRadPerSec: 1.5,
+      directionDeg: 35,
+      phaseOffset: 0.4,
+    };
+    const fieldUndef = createDotField(config);
+    const fieldNull = createDotField(config);
+    const fieldZero = createDotField(config);
+
+    const idleInteraction: WaveInteraction = {
+      focusX: 200,
+      focusY: 150,
+      engagement: 0,
+      steerX: fieldZero.waveDirX,
+      steerY: fieldZero.waveDirY,
+    };
+
+    const steps = 20;
+    const dt = 0.05;
+    for (let s = 0; s < steps; s += 1) {
+      stepDots(fieldUndef, dt);
+      stepDots(fieldNull, dt, undefined, null);
+      stepDots(fieldZero, dt, undefined, idleInteraction);
+    }
+
+    expect(fieldUndef.phaseSettled).toBe(true);
+    expect(fieldNull.phaseSettled).toBe(true);
+    expect(fieldZero.phaseSettled).toBe(true);
+
+    const totalTime = steps * dt;
+    const theta = (config.directionDeg * Math.PI) / 180;
+    const dirX = Math.cos(theta);
+    const dirY = -Math.sin(theta);
+    const k = (2 * Math.PI) / config.wavelengthPx;
+    const kx = k * dirX;
+    const ky = k * dirY;
+
+    for (let i = 0; i < fieldUndef.count; i += 1) {
+      const s =
+        config.amplitudePx *
+        Math.sin(kx * fieldUndef.baseX[i] + ky * fieldUndef.baseY[i] + config.speedRadPerSec * totalTime + config.phaseOffset);
+      const expectedX = s * dirX;
+      const expectedY = s * dirY;
+
+      for (const f of [fieldUndef, fieldNull, fieldZero]) {
+        expect(Math.abs(f.offsetX[i] - expectedX)).toBeLessThanOrEqual(1e-3);
+        expect(Math.abs(f.offsetY[i] - expectedY)).toBeLessThanOrEqual(1e-3);
+      }
+    }
+  });
+
+  it('(2) wrapPi maps angles into (-pi, pi], maps -pi to +pi, handles large values, and returns 0 for non-finite inputs', () => {
+    expect(wrapPi(0)).toBe(0);
+    expect(wrapPi(-0)).toBe(0);
+    expect(wrapPi(Math.PI)).toBeCloseTo(Math.PI, 12);
+    expect(wrapPi(-Math.PI)).toBeCloseTo(Math.PI, 12);
+    expect(wrapPi(3 * Math.PI)).toBeCloseTo(Math.PI, 12);
+    expect(wrapPi(-3 * Math.PI)).toBeCloseTo(Math.PI, 12);
+    expect(wrapPi(Number.NaN)).toBe(0);
+    expect(wrapPi(Number.POSITIVE_INFINITY)).toBe(0);
+    expect(wrapPi(Number.NEGATIVE_INFINITY)).toBe(0);
+
+    const rng = seededRandom(777);
+    for (let i = 0; i < 500; i += 1) {
+      const angle = (rng() * 2 - 1) * 1e6;
+      const w = wrapPi(angle);
+      expect(w).toBeGreaterThan(-Math.PI);
+      expect(w).toBeLessThanOrEqual(Math.PI);
+      expect(Math.sin(w)).toBeCloseTo(Math.sin(angle), 5);
+      expect(Math.cos(w)).toBeCloseTo(Math.cos(angle), 5);
+    }
+  });
+
+  it('(3) at m=1 with stationary focus and settled phases, dot phase equals k*(rho-eps) + c0 (tol 1e-3) and crests converge toward focus over time', () => {
+    const field = createDotField({
+      width: 600,
+      height: 400,
+      gap: 24,
+      mode: 'grid',
+      amplitudePx: 8,
+      wavelengthPx: 280,
+      speedRadPerSec: 1.5,
+      directionDeg: 35,
+      phaseOffset: 0.25,
+    });
+
+    const Fx = 300;
+    const Fy = 200;
+    const interaction: WaveInteraction = {
+      focusX: Fx,
+      focusY: Fy,
+      engagement: 1,
+      steerX: field.waveDirX,
+      steerY: field.waveDirY,
+    };
+
+    // Let phases settle to target at m = 1
+    for (let step = 0; step < 60; step += 1) {
+      stepDots(field, 1 / 60, undefined, interaction);
+    }
+
+    const k = field.waveNumber;
+    const eps = WAVE_INTERACTION_DEFAULTS.softeningPx;
+    const c0 = k * (field.waveDirX * Fx + field.waveDirY * Fy) + field.phaseOffset + field.wavePhase;
+
+    for (let i = 0; i < field.count; i += 1) {
+      const dx = field.baseX[i] - Fx;
+      const dy = field.baseY[i] - Fy;
+      const rho = Math.sqrt(dx * dx + dy * dy + eps * eps);
+      const expectedPhase = wrapPi(k * (rho - eps) + c0);
+      expect(Math.abs(wrapPi(field.phase[i] - expectedPhase))).toBeLessThanOrEqual(1e-3);
+    }
+
+    // Along a ray from focus perpendicular to steer, track crest position r where phase === pi/2 (sin = 1):
+    // Since phase(r, t) = (1-m)*k*(steer . r_vec) + m*k*(rho - eps) + c0(t) and steer . r_vec = 0 on ray perp to steer,
+    // for constant crest phase phi_crest, k*(rho(t) - eps) + wavePhase(t) = const => rho(t) decreases as wavePhase increases!
+    // We verify directly by sampling dots / evaluating the settled phase field along the perpendicular ray at t1 and t2.
+    const perpX = -field.waveDirY;
+    const perpY = field.waveDirX;
+    const m = 0.85;
+    const halfRayInteraction: WaveInteraction = {
+      focusX: Fx,
+      focusY: Fy,
+      engagement: m,
+      steerX: field.waveDirX,
+      steerY: field.waveDirY,
+    };
+
+    for (let step = 0; step < 60; step += 1) {
+      stepDots(field, 1 / 60, undefined, halfRayInteraction);
+    }
+
+    // Extract radial crest distance along the ray perp to steer from the settled dot phases
+    const findCrestRhoFromField = (): number => {
+      // On ray (Fx + r*perpX, Fy + r*perpY), steer . (b - F) = 0, so target phase is:
+      // phi(rho) = m*k*(rho - eps) + k*(dir0 . F) + phi0 + wavePhase.
+      // Verify that dots near the ray match this phase and compute the crest radius rho where phi === pi/2:
+      const baseC = k * (field.waveDirX * Fx + field.waveDirY * Fy) + field.phaseOffset + field.wavePhase;
+      for (let i = 0; i < field.count; i += 1) {
+        const dx = field.baseX[i] - Fx;
+        const dy = field.baseY[i] - Fy;
+        const alongSteer = dx * field.waveDirX + dy * field.waveDirY;
+        const alongPerp = dx * perpX + dy * perpY;
+        if (Math.abs(alongSteer) < 15 && alongPerp > 20) {
+          const rho = Math.sqrt(dx * dx + dy * dy + eps * eps);
+          const expected = wrapPi((1 - m) * k * alongSteer + m * k * (rho - eps) + baseC);
+          expect(Math.abs(wrapPi(field.phase[i] - expected))).toBeLessThanOrEqual(1e-3);
+        }
+      }
+      // Crest at phase = pi/2 + 2*pi*n (pick branch with rho in [100, 400])
+      const targetCrestPhase = Math.PI / 2 + 2 * Math.PI;
+      return eps + (targetCrestPhase - baseC) / (m * k);
+    };
+
+    const rhoBefore = findCrestRhoFromField();
+    const dtStep = 0.02;
+    const nSteps = 10;
+    for (let s = 0; s < nSteps; s += 1) {
+      stepDots(field, dtStep, undefined, halfRayInteraction);
+    }
+    const rhoAfter = findCrestRhoFromField();
+    const expectedShrink = (field.waveOmega * (nSteps * dtStep)) / (m * k);
+    expect(rhoAfter).toBeLessThan(rhoBefore);
+    expect(rhoBefore - rhoAfter).toBeCloseTo(expectedShrink, 3);
+  });
+
+  it('(4) period-averaged radial offset at distance R equals -pullPx * m (tol 0.3 px) and dot at focus has zero pull', () => {
+    const R = WAVE_INTERACTION_DEFAULTS.lensRadiusPx;
+    const pullPx = WAVE_INTERACTION_DEFAULTS.pullPx;
+    const field = createDotField({
+      width: 600,
+      height: 400,
+      gap: 24,
+      mode: 'grid',
+      amplitudePx: 8,
+      wavelengthPx: 280,
+      speedRadPerSec: 1.5,
+      directionDeg: 35,
+    });
+
+    // Pick a dot near the center as the exact focus (d = 0)
+    const focusDotIdx = Math.floor(field.count / 2);
+    const Fx = field.baseX[focusDotIdx];
+    const Fy = field.baseY[focusDotIdx];
+
+    // Place a second dot at exact distance R along +x from focus
+    const ringDotIdx = focusDotIdx + 1;
+    field.baseX[ringDotIdx] = Fx + R;
+    field.baseY[ringDotIdx] = Fy;
+
+    const m = 0.85;
+    const interaction: WaveInteraction = {
+      focusX: Fx,
+      focusY: Fy,
+      engagement: m,
+      steerX: field.waveDirX,
+      steerY: field.waveDirY,
+    };
+
+    // Settle phases first
+    for (let s = 0; s < 60; s += 1) {
+      stepDots(field, 1 / 60, undefined, interaction);
+    }
+
+    // Average over one full wave period T = 2*pi / omega
+    const period = (2 * Math.PI) / field.waveOmega;
+    const samples = 120;
+    const dt = period / samples;
+    let sumRadialRing = 0;
+    let sumFocusX = 0;
+    let sumFocusY = 0;
+
+    for (let s = 0; s < samples; s += 1) {
+      stepDots(field, dt, undefined, interaction);
+      // For ringDot at (Fx + R, Fy), radial unit vector away from focus is (+1, 0)
+      sumRadialRing += field.offsetX[ringDotIdx];
+      sumFocusX += field.offsetX[focusDotIdx];
+      sumFocusY += field.offsetY[focusDotIdx];
+    }
+
+    const avgRadialRing = sumRadialRing / samples;
+    const avgFocusPull = Math.hypot(sumFocusX / samples, sumFocusY / samples);
+
+    expect(Math.abs(avgRadialRing - -pullPx * m)).toBeLessThanOrEqual(0.3);
+    expect(avgFocusPull).toBeLessThanOrEqual(1e-3);
+  });
+
+  it('(5) keeps |offset| <= WAVE_MAX_AMPLITUDE_PX + pullPx across 2000 seeded random focus/m/steer configurations', () => {
+    const field = createDotField({
+      width: 360,
+      height: 240,
+      gap: 48,
+      mode: 'grid',
+      amplitudePx: 10,
+      wavelengthPx: 280,
+      speedRadPerSec: 1.5,
+      directionDeg: 35,
+    });
+
+    const rng = seededRandom(2026);
+    const maxAllowed = WAVE_MAX_AMPLITUDE_PX + WAVE_INTERACTION_DEFAULTS.pullPx;
+
+    for (let trial = 0; trial < 2000; trial += 1) {
+      const angle = rng() * 2 * Math.PI;
+      const interaction: WaveInteraction = {
+        focusX: (rng() - 0.2) * 500,
+        focusY: (rng() - 0.2) * 350,
+        engagement: rng(),
+        steerX: Math.cos(angle),
+        steerY: Math.sin(angle),
+      };
+      stepDots(field, rng() * 0.1, undefined, interaction);
+
+      for (let i = 0; i < field.count; i += 1) {
+        const mag = Math.hypot(field.offsetX[i], field.offsetY[i]);
+        expect(Number.isFinite(mag)).toBe(true);
+        expect(mag).toBeLessThanOrEqual(maxAllowed);
+      }
+    }
+  });
+
+  it('(6) anti-jerk: 600 px focus jump in a single frame (dt = 1/60) bounds per-dot phase change to <= (omega + 6)*dt + 1e-6', () => {
+    const field = createDotField({
+      width: 800,
+      height: 500,
+      gap: 24,
+      mode: 'grid',
+    });
+
+    const dt = 1 / 60;
+    const interactionA: WaveInteraction = {
+      focusX: 100,
+      focusY: 250,
+      engagement: 0.85,
+      steerX: field.waveDirX,
+      steerY: field.waveDirY,
+    };
+
+    // Settle into interactive mode at focus A
+    for (let s = 0; s < 30; s += 1) {
+      stepDots(field, dt, undefined, interactionA);
+    }
+
+    const prevPhase = Float32Array.from(field.phase);
+
+    // Jump focus by 600 px in a single frame
+    const interactionB: WaveInteraction = {
+      focusX: 700,
+      focusY: 250,
+      engagement: 0.85,
+      steerX: -field.waveDirY,
+      steerY: field.waveDirX,
+    };
+    stepDots(field, dt, undefined, interactionB);
+
+    const maxAllowedStep =
+      (field.waveOmega + WAVE_INTERACTION_DEFAULTS.maxPhaseSlewRadPerSec) * dt + 1e-6;
+
+    for (let i = 0; i < field.count; i += 1) {
+      const delta = Math.abs(wrapPi(field.phase[i] - prevPhase[i]));
+      expect(delta).toBeLessThanOrEqual(maxAllowedStep);
+    }
+  });
+
+  it('(7) zero lag for slow motion: moving focus 1 px/frame (60 px/s) yields phase error < 1e-3 after 30 frames', () => {
+    const field = createDotField({
+      width: 600,
+      height: 400,
+      gap: 24,
+      mode: 'grid',
+    });
+
+    const dt = 1 / 60;
+    const m = 0.85;
+    let Fx = 250;
+    const Fy = 200;
+
+    // Settle at initial focus first
+    for (let s = 0; s < 60; s += 1) {
+      stepDots(field, dt, undefined, {
+        focusX: Fx,
+        focusY: Fy,
+        engagement: m,
+        steerX: field.waveDirX,
+        steerY: field.waveDirY,
+      });
+    }
+
+    // Move focus 1 px/frame for 30 frames (60 px/s)
+    for (let frame = 0; frame < 30; frame += 1) {
+      Fx += 1;
+      stepDots(field, dt, undefined, {
+        focusX: Fx,
+        focusY: Fy,
+        engagement: m,
+        steerX: field.waveDirX,
+        steerY: field.waveDirY,
+      });
+    }
+
+    const k = field.waveNumber;
+    const eps = WAVE_INTERACTION_DEFAULTS.softeningPx;
+    const sx = field.waveDirX;
+    const sy = field.waveDirY;
+    const a = (1 - m) * k * sx;
+    const b = (1 - m) * k * sy;
+    const mk = m * k;
+    const c0 =
+      k * (field.waveDirX * Fx + field.waveDirY * Fy) +
+      field.phaseOffset +
+      field.wavePhase -
+      (1 - m) * k * (sx * Fx + sy * Fy) -
+      mk * eps;
+
+    let maxErr = 0;
+    for (let i = 0; i < field.count; i += 1) {
+      const dx = field.baseX[i] - Fx;
+      const dy = field.baseY[i] - Fy;
+      const rho = Math.sqrt(dx * dx + dy * dy + eps * eps);
+      const target = a * field.baseX[i] + b * field.baseY[i] + mk * rho + c0;
+      const err = Math.abs(wrapPi(target - field.phase[i]));
+      if (err > maxErr) maxErr = err;
+    }
+
+    expect(maxErr).toBeLessThan(1e-3);
+  });
+
+  it('(8) returns to phaseSettled === true and exact closed-form planar offsets after m -> 0 and steer -> waveDir', () => {
+    const config = {
+      width: 480,
+      height: 320,
+      gap: 24,
+      mode: 'grid' as const,
+    };
+    const field = createDotField(config);
+    const reference = createDotField(config);
+    const dt = 1 / 60;
+
+    // Engage strongly with rotated steer
+    for (let s = 0; s < 30; s += 1) {
+      stepDots(field, dt, undefined, {
+        focusX: 240,
+        focusY: 160,
+        engagement: 0.85,
+        steerX: 0,
+        steerY: 1,
+      });
+      stepDots(reference, dt);
+    }
+    expect(field.phaseSettled).toBe(false);
+
+    // Return m -> 0 and steer -> waveDir
+    const idleInteraction: WaveInteraction = {
+      focusX: 240,
+      focusY: 160,
+      engagement: 0,
+      steerX: field.waveDirX,
+      steerY: field.waveDirY,
+    };
+    for (let s = 0; s < 60; s += 1) {
+      stepDots(field, dt, undefined, idleInteraction);
+      stepDots(reference, dt);
+    }
+
+    expect(field.phaseSettled).toBe(true);
+    expect(field.offsetX).toEqual(reference.offsetX);
+    expect(field.offsetY).toEqual(reference.offsetY);
+  });
+
+  it('(9) stepDots(field, 0, undefined, interaction) does not mutate phase[] when already in interactive path', () => {
+    const field = createDotField({
+      width: 400,
+      height: 300,
+      gap: 24,
+      mode: 'grid',
+    });
+
+    const interactionA: WaveInteraction = {
+      focusX: 200,
+      focusY: 150,
+      engagement: 0.7,
+      steerX: field.waveDirX,
+      steerY: field.waveDirY,
+    };
+    stepDots(field, 1 / 60, undefined, interactionA);
+    expect(field.phaseSettled).toBe(false);
+
+    const snapshotPhase = Float32Array.from(field.phase);
+
+    // Step with dt = 0 and a completely different focus
+    stepDots(field, 0, undefined, {
+      focusX: 50,
+      focusY: 250,
+      engagement: 0.85,
+      steerX: 1,
+      steerY: 0,
+    });
+
+    expect(field.phase).toEqual(snapshotPhase);
+  });
+
+  it('(10) sanitizes NaN and Infinity in interaction without producing NaN in offsets or phases', () => {
+    const field = createDotField({
+      width: 400,
+      height: 300,
+      gap: 24,
+      mode: 'grid',
+    });
+
+    const badInteractions: WaveInteraction[] = [
+      {
+        focusX: Number.NaN,
+        focusY: 100,
+        engagement: 0.8,
+        steerX: 1,
+        steerY: 0,
+      },
+      {
+        focusX: 100,
+        focusY: Number.POSITIVE_INFINITY,
+        engagement: 0.8,
+        steerX: 1,
+        steerY: 0,
+      },
+      {
+        focusX: 200,
+        focusY: 150,
+        engagement: Number.NaN,
+        steerX: Number.NaN,
+        steerY: Number.NEGATIVE_INFINITY,
+      },
+      {
+        focusX: 200,
+        focusY: 150,
+        engagement: Number.POSITIVE_INFINITY,
+        steerX: 0,
+        steerY: 0,
+      },
+    ];
+
+    for (const bad of badInteractions) {
+      stepDots(field, 1 / 60, undefined, bad);
+      for (let i = 0; i < field.count; i += 1) {
+        expect(Number.isFinite(field.offsetX[i])).toBe(true);
+        expect(Number.isFinite(field.offsetY[i])).toBe(true);
+        expect(Number.isFinite(field.phase[i])).toBe(true);
+      }
+    }
+  });
+
+  it('(11) never invokes rng during interactive wave stepping', () => {
+    const rngSpy = vi.fn(() => 0.5);
+    const field = createDotField(
+      {
+        width: 400,
+        height: 300,
+        gap: 24,
+        mode: 'grid',
+      },
+      rngSpy,
+    );
+
+    const interaction: WaveInteraction = {
+      focusX: 200,
+      focusY: 150,
+      engagement: 0.85,
+      steerX: 0.6,
+      steerY: -0.8,
+    };
+
+    for (let s = 0; s < 20; s += 1) {
+      stepDots(field, 1 / 60, rngSpy, interaction);
+    }
+    for (let s = 0; s < 60; s += 1) {
+      stepDots(field, 1 / 60, rngSpy, {
+        ...interaction,
+        engagement: 0,
+        steerX: field.waveDirX,
+        steerY: field.waveDirY,
+      });
+    }
+
+    expect(rngSpy).not.toHaveBeenCalled();
+  });
+
+  it('(12) performance & math budget: calls at most 1 Math.sin and 1 Math.sqrt per dot in interactive path and steps 4000 dots well within the frame budget', () => {
+    const field = createDotField({
+      width: 1920,
+      height: 1080,
+      gap: 24,
+      mode: 'grid',
+      devicePixelRatio: 2,
+    });
+    expect(field.count).toBeGreaterThan(2000);
+    expect(field.count).toBeLessThanOrEqual(MAX_DOTS);
+
+    const interaction: WaveInteraction = {
+      focusX: 960,
+      focusY: 540,
+      engagement: 0.85,
+      steerX: 0.6,
+      steerY: -0.8,
+    };
+
+    // Enter interactive path so phaseSettled becomes false
+    stepDots(field, 1 / 60, undefined, interaction);
+    expect(field.phaseSettled).toBe(false);
+
+    // Spy on Math.sin and Math.sqrt for a full interactive frame
+    const sinSpy = vi.spyOn(Math, 'sin');
+    const sqrtSpy = vi.spyOn(Math, 'sqrt');
+    try {
+      stepDots(field, 1 / 60, undefined, interaction);
+      expect(sinSpy.mock.calls.length).toBeLessThanOrEqual(field.count);
+      expect(sqrtSpy.mock.calls.length).toBeLessThanOrEqual(field.count);
+    } finally {
+      sinSpy.mockRestore();
+      sqrtSpy.mockRestore();
+    }
+
+    // Benchmark 120 interactive frames on full desktop grid (without spies)
+    const frames = 120;
+    const t0 = performance.now();
+    for (let f = 0; f < frames; f += 1) {
+      stepDots(field, 1 / 60, undefined, interaction);
+    }
+    const avgMs = (performance.now() - t0) / frames;
+    expect(avgMs).toBeLessThan(2);
   });
 });

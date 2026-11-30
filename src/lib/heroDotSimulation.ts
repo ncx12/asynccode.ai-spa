@@ -269,8 +269,11 @@ function applyInteractiveWave(
   const maxStep = (omega + slew) * dt;
   let maxErr = 0;
 
-  const cap = WAVE_MAX_AMPLITUDE_PX + pullPx;
-  const capSq = cap * cap;
+  // Guarantees |offsetᵢ| = |s·pᵢ + pullᵢ| ≤ ampLocal·1 + pullPx·m ≤ WAVE_MAX_AMPLITUDE_PX + pullPx
+  // by triangle inequality (|pᵢ| ≤ 1 and |pullᵢ| = 2·pullPx·m·R·d/(d²+R²) ≤ pullPx·m)
+  // without requiring a second per-dot Math.sqrt.
+  const safeMaxAmp = WAVE_MAX_AMPLITUDE_PX * (1 - 1e-6);
+  const safePullPx = pullPx * (1 - 1e-6);
 
   for (let i = 0; i < count; i += 1) {
     const dx = baseX[i] - Fx;
@@ -289,34 +292,26 @@ function applyInteractiveWave(
     const err = Math.abs(diff - step);
     if (err > maxErr) maxErr = err;
 
-    // Amplitude with local swell, capped
+    // Amplitude with local swell, capped with tiny Float32 margin
     const ampLocal = Math.min(
-      WAVE_MAX_AMPLITUDE_PX,
+      safeMaxAmp,
       A * (1 + swell * m * R2 * inv),
     );
 
     const s = ampLocal * Math.sin(nextPhase);
 
-    // Polarization blends steer with radial towards focus
+    // Polarization blends steer with radial towards focus (|p| <= 1)
     const px = oneMinusM * sx + m * dx * inv_rho;
     const py = oneMinusM * sy + m * dy * inv_rho;
 
-    // Static lens pull towards focus
-    const pull = -2 * pullPx * m * R * inv;
+    // Static lens pull towards focus (|pull * d| <= safePullPx * m)
+    const pull = -2 * safePullPx * m * R * inv;
 
     let ox = s * px + pull * dx;
     let oy = s * py + pull * dy;
 
     if (!Number.isFinite(ox)) ox = 0;
     if (!Number.isFinite(oy)) oy = 0;
-
-    const magSq = ox * ox + oy * oy;
-    if (magSq > capSq) {
-      // Leave a tiny Float32 margin so rounding cannot push the stored vector over the cap.
-      const scale = (cap * (1 - 1e-6)) / Math.sqrt(magSq);
-      ox *= scale;
-      oy *= scale;
-    }
 
     offsetX[i] = ox || 0;
     offsetY[i] = oy || 0;
@@ -454,23 +449,6 @@ function nextNormal(cache: Float32Array, index: number, rng: () => number): numb
   return first;
 }
 
-/**
- * Advances dot offsets by `dtSeconds` (clamped to `[0, 0.1]` s).
- *
- * - In `'grid'` mode (coherent longitudinal traveling wave): updates `wavePhase`
- *   (`∈ [0, 2π)`), then evaluates per-dot displacements using a single `Math.sin`
- *   per dot (`zero` heap allocations, `rng` unused, no `MICRO_MOTION_MAX_PX`
- *   clamp). Offsets are recomputed even when `dt === 0` so initial (`t = 0`)
- *   and post-resize states remain continuous without a first-frame jump.
- *   Direction convention: `directionDeg` (`θ`) is the mathematical angle of the
- *   wave vector `k`, measured counter-clockwise (CCW) from `+x` with `+y`
- *   pointing up (`kx = k·cos θ`, `ky = −k·sin θ` in screen coordinates where
- *   `+y` points down). For phase `k·r + ωt + φ0`, constant-phase crests travel
- *   along `−k = (−cos θ, +sin θ)` in screen space — so `θ = 35°` propagates
- *   diagonally from top-right to bottom-left (NE → SW).
- * - In `'jitter'` mode: steps independent 2D Ornstein–Uhlenbeck micro-motion
- *   clamped to `MICRO_MOTION_MAX_PX` (early return when `dt === 0`).
- */
 /**
  * Advances dot offsets by `dtSeconds` (clamped to `[0, 0.1]` s).
  *
