@@ -79,3 +79,11 @@ Wdrożyłem rozwiązanie dla zadania „Kolorowe logo w nawigacji, link i sekcja
    - Zaktualizowano specyfikację nawigacji (górny pasek oraz stopka) o link `Pricing` (`#pricing`) umieszczony po `Capabilities` oraz dodano opis sekcji `Section 7B: Pricing (#pricing)` z trzema planami (`Starter`, `Pro`, `Enterprise`), docelowym angielskim copy, punktami funkcjonalności i akcjami CTA (`Get started` do `https://panel.asyncode.ai` w tej samej karcie oraz `Book a live demo` do `#contact`).
 
    - Odnotowano w sekcji Pricing oraz w Factual Guardrails, że ceny w sekcji `#pricing` pozostają nie-liczbowymi placeholderami (`Price TBA`, `Custom`) do czasu ostatecznego potwierdzenia cennika.
+
+12. **Końcowa weryfikacja jakości, responsywności i audytu Lighthouse** (`specs/249-kolorowe-logo-w-nawigacji-link-i-sekcja/tasks.md`)
+
+   - Uruchomiono pełny zestaw testów jednostkowych i integracyjnych (`npm test`: 2 pliki testowe, 12 testów zakończonych sukcesem), kontrolę typów TypeScript (`npm run typecheck` — `tsc --noEmit` bez błędów) oraz produkcyjny build aplikacji (`npm run build` — `vite build` zakończony powodzeniem).
+
+   - Zweryfikowano na żywym podglądzie produkcyjnym (`vite preview` + Headless Chromium / Playwright) układy dla szerokości `375px`, `768px`, `1024px` i `1440px`: poprawny przełącznik kolorowego logo (mobile `23×28` dla `< 640px`, desktop `155×28` od `640px`), brak poziomego przepełnienia dokumentu i paska `.topbar-inner` (wszystkie 5 linków nawigacyjnych mieszczą się w jednej linii od `1024px`), responsywną siatkę `.pricing-grid` (1 kolumna przy `375px` i `768px`, 3 kolumny przy `1024px` i `1440px`), poprawny offset kotwicy `#pricing` (`scroll-margin-top: 64px`), widoczny obrys `:focus-visible` (`2px solid #ffffff`) na akcjach CTA oraz warstwy tła `.section-hero.has-gradient` z zachowaniem kontrastu WCAG AA.
+
+   - Przeprowadzono audyt Lighthouse na serwerze podglądu produkcyjnego, uzyskując maksymalne wyniki we wszystkich wymaganych kategoriach (powyżej progu 90): **Performance: 100**, **Accessibility: 100**, **Best Practices: 100**.

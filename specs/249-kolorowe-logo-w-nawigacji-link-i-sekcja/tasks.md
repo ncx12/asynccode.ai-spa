@@ -31,7 +31,7 @@
 ## Phase 5: Polish
 
 - [X] T012 [P] [US3] [C:2] **Update brief**: In `docs/landing-page-brief.md` record the color header logo and hero gradient exceptions, the Pricing nav link and section, and that prices stay placeholders until confirmed.
-- [ ] T013 [US2] [C:3] **Final verification**: Run `npm test`, `npm run typecheck`, `npm run build`; preview at 375, 768, 1024 and 1440px (logo, nav fit, grid, contrast, focus, anchor offset) and run Lighthouse (> 90). Report any check that could not be run.
+- [X] T013 [US2] [C:3] **Final verification**: Run `npm test`, `npm run typecheck`, `npm run build`; preview at 375, 768, 1024 and 1440px (logo, nav fit, grid, contrast, focus, anchor offset) and run Lighthouse (> 90). Report any check that could not be run.
 
 ## Dependencies
 
