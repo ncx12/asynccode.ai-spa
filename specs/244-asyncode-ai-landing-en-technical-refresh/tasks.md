@@ -60,7 +60,7 @@
 - T008–T012 are section-level work and can run in parallel after the shared anchor contract is established.
 - T013–T016 can proceed alongside section authoring when the component contract is known; T017 depends on implementation tasks completing.
 - T018 is an execution policy gate before design/review delivery and is independent of frontend file edits.
-- Footer social destinations remain an acceptance gap until official profile URLs are verified; never infer or invent them from the brand name.
+- Footer social destinations remain an acceptance gap until official profile URLs are verified; never infer or invent them from the brand name. Checked 2026-11-30: https://asyncode.ai exposes no social links, and `github.com/Asyncode` belongs to an unrelated organization (Asyncode Ltd., Ireland, asyncode.com), so do not use it.
 - T019–T021 require the integrated page and are final cross-cutting review tasks.
 
 ## Parallel Opportunities
