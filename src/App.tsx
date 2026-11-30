@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import Footer from './components/Footer';
+import Comparison from './components/Comparison';
 import Hero from './components/Hero';
 import HowItWorks from './components/HowItWorks';
 import LiveChatFab from './components/LiveChatFab';
@@ -130,6 +131,7 @@ export default function App() {
         <HowItWorks />
         <MultiLlmCostControl />
         <ProductVisuals />
+        <Comparison />
       </main>
 
       <Footer />
