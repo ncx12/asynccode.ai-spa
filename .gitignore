@@ -1,0 +1,12 @@
+node_modules/
+dist/
+dist-ssr/
+coverage/
+*.local
+*.log
+.env*
+.DS_Store
+.sfaas-attachments/
+.sfaas-live-guidance.md
+.sfaas-review-fixes.md
+.sfaas-ui-review-fixes.md

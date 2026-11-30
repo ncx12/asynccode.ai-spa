@@ -1,0 +1,130 @@
+import { useEffect, useState } from 'react';
+import Footer from './components/Footer';
+import Hero from './components/Hero';
+import HowItWorks from './components/HowItWorks';
+import LiveChatFab from './components/LiveChatFab';
+import ProductVisuals from './components/ProductVisuals';
+import USP from './components/USP';
+import { NAV_LINKS } from './constants/navigation';
+
+export default function App() {
+  const [isScrolled, setIsScrolled] = useState(false);
+  const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setIsScrolled(window.scrollY > 80);
+    };
+
+    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof IntersectionObserver === 'undefined') {
+      return;
+    }
+
+    const prefersReducedMotion =
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReducedMotion) {
+      return;
+    }
+
+    const fadeElements = Array.from(document.querySelectorAll<HTMLElement>('.section-fade'));
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            observer.unobserve(entry.target);
+          }
+        }
+      },
+      { threshold: 0.1 },
+    );
+
+    for (const el of fadeElements) {
+      const rect = el.getBoundingClientRect();
+      const alreadyInView = rect.top < window.innerHeight * 0.9;
+      el.classList.add('will-animate');
+      if (alreadyInView) {
+        el.classList.add('is-visible');
+      } else {
+        observer.observe(el);
+      }
+    }
+
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <>
+      <a href="#hero" className="skip-link">
+        Przejdź do treści
+      </a>
+
+      <header className={`topbar${isScrolled ? ' is-scrolled' : ''}`}>
+        <div className="container topbar-inner">
+          <a href="#hero" className="topbar-brand" aria-label="asyncode.ai — strona główna">
+            <img
+              src="/assets/brand/asyncode-logo-white.svg"
+              alt="asyncode.ai"
+              width={155}
+              height={28}
+              className="topbar-logo-desktop"
+              decoding="async"
+            />
+            <img
+              src="/assets/brand/asyncode-mark-white.svg"
+              alt="asyncode.ai"
+              width={23}
+              height={28}
+              className="topbar-logo-mobile"
+              decoding="async"
+            />
+          </a>
+
+          <button
+            className="topbar-menu-toggle"
+            type="button"
+            aria-expanded={isMobileNavOpen}
+            aria-controls="primary-navigation"
+            aria-label={isMobileNavOpen ? 'Zamknij menu' : 'Otwórz menu'}
+            onClick={() => setIsMobileNavOpen((isOpen) => !isOpen)}
+          >
+            <span aria-hidden="true">{isMobileNavOpen ? '×' : '☰'}</span>
+          </button>
+
+          <nav
+            id="primary-navigation"
+            className={`topbar-nav${isMobileNavOpen ? ' is-open' : ''}`}
+            aria-label="Główna nawigacja"
+          >
+            {NAV_LINKS.map((link) => (
+              <a key={link.href} href={link.href} className="topbar-link" onClick={() => setIsMobileNavOpen(false)}>
+                {link.label}
+              </a>
+            ))}
+          </nav>
+
+          <a href="#contact" className="topbar-cta">
+            Kontakt
+          </a>
+        </div>
+      </header>
+
+      <main id="main-content">
+        <Hero />
+        <USP />
+        <HowItWorks />
+        <ProductVisuals />
+      </main>
+
+      <Footer />
+      <LiveChatFab />
+    </>
+  );
+}
