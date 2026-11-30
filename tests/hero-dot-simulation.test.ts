@@ -879,6 +879,30 @@ describe('pointer interaction (gravity-lens steered wave)', () => {
     }
   });
 
+  it('normalizes non-unit steering and keeps offsets within the 16 px limit', () => {
+    const config = { width: 400, height: 300, gap: 24, mode: 'grid' } as const;
+    const field = createDotField(config);
+    const reference = createDotField(config);
+    const interaction: WaveInteraction = {
+      focusX: 200,
+      focusY: 150,
+      engagement: 0.1,
+      steerX: 1,
+      steerY: 0,
+    };
+
+    for (let frame = 0; frame < 240; frame += 1) {
+      stepDots(reference, 1 / 60, undefined, interaction);
+      stepDots(field, 1 / 60, undefined, { ...interaction, steerX: 3 });
+
+      expect(field.offsetX).toEqual(reference.offsetX);
+      expect(field.offsetY).toEqual(reference.offsetY);
+      for (let i = 0; i < field.count; i += 1) {
+        expect(Math.hypot(field.offsetX[i], field.offsetY[i])).toBeLessThanOrEqual(16);
+      }
+    }
+  });
+
   it('(6) anti-jerk: 600 px target jump on engaged follower (dt = 16 ms) bounds per-dot phase change and per-dot offset vector step to <= 3 px/frame', () => {
     const field = createDotField({
       width: 800,
@@ -1085,7 +1109,7 @@ describe('pointer interaction (gravity-lens steered wave)', () => {
     expect(field.offsetY).toEqual(reference.offsetY);
   });
 
-  it('(9) stepDots(field, 0, undefined, interaction) does not mutate phase[] when already in interactive path', () => {
+  it.each([false, true])('(9) zero dt preserves the wave state with prior engagement = %s', (engaged) => {
     const field = createDotField({
       width: 400,
       height: 300,
@@ -1100,10 +1124,13 @@ describe('pointer interaction (gravity-lens steered wave)', () => {
       steerX: field.waveDirX,
       steerY: field.waveDirY,
     };
-    stepDots(field, 1 / 60, undefined, interactionA);
-    expect(field.phaseSettled).toBe(false);
+    if (engaged) stepDots(field, 1 / 60, undefined, interactionA);
+    expect(field.phaseSettled).toBe(!engaged);
 
-    const snapshotPhase = Float32Array.from(field.phase);
+    const snapshotPhase = field.phase.slice();
+    const snapshotWavePhase = field.wavePhase;
+    const snapshotOffsetX = field.offsetX.slice();
+    const snapshotOffsetY = field.offsetY.slice();
 
     // Step with dt = 0 and a completely different focus
     stepDots(field, 0, undefined, {
@@ -1115,6 +1142,10 @@ describe('pointer interaction (gravity-lens steered wave)', () => {
     });
 
     expect(field.phase).toEqual(snapshotPhase);
+    expect(field.phaseSettled).toBe(!engaged);
+    expect(field.wavePhase).toBe(snapshotWavePhase);
+    expect(field.offsetX).toEqual(snapshotOffsetX);
+    expect(field.offsetY).toEqual(snapshotOffsetY);
   });
 
   it('(10) sanitizes NaN and Infinity in interaction without producing NaN in offsets or phases', () => {

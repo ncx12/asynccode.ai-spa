@@ -142,10 +142,15 @@ function sanitizeInteraction(
   let sx = dir0x;
   let sy = dir0y;
   if (Number.isFinite(interaction.steerX) && Number.isFinite(interaction.steerY)) {
-    const ns = interaction.steerX * interaction.steerX + interaction.steerY * interaction.steerY;
-    if (ns >= 1e-12) {
-      sx = interaction.steerX;
-      sy = interaction.steerY;
+    const scale = Math.max(Math.abs(interaction.steerX), Math.abs(interaction.steerY));
+    if (scale > 0) {
+      const x = interaction.steerX / scale;
+      const y = interaction.steerY / scale;
+      const length = Math.hypot(x, y);
+      if (scale * length >= 1e-6) {
+        sx = x / length;
+        sy = y / length;
+      }
     }
   }
   out.sx = sx;
@@ -386,11 +391,8 @@ function applyInteractiveWave(
   const Fx = SANITIZED_INTERACTION_SCRATCH.fx;
   const Fy = SANITIZED_INTERACTION_SCRATCH.fy;
   const oneMinusM = 1 - m;
-  const eps2 = TARGET_PHASE_COEFFS_SCRATCH.eps2;
-  const coeffA = TARGET_PHASE_COEFFS_SCRATCH.a;
-  const coeffB = TARGET_PHASE_COEFFS_SCRATCH.b;
-  const coeffMk = TARGET_PHASE_COEFFS_SCRATCH.mk;
-  const coeffC0 = TARGET_PHASE_COEFFS_SCRATCH.c0;
+  const coeffs = TARGET_PHASE_COEFFS_SCRATCH;
+  const eps2 = coeffs.eps2;
 
   const maxStep = (omega + slew) * dt;
   const maxOffsetStep = MAX_OFFSET_SPEED_PX_PER_SEC * dt * (1 - 1e-6);
@@ -419,15 +421,11 @@ function applyInteractiveWave(
     const inv = 1 / (d2 + R2 || 1); // shared for swell and pull
 
     // Target phase and anti-jerk phase slew
-    const target = coeffA * bx + coeffB * by + coeffMk * rho + coeffC0;
-    const rawDiff = target - phase[i];
-    let diff = rawDiff - TWO_PI * Math.round(rawDiff * INV_TWO_PI);
-    if (diff <= -Math.PI) diff = Math.PI;
+    const target = evaluateTargetPhaseFromRho(coeffs, bx, by, rho);
+    const diff = wrapPi(target - phase[i]);
     const step = diff < -maxStep ? -maxStep : diff > maxStep ? maxStep : diff;
-    const rawNext = phase[i] + step;
-    let nextPhase = rawNext - TWO_PI * Math.round(rawNext * INV_TWO_PI);
-    if (nextPhase <= -Math.PI) nextPhase = Math.PI;
-    phase[i] = nextPhase || 0;
+    const nextPhase = wrapPi(phase[i] + step);
+    phase[i] = nextPhase;
     const err = Math.abs(diff - step);
     if (err > maxErr) maxErr = err;
 
@@ -758,6 +756,7 @@ export function stepDots(
   interaction?: Readonly<WaveInteraction> | null,
 ): void {
   const dt = Math.max(0, Math.min(MAX_DT_SECONDS, Number.isFinite(dtSeconds) ? dtSeconds : 0));
+  if (dt === 0) return;
   if (field.mode === 'grid') {
     field.wavePhase = ((((field.wavePhase + field.waveOmega * dt) % TWO_PI) + TWO_PI) % TWO_PI) || 0;
 
@@ -792,7 +791,6 @@ export function stepDots(
 
     return;
   }
-  if (dt === 0) return;
   for (let index = 0; index < field.count; index += 1) {
     const tau = field.tau[index];
     const decay = Math.exp(-dt / tau);
