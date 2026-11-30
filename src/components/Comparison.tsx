@@ -1,0 +1,109 @@
+interface ComparisonRow {
+  capability: string;
+  ide: string;
+  agents: string;
+  reviewBots: string;
+  asyncode: string;
+}
+
+const COMPARISON_ROWS: ComparisonRow[] = [
+  {
+    capability: 'Asynchronous background execution',
+    ide: 'No (IDE-bound)',
+    agents: 'Yes',
+    reviewBots: 'Partial (review only)',
+    asyncode: 'Yes (parallel worktrees)',
+  },
+  {
+    capability: 'Explicit spec & UI contract before code',
+    ide: 'Manual',
+    agents: 'Opaque',
+    reviewBots: 'No',
+    asyncode: 'Yes (spec.md + ui-spec.md)',
+  },
+  {
+    capability: 'Independent cross-model Code Review',
+    ide: 'No',
+    agents: 'Single-stack',
+    reviewBots: 'Comments only',
+    asyncode: 'Yes + automated fix loops',
+  },
+  {
+    capability: 'Live Visual UI Audit + Preview URLs',
+    ide: 'No',
+    agents: 'Limited',
+    reviewBots: 'No',
+    asyncode: 'Yes (multi-DB + *.asyncode.dev)',
+  },
+  {
+    capability: 'Complexity-based Multi-LLM cost routing',
+    ide: 'Manual switch',
+    agents: 'Fixed / opaque',
+    reviewBots: 'Fixed',
+    asyncode: '10-level routing (Claude/OpenAI/Gemini)',
+  },
+  {
+    capability: 'Cost optimization (KV-Cache + loop caps + CLI-first)',
+    ide: 'None',
+    agents: 'Opaque credits',
+    reviewBots: 'Flat fee',
+    asyncode: 'KV-Cache + 2-loop cap + CLI/API hybrid',
+  },
+  {
+    capability: 'Built for POs, CTOs & Agencies (RBAC)',
+    ide: 'Dev-only',
+    agents: 'Dev-focused',
+    reviewBots: 'Dev-only',
+    asyncode: 'Yes (intake chat + RBAC + telemetry)',
+  },
+];
+
+const COLUMNS = [
+  { key: 'ide', label: 'IDE Copilots', detail: '(Cursor / Copilot)' },
+  { key: 'agents', label: 'Black-Box Cloud Agents', detail: '(Devin / Factory)' },
+  { key: 'reviewBots', label: 'PR Review Bots', detail: '(CodeRabbit / Greptile)' },
+  { key: 'asyncode', label: 'asyncode.ai', detail: '' },
+] as const;
+
+export default function Comparison() {
+  return (
+    <section id="comparison" className="section-comparison section-pad section-fade" aria-labelledby="comparison-heading">
+      <div className="container">
+        <header className="section-header">
+          <span className="section-eyebrow">How we compare</span>
+          <h2 id="comparison-heading" className="section-heading">
+            Why teams choose an async factory over single-agent tools.
+          </h2>
+        </header>
+
+        <div className="comparison-table-wrap">
+          <table className="comparison-table">
+            <caption className="visually-hidden">Capabilities across IDE copilots, cloud agents, review bots, and asyncode.ai</caption>
+            <thead>
+              <tr>
+                <th scope="col">Capability</th>
+                {COLUMNS.map((column) => (
+                  <th key={column.key} scope="col" className={column.key === 'asyncode' ? 'comparison-asyncode' : undefined}>
+                    {column.label} {column.detail && <span>{column.detail}</span>}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {COMPARISON_ROWS.map((row) => (
+                <tr key={row.capability}>
+                  <th scope="row">{row.capability}</th>
+                  {COLUMNS.map((column) => (
+                    <td key={column.key} data-label={column.label} className={column.key === 'asyncode' ? 'comparison-asyncode' : undefined}>
+                      {row[column.key]}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  );
+}
