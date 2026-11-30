@@ -55,3 +55,11 @@ Wdrożyłem rozwiązanie dla zadania „Kolorowe logo w nawigacji, link i sekcja
    - Zawężono strażnika palety barw heksadecymalnych w `tests/landing-page-ui.test.tsx`, dopuszczając kolory marki wyłącznie w `src/styles/tokens.css` (`#2f5bff`, `#5b7bff`) oraz w kolorowych wariantach logo `*-color.svg` (bez osadzonych filtrów SVG `<filter` / `drop-shadow`), przy utrzymaniu ścisłej palety monochromatycznej dla `src/styles/globals.css`, `src/styles/sections.css`, `public/favicon.svg` oraz monochromatycznych plików SVG.
 
    - Rozszerzono `tests/project-setup.test.ts` o weryfikację obecności i poprawności plików `public/assets/brand/asyncode-logo-color.svg` i `public/assets/brand/asyncode-mark-color.svg` oraz potwierdzenie, że ich łączny rozmiar nie przekracza 50 KB.
+
+9. **Dekoracyjne wielowarstwowe tło gradientowe sekcji Hero** (`src/components/Hero.tsx`, `src/styles/sections.css`, `specs/249-kolorowe-logo-w-nawigacji-link-i-sekcja/tasks.md`)
+
+   - Dodano modyfikator klasy `has-gradient` do elementu `<section id="hero">` w `src/components/Hero.tsx`, zachowując w pełni niezmienioną strukturę semantyczną, treść, akcje CTA oraz wizualizację `board.png`.
+
+   - Zdefiniowano w `src/styles/sections.css` regułę `.section-hero.has-gradient` ze stałym ciemnym kolorem fallbacku (`background-color: #09090b` oraz `var(--hero-bg)`), lokalnym kontekstem warstw (`isolation: isolate`) i `overflow: hidden`, a także statyczny pseudoelement `::before` (`z-index: -1`, `pointer-events: none`, bez jakichkolwiek animacji) łączący teksturę szumu `var(--hero-noise)`, poziomy ciemny scrim `linear-gradient(90deg, ...)` zapewniający kontrast tekstu powyżej 4.5:1 (WCAG AA), głębię `radial-gradient` (`var(--hero-bg-start)`) oraz akcent `conic-gradient` (`var(--hero-bg-end)`), wraz z wygaszeniem górnej krawędzi przez `-webkit-mask-image` i `mask-image` zapobiegającym odcięciu pod paskiem nawigacji.
+
+   - Ustawiono jawne pozycjonowanie warstwowe `.hero-visual` (`position: relative; z-index: 1`) oraz cień ramki `.hero-board-frame` (`box-shadow: var(--shadow-visual)`), utrzymując wyraźną separację wizualizacji ponad tłem gradientowym.
