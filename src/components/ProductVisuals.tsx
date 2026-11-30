@@ -60,7 +60,7 @@ export default function ProductVisuals() {
           <div className="visuals-frame">
             <img
               src="/assets/img/board.png"
-              alt="Monochrome asyncode.ai product dashboard concept showing task stages, agent activity logs, cross-model review status, and a per-role token and KV-cache ledger"
+              alt="Illustrative monochrome mockup of the asyncode.ai telemetry dashboard layout: pipeline stages, an empty agent stream panel, review guardrails, and a per-role token and cost ledger; no run statuses or results are shown"
               loading="lazy"
               decoding="async"
               width={1600}
@@ -69,8 +69,8 @@ export default function ProductVisuals() {
             />
           </div>
           <figcaption className="visuals-caption">
-            Product dashboard concept showing task stages, agent logs, review status, and a
-            per-role token and KV-cache ledger
+            Illustrative dashboard mockup, not a live run: task stages, agent stream, review
+            guardrails, and a per-role token and cost ledger
           </figcaption>
         </figure>
 

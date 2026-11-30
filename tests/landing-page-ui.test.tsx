@@ -224,8 +224,9 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     expect(heroBoard?.getAttribute('loading')).toBe('eager');
     expect(heroBoard?.alt.toLowerCase()).toContain('dashboard');
     expect(heroSection.querySelector('.hero-board-caption')?.textContent?.replace(/\s+/g, ' ').trim()).toBe(
-      'Live task orchestration, spec artifacts, cross-model verdicts, and exact token/cost telemetry',
+      'Illustrative dashboard mockup, not a live run: pipeline stages, spec artifacts, review guardrails, and per-role cost telemetry',
     );
+    expect(heroBoard?.alt).toContain('no run statuses or results are shown');
 
     const showcaseBoard = showcaseSection.querySelector<HTMLImageElement>(
       'img[src="/assets/img/board.png"]',
@@ -235,6 +236,8 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     expect(showcaseBoard?.getAttribute('height')).toBe('1040');
     expect(showcaseBoard?.getAttribute('loading')).toBe('lazy');
     expect(showcaseBoard?.alt.toLowerCase()).toContain('telemetry');
+    expect(showcaseBoard?.alt).toContain('no run statuses or results are shown');
+    expect(showcaseSection.querySelector('.visuals-caption')?.textContent).toContain('not a live run');
   });
 
   it('enforces exact section item counts, Capabilities/Comparison headings, and Multi-LLM cost-control labels', () => {
@@ -333,11 +336,20 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     );
     expect(colHeaders).toEqual([
       'Capability',
-      'IDE Copilots (Cursor / Copilot)',
-      'Black-Box Cloud Agents (Devin / Factory)',
-      'PR Review Bots (CodeRabbit / Greptile)',
+      'IDE Copilots',
+      'Black-Box Cloud Agents',
+      'PR Review Bots',
       'asyncode.ai',
     ]);
+
+    // Category-level comparison only: no named vendors or unsourced pejorative ratings
+    const comparisonText = comparisonSection.textContent ?? '';
+    for (const vendor of ['Cursor', 'Copilot)', 'Devin', 'Factory)', 'CodeRabbit', 'Greptile', 'Opaque']) {
+      expect(comparisonText).not.toContain(vendor);
+    }
+    expect(comparisonSection.querySelector('.comparison-note')?.textContent).toContain(
+      'not specific vendors or plans',
+    );
 
     const bodyRows = Array.from(table.querySelectorAll('tbody tr'));
     expect(bodyRows).toHaveLength(7);

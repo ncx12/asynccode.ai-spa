@@ -19,7 +19,7 @@ const COMPARISON_ROWS: readonly ComparisonRow[] = [
   {
     capability: 'Explicit spec & UI contract before code',
     ide: 'Manual',
-    agents: 'Opaque',
+    agents: 'Not exposed as artifacts',
     reviewBots: 'No',
     asyncode: (
       <>
@@ -30,14 +30,14 @@ const COMPARISON_ROWS: readonly ComparisonRow[] = [
   {
     capability: 'Independent cross-model Code Review',
     ide: 'No',
-    agents: 'Single-stack',
+    agents: 'Not a core feature',
     reviewBots: 'Comments only',
     asyncode: 'Yes + automated fix loops',
   },
   {
     capability: 'Live Visual UI Audit + Preview URLs',
     ide: 'No',
-    agents: 'Limited',
+    agents: 'Varies by tool',
     reviewBots: 'No',
     asyncode: (
       <>
@@ -48,31 +48,31 @@ const COMPARISON_ROWS: readonly ComparisonRow[] = [
   {
     capability: 'Complexity-based Multi-LLM cost routing',
     ide: 'Manual switch',
-    agents: 'Fixed / opaque',
-    reviewBots: 'Fixed',
+    agents: 'Vendor-managed',
+    reviewBots: 'Vendor-managed',
     asyncode: '10-level routing (Claude/OpenAI/Gemini)',
   },
   {
     capability: 'Cost optimization (KV-Cache + loop caps + CLI-first)',
     ide: 'None',
-    agents: 'Opaque credits',
-    reviewBots: 'Flat fee',
+    agents: 'Vendor pricing',
+    reviewBots: 'Vendor pricing',
     asyncode: 'KV-Cache + 2-loop cap + CLI/API hybrid',
   },
   {
     capability: 'Built for POs, CTOs & Agencies (RBAC)',
-    ide: 'Dev-only',
-    agents: 'Dev-focused',
-    reviewBots: 'Dev-only',
+    ide: 'Developer-focused',
+    agents: 'Developer-focused',
+    reviewBots: 'Developer-focused',
     asyncode: 'Yes (intake chat + RBAC + telemetry)',
   },
 ];
 
 const COLUMNS = [
-  { key: 'ide', label: 'IDE Copilots', detail: '(Cursor / Copilot)' },
-  { key: 'agents', label: 'Black-Box Cloud Agents', detail: '(Devin / Factory)' },
-  { key: 'reviewBots', label: 'PR Review Bots', detail: '(CodeRabbit / Greptile)' },
-  { key: 'asyncode', label: 'asyncode.ai', detail: '' },
+  { key: 'ide', label: 'IDE Copilots' },
+  { key: 'agents', label: 'Black-Box Cloud Agents' },
+  { key: 'reviewBots', label: 'PR Review Bots' },
+  { key: 'asyncode', label: 'asyncode.ai' },
 ] as const;
 
 export default function Comparison() {
@@ -94,7 +94,7 @@ export default function Comparison() {
                 <th scope="col">Capability</th>
                 {COLUMNS.map((column) => (
                   <th key={column.key} scope="col" className={column.key === 'asyncode' ? 'comparison-asyncode' : undefined}>
-                    {column.label} {column.detail && <span>{column.detail}</span>}
+                    {column.label}
                   </th>
                 ))}
               </tr>
@@ -113,6 +113,10 @@ export default function Comparison() {
             </tbody>
           </table>
         </div>
+        <p className="comparison-note">
+          Tool-category columns describe common default workflows, not specific vendors or plans.
+          Individual products vary; check each vendor&apos;s current documentation.
+        </p>
       </div>
     </section>
   );

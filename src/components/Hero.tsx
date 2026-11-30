@@ -45,7 +45,7 @@ export default function Hero() {
           <div className="hero-board-frame">
             <img
               src="/assets/img/board.png"
-              alt="Monochrome asyncode.ai product dashboard concept showing a task pipeline, specification artifacts, agent activity, review status, and a per-role cost ledger"
+              alt="Illustrative monochrome asyncode.ai dashboard mockup with the pipeline stages, specification artifacts, subtask list, review guardrails, and a per-role cost ledger; no run statuses or results are shown"
               width={1600}
               height={1040}
               className="hero-board-img"
@@ -54,8 +54,8 @@ export default function Hero() {
             />
           </div>
           <figcaption className="hero-board-caption">
-            Product dashboard concept: task orchestration, spec artifacts, review status, and
-            token and cost telemetry
+            Illustrative dashboard mockup, not a live run: pipeline stages, spec artifacts, review
+            guardrails, and per-role cost telemetry
           </figcaption>
         </figure>
       </div>
