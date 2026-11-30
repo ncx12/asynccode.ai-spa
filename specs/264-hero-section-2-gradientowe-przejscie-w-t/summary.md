@@ -21,3 +21,7 @@ Wdrożyłem rozwiązanie dla zadania „Hero → Section 2: gradientowe przejśc
    - W sekcji `.section-shift` ustawiono `position: relative; isolation: isolate; overflow: hidden;`, na `.shift-grid` dodano kontekst warstwowy (`position: relative; isolation: isolate;`), a karty `.shift-card` wyniesiono nad tło (`position: relative; z-index: 1;`).
 
    - Pod siatką kart dodano nieregularny, rozmyty blob świetlny `.section-shift .shift-grid::before` oparty na dwóch `radial-gradient` (`var(--shift-glow-primary)` i `var(--shift-glow-secondary)`), animowany na kompozytorze przez `@keyframes shiftGlowDrift` (`transform` i `opacity`), z pełną obsługą responsywną (`≤ 1023px` oraz `≤ 639px` ze zmniejszonym `--shift-glow-blur: 40px`), wyłączeniem animacji dla `@media (prefers-reduced-motion: reduce)` oraz ukryciem warstw dekoracyjnych dla `@media (forced-colors: active)`.
+
+4. **Aktualizacja kontraktu testowego dozwolonych gradientów CSS** (`tests/landing-page-ui.test.tsx`, `specs/264-hero-section-2-gradientowe-przejscie-w-t/tasks.md`)
+
+   - Rozszerzono asercję kontraktu lokalizacji gradientów w `src/styles/sections.css` o dozwolony prefiks `.section-shift` (`selector.startsWith('.section-hero') || selector.startsWith('.section-shift')`) oraz zaktualizowano komunikat błędu na `Gradient found outside .section-hero/.section-shift rules in selector: ${selector}` i komentarz, pozostawiając rygorystyczny zakaz gradientów w `globals.css` i pozostałych sekcjach.

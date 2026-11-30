@@ -1089,7 +1089,7 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     expect(sectionsCss).toMatch(/\.hero-visual\s*\{[\s\S]*?position:\s*relative;[\s\S]*?z-index:\s*1;/);
     expect(sectionsCss).toMatch(/\.hero-board-frame\s*\{[\s\S]*?box-shadow:\s*var\(--shadow-visual\);/);
 
-    // Gradients must only appear inside .section-hero rules across CSS files
+    // Gradients must only appear inside .section-hero or .section-shift rules across CSS files
     expect(globalsCss.toLowerCase()).not.toMatch(/\b(linear|radial|conic)-gradient\s*\(/);
     const cssBlocksWithGradients = Array.from(
       sectionsCss.matchAll(/([^{}]+)\{([^{}]*?(?:linear|radial|conic)-gradient\s*\([^{}]*?)\}/gi),
@@ -1098,8 +1098,8 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     for (const match of cssBlocksWithGradients) {
       const selector = match[1]?.trim() ?? '';
       expect(
-        selector.startsWith('.section-hero'),
-        `Gradient found outside .section-hero rules in selector: ${selector}`,
+        selector.startsWith('.section-hero') || selector.startsWith('.section-shift'),
+        `Gradient found outside .section-hero/.section-shift rules in selector: ${selector}`,
       ).toBe(true);
     }
 
