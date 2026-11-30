@@ -20,7 +20,7 @@ import {
 // ---------------------------------------------------------------------------
 
 const DRIFT_AMPLITUDE_PX = 8;
-const DRIFT_PERIOD_S = 56;
+const DEFAULT_DRIFT_PERIOD_S = 56;
 const PARALLAX_SMOOTH_MS = 180;
 const CAP_FPS = 60;
 const MIN_FRAME_MS = 1000 / CAP_FPS;
@@ -40,6 +40,7 @@ function readCssTokens(canvas: HTMLCanvasElement): {
   alpha: number;
   radius: number;
   gap: number;
+  driftPeriodS: number;
 } {
   const style = window.getComputedStyle(canvas);
 
@@ -53,9 +54,38 @@ function readCssTokens(canvas: HTMLCanvasElement): {
   const radius = Number.isFinite(radiusRaw) && radiusRaw > 0 ? radiusRaw : DEFAULT_RADIUS;
 
   const gapRaw = parseFloat(style.getPropertyValue('--hero-dot-field-gap').trim());
-  const gap = Number.isFinite(gapRaw) && gapRaw > 0 ? gapRaw : DEFAULT_GAP;
+  const gap = Number.isFinite(gapRaw) && gapRaw >= 12 ? gapRaw : DEFAULT_GAP;
 
-  return { color, alpha, radius, gap };
+  const periodRaw = parseFloat(style.getPropertyValue('--hero-dots-speed-parallax').trim());
+  const driftPeriodS = Number.isFinite(periodRaw)
+    ? Math.max(28, Math.min(56, periodRaw))
+    : DEFAULT_DRIFT_PERIOD_S;
+
+  return { color, alpha, radius, gap, driftPeriodS };
+}
+
+// ---------------------------------------------------------------------------
+// JSDOM / Canvas 2D support detection without noisy console.error
+// ---------------------------------------------------------------------------
+
+function acquireCanvas2dContext(canvas: HTMLCanvasElement): CanvasRenderingContext2D | null {
+  if (typeof navigator !== 'undefined' && /jsdom/i.test(navigator.userAgent)) {
+    // In jsdom, native HTMLCanvasElement.prototype.getContext logs "Not implemented" to stderr
+    // unless a test explicitly replaced or spied on getContext.
+    const protoGetContext = HTMLCanvasElement.prototype.getContext;
+    const isMockedOrReplaced =
+      canvas.getContext !== protoGetContext ||
+      'mock' in (protoGetContext as unknown as Record<string, unknown>);
+    if (!isMockedOrReplaced) {
+      return null;
+    }
+  }
+
+  try {
+    return canvas.getContext('2d');
+  } catch {
+    return null;
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -63,7 +93,7 @@ function readCssTokens(canvas: HTMLCanvasElement): {
 // ---------------------------------------------------------------------------
 
 interface HeroDotFieldProps {
-  areaRef: RefObject<HTMLElement | null>;
+  areaRef: RefObject<HTMLElement>;
 }
 
 export default function HeroDotField({ areaRef }: HeroDotFieldProps): React.ReactElement {
@@ -78,21 +108,14 @@ export default function HeroDotField({ areaRef }: HeroDotFieldProps): React.Reac
     if (typeof window.matchMedia !== 'function') return;
     if (typeof window.IntersectionObserver !== 'function') return;
 
-    // getContext can throw in jsdom / environments that don't support canvas
-    let ctx: CanvasRenderingContext2D | null = null;
-    try {
-      ctx = canvas.getContext('2d');
-    } catch {
-      return;
-    }
+    const ctx = acquireCanvas2dContext(canvas);
     if (ctx === null) return;
 
-    // Narrow to non-null for use in closures
     const safeCanvas: HTMLCanvasElement = canvas;
     const safeArea: HTMLElement = area;
     const safeCtx: CanvasRenderingContext2D = ctx;
 
-    // ── Mutable state ─────────────────────────────────────────────────────
+    // ── Mutable state (pre-allocated for zero-allocation loop) ────────────
     let rafId: number | null = null;
     let lastTimestamp = 0;
     let intersecting = false;
@@ -105,6 +128,7 @@ export default function HeroDotField({ areaRef }: HeroDotFieldProps): React.Reac
 
     let pointerX = 0;
     let pointerY = 0;
+    let hasPointer = false;
 
     let smoothParaX = 0;
     let smoothParaY = 0;
@@ -115,25 +139,35 @@ export default function HeroDotField({ areaRef }: HeroDotFieldProps): React.Reac
     let dotColor = DEFAULT_COLOR;
     let dotAlpha = DEFAULT_ALPHA;
     let dotRadius = DEFAULT_RADIUS;
+    let currentDpr = 1;
+
+    const driftConfig = {
+      amplitude: DRIFT_AMPLITUDE_PX,
+      period: DEFAULT_DRIFT_PERIOD_S,
+      phase: 1.0471975511965976,
+    };
+    const driftOut = { x: 0, y: 0 };
 
     let ioObserver: IntersectionObserver | null = null;
     let resizeObserver: ResizeObserver | null = null;
+    let isActive = false;
 
-    // ── rAF tick ─────────────────────────────────────────────────────────
+    // ── rAF tick (zero object / array allocations) ────────────────────────
     function tick(ts: number): void {
       if (startTime === 0) {
         startTime = ts;
         lastTimestamp = ts;
       }
 
-      const dtMs = Math.min(ts - lastTimestamp, 100);
-      const dtSec = dtMs / 1000;
-      lastTimestamp = ts;
-
-      if (dtMs < MIN_FRAME_MS && ts !== startTime) {
+      const rawDtMs = ts - lastTimestamp;
+      if (rawDtMs < MIN_FRAME_MS && ts !== startTime) {
         rafId = window.requestAnimationFrame(tick);
         return;
       }
+
+      const dtMs = Math.min(Math.max(0, rawDtMs), 100);
+      const dtSec = dtMs / 1000;
+      lastTimestamp = ts;
 
       if (field !== null) {
         stepDots(field, dtSec);
@@ -141,10 +175,10 @@ export default function HeroDotField({ areaRef }: HeroDotFieldProps): React.Reac
       }
 
       // Parallax smoothing (~180 ms exponential)
-      const paraAlpha = 1 - Math.exp(-dtMs / PARALLAX_SMOOTH_MS);
+      const paraAlpha = dtMs > 0 ? 1 - Math.exp(-dtMs / PARALLAX_SMOOTH_MS) : 1;
       let targetParaX = 0;
       let targetParaY = 0;
-      if (cachedBoundsWidth > 0 && cachedBoundsHeight > 0) {
+      if (hasPointer && cachedBoundsWidth > 0 && cachedBoundsHeight > 0) {
         const nx = Math.max(
           -1,
           Math.min(1, ((pointerX - cachedBoundsLeft) / cachedBoundsWidth) * 2 - 1),
@@ -159,21 +193,18 @@ export default function HeroDotField({ areaRef }: HeroDotFieldProps): React.Reac
       smoothParaX += (targetParaX - smoothParaX) * paraAlpha;
       smoothParaY += (targetParaY - smoothParaY) * paraAlpha;
 
-      // Global drift
+      // Global drift (writes into pre-allocated driftOut)
       const tMs = ts - startTime;
-      const drift = globalDrift(tMs / 1000, {
-        amplitude: DRIFT_AMPLITUDE_PX,
-        period: DRIFT_PERIOD_S,
-        phase: 0,
-      });
+      globalDrift(tMs / 1000, driftConfig, driftOut);
 
-      draw(drift.x + smoothParaX, drift.y + smoothParaY);
+      draw(driftOut.x + smoothParaX, driftOut.y + smoothParaY);
 
       rafId = window.requestAnimationFrame(tick);
     }
 
     function startLoop(): void {
       if (rafId !== null || !intersecting || document.hidden) return;
+      lastTimestamp = 0;
       startTime = 0;
       rafId = window.requestAnimationFrame(tick);
     }
@@ -185,31 +216,33 @@ export default function HeroDotField({ areaRef }: HeroDotFieldProps): React.Reac
       }
     }
 
-    // ── Drawing ───────────────────────────────────────────────────────────
+    // ── Drawing (zero allocations per frame) ──────────────────────────────
     function draw(driftX: number, driftY: number): void {
       if (field === null) return;
 
       const w = safeCanvas.width;
       const h = safeCanvas.height;
-      const dpr = Math.min(window.devicePixelRatio || 1, MAX_DPR);
 
+      safeCtx.setTransform(1, 0, 0, 1, 0, 0);
       safeCtx.clearRect(0, 0, w, h);
-      safeCtx.save();
-      safeCtx.scale(dpr, dpr);
-
-      // Build set of dot indices with active pulses for the skip check
-      const pulsedIndices = new Set<number>();
-      for (let p = 0; p < pulsePool.count; p += 1) {
-        pulsedIndices.add(pulsePool.dotIndex[p]!);
-      }
+      safeCtx.setTransform(currentDpr, 0, 0, currentDpr, 0, 0);
 
       // Batch base pass: all non-pulsed dots in a single path
       safeCtx.beginPath();
       safeCtx.fillStyle = dotColor;
       safeCtx.globalAlpha = dotAlpha;
 
+      const activePulses = pulsePool.count;
       for (let i = 0; i < field.count; i += 1) {
-        if (pulsedIndices.has(i)) continue;
+        let isPulsed = false;
+        for (let p = 0; p < activePulses; p += 1) {
+          if (pulsePool.dotIndex[p] === i) {
+            isPulsed = true;
+            break;
+          }
+        }
+        if (isPulsed) continue;
+
         const cx = field.baseX[i]! + field.offsetX[i]! + driftX;
         const cy = field.baseY[i]! + field.offsetY[i]! + driftY;
         safeCtx.moveTo(cx + dotRadius, cy);
@@ -218,8 +251,8 @@ export default function HeroDotField({ areaRef }: HeroDotFieldProps): React.Reac
 
       safeCtx.fill();
 
-      // Individual pulse passes (up to PULSE_POOL_SIZE)
-      for (let p = 0; p < pulsePool.count; p += 1) {
+      // Individual pulse passes (up to PULSE_POOL_SIZE = 8)
+      for (let p = 0; p < activePulses; p += 1) {
         const idx = pulsePool.dotIndex[p]!;
         const age = pulsePool.age[p]!;
         const dur = pulsePool.duration[p]!;
@@ -238,8 +271,6 @@ export default function HeroDotField({ areaRef }: HeroDotFieldProps): React.Reac
         safeCtx.arc(cx, cy, pulseRadius, 0, 2 * Math.PI);
         safeCtx.fill();
       }
-
-      safeCtx.restore();
     }
 
     // ── Resize / sync ─────────────────────────────────────────────────────
@@ -250,23 +281,26 @@ export default function HeroDotField({ areaRef }: HeroDotFieldProps): React.Reac
       cachedBoundsWidth = rect.width;
       cachedBoundsHeight = rect.height;
 
-      if (rect.width <= 0 || rect.height <= 0) return;
+      const tokens = readCssTokens(safeCanvas);
+      dotColor = tokens.color;
+      dotAlpha = tokens.alpha;
+      dotRadius = tokens.radius;
+      driftConfig.period = tokens.driftPeriodS;
 
-      const dpr = Math.min(window.devicePixelRatio || 1, MAX_DPR);
-      const newW = Math.round(rect.width * dpr);
-      const newH = Math.round(rect.height * dpr);
+      currentDpr = Math.min(window.devicePixelRatio || 1, MAX_DPR);
+
+      const cssWidth = rect.width > 0 ? rect.width : 1200;
+      const cssHeight = rect.height > 0 ? rect.height : 640;
+
+      const newW = Math.round(cssWidth * currentDpr);
+      const newH = Math.round(cssHeight * currentDpr);
 
       if (safeCanvas.width !== newW || safeCanvas.height !== newH) {
         safeCanvas.width = newW;
         safeCanvas.height = newH;
       }
 
-      const tokens = readCssTokens(safeCanvas);
-      dotColor = tokens.color;
-      dotAlpha = tokens.alpha;
-      dotRadius = tokens.radius;
-
-      field = createDotField({ width: rect.width, height: rect.height, gap: tokens.gap });
+      field = createDotField({ width: cssWidth, height: cssHeight, gap: tokens.gap });
       pulsePool = createPulsePool();
     }
 
@@ -274,13 +308,13 @@ export default function HeroDotField({ areaRef }: HeroDotFieldProps): React.Reac
     function handleMouseMove(event: MouseEvent): void {
       pointerX = event.clientX;
       pointerY = event.clientY;
+      hasPointer = true;
     }
 
     function handleMouseLeave(): void {
       pointerX = 0;
       pointerY = 0;
-      smoothParaX = 0;
-      smoothParaY = 0;
+      hasPointer = false;
     }
 
     function handleVisibilityChange(): void {
@@ -293,6 +327,11 @@ export default function HeroDotField({ areaRef }: HeroDotFieldProps): React.Reac
 
     // ── Activation / deactivation ─────────────────────────────────────────
     function activate(): void {
+      if (isActive) {
+        deactivate();
+      }
+      isActive = true;
+
       safeArea.dataset['dotField'] = 'active';
       syncSize();
 
@@ -301,6 +340,11 @@ export default function HeroDotField({ areaRef }: HeroDotFieldProps): React.Reac
         if (nowIntersecting === intersecting) return;
         intersecting = nowIntersecting;
         if (intersecting) {
+          const rect = safeArea.getBoundingClientRect();
+          cachedBoundsLeft = rect.left;
+          cachedBoundsTop = rect.top;
+          cachedBoundsWidth = rect.width;
+          cachedBoundsHeight = rect.height;
           startLoop();
         } else {
           stopLoop();
@@ -329,14 +373,19 @@ export default function HeroDotField({ areaRef }: HeroDotFieldProps): React.Reac
       resizeObserver?.disconnect();
       resizeObserver = null;
 
-      document.removeEventListener('visibilitychange', handleVisibilityChange);
-      safeArea.removeEventListener('mousemove', handleMouseMove);
-      safeArea.removeEventListener('mouseleave', handleMouseLeave);
+      if (isActive) {
+        document.removeEventListener('visibilitychange', handleVisibilityChange);
+        safeArea.removeEventListener('mousemove', handleMouseMove);
+        safeArea.removeEventListener('mouseleave', handleMouseLeave);
+        isActive = false;
+      }
 
       intersecting = false;
+      hasPointer = false;
       smoothParaX = 0;
       smoothParaY = 0;
 
+      safeCtx.setTransform(1, 0, 0, 1, 0, 0);
       safeCtx.clearRect(0, 0, safeCanvas.width, safeCanvas.height);
       delete safeArea.dataset['dotField'];
     }

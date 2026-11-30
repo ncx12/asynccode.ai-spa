@@ -47,7 +47,7 @@ function randomUnit(rng: () => number): number {
 }
 
 export function clampConfig(config: DotFieldConfig): DotFieldConfig {
-  const gap = Number.isFinite(config.gap) ? Math.max(1, config.gap) : 24;
+  const gap = Number.isFinite(config.gap) ? Math.max(12, config.gap) : 24;
   const width = Number.isFinite(config.width) ? Math.max(0, config.width) : 0;
   const height = Number.isFinite(config.height) ? Math.max(0, config.height) : 0;
   const jitter = Number.isFinite(config.jitter) ? Math.max(0, Math.min(0.25, config.jitter!)) : 0.25;
@@ -56,8 +56,15 @@ export function clampConfig(config: DotFieldConfig): DotFieldConfig {
 
 export function createDotField(config: DotFieldConfig, rng: () => number = Math.random): DotField {
   const safe = clampConfig(config);
-  const columns = Math.ceil(safe.width / safe.gap) + 2;
-  const rows = Math.ceil(safe.height / safe.gap) + 2;
+  let gap = safe.gap;
+  let columns = Math.ceil(safe.width / gap) + 2;
+  let rows = Math.ceil(safe.height / gap) + 2;
+  while (columns * rows > MAX_DOTS && safe.width > 0 && safe.height > 0) {
+    const ratio = Math.sqrt((columns * rows) / MAX_DOTS);
+    gap = Math.max(gap + 1, Math.ceil(gap * ratio));
+    columns = Math.ceil(safe.width / gap) + 2;
+    rows = Math.ceil(safe.height / gap) + 2;
+  }
   const count = Math.min(MAX_DOTS, columns * rows);
   const baseX = new Float32Array(count);
   const baseY = new Float32Array(count);
@@ -71,9 +78,9 @@ export function createDotField(config: DotFieldConfig, rng: () => number = Math.
 
   for (let row = 0; row < rows && index < count; row += 1) {
     for (let column = 0; column < columns && index < count; column += 1) {
-      const jitterRange = safe.gap * (safe.jitter ?? 0.25);
-      baseX[index] = (column - 1) * safe.gap + (rng() * 2 - 1) * jitterRange;
-      baseY[index] = (row - 1) * safe.gap + (rng() * 2 - 1) * jitterRange;
+      const jitterRange = gap * (safe.jitter ?? 0.25);
+      baseX[index] = (column - 1) * gap + (rng() * 2 - 1) * jitterRange;
+      baseY[index] = (row - 1) * gap + (rng() * 2 - 1) * jitterRange;
       tau[index] = TAU_MIN_SECONDS + rng() * (TAU_MAX_SECONDS - TAU_MIN_SECONDS);
       index += 1;
     }
@@ -148,9 +155,16 @@ export function pulseEnvelope(progress: number): number {
   return 0.5 - 0.5 * Math.cos(2 * Math.PI * p);
 }
 
-export function globalDrift(timeSeconds: number, config: DriftConfig): { x: number; y: number } {
-  const period = Math.max(28, Math.min(56, config.period));
-  const amplitude = Math.max(0, config.amplitude);
-  const phase = 2 * Math.PI * timeSeconds / period + config.phase;
-  return { x: amplitude * Math.sin(phase), y: amplitude * Math.cos(phase * 0.73) };
+export function globalDrift(
+  timeSeconds: number,
+  config: DriftConfig,
+  out: { x: number; y: number } = { x: 0, y: 0 },
+): { x: number; y: number } {
+  const periodX = Math.max(28, Math.min(56, Number.isFinite(config.period) ? config.period : 56));
+  const periodY = Math.max(28, Math.min(56, periodX * 0.8));
+  const amplitude = Math.max(0, Number.isFinite(config.amplitude) ? config.amplitude : 8);
+  const phase = Number.isFinite(config.phase) ? config.phase : 0;
+  out.x = amplitude * Math.sin((2 * Math.PI * timeSeconds) / periodX);
+  out.y = amplitude * Math.sin((2 * Math.PI * timeSeconds) / periodY + phase);
+  return out;
 }

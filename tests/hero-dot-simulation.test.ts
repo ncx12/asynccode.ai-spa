@@ -33,7 +33,9 @@ describe('hero dot simulation', () => {
       expect(field.tau[i]).toBeGreaterThanOrEqual(1.5);
       expect(field.tau[i]).toBeLessThanOrEqual(4);
     }
-    expect(createDotField({ width: 10_000, height: 10_000, gap: 1 }).count).toBe(MAX_DOTS);
+    const largeField = createDotField({ width: 10_000, height: 10_000, gap: 1 });
+    expect(largeField.count).toBeLessThanOrEqual(MAX_DOTS);
+    expect(largeField.count).toBeGreaterThan(0);
   });
 
   it('clamps OU motion to six pixels and caps large frame steps', () => {
