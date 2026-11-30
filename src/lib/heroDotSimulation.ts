@@ -191,6 +191,141 @@ function applyWave(field: DotField): void {
   }
 }
 
+
+function applyInteractiveWave(
+  field: DotField,
+  interaction: Readonly<WaveInteraction> | null | undefined,
+  dtSeconds: number,
+  params: Readonly<typeof WAVE_INTERACTION_DEFAULTS> = WAVE_INTERACTION_DEFAULTS,
+): number {
+  // Sanitize dt (caller also clamps, keep consistent here)
+  const dt = Math.max(0, Math.min(MAX_DT_SECONDS, Number.isFinite(dtSeconds) ? dtSeconds : 0));
+
+  const count = field.count;
+  const baseX = field.baseX;
+  const baseY = field.baseY;
+  const offsetX = field.offsetX;
+  const offsetY = field.offsetY;
+  const phase = field.phase;
+
+  const k = field.waveNumber || 0;
+  const A = field.waveAmplitude || 0;
+  const omega = field.waveOmega || 0;
+  const dir0x = field.waveDirX || 0;
+  const dir0y = field.waveDirY || 0;
+  const phi0 = field.phaseOffset || 0;
+  const wavePhase = field.wavePhase || 0;
+
+  // Defaults from params
+  const R = Math.max(0, params.lensRadiusPx || 0);
+  const R2 = R * R;
+  const pullPx = Math.max(0, params.pullPx || 0);
+  const swell = Math.max(0, params.amplitudeSwell || 0);
+  const slew = Math.max(0, params.maxPhaseSlewRadPerSec || 0);
+  const eps = Math.max(0, params.softeningPx || 0);
+
+  // Sanitize interaction
+  let m = 0;
+  let sx = dir0x;
+  let sy = dir0y;
+  let Fx = 0;
+  let Fy = 0;
+
+  if (interaction) {
+    const rawM = interaction.engagement;
+    if (Number.isFinite(rawM)) {
+      m = Math.max(0, Math.min(1, rawM));
+    }
+    let isSteerFinite = Number.isFinite(interaction.steerX) && Number.isFinite(interaction.steerY);
+    if (isSteerFinite) {
+      const ns = interaction.steerX * interaction.steerX + interaction.steerY * interaction.steerY;
+      if (ns >= 1e-12) {
+        sx = interaction.steerX;
+        sy = interaction.steerY;
+      }
+    }
+    const focusFinite = Number.isFinite(interaction.focusX) && Number.isFinite(interaction.focusY);
+    if (focusFinite) {
+      Fx = interaction.focusX;
+      Fy = interaction.focusY;
+    } else {
+      // Treat as no interaction when focus is invalid
+      m = 0;
+      Fx = 0;
+      Fy = 0;
+      sx = dir0x;
+      sy = dir0y;
+    }
+  }
+
+  // Precompute frame constants
+  const oneMinusM = 1 - m;
+  const a = oneMinusM * k * sx;
+  const b = oneMinusM * k * sy;
+  const mk = m * k;
+  // c0 = k·(dir0·F) + φ0 + wavePhase − (1−m)·k·(steer·F) − m·k·ε
+  const c0 = k * (dir0x * Fx + dir0y * Fy) + phi0 + wavePhase - oneMinusM * k * (sx * Fx + sy * Fy) - mk * eps;
+
+  const maxStep = (omega + slew) * dt;
+  let maxErr = 0;
+
+  const cap = WAVE_MAX_AMPLITUDE_PX + pullPx;
+  const capSq = cap * cap;
+
+  for (let i = 0; i < count; i += 1) {
+    const dx = baseX[i] - Fx;
+    const dy = baseY[i] - Fy;
+    const d2 = dx * dx + dy * dy;
+    const rho = Math.sqrt(d2 + eps * eps);
+    const inv_rho = 1 / (rho || 1); // rho ≥ eps > 0
+    const inv = 1 / (d2 + R2 || 1); // shared for swell and pull
+
+    // Target phase and anti-jerk phase slew
+    const target = a * baseX[i] + b * baseY[i] + mk * rho + c0;
+    const diff = wrapPi(target - phase[i]);
+    const step = Math.max(-maxStep, Math.min(maxStep, diff));
+    const nextPhase = wrapPi(phase[i] + step);
+    phase[i] = nextPhase;
+    const err = Math.abs(diff - step);
+    if (err > maxErr) maxErr = err;
+
+    // Amplitude with local swell, capped
+    const ampLocal = Math.min(
+      WAVE_MAX_AMPLITUDE_PX,
+      A * (1 + swell * m * R2 * inv),
+    );
+
+    const s = ampLocal * Math.sin(nextPhase);
+
+    // Polarization blends steer with radial towards focus
+    const px = oneMinusM * sx + m * dx * inv_rho;
+    const py = oneMinusM * sy + m * dy * inv_rho;
+
+    // Static lens pull towards focus
+    const pull = -2 * pullPx * m * R * inv;
+
+    let ox = s * px + pull * dx;
+    let oy = s * py + pull * dy;
+
+    if (!Number.isFinite(ox)) ox = 0;
+    if (!Number.isFinite(oy)) oy = 0;
+
+    const magSq = ox * ox + oy * oy;
+    if (magSq > capSq) {
+      // Leave a tiny Float32 margin so rounding cannot push the stored vector over the cap.
+      const scale = (cap * (1 - 1e-6)) / Math.sqrt(magSq);
+      ox *= scale;
+      oy *= scale;
+    }
+
+    offsetX[i] = ox || 0;
+    offsetY[i] = oy || 0;
+  }
+
+  return maxErr || 0;
+}
+
+
 export function createDotField(config: DotFieldConfig, rng: () => number = Math.random): DotField {
   const safe = clampConfig(config);
 
@@ -336,11 +471,71 @@ function nextNormal(cache: Float32Array, index: number, rng: () => number): numb
  * - In `'jitter'` mode: steps independent 2D Ornstein–Uhlenbeck micro-motion
  *   clamped to `MICRO_MOTION_MAX_PX` (early return when `dt === 0`).
  */
-export function stepDots(field: DotField, dtSeconds: number, rng: () => number = Math.random): void {
+/**
+ * Advances dot offsets by `dtSeconds` (clamped to `[0, 0.1]` s).
+ *
+ * - In `'grid'` mode: coherent longitudinal traveling wave with optional
+ *   Gravity-Lens Steered Wave interaction overriding phase, polarization and
+ *   local amplitude near the pointer focus. When `interaction` is absent or
+ *   effectively idle (m ≈ 0 and steer ≈ waveDir) and phases have settled,
+ *   falls back to the closed-form planar wave (FR #255) via `applyWave()`.
+ *   Direction convention: `directionDeg` (`θ`) is the mathematical angle of
+ *   the wave vector `k`, measured CCW from `+x` with `+y` up; crests travel
+ *   along `−k = (−cos θ, +sin θ)` in screen space (NE → SW for θ = 35°).
+ *   The radial term `+k·ρ` means crests converge toward the focus point.
+ * - In `'jitter'` mode: steps independent 2D Ornstein–Uhlenbeck micro-motion
+ *   clamped to `MICRO_MOTION_MAX_PX` (early return when `dt === 0`). The
+ *   `interaction` parameter is ignored in this mode.
+ */
+export function stepDots(
+  field: DotField,
+  dtSeconds: number,
+  rng: () => number = Math.random,
+  interaction?: Readonly<WaveInteraction> | null,
+): void {
   const dt = Math.max(0, Math.min(MAX_DT_SECONDS, Number.isFinite(dtSeconds) ? dtSeconds : 0));
   if (field.mode === 'grid') {
     field.wavePhase = ((((field.wavePhase + field.waveOmega * dt) % TWO_PI) + TWO_PI) % TWO_PI) || 0;
-    applyWave(field);
+
+    // Decide whether interaction is effectively idle
+    let idle = true;
+    if (interaction) {
+      const m = Number.isFinite(interaction.engagement) ? Math.max(0, Math.min(1, interaction.engagement)) : 0;
+      let sx = field.waveDirX;
+      let sy = field.waveDirY;
+      if (Number.isFinite(interaction.steerX) && Number.isFinite(interaction.steerY)) {
+        const ns = interaction.steerX * interaction.steerX + interaction.steerY * interaction.steerY;
+        if (ns >= 1e-12) {
+          sx = interaction.steerX;
+          sy = interaction.steerY;
+        }
+      }
+      const dxs = sx - field.waveDirX;
+      const dys = sy - field.waveDirY;
+      const steerClose = dxs * dxs + dys * dys < 1e-12;
+      idle = !(m > 0) && steerClose;
+    }
+
+    if (idle && field.phaseSettled) {
+      applyWave(field);
+      return;
+    }
+
+    if (field.phaseSettled) {
+      // Initialize phases to current planar field to avoid a jump when entering interactive path
+      for (let i = 0; i < field.count; i += 1) {
+        field.phase[i] = wrapPi(field.spatialPhase[i] + field.wavePhase);
+      }
+      field.phaseSettled = false;
+    }
+
+    const maxErr = applyInteractiveWave(field, interaction, dt);
+
+    if (idle && maxErr < WAVE_INTERACTION_DEFAULTS.settleEpsilonRad) {
+      applyWave(field);
+      field.phaseSettled = true;
+    }
+
     return;
   }
   if (dt === 0) return;
