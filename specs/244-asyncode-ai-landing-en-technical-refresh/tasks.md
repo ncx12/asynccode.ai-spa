@@ -1,0 +1,76 @@
+# Tasks: asyncode.ai English Technical Landing Refresh
+
+**Input**: Design documents in `specs/244-asyncode-ai-landing-en-technical-refresh/`  
+**Prerequisites**: `plan.md`, `spec.md`  
+**Organization**: Tasks are grouped by independently reviewable user story. Every task carries an independent complexity rating `[C:1]` through `[C:10]` immediately after its `[US*]` label.
+
+## Phase 1: Shared Landing Shell — User Story 1 (Priority: P1)
+
+**Goal**: Establish the English navigation, page composition and hero-to-pipeline narrative.
+
+**Independent Test**: Render the page and verify the required navigation labels, same-tab panel login, hero contract, section anchors, The Shift, eight capability cards, four workflow steps and four Multi-LLM mechanisms.
+
+- [ ] T001 [P] [US1] [C:3] **Update canonical navigation labels and anchors**: Modify `src/constants/navigation.ts` to define `How it works`, `Capabilities`, `Comparison`, and `Use cases` with matching stable section IDs; keep this as the single navigation source for header and footer.
+- [ ] T002 [US1] [C:5] **Refactor page shell and header**: Update `src/App.tsx` to preserve skip link, semantic main/header landmarks, responsive menu behavior and smooth section navigation; add a persistent same-tab `Log in` link to `https://panel.asyncode.ai` and the approved demo/access CTA; compose the landing sections in brief order.
+- [ ] T003 [P] [US1] [C:4] **Rewrite English hero and architecture strip**: Update `src/components/Hero.tsx` with canonical eyebrow, H1, subheadline, both CTAs, all five mono architecture items, and supplied board image with accurate alt text; preserve eager image loading and intrinsic dimensions for the hero asset.
+- [ ] T004 [P] [US1] [C:4] **Add The Shift section**: Create `src/components/TheShift.tsx` with the brief's synchronous-tool vs asynchronous-factory contrast and section anchor; do not introduce claims beyond the brief.
+- [ ] T005 [P] [US1] [C:4] **Expand capability grid to eight cards**: Update `src/components/USP.tsx`, reusing `UspItem`, `UspIcon`, and existing icon conventions; cover the eight differentiators in FR-005 and set the section heading/anchor to Capabilities.
+- [ ] T006 [P] [US1] [C:4] **Rewrite four workflow steps**: Update `src/components/HowItWorks.tsx`, reusing `ProcessStep`, with the four English stage labels/descriptions and Architect → Designer → Developer → Reviewer role flow from the brief.
+- [ ] T007 [P] [US1] [C:5] **Add Multi-LLM cost-control section**: Create `src/components/MultiLlmCostControl.tsx` with the four exact mechanism labels and descriptions for vendor routing, 10-level complexity, tiered escalation/two-loop cap, and cacheable prefixes/CLI-first hybrid.
+
+## Phase 2: Product Proof and Conversion — User Story 2 (Priority: P2)
+
+**Goal**: Give technical buyers the product evidence, alternatives comparison and use-case fit from the brief.
+
+**Independent Test**: Verify the product visual and four callouts, all comparison columns/rows, three audience cards, final CTA content, and English footer/social navigation.
+
+- [ ] T008 [P] [US2] [C:4] **Refactor product showcase around supplied board**: Update `src/components/ProductVisuals.tsx` with the `FULL VISIBILITY` section, accurate board image alternative text, and callouts for lifecycle timeline, live agent stream, cross-model verdict, and token/cost ledger; include the brief credibility note only as supplied.
+- [ ] T009 [P] [US2] [C:5] **Build comparison matrix**: Create `src/components/Comparison.tsx` with IDE Copilots, Black-Box Cloud Agents, PR Review Bots and asyncode.ai columns and the seven brief-defined capability rows; make it readable without page-level horizontal overflow at 375px.
+- [ ] T010 [P] [US2] [C:4] **Build audience use-case cards**: Create `src/components/UseCases.tsx` with the three audience cards and claims grounded in the brief.
+- [ ] T011 [P] [US2] [C:3] **Add final conversion section**: Create `src/components/FinalCta.tsx` with the specified headline/body, `Book a live demo`, and `View sample workflow` or `Contact us`; use only a static anchor or mailto destination, with no backend form.
+- [ ] T012 [P] [US2] [C:4] **Refactor footer copy and social links**: Update `src/components/Footer.tsx` and reuse `src/components/icons/LinkedIn.tsx`; add monochrome brand/tagline, shared navigation, required copyright, and accessible social links only for real destinations available to the project.
+
+## Phase 3: Access, Responsiveness, and Delivery Guardrails — User Story 3 (Priority: P1)
+
+**Goal**: Deliver an accessible responsive static page and honor the designer/reviewer execution policy.
+
+**Independent Test**: Verify the livechat exact accessible label/tooltip and zero backend wiring, focus/reduced-motion semantics, no overflow at required widths, permitted preview host, complete UI regression assertions, passing Vite build, and recorded agent provider policy.
+
+- [ ] T013 [P] [US3] [C:3] **Make livechat placeholder match brief**: Update `src/components/LiveChatFab.tsx` to use `aria-label="Live chat (coming soon)"`, tooltip `Live chat coming soon`, subtle hover/focus behavior and no click action/network integration.
+- [ ] T014 [US3] [C:5] **Extend existing monochrome and responsive styles**: Modify `src/styles/tokens.css`, `src/styles/globals.css`, and `src/styles/sections.css` for the brief palette, sans/mono pairing, crisp 1px borders, visible focus treatment, responsive section/table reflow from 375px to 1440px+, reduced motion and no horizontal overflow; do not introduce a second style system.
+- [ ] T015 [US3] [C:3] **Allow branch preview hosts**: Update `vite.config.ts` so Vite preview accepts `.asyncode.dev` subdomains while preserving the existing static build configuration.
+- [ ] T016 [US3] [C:4] **Update landing regression tests**: Update `tests/landing-page-ui.test.tsx` to assert the hero H1, How it works anchor, same-tab panel login, Capabilities/Comparison headings, Multi-LLM labels, section/item counts, one H1, landmarks, image alt text, livechat accessible name/tooltip, and responsive/accessibility-relevant behavior.
+- [ ] T017 [US3] [C:3] **Verify static build and regression suite**: Run the existing Vitest suite and `vite build`, resolve feature-caused failures, and inspect Vite preview configuration against `*.asyncode.dev`; record verification outcomes for the feature review.
+- [ ] T018 [US3] [C:3] **Enforce Designer and Reviewer provider policy**: Launch the UI/UX Designer with local CLI provider `cli:opus-5-5` (or exact Opus 5.5 equivalent); use a Reviewer from a different family than every Developer; cap automated fix loops at two and pause for `awaiting_user_input` if the second loop does not resolve review findings; record actual provider-family selections and loop count in `specs/244-asyncode-ai-landing-en-technical-refresh/plan.md`.
+
+## Phase 4: Polish and Cross-Cutting Review — User Stories 1–3
+
+**Goal**: Confirm factual fidelity and regressions across the integrated landing page.
+
+**Independent Test**: Review every section against the brief and confirm no unsupported copy, placeholders, dead links, broken anchors, regressions, or persistent overflow remain.
+
+- [ ] T019 [US1] [C:3] **Audit all public copy against canonical brief**: Review `src/components/Hero.tsx`, `src/components/TheShift.tsx`, `src/components/USP.tsx`, `src/components/HowItWorks.tsx`, and `src/components/MultiLlmCostControl.tsx` against `docs/landing-page-brief.md`; remove unsupported metrics, social proof, claims, or placeholder text, including unsubstantiated percentage claims.
+- [ ] T020 [US2] [C:3] **Audit links, assets, and full section order**: Review `src/App.tsx`, `src/constants/navigation.ts`, `src/components/ProductVisuals.tsx`, `src/components/Comparison.tsx`, `src/components/UseCases.tsx`, `src/components/FinalCta.tsx`, and `src/components/Footer.tsx`; confirm every anchor resolves, board alt text matches the asset, social destinations are real, and all ten numbered sections are represented.
+- [ ] T021 [US3] [C:4] **Run responsive and accessibility review**: Review rendered landing behavior at 375px, 768px, 1024px, and 1440px+; check keyboard navigation/focus, reduced motion, contrast, comparison readability, single H1, landmark structure, and no horizontal page overflow; correct issues in the owning component/style files.
+
+## Dependencies & Execution Order
+
+- T001 precedes T002 and T012 because header/footer consume the canonical navigation.
+- T003–T007 can be developed in parallel after shared section anchors are agreed; T002 integrates their exports/order.
+- T008–T012 are section-level work and can run in parallel after the shared anchor contract is established.
+- T013–T016 can proceed alongside section authoring when the component contract is known; T017 depends on implementation tasks completing.
+- T018 is an execution policy gate before design/review delivery and is independent of frontend file edits.
+- T019–T021 require the integrated page and are final cross-cutting review tasks.
+
+## Parallel Opportunities
+
+- User Story 1: T003, T004, T005, T006, and T007 each own distinct component files.
+- User Story 2: T008–T012 each own distinct component files (T012 also edits footer only).
+- User Story 3: T013, T015, and T016 own separate files and can proceed in parallel; T014 may proceed after style entry points are confirmed.
+
+## Implementation Strategy
+
+1. Deliver the P1 visitor path first: shared navigation and login, English hero, shift, capabilities, workflow, and cost-control mechanisms.
+2. Add product proof, comparison, audience cards and conversion/footer sections as an independent increment.
+3. Complete accessibility, responsive, preview, tests/build, and provider-policy gates before review completion.
+4. Run a final factual/copy audit, then cross-model review with at most two automated fix iterations.
