@@ -10,7 +10,7 @@
 
 - [ ] T001 [P] [US1] [C:2] **Tokeny przejścia Hero → Shift i odblasku kart**: W pliku `src/styles/tokens.css` w selektorze `:root` dodaj (pod blokiem tokenów `--hero-dot-field-*`, z komentarzem sekcji `/* ── Przejście Hero → Shift i odblask ── */`) tokeny `--section-blend-height: clamp(96px, 14vw, 192px);`, `--section-blend-dots-opacity: 0.45;`, `--shift-glow-primary: rgba(47, 91, 255, 0.28);`, `--shift-glow-secondary: rgba(91, 123, 255, 0.18);`, `--shift-glow-blur: 64px;`, `--shift-glow-speed: 18s;`. W selektorze `:root[data-theme='light']` dodaj nadpisania `--shift-glow-primary: rgba(47, 91, 255, 0.16);` i `--shift-glow-secondary: rgba(91, 123, 255, 0.1);`. Nie dodawaj żadnych nowych literałów hex (kontrakt `tokensHexPalette`) i nie zmieniaj istniejących tokenów.
 
-- [ ] T002 [P] [US1] [C:2] **Dekoracyjny element wygaszający dół Hero**: W pliku `src/components/Hero.tsx` dodaj bezpośrednio po `<HeroDotField areaRef={sectionRef} />` (a przed `<div className="container hero-grid">`) pusty element `<div className="hero-section-blend" aria-hidden="true" />`. Nie zmieniaj kolejności istniejących dzieci — `canvas.hero-dot-field` musi pozostać `firstElementChild` sekcji `#hero`. Brak zmian w `TheShift.tsx`.
+- [X] T002 [P] [US1] [C:2] **Dekoracyjny element wygaszający dół Hero**: W pliku `src/components/Hero.tsx` dodaj bezpośrednio po `<HeroDotField areaRef={sectionRef} />` (a przed `<div className="container hero-grid">`) pusty element `<div className="hero-section-blend" aria-hidden="true" />`. Nie zmieniaj kolejności istniejących dzieci — `canvas.hero-dot-field` musi pozostać `firstElementChild` sekcji `#hero`. Brak zmian w `TheShift.tsx`.
 
 ---
 
