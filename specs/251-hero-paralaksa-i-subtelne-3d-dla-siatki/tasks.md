@@ -7,7 +7,7 @@ Przed pierwszym uruchomieniem testów: `npm ci`.
 
 ## Phase 1: Foundation
 
-- [ ] T001 [US1] [C:1] **Token prędkości**: W `src/styles/tokens.css` obok `--hero-dots-speed` dodać `--hero-dots-speed-parallax: 56s;`.
+- [X] T001 [US1] [C:1] **Token prędkości**: W `src/styles/tokens.css` obok `--hero-dots-speed` dodać `--hero-dots-speed-parallax: 56s;`.
 
 ## Phase 2: User Story 1 - Paralaksa kropek (P1, MVP)
 
