@@ -1,9 +1,16 @@
 /* Reset, typografia bazowa, dostępność (:focus-visible, skip-link, reduced-motion) */
 html {
-  color-scheme: dark;
   scroll-behavior: smooth;
   background-color: var(--color-bg);
   overflow-x: clip;
+}
+
+html[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+html[data-theme='light'] {
+  color-scheme: light;
 }
 
 *,
