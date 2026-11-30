@@ -7,6 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from '../src/App';
 import Footer from '../src/components/Footer';
 import { HERO_ARCHITECTURE_ITEMS } from '../src/components/Hero';
+import { PRICING_PLANS } from '../src/components/Pricing';
 import { NAV_LINKS, SOCIAL_LINKS } from '../src/constants/navigation';
 
 const projectRoot = resolve(__dirname, '..');
@@ -66,7 +67,7 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     expect(container.querySelector('nav[aria-label="Primary navigation"]')).not.toBeNull();
     expect(container.querySelector('nav[aria-label="Footer navigation"]')).not.toBeNull();
 
-    // Ordered sections inside <main> matching ui-spec.md and brief Sections 1–8
+    // Ordered sections inside <main> matching ui-spec.md and spec.md
     const sectionIds = Array.from(mains[0]!.querySelectorAll(':scope > section')).map((section) =>
       section.getAttribute('id'),
     );
@@ -79,6 +80,7 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
       'showcase',
       'comparison',
       'use-cases',
+      'pricing',
       'contact',
     ]);
 
@@ -101,7 +103,7 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     // Zero inline style attributes
     expect(container.querySelectorAll('[style]')).toHaveLength(0);
 
-    // Single H1 and 8 H2 section headings in brief order
+    // Single H1 and 9 H2 section headings in document order
     const h1s = Array.from(container.querySelectorAll('h1'));
     const h2s = Array.from(container.querySelectorAll('h2'));
     expect(h1s).toHaveLength(1);
@@ -116,16 +118,18 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
       'Every decision, diff, and cent accounted for.',
       'Why teams choose an async factory over single-agent tools.',
       'Designed for teams shipping across real production backlogs.',
+      'Plans for every stage of your backlog.',
       'Ready to put your backlog on async autopilot?',
     ]);
   });
 
-  it('exposes the canonical navigation links, How it works anchor, demo CTA, and persistent same-tab panel.asyncode.ai login', () => {
+  it('exposes the canonical navigation links, How it works and Pricing anchors, demo CTA, and persistent same-tab panel.asyncode.ai login', () => {
     const container = host!;
 
     const expectedNav = [
       { href: '#how', label: 'How it works' },
       { href: '#capabilities', label: 'Capabilities' },
+      { href: '#pricing', label: 'Pricing' },
       { href: '#comparison', label: 'Comparison' },
       { href: '#use-cases', label: 'Use cases' },
     ];
@@ -147,6 +151,15 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     const howNavLink = container.querySelector<HTMLAnchorElement>('.topbar-nav a[href="#how"]');
     expect(howNavLink?.textContent?.trim()).toBe('How it works');
     expect(container.querySelector('section#how')).not.toBeNull();
+
+    // "Pricing" anchor appears immediately after "Capabilities" and resolves to exactly one <section id="pricing">
+    const pricingNavLink = container.querySelector<HTMLAnchorElement>(
+      '.topbar-nav a[href="#pricing"]',
+    );
+    expect(pricingNavLink).not.toBeNull();
+    expect(pricingNavLink?.textContent?.trim()).toBe('Pricing');
+    expect(pricingNavLink?.previousElementSibling?.getAttribute('href')).toBe('#capabilities');
+    expect(container.querySelectorAll('section#pricing')).toHaveLength(1);
 
     // Persistent login link to https://panel.asyncode.ai opening in the same tab
     const loginLink = container.querySelector<HTMLAnchorElement>('a.topbar-login');
@@ -471,7 +484,7 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
       expect.arrayContaining(['spec.md', 'ui-spec.md', '*.asyncode.dev']),
     );
 
-    // Section 8: Final CTA (static mailto + workflow anchor, zero backend forms)
+    // Section 9: Final CTA (static mailto + workflow anchor, zero backend forms)
     const contactSection = container.querySelector('section#contact')!;
     expect(container.querySelectorAll('form')).toHaveLength(0);
     const finalPrimaryCta = contactSection.querySelector<HTMLAnchorElement>('a.cta-btn');
@@ -481,6 +494,179 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     expect(finalPrimaryCta?.getAttribute('href')).toMatch(/^mailto:/);
     expect(finalSecondaryCta?.textContent?.trim()).toBe('View sample workflow');
     expect(finalSecondaryCta?.getAttribute('href')).toBe('#how');
+  });
+
+  it('renders the Pricing region, 3 plans with 4–6 points, non-numeric price placeholders, CTA destinations, and closes the mobile menu when Pricing is selected', () => {
+    const container = host!;
+    const header = container.querySelector('header.topbar')!;
+    const toggle = container.querySelector<HTMLButtonElement>('.topbar-menu-toggle')!;
+    const nav = container.querySelector<HTMLElement>('#primary-navigation')!;
+
+    // Topbar link targets #pricing and clicking it closes an open mobile menu
+    const topbarPricingLink = nav.querySelector<HTMLAnchorElement>('a[href="#pricing"]');
+    expect(topbarPricingLink).not.toBeNull();
+    expect(topbarPricingLink?.textContent?.trim()).toBe('Pricing');
+
+    act(() => toggle.click());
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    expect(nav.classList.contains('is-open')).toBe(true);
+    expect(header.classList.contains('is-menu-open')).toBe(true);
+
+    act(() => topbarPricingLink?.click());
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    expect(toggle.getAttribute('aria-label')).toBe('Open menu');
+    expect(nav.classList.contains('is-open')).toBe(false);
+    expect(header.classList.contains('is-menu-open')).toBe(false);
+
+    // Pricing region placement & accessible labelling
+    const pricingSection = container.querySelector<HTMLElement>('section#pricing')!;
+    expect(pricingSection).not.toBeNull();
+    expect(pricingSection.previousElementSibling?.id).toBe('use-cases');
+    expect(pricingSection.nextElementSibling?.id).toBe('contact');
+    expect(pricingSection.getAttribute('role')).toBe('region');
+    expect(pricingSection.getAttribute('aria-labelledby')).toBe('pricing-heading');
+
+    expect(pricingSection.querySelector('.section-eyebrow')?.textContent?.trim()).toBe('PRICING');
+    const pricingHeading = pricingSection.querySelector<HTMLHeadingElement>('h2#pricing-heading');
+    expect(pricingHeading).not.toBeNull();
+    expect(pricingHeading?.textContent?.trim()).toBe('Plans for every stage of your backlog.');
+    expect(pricingSection.querySelector('.section-lead')?.textContent?.trim()).toBe(
+      'Start with one repository, scale to a whole portfolio. Final pricing will be announced.',
+    );
+
+    // 3 plans in canonical order: Starter, Pro, Enterprise
+    expect(PRICING_PLANS).toHaveLength(3);
+    const cards = Array.from(pricingSection.querySelectorAll<HTMLLIElement>('.pricing-grid > .pricing-card'));
+    expect(cards).toHaveLength(3);
+
+    const expectedPlans = [
+      {
+        headingId: 'pricing-plan-starter',
+        name: 'Starter',
+        description:
+          'Try the async pipeline on your own repository. Built for a first project and well-scoped tickets.',
+        points: [
+          'Spec, plan and task artifacts before code',
+          'Isolated git worktree per feature',
+          'Pull Requests ready for your review',
+          'Token and cost telemetry per step',
+        ],
+        price: 'Price TBA',
+        ctas: [
+          {
+            label: 'Get started',
+            href: 'https://panel.asyncode.ai',
+            isPrimary: true,
+          },
+          {
+            label: 'Book a live demo',
+            href: '#contact',
+            isPrimary: false,
+          },
+        ],
+      },
+      {
+        headingId: 'pricing-plan-pro',
+        name: 'Pro',
+        description:
+          'For product teams clearing a real backlog in parallel. Adds deeper verification before merge.',
+        points: [
+          'Parallel tickets across isolated worktrees',
+          'Cross-model Code Review with fix loops',
+          'Visual UI audit and per-branch previews',
+          'Complexity-based multi-LLM routing',
+          'Code Graph and blast-radius awareness',
+        ],
+        price: 'Price TBA',
+        ctas: [
+          {
+            label: 'Book a live demo',
+            href: '#contact',
+            isPrimary: true,
+          },
+        ],
+      },
+      {
+        headingId: 'pricing-plan-enterprise',
+        name: 'Enterprise',
+        description:
+          'For agencies and organizations running many codebases. Built around isolation and access control.',
+        points: [
+          'Strict organization and project isolation',
+          'Role-based access control',
+          'Encrypted secrets',
+          'Epic splitting for multi-module requests',
+          'Per-project CLI-first execution with API fallback',
+        ],
+        price: 'Custom',
+        ctas: [
+          {
+            label: 'Book a live demo',
+            href: '#contact',
+            isPrimary: true,
+          },
+        ],
+      },
+    ];
+
+    cards.forEach((card, index) => {
+      const expected = expectedPlans[index]!;
+      const planHeading = card.querySelector<HTMLHeadingElement>('h3.pricing-plan-name');
+      expect(planHeading?.id).toBe(expected.headingId);
+      expect(planHeading?.textContent?.trim()).toBe(expected.name);
+
+      expect(card.querySelector('.pricing-plan-description')?.textContent?.trim()).toBe(
+        expected.description,
+      );
+
+      const pointEls = Array.from(card.querySelectorAll('.pricing-points > .pricing-point'));
+      expect(pointEls.length).toBeGreaterThanOrEqual(4);
+      expect(pointEls.length).toBeLessThanOrEqual(6);
+      expect(
+        pointEls.map((li) => li.querySelector('.pricing-point-text')?.textContent?.trim()),
+      ).toEqual(expected.points);
+
+      for (const svg of Array.from(card.querySelectorAll('.pricing-point-icon svg'))) {
+        expect(svg.getAttribute('width')).toBe('18');
+        expect(svg.getAttribute('height')).toBe('18');
+        expect(svg.getAttribute('aria-hidden')).toBe('true');
+      }
+
+      const priceText = card.querySelector('.pricing-price')?.textContent?.trim() ?? '';
+      expect(priceText).toBe(expected.price);
+      expect(priceText).not.toMatch(/[$€£¥\d]/);
+
+      const ctaLinks = Array.from(card.querySelectorAll<HTMLAnchorElement>('.pricing-actions a'));
+      expect(ctaLinks).toHaveLength(expected.ctas.length);
+      ctaLinks.forEach((cta, ctaIdx) => {
+        const expectedCta = expected.ctas[ctaIdx]!;
+        expect(cta.textContent?.trim()).toBe(expectedCta.label);
+        expect(cta.getAttribute('href')).toBe(expectedCta.href);
+        expect(cta.getAttribute('aria-describedby')).toBe(expected.headingId);
+        expect(cta.getAttribute('role')).toBeNull();
+        expect(cta.getAttribute('target')).toBeNull();
+        expect(cta.getAttribute('rel')).toBeNull();
+        if (expectedCta.isPrimary) {
+          expect(cta.classList.contains('cta-btn')).toBe(true);
+          expect(cta.classList.contains('cta-btn-secondary')).toBe(false);
+        } else {
+          expect(cta.classList.contains('cta-btn-secondary')).toBe(true);
+        }
+      });
+    });
+
+    // Total CTAs across Pricing: 4 native links (3 #contact demo links + 1 same-tab panel link)
+    const allPricingCtas = Array.from(pricingSection.querySelectorAll<HTMLAnchorElement>('.pricing-actions a'));
+    expect(allPricingCtas).toHaveLength(4);
+    expect(allPricingCtas.filter((a) => a.getAttribute('href') === '#contact')).toHaveLength(3);
+    expect(
+      allPricingCtas.filter((a) => a.getAttribute('href') === 'https://panel.asyncode.ai'),
+    ).toHaveLength(1);
+
+    // Responsive 3-column desktop / 1-column mobile CSS grid rules
+    const sectionsCss = readFileSync(resolve(projectRoot, 'src/styles/sections.css'), 'utf-8');
+    expect(sectionsCss).toMatch(/\.pricing-grid\s*\{[\s\S]*?grid-template-columns:\s*repeat\(3,\s*minmax\(0,\s*1fr\)\)/);
+    expect(sectionsCss).toMatch(/@media\s*\(max-width:\s*1023px\)\s*\{[\s\S]*?\.pricing-grid\s*\{[\s\S]*?grid-template-columns:\s*minmax\(0,\s*1fr\)/);
   });
 
   it('exposes an accessible, network-free LiveChat FAB placeholder and English footer metadata', () => {
@@ -607,11 +793,12 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     expect(Array.from(nav.querySelectorAll('a')).map((link) => link.getAttribute('href'))).toEqual([
       '#how',
       '#capabilities',
+      '#pricing',
       '#comparison',
       '#use-cases',
     ]);
 
-    act(() => nav.querySelector<HTMLAnchorElement>('a[href="#how"]')?.click());
+    act(() => nav.querySelector<HTMLAnchorElement>('a[href="#pricing"]')?.click());
     expect(toggle.getAttribute('aria-expanded')).toBe('false');
     expect(toggle.getAttribute('aria-label')).toBe('Open menu');
     expect(nav.classList.contains('is-open')).toBe(false);

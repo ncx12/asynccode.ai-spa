@@ -33,3 +33,11 @@ Wdrożyłem rozwiązanie dla zadania „Kolorowe logo w nawigacji, link i sekcja
    - Dodano komplet stylów sekcji `.section-pricing`, siatki `.pricing-grid` (3 równe kolumny `repeat(3, minmax(0, 1fr))` od `1024px` wzwyż oraz 1 kolumna `minmax(0, 1fr)` poniżej `1024px`) oraz kart `.pricing-card` i `.pricing-card--featured` o wyrównanej wysokości (`flex-direction: column`) z blokiem ceny i pełnoszerokościowymi przyciskami CTA przypiętymi do dołu karty, z zachowaniem kontrastu WCAG AA i bezpiecznego łamania długiego tekstu bez przepełnienia na ekranach `375px`.
 
    - Zagęszczono odstępy w górnym pasku nawigacji dla przedziału `1024px–1199px` (`.topbar-inner` i `.topbar-nav` `gap: var(--space-12)`, `.topbar-link` `letter-spacing: 0.04em` oraz kompaktowe odstępy i rozmiar tekstu w `.topbar-actions`), dzięki czemu wszystkie pięć linków nawigacyjnych oraz akcje mieszczą się w jednej linii bez ucinania, zawijania ani poziomego przewijania, przy zachowaniu minimalnego rozmiaru obszarów dotykowych `44px` oraz nienaruszonego progu menu mobilnego `1023px`.
+
+6. **Testy regresji i integracji UI dla nawigacji i sekcji `Pricing`** (`tests/landing-page-ui.test.tsx`, `specs/249-kolorowe-logo-w-nawigacji-link-i-sekcja/tasks.md`)
+
+   - Zaktualizowano oczekiwania dotyczące kanonicznej listy linków nawigacyjnych (`NAV_LINKS`, `.topbar-nav`, `.footer-nav`, menu mobilnego), kolejności sekcji wewnątrz `<main>` (`pricing` pomiędzy `use-cases` a `contact`) oraz pełnej sekwencji nagłówków `h2` w dokumencie.
+
+   - Dodano asercje weryfikujące odnośnik `Pricing` (`href="#pricing"`) w pasku nawigacji tuż po `Capabilities`, poprawne zamykanie otwartego menu mobilnego po kliknięciu linku `#pricing` oraz oznaczenie regionu dostępności (`role="region"`, `aria-labelledby="pricing-heading"`).
+
+   - Dodano kompleksowy test sekcji `Pricing` sprawdzający trzy karty planów (`Starter`, `Pro`, `Enterprise`), listy 4–5 punktów z dekoracyjnymi ikonami SVG (`aria-hidden="true"`), nie-liczbowe placeholdery cen (`Price TBA`, `Custom`), natywne docelowe adresy i warianty linków CTA (`https://panel.asyncode.ai` oraz `#contact` z powiązaniem `aria-describedby` i bez `role="button"`) oraz reguły responsywnej siatki CSS (1 kolumna poniżej `1024px`, 3 kolumny od `1024px`).
