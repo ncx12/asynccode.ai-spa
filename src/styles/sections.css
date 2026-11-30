@@ -229,6 +229,11 @@
   min-width: 44px;
   min-height: 44px;
   flex-shrink: 0;
+  filter: var(--logo-shadow);
+}
+
+.topbar.is-scrolled .topbar-brand {
+  filter: var(--logo-shadow-scrolled);
 }
 
 .topbar-logo-desktop {
@@ -395,6 +400,46 @@
   border-bottom: 1px solid var(--color-border);
 }
 
+.section-hero.has-gradient {
+  background-color: #09090b;
+  background-color: var(--hero-bg);
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.section-hero.has-gradient::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    var(--hero-noise),
+    linear-gradient(
+      90deg,
+      rgba(9, 9, 11, 0.9) 0%,
+      rgba(9, 9, 11, 0.68) 46%,
+      transparent 100%
+    ),
+    radial-gradient(
+      ellipse 72% 68% at 76% 42%,
+      var(--hero-bg-start) 0%,
+      transparent 70%
+    ),
+    conic-gradient(
+      from 210deg at 74% 46%,
+      transparent 0deg,
+      var(--hero-bg-end) 85deg,
+      transparent 190deg,
+      var(--hero-bg-end) 285deg,
+      transparent 360deg
+    );
+  background-repeat: repeat, no-repeat, no-repeat, no-repeat;
+  background-size: 120px 120px, 100% 100%, 100% 100%, 100% 100%;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000000 96px);
+  mask-image: linear-gradient(180deg, transparent 0%, #000000 96px);
+}
+
 .hero-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -484,6 +529,8 @@
 }
 
 .hero-visual {
+  position: relative;
+  z-index: 1;
   min-width: 0;
 }
 
@@ -500,6 +547,7 @@
   border-radius: var(--radius-lg);
   overflow: hidden;
   background-color: var(--color-bg-card);
+  box-shadow: var(--shadow-visual);
   transition: border-color var(--transition-mid);
 }
 
@@ -951,7 +999,146 @@
   }
 }
 
-/* ── Section 8: Final CTA (#contact) ───────────────────────────────────── */
+/* ── Section 8: Pricing (#pricing) ─────────────────────────────────────── */
+.section-pricing {
+  background-color: var(--color-bg-soft);
+  border-top: 1px solid var(--color-border);
+}
+
+.pricing-header {
+  max-width: 680px;
+}
+
+.pricing-eyebrow {
+  font-family: var(--font-mono);
+}
+
+.pricing-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-24);
+  align-items: stretch;
+}
+
+.pricing-card {
+  min-width: 0;
+  padding: var(--space-32);
+  background-color: var(--color-bg-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-20);
+  transition: border-color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.pricing-card:hover {
+  border-color: var(--color-border-hover);
+}
+
+.pricing-card--featured {
+  border-color: var(--color-border-hover);
+  box-shadow: var(--shadow-card);
+}
+
+.pricing-card--featured:hover {
+  border-color: var(--color-fg-muted);
+}
+
+.pricing-plan-name {
+  font-size: var(--text-h3);
+  font-weight: 600;
+  line-height: var(--lh-subhead);
+  letter-spacing: -0.01em;
+  color: var(--color-fg);
+  overflow-wrap: anywhere;
+}
+
+.pricing-plan-description {
+  font-size: var(--text-small);
+  line-height: var(--lh-body);
+  color: var(--color-fg-muted);
+  overflow-wrap: anywhere;
+}
+
+.pricing-points {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  flex: 1 1 auto;
+  padding-top: var(--space-4);
+}
+
+.pricing-point {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-12);
+  min-width: 0;
+  font-size: var(--text-small);
+  line-height: 1.5;
+  color: var(--color-fg-muted);
+}
+
+.pricing-point-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: var(--color-fg);
+}
+
+.pricing-point-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.pricing-price {
+  margin-top: auto;
+  padding-top: var(--space-16);
+  border-top: 1px solid var(--color-border);
+  font-family: var(--font-mono);
+  font-size: var(--text-small);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-fg);
+  overflow-wrap: anywhere;
+}
+
+.pricing-actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  width: 100%;
+}
+
+.pricing-cta {
+  width: 100%;
+  max-width: 100%;
+  padding-inline: var(--space-20);
+  line-height: 1.25;
+  text-align: center;
+}
+
+.pricing-card .cta-btn-secondary:hover {
+  background-color: var(--color-bg-card-hover);
+}
+
+@media (max-width: 1023px) {
+  .pricing-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-16);
+  }
+}
+
+@media (max-width: 639px) {
+  .pricing-card {
+    padding: var(--space-24);
+  }
+}
+
+/* ── Section 9: Final CTA (#contact) ───────────────────────────────────── */
 .section-final-cta {
   background-color: #09090b;
   border-top: 1px solid #27272a;
@@ -1159,16 +1346,16 @@
 /* ── Responsywność: Small Desktop (< 1200px), Tablet (< 1024px) i Mobile ─ */
 @media (max-width: 1199px) {
   .topbar-inner {
-    gap: var(--space-16);
+    gap: var(--space-12);
   }
 
   .topbar-nav {
-    gap: var(--space-16);
+    gap: var(--space-12);
   }
 
   .topbar-link {
     font-size: var(--text-xs);
-    letter-spacing: 0.06em;
+    letter-spacing: 0.04em;
   }
 
   .topbar-cta,
@@ -1178,6 +1365,19 @@
 
   .usp-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) and (max-width: 1199px) {
+  .topbar-actions {
+    gap: var(--space-8);
+    flex-shrink: 0;
+  }
+
+  .topbar-cta,
+  .topbar-login {
+    padding-inline: var(--space-12);
+    font-size: var(--text-xs);
   }
 }
 
@@ -1437,7 +1637,8 @@
 
   .multi-llm-card,
   .shift-card,
-  .use-case-card {
+  .use-case-card,
+  .pricing-card {
     padding: var(--space-20);
   }
 }

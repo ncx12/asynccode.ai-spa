@@ -30,10 +30,10 @@
 
 ## 2. Visual & UX Direction for Design / Dev Agents
 
-- **Palette:** Strict monochrome branding — deep black (`#000000` / `#09090B`), crisp white (`#FFFFFF`), structural graphite/neutral grays (`#18181B`, `#27272A`, `#71717A`, `#E4E4E7`, `#F4F4F5`). Minimalist editorial contrast; avoid rainbow gradients or generic neon SaaS aesthetics.
+- **Palette:** Strict monochrome branding across the page — deep black (`#000000` / `#09090B`), crisp white (`#FFFFFF`), structural graphite/neutral grays (`#18181B`, `#27272A`, `#71717A`, `#E4E4E7`, `#F4F4F5`) — with **two explicit brand-color exceptions (`#2F5BFF` / `#5B7BFF`)**: (1) the top navigation header logo (`/assets/brand/asyncode-logo-color.svg` on desktop, `/assets/brand/asyncode-mark-color.svg` on mobile, enhanced only via CSS variable `drop-shadow` when scrolled) and (2) the static decorative hero background (`.section-hero.has-gradient`, layering subtle inline data-URI noise, a left-to-right dark scrim, and token-driven radial/conic brand accents over a `#09090B` solid fallback). Everything else — including the footer logo, favicon, buttons, and cards — stays strictly monochrome.
 - **Typography:** Clean geometric/grotesque sans-serif for headlines and body (`Inter` / `Geist` / system-ui fallback) paired with tabular monospace (`JetBrains Mono` / `ui-monospace`, `font-variant-numeric: tabular-nums`) for technical tokens (`spec.md`, `git worktree`, `*.asyncode.dev`, token counts, costs, branch names).
 - **Layout & Craft:** Generous whitespace, sharp 1px structural borders, subtle micro-interactions (hover transitions, smooth anchor scrolling, crisp focus rings). Fully responsive from `375px` mobile through `1440px+` desktop without horizontal overflow.
-- **Provided Brand Assets:** Use the attached monochrome SVG logos / brand marks and `board.png` (product dashboard screenshot) as authentic product visuals.
+- **Provided Brand Assets:** Use the color SVG header logos (`asyncode-logo-color.svg`, `asyncode-mark-color.svg`), the monochrome SVG footer logo / brand marks, and `board.png` (product dashboard / brand identity board) as authentic visuals.
 - **Static SPA Architecture:** Pure frontend React static build (zero backend required; deployable directly to Vercel, Netlify, or static hosting). Include `preview: { allowedHosts: ['.asyncode.dev'] }` (or `true`) in `vite.config.ts` so preview environments work cleanly under `*.asyncode.dev`.
 - **Livechat Placeholder:** Standalone floating chat trigger button in the bottom-right corner — crisp, accessible, visually integrated into the monochrome design, non-functional placeholder (no backend form/script; optionally a subtle tooltip `"Live chat coming soon"`).
 
@@ -44,13 +44,14 @@
 Agents implementing the landing page should use the copy below as the canonical baseline. Minor tightening for rhythm or layout fit is allowed as long as all technical claims remain accurate and grounded in Section 4.
 
 ### Section 0: Top Navigation Bar
-- **Brand:** `asyncode.ai` SVG logo
-- **Links:** `How it works` · `Capabilities` · `Comparison` · `Use cases`
-- **Primary CTA Button:** `Book a live demo` (or `Request access`)
+- **Brand:** `asyncode.ai` color SVG logo (`/assets/brand/asyncode-logo-color.svg` `155×28` on desktop, `/assets/brand/asyncode-mark-color.svg` `23×28` on mobile)
+- **Links:** `How it works` · `Capabilities` · `Pricing` (`#pricing`) · `Comparison` · `Use cases`
+- **Actions:** `Log in` (`https://panel.asyncode.ai`, same tab) + Primary CTA Button `Book a live demo` (`#contact`)
 
 ---
 
 ### Section 1: Hero
+- **Background:** `.section-hero.has-gradient` — static decorative `::before` layer combining inline data-URI noise, a left-to-right dark scrim, radial depth (`--hero-bg-start`), and a conic brand accent (`--hero-bg-end`) over a solid `--hero-bg` (`#09090B`) fallback, maintaining ≥ 4.5:1 text contrast and zero animation.
 - **Eyebrow pill (mono):** `AUTONOMOUS SPEC-TO-PR ORCHESTRATION`
 - **Headline (H1):**
   > Stop babysitting AI in your IDE.  
@@ -201,6 +202,29 @@ Agents implementing the landing page should use the copy below as the canonical 
 
 ---
 
+### Section 7B: Pricing (`#pricing`)
+- **Section Eyebrow:** `PRICING`
+- **Heading (H2):**
+  > Plans for every stage of your backlog.
+- **Lead:**
+  > Start with one repository, scale to a whole portfolio. Final pricing will be announced.
+- **Semantics & Layout:** `<section id="pricing" role="region" aria-labelledby="pricing-heading">` placed between Use Cases and Final CTA; responsive grid (1 column below `1024px`, 3 equal columns from `1024px`). Prices remain non-numeric placeholders (`Price TBA` / `Custom`) until final commercial pricing is confirmed.
+- **3 Plan Cards (Starter, Pro, Enterprise):**
+  1. **Starter** — `Try the async pipeline on your own repository. Built for a first project and well-scoped tickets.`
+     - Points: `Spec, plan and task artifacts before code` · `Isolated git worktree per feature` · `Pull Requests ready for your review` · `Token and cost telemetry per step`
+     - Price placeholder: `Price TBA`
+     - CTAs: Primary `Get started` (`https://panel.asyncode.ai`, same tab) + Secondary `Book a live demo` (`#contact`)
+  2. **Pro** — `For product teams clearing a real backlog in parallel. Adds deeper verification before merge.`
+     - Points: `Parallel tickets across isolated worktrees` · `Cross-model Code Review with fix loops` · `Visual UI audit and per-branch previews` · `Complexity-based multi-LLM routing` · `Code Graph and blast-radius awareness`
+     - Price placeholder: `Price TBA`
+     - CTA: Primary `Book a live demo` (`#contact`)
+  3. **Enterprise** — `For agencies and organizations running many codebases. Built around isolation and access control.`
+     - Points: `Strict organization and project isolation` · `Role-based access control` · `Encrypted secrets` · `Epic splitting for multi-module requests` · `Per-project CLI-first execution with API fallback`
+     - Price placeholder: `Custom`
+     - CTA: Primary `Book a live demo` (`#contact`)
+
+---
+
 ### Section 8: Final CTA
 - **Heading (H2):**
   > Ready to put your backlog on async autopilot?
@@ -214,7 +238,7 @@ Agents implementing the landing page should use the copy below as the canonical 
 ### Section 9: Footer & Livechat Placeholder
 - **Footer Content:**
   - `asyncode.ai` monochrome logo + short line: `Autonomous Spec-to-PR Software Factory.`
-  - Compact nav links matching top bar (`How it works`, `Capabilities`, `Comparison`, `Use cases`).
+  - Compact nav links matching top bar (`How it works`, `Capabilities`, `Pricing`, `Comparison`, `Use cases`).
   - Social icon links (LinkedIn + GitHub / X icons with accessible `aria-label`s).
   - Copyright: `© 2026 asyncode.ai. All rights reserved.`
 - **Floating Livechat Placeholder:**
@@ -224,8 +248,8 @@ Agents implementing the landing page should use the copy below as the canonical 
 
 ## 4. Factual Guardrails for Implementing Agents
 
-1. **Zero invented metrics or social proof:** Do **not** fabricate user counts ("10,000+ teams"), fake company logos, fake quotes, or fake pricing numbers unless explicitly requested in the FR.
+1. **Zero invented metrics, social proof, or numeric pricing:** Do **not** fabricate user counts ("10,000+ teams"), fake company logos, fake quotes, or numeric pricing figures. In the Pricing section (`#pricing`), prices MUST remain non-numeric placeholders (`Price TBA`, `Custom`) until final pricing is confirmed.
 2. **Stick to shipped architecture:** Every claim above maps directly to implemented modules in SFaaS (`SpecKit` 4-role pipeline, `Code Graph`, `git worktree` isolation, `Cross-Model Review` + `Tiered Escalation`, `Visual UI Audit` + multi-DB ephemeral environments, `*.asyncode.dev` password-gated branch previews, 10-level complexity routing, hybrid `cli:openai`/`cli:anthropic` + HTTP API, automatic Epic splitting, RBAC, and exact token/cost telemetry).
-3. **Strict monochrome fidelity:** Do not introduce colorful gradients, neon purple/blue hero glows, or cluttered marketing badges. Contrast, typography, spacing, and real product artifacts carry the visual weight.
+3. **Scoped monochrome fidelity with explicit header-logo & hero-gradient exceptions:** Keep the entire interface strictly monochrome except for the two approved brand-color (`#2F5BFF` / `#5B7BFF`) placements: (a) the top navigation header logos (`asyncode-logo-color.svg` and `asyncode-mark-color.svg`) and (b) the static `.section-hero.has-gradient` background defined via CSS variables in `src/styles/tokens.css`. Do not introduce gradients, brand hexes, or colorful badges anywhere else (footer logo, favicon, buttons, and cards remain monochrome).
 4. **No backend coupling:** Buttons like `Book a live demo` / `Request access` may scroll to a clean contact/CTA anchor or link via `mailto:` / static action without requiring any API endpoint.
 5. **Accessibility & Performance:** Semantic landmarks (`<header>`, `<main>`, `<section>`, `<footer>`), single `<h1>`, keyboard-accessible focus states, `alt` attributes on all SVGs/images (`board.png`), and clean static `vite build`.

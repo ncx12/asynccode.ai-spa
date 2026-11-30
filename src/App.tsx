@@ -6,6 +6,7 @@ import Hero from './components/Hero';
 import HowItWorks from './components/HowItWorks';
 import LiveChatFab from './components/LiveChatFab';
 import MultiLlmCostControl from './components/MultiLlmCostControl';
+import Pricing from './components/Pricing';
 import ProductVisuals from './components/ProductVisuals';
 import TheShift from './components/TheShift';
 import UseCases from './components/UseCases';
@@ -109,7 +110,7 @@ export default function App() {
             onClick={() => setIsMobileNavOpen(false)}
           >
             <img
-              src="/assets/brand/asyncode-logo-mono-white.svg"
+              src="/assets/brand/asyncode-logo-color.svg"
               alt="asyncode.ai"
               width={155}
               height={28}
@@ -117,7 +118,7 @@ export default function App() {
               decoding="async"
             />
             <img
-              src="/assets/brand/asyncode-mark-mono-white.svg"
+              src="/assets/brand/asyncode-mark-color.svg"
               alt="asyncode.ai"
               width={23}
               height={28}
@@ -170,6 +171,7 @@ export default function App() {
         <ProductVisuals />
         <Comparison />
         <UseCases />
+        <Pricing />
         <FinalCta />
       </main>
 

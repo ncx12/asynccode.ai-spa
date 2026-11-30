@@ -8,7 +8,11 @@ export const HERO_ARCHITECTURE_ITEMS: readonly string[] = [
 
 export default function Hero() {
   return (
-    <section id="hero" className="section-hero section-fade" aria-labelledby="hero-heading">
+    <section
+      id="hero"
+      className="section-hero has-gradient section-fade"
+      aria-labelledby="hero-heading"
+    >
       <div className="container hero-grid">
         <div className="hero-copy">
           <span className="hero-eyebrow">AUTONOMOUS SPEC-TO-PR ORCHESTRATION</span>

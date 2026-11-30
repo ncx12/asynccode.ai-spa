@@ -60,15 +60,17 @@ describe('Project setup & static assets', () => {
     }
   });
 
-  it('includes all required monochrome brand SVG assets and board.png in public/assets', () => {
+  it('includes all required brand SVG assets (with color header logos ≤ 50 KB combined) and board.png in public/assets', () => {
     const expectedBrandAssets = [
       'public/assets/brand/asyncode-logo.svg',
       'public/assets/brand/asyncode-logo-white.svg',
+      'public/assets/brand/asyncode-logo-color.svg',
       'public/assets/brand/asyncode-logo-mono-black.svg',
       'public/assets/brand/asyncode-logo-mono-white.svg',
       'public/assets/brand/asyncode-logo-no-tld.svg',
       'public/assets/brand/asyncode-mark.svg',
       'public/assets/brand/asyncode-mark-white.svg',
+      'public/assets/brand/asyncode-mark-color.svg',
       'public/assets/brand/asyncode-mark-mono-white.svg',
       'public/assets/brand/asyncode-mark-mono-black.svg',
       'public/assets/brand/asyncode-loader.svg',
@@ -82,6 +84,12 @@ describe('Project setup & static assets', () => {
       expect(content).toContain('<svg');
       expect(content).toContain('</svg>');
     }
+
+    const colorLogoPath = resolve(projectRoot, 'public/assets/brand/asyncode-logo-color.svg');
+    const colorMarkPath = resolve(projectRoot, 'public/assets/brand/asyncode-mark-color.svg');
+    const combinedColorLogoBytes = statSync(colorLogoPath).size + statSync(colorMarkPath).size;
+    expect(combinedColorLogoBytes).toBeGreaterThan(0);
+    expect(combinedColorLogoBytes).toBeLessThanOrEqual(50 * 1024);
 
     const boardPngPath = resolve(projectRoot, 'public/assets/img/board.png');
     expect(existsSync(boardPngPath)).toBe(true);
