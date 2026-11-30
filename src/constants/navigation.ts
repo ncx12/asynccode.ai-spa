@@ -4,8 +4,8 @@ export interface NavLinkItem {
 }
 
 export const NAV_LINKS: readonly NavLinkItem[] = [
-  { href: '#usp', label: 'Mocne strony' },
-  { href: '#how', label: 'Jak to działa' },
-  { href: '#visuals', label: 'Wizualizacje' },
-  { href: '#contact', label: 'Kontakt' },
+  { href: '#how', label: 'How it works' },
+  { href: '#capabilities', label: 'Capabilities' },
+  { href: '#comparison', label: 'Comparison' },
+  { href: '#use-cases', label: 'Use cases' },
 ];
