@@ -28,7 +28,7 @@
 - [X] T009 [P] [US2] [C:5] **Build comparison matrix**: Create `src/components/Comparison.tsx` with IDE Copilots, Black-Box Cloud Agents, PR Review Bots and asyncode.ai columns and the seven brief-defined capability rows; make it readable without page-level horizontal overflow at 375px.
 - [X] T010 [P] [US2] [C:4] **Build audience use-case cards**: Create `src/components/UseCases.tsx` with the three audience cards and claims grounded in the brief.
 - [X] T011 [P] [US2] [C:3] **Add final conversion section**: Create `src/components/FinalCta.tsx` with the specified headline/body, `Book a live demo`, and `View sample workflow` or `Contact us`; use only a static anchor or mailto destination, with no backend form.
-- [ ] T012 [P] [US2] [C:4] **Refactor footer copy and social links**: Update `src/components/Footer.tsx` and reuse `src/components/icons/LinkedIn.tsx`; add monochrome brand/tagline, shared navigation, required copyright, and accessible social links only for real destinations available to the project.
+- [X] T012 [P] [US2] [C:4] **Refactor footer copy and social links**: Update `src/components/Footer.tsx` and reuse `src/components/icons/LinkedIn.tsx`; add monochrome brand/tagline, shared navigation, required copyright, and accessible social links only for real destinations available to the project.
 
 ## Phase 3: Access, Responsiveness, and Delivery Guardrails — User Story 3 (Priority: P1)
 
