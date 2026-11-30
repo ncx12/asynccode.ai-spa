@@ -30,6 +30,8 @@
   --hero-dots-speed-parallax: 56s;
   --hero-dot-field-color: #ffffff;
   --hero-dot-field-alpha: 0.2;
+  --hero-dot-field-crest-color: #ffffff;
+  --hero-dot-field-crest-alpha: 0.46;
   --hero-dot-field-radius: 1.25;
   --hero-dot-field-gap: var(--hero-dots-size);
   --logo-shadow: drop-shadow(0 0 8px rgba(255, 255, 255, 0.08));
@@ -123,10 +125,12 @@
   --hero-bg-end: rgba(91, 123, 255, 0.08);
   --hero-scrim-start: rgba(255, 255, 255, 0.9);
   --hero-scrim-mid: rgba(255, 255, 255, 0.68);
-  --hero-dots: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Ccircle cx='12' cy='12' r='1.25' fill='black' fill-opacity='0.12'/%3E%3C/svg%3E");
+  --hero-dots: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Ccircle cx='12' cy='12' r='1.25' fill='black' fill-opacity='0.2'/%3E%3C/svg%3E");
   --hero-dots-blend: multiply;
 
   /* ── HeroDotField canvas tokens ── */
   --hero-dot-field-color: #000;
-  --hero-dot-field-alpha: 0.14;
+  --hero-dot-field-alpha: 0.26;
+  --hero-dot-field-crest-color: #71717a;
+  --hero-dot-field-crest-alpha: 0.16;
 }
