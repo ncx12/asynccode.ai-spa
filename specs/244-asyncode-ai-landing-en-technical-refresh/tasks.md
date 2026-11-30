@@ -36,7 +36,7 @@
 
 **Independent Test**: Verify the livechat exact accessible label/tooltip and zero backend wiring, focus/reduced-motion semantics, no overflow at required widths, permitted preview host, complete UI regression assertions, passing Vite build, and recorded agent provider policy.
 
-- [ ] T013 [P] [US3] [C:3] **Make livechat placeholder match brief**: Update `src/components/LiveChatFab.tsx` to use `aria-label="Live chat (coming soon)"`, tooltip `Live chat coming soon`, subtle hover/focus behavior and no click action/network integration.
+- [X] T013 [P] [US3] [C:3] **Make livechat placeholder match brief**: Update `src/components/LiveChatFab.tsx` to use `aria-label="Live chat (coming soon)"`, tooltip `Live chat coming soon`, subtle hover/focus behavior and no click action/network integration.
 - [ ] T014 [US3] [C:5] **Extend existing monochrome and responsive styles**: Modify `src/styles/tokens.css`, `src/styles/globals.css`, and `src/styles/sections.css` for the brief palette, sans/mono pairing, crisp 1px borders, visible focus treatment, responsive section/table reflow from 375px to 1440px+, reduced motion and no horizontal overflow; do not introduce a second style system.
 - [ ] T015 [US3] [C:3] **Allow branch preview hosts**: Update `vite.config.ts` so Vite preview accepts `.asyncode.dev` subdomains while preserving the existing static build configuration.
 - [ ] T016 [US3] [C:4] **Update landing regression tests**: Update `tests/landing-page-ui.test.tsx` to assert the hero H1, How it works anchor, same-tab panel login, Capabilities/Comparison headings, Multi-LLM labels, section/item counts, one H1, landmarks, image alt text, livechat accessible name/tooltip, and responsive/accessibility-relevant behavior.

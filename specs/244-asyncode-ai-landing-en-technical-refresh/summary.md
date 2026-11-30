@@ -29,3 +29,9 @@ Wdrożyłem rozwiązanie dla zadania „asyncode.ai landing: EN technical refres
    - Dodano dwa statyczne wezwania do działania bez formularzy ani zapytań backendowych: główne CTA `Book a live demo` (link `mailto:hello@asyncode.ai?subject=asyncode.ai%20Live%20Demo%20Request`) oraz drugorzędne CTA `View sample workflow` (kotwica `#how`).
 
    - Włączono `FinalCta` do głównego przepływu strony w `src/App.tsx` oraz dodano ściśle monochromatyczne style panelu konwersji (`.section-final-cta`, `.final-cta-panel`) w `src/styles/sections.css`.
+
+5. **Pływający placeholder LiveChat FAB** (`src/components/LiveChatFab.tsx`, `src/styles/sections.css`, `src/App.tsx`)
+
+   - Zaktualizowano komponent `LiveChatFab` zgodnie z Sekcją 9 briefu (`docs/landing-page-brief.md`) oraz kontraktem UI/UX (`specs/244-asyncode-ai-landing-en-technical-refresh/ui-spec.md`), ustawiając `aria-label="Live chat (coming soon)"`, `title="Live chat coming soon"` oraz widoczny monochromatyczny dymek podpowiedzi (`Live chat coming soon`) przy najechaniu lub fokusie klawiatury (`:hover` / `:focus-visible`).
+
+   - Zachowano semantykę nieaktywnego placeholdera (`type="button"`, `aria-disabled="true"`) bez żadnej akcji kliknięcia ani wywołań sieciowych / skryptów zewnętrznych, uzupełniając przy tym brakujące osadzenie `<UseCases />` w `src/App.tsx`, aby kompilacja TypeScript (`tsc --noEmit`) przechodziła bez błędów.

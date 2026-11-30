@@ -3,10 +3,13 @@ export default function LiveChatFab() {
     <button
       type="button"
       className="livechat-fab"
-      aria-label="Livechat — wkrótce dostępny"
+      aria-label="Live chat (coming soon)"
       aria-disabled="true"
-      title="Livechat wkrótce"
+      title="Live chat coming soon"
     >
+      <span className="livechat-fab-tooltip" aria-hidden="true">
+        Live chat coming soon
+      </span>
       <svg
         width={24}
         height={24}
