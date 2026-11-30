@@ -281,6 +281,8 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     expect(multiLlmSection.textContent).toContain('awaiting_user_input');
     expect(multiLlmSection.textContent).toContain('cli:openai');
     expect(multiLlmSection.textContent).toContain('cli:anthropic');
+    expect(multiLlmSection.textContent).not.toContain('60–75%');
+    expect(multiLlmSection.textContent).not.toMatch(/\d+%/);
 
     // Section 5: Product Showcase (4 telemetry callouts + credibility note)
     const showcaseSection = container.querySelector('section#showcase')!;

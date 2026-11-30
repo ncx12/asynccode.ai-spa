@@ -1,10 +1,10 @@
-interface CostControlMechanism {
-  label: string;
-  title: string;
-  description: string;
+export interface CostControlMechanism {
+  readonly label: string;
+  readonly title: string;
+  readonly description: string;
 }
 
-const MECHANISMS: CostControlMechanism[] = [
+const MECHANISMS: readonly CostControlMechanism[] = [
   {
     label: 'NO VENDOR LOCK-IN',
     title: 'Best-of-Breed Multi-LLM Routing',
@@ -45,8 +45,9 @@ export default function MultiLlmCostControl() {
             Right model for every role. Built to cut AI spend—not burn it.
           </h2>
           <p className="section-lead">
-            Running a single frontier model on every prompt wastes 60–75% of your token budget and creates blind spots.{' '}
-            <strong>asyncode.ai</strong> orchestrates multiple LLM families across every stage of delivery.
+            Running a single frontier model on every prompt drains your token budget and creates
+            blind spots. <strong>asyncode.ai</strong> orchestrates multiple LLM families across
+            every stage of delivery.
           </p>
         </header>
 

@@ -92,7 +92,7 @@ const USP_ITEMS: readonly UspItem[] = [
     id: 'multi-llm-cost',
     title: 'Multi-LLM Orchestration & Aggressive Cost Optimization',
     description:
-      'Never overpay by throwing one flagship model at every step—and never get locked into a single vendor. Asyncode combines Anthropic Claude, OpenAI, and Google Gemini through a 10-level complexity router, KV-Cache static prefixes, 2-iteration loop caps, and optional per-project CLI-first execution (cli:openai, cli:anthropic) with automatic API fallback.',
+      'Never overpay by throwing one flagship model at every step—and never get locked into a single vendor. Asyncode combines Anthropic Claude, OpenAI, and Google Gemini through a 10-level complexity router: fast, economical models handle triage, chat, and first-pass fixes, while flagship models escalate only when real architectural complexity requires it. Cache-optimized static prefixes (KV-Cache), 2-iteration loop caps, and optional per-project CLI-first execution (cli:openai, cli:anthropic) with automatic API fallback keep token spend predictable and transparent.',
     icon: (
       <UspIcon>
         <path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z" />
