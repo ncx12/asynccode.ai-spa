@@ -5,8 +5,9 @@ import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from '../src/App';
+import Footer from '../src/components/Footer';
 import { HERO_ARCHITECTURE_ITEMS } from '../src/components/Hero';
-import { NAV_LINKS } from '../src/constants/navigation';
+import { NAV_LINKS, SOCIAL_LINKS } from '../src/constants/navigation';
 
 const projectRoot = resolve(__dirname, '..');
 
@@ -505,7 +506,8 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     expect(fetchSpy).not.toHaveBeenCalled();
     expect(document.querySelectorAll('script').length).toBe(scriptCountBefore);
 
-    // Footer tagline, 2026 copyright, and zero unverified external social destinations
+    // Footer tagline, 2026 copyright, zero unverified external social destinations by default,
+    // and accessible icon rendering when verified HTTPS social destinations are configured
     const footer = container.querySelector('footer.site-footer')!;
     expect(footer.querySelector('.footer-tagline')?.textContent?.trim()).toBe(
       'Autonomous Spec-to-PR Software Factory.',
@@ -513,8 +515,61 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     expect(footer.querySelector('.footer-bottom')?.textContent?.trim()).toBe(
       '© 2026 asyncode.ai. All rights reserved.',
     );
+    expect(SOCIAL_LINKS).toEqual([]);
     expect(footer.querySelectorAll('a.footer-social-link')).toHaveLength(0);
     expect(footer.querySelector('a[href*="linkedin.com"]')).toBeNull();
+
+    const footerHost = document.createElement('div');
+    const footerRoot = createRoot(footerHost);
+    act(() => {
+      footerRoot.render(
+        <Footer
+          socialLinks={[
+            {
+              platform: 'linkedin',
+              href: 'https://www.linkedin.com/company/example',
+              ariaLabel: 'asyncode.ai on LinkedIn',
+            },
+            {
+              platform: 'github',
+              href: 'https://github.com/example',
+              ariaLabel: 'asyncode.ai on GitHub',
+            },
+            {
+              platform: 'x',
+              href: 'https://x.com/example',
+              ariaLabel: 'asyncode.ai on X',
+            },
+            {
+              platform: 'linkedin',
+              href: '#',
+              ariaLabel: 'Invalid placeholder link',
+            },
+          ]}
+        />,
+      );
+    });
+
+    const renderedSocialLinks = Array.from(
+      footerHost.querySelectorAll<HTMLAnchorElement>('a.footer-social-link'),
+    );
+    expect(renderedSocialLinks).toHaveLength(3);
+    expect(renderedSocialLinks.map((a) => a.getAttribute('aria-label'))).toEqual([
+      'asyncode.ai on LinkedIn',
+      'asyncode.ai on GitHub',
+      'asyncode.ai on X',
+    ]);
+    for (const socialAnchor of renderedSocialLinks) {
+      expect(socialAnchor.getAttribute('target')).toBe('_blank');
+      expect(socialAnchor.getAttribute('rel')).toBe('noopener noreferrer');
+      const iconSvg = socialAnchor.querySelector('svg');
+      expect(iconSvg).not.toBeNull();
+      expect(iconSvg?.getAttribute('aria-hidden')).toBe('true');
+    }
+
+    act(() => {
+      footerRoot.unmount();
+    });
   });
 
   it('supports scroll state, accessible mobile navigation, reduced motion, monochrome tokens, overflow rules, and *.asyncode.dev preview host', () => {
