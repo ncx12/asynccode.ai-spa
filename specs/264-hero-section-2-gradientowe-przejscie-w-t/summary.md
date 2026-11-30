@@ -13,3 +13,11 @@ Wdrożyłem rozwiązanie dla zadania „Hero → Section 2: gradientowe przejśc
    - Dodano pusty, czysto dekoracyjny element `<div className="hero-section-blend" aria-hidden="true" />` umieszczony bezpośrednio po `<HeroDotField areaRef={sectionRef} />` i przed `<div className="container hero-grid">`.
 
    - Zachowano kolejność istniejących dzieci w drzewie DOM sekcji `#hero`, dzięki czemu `canvas.hero-dot-field` pozostaje `firstElementChild`, a nowy element maluje się nad tłem kropek/poświaty i pod główną zawartością Hero.
+
+3. **Usunięcie szarej linii, gradientowe zlanie sekcji i animowany odblask pod kartami** (`src/styles/sections.css`, `specs/264-hero-section-2-gradientowe-przejscie-w-t/tasks.md`)
+
+   - Usunięto twarde obramowania na styku sekcji (`border-bottom` z `.section-hero` oraz `border-top` z `.section-shift`) i dodano dolny pas wygaszający `.section-hero .hero-section-blend` (`linear-gradient(180deg, transparent 0%, var(--color-bg-soft) 100%)`) wraz ze zsynchronizowanym fazowo echem siatki kropek `.section-hero .hero-section-blend::after` (`background-position: left bottom`) oraz odpowiadającym mu górnym pasem `.section-shift::before`, dzięki czemu motyw kropkowy płynnie przenika przez granicę sekcji i wygasa w tle `#shift`.
+
+   - W sekcji `.section-shift` ustawiono `position: relative; isolation: isolate; overflow: hidden;`, na `.shift-grid` dodano kontekst warstwowy (`position: relative; isolation: isolate;`), a karty `.shift-card` wyniesiono nad tło (`position: relative; z-index: 1;`).
+
+   - Pod siatką kart dodano nieregularny, rozmyty blob świetlny `.section-shift .shift-grid::before` oparty na dwóch `radial-gradient` (`var(--shift-glow-primary)` i `var(--shift-glow-secondary)`), animowany na kompozytorze przez `@keyframes shiftGlowDrift` (`transform` i `opacity`), z pełną obsługą responsywną (`≤ 1023px` oraz `≤ 639px` ze zmniejszonym `--shift-glow-blur: 40px`), wyłączeniem animacji dla `@media (prefers-reduced-motion: reduce)` oraz ukryciem warstw dekoracyjnych dla `@media (forced-colors: active)`.

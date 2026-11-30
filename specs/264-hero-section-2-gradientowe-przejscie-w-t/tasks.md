@@ -16,7 +16,7 @@
 
 ## Faza 2: Reguły prezentacji CSS
 
-- [ ] T003 [US1] [US2] [C:5] **Usunięcie szarej linii, gradientowe zlanie sekcji i animowany blob pod kartami**: W pliku `src/styles/sections.css`:
+- [X] T003 [US1] [US2] [C:5] **Usunięcie szarej linii, gradientowe zlanie sekcji i animowany blob pod kartami**: W pliku `src/styles/sections.css`:
   1. Z reguły `.section-hero` usuń `border-bottom: 1px solid var(--color-border);` (pozostałe deklaracje bez zmian; reguły `.section-hero.has-gradient`, `::before`, `::after`, `@keyframes heroDotsDrift` i ich media queries pozostaw bajt-w-bajt).
   2. Po bloku `@media (prefers-reduced-motion: reduce) { .section-hero .hero-dot-field { display: none; } }` dodaj regułę `.section-hero .hero-section-blend` (`position: absolute; left: 0; right: 0; bottom: 0; height: var(--section-blend-height); z-index: -1; pointer-events: none; background-image: linear-gradient(180deg, transparent 0%, var(--color-bg-soft) 100%);`).
   3. W regule `.section-shift` usuń `border-top: 1px solid var(--color-border);`, zachowaj `background-color: var(--color-bg-soft);` i dodaj `position: relative; isolation: isolate; overflow: hidden;`. Dodaj regułę `.section-shift::before` — pas kropek-echo zgodnie z `plan.md` §4.2 pkt 5 (`var(--hero-dots)`, `var(--hero-dots-size)`, `mix-blend-mode: var(--hero-dots-blend)`, `opacity: var(--section-blend-dots-opacity)`, `-webkit-mask-image`/`mask-image: linear-gradient(180deg, #000000 0%, transparent 100%)`, `height: var(--section-blend-height)`, `z-index: -1`, `pointer-events: none`).
