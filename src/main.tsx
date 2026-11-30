@@ -1,11 +1,18 @@
-import React from 'react';
+import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import './styles/tokens.css';
 import './styles/globals.css';
 import './styles/sections.css';
 import App from './App';
 
-const container = document.getElementById('root');
-if (container) {
-  createRoot(container).render(<React.StrictMode><App /></React.StrictMode>);
+const rootElement = document.getElementById('app');
+
+if (!rootElement) {
+  throw new Error('Brak elementu głównego #app w index.html.');
 }
+
+createRoot(rootElement).render(
+  <StrictMode>
+    <App />
+  </StrictMode>,
+);
