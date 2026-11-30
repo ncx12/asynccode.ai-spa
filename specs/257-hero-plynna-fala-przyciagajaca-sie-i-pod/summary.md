@@ -2,22 +2,20 @@ Wdrożyłem rozwiązanie dla zadania „Hero: płynna fala przyciągająca się 
 
 ### Co zostało naprawione i dodane
 
-1. **Testy jednostkowe followera wskaźnika (`T005`)** (`tests/hero-pointer-follower.test.ts`)
+1. **Zapytanie Media Query aktywacji canvasu (`T006`)** (`src/components/HeroDotField.tsx`)
 
-   - Dodano pełny zestaw 8 testów jednostkowych weryfikujących moduł `heroPointerFollower`:
-     1. Monotoniczna zbieżność `criticallyDampedStep` do celu bez overshootu dla `dt ∈ {1/120, 1/60, 1/30, 0.1}`, ciągłość prędkości C¹ od stanu spoczynku oraz niezależność od liczby klatek na sekundę (`N` kroków `1/120 s` ≈ `N/2` kroków `1/60 s` w tolerancji `≤ 0,5 px`).
-     2. Teleportacja punktu `focus` i zerowanie prędkości przy pierwszym wywołaniu `setPointerTarget` z `engagement === 0` oraz brak teleportacji przy kolejnych aktualizacjach celu.
-     3. Wykładnicze narastanie `engagement` (`≈ 0.85·(1−e⁻¹)` po `220 ms` z tolerancją `0,02`), ograniczenie do `maxEngagement` (`0,85`) oraz monotoniczny zanik po `releasePointer` aż do dokładnego zera (`0`).
-     4. Sterowanie kierunkiem fali (`steer`) przy ruchu celu w lewo z prędkością `1500 px/s`: wzrost kąta odchylenia od `baseDir` (do `≤ 65°`), zgodność kierunku propagacji grzbietów (`−steer`) z kierunkiem ruchu, zachowanie jednostkowej normy `|steer| = 1` (tol. `1e-6`) oraz powrót (snap) do `baseDir` po zwolnieniu wskaźnika.
-     5. Odporność na degenerację (brak `NaN`) przy ruchu dokładnie przeciwnym do bazowego kierunku propagacji grzbietów (`−baseDir`).
-     6. Ignorowanie wartości nieliczbowych / nieskończonych (`NaN`, `±Infinity`) w `setPointerTarget` oraz `dtSeconds`.
-     7. Przywracanie pełnego stanu początkowego przez `resetPointerFollower`.
-     8. Strukturalna kompatybilność obiektu `PointerFollower` z kontraktem `WaveInteraction` przyjmowanym przez `stepDots` z `src/lib/heroDotSimulation.ts`.
+   - Dodano eksportowaną stałą `export const HERO_DOT_FIELD_MEDIA_QUERY = '(prefers-reduced-motion: no-preference)'` umożliwiającą aktywację warstwy canvasu na urządzeniach mobilnych i tabletach (z zachowaniem poszanowania preferencji `prefers-reduced-motion`).
 
-2. **Moduł dynamiki followera wskaźnika** (`src/lib/heroPointerFollower.ts`)
+   - Zastąpiono `HERO_TILT_MEDIA_QUERY` przez `HERO_DOT_FIELD_MEDIA_QUERY` w wywołaniu `window.matchMedia(...)` i usunięto nieużywany import `HERO_TILT_MEDIA_QUERY` z `src/hooks/useHeroTilt.ts` (pozostawiając `HERO_TILT_MAX_DEG` dla paralaksy oraz nienaruszoną logikę `activate`/`deactivate`/`handleMqChange`).
 
-   - Zapewniono implementację czystego modułu `heroPointerFollower` (analityczna sprężyna krytycznie tłumiona `criticallyDampedStep`, wykładnicze zaangażowanie `engagement`, sterowanie kierunkiem `steer` oraz pełna sanitizacja wejścia bez alokacji w pętli krokowej), wymaganego do uruchomienia i przejścia zestawu testów `T005`.
+2. **Testy jednostkowe followera wskaźnika (`T005`)** (`tests/hero-pointer-follower.test.ts`)
 
-3. **Biblioteka symulacji fali interaktywnej (`T001`–`T002`)** (`src/lib/heroDotSimulation.ts`)
+   - Dodano zestaw 8 testów jednostkowych weryfikujących moduł `heroPointerFollower` (monotoniczna zbieżność sprężyny `criticallyDampedStep` bez overshootu i niezależność od FPS, teleportacja punktu `focus` przy pierwszym zaangażowaniu, wykładnicze narastanie i zanik `engagement`, sterowanie kierunkiem `steer` z zachowaniem jednostkowej normy i odpornością na degenerację, sanitizacja `NaN`/`Infinity`, `resetPointerFollower` oraz kompatybilność z `WaveInteraction` w `stepDots`).
 
-   - Rozszerzono `DotField` oraz `stepDots` o model „Gravity-Lens Steered Wave” (`WaveInteraction`, `WAVE_INTERACTION_DEFAULTS`, `wrapPi`, `applyInteractiveWave` z ogranicznikiem prędkości fazy i szybką ścieżką `applyWave` w stanie spoczynku).
+3. **Moduł dynamiki followera wskaźnika (`T004`)** (`src/lib/heroPointerFollower.ts`)
+
+   - Zaimplementowano czysty moduł `heroPointerFollower` (analityczna sprężyna krytycznie tłumiona `criticallyDampedStep`, wykładnicze zaangażowanie `engagement`, sterowanie kierunkiem `steer` oraz pełna sanitizacja wejścia bez alokacji w pętli krokowej).
+
+4. **Biblioteka symulacji fali interaktywnej (`T001`–`T003`)** (`src/lib/heroDotSimulation.ts`, `tests/hero-dot-simulation.test.ts`)
+
+   - Rozszerzono `DotField` oraz `stepDots` o model „Gravity-Lens Steered Wave” (`WaveInteraction`, `WAVE_INTERACTION_DEFAULTS`, `wrapPi`, `applyInteractiveWave` z ogranicznikiem prędkości fazy i szybką ścieżką `applyWave` w stanie spoczynku) wraz z testami jednostkowymi.

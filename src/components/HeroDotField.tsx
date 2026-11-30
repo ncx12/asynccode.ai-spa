@@ -11,14 +11,13 @@ import {
   stepDots,
   stepPulses,
 } from '../lib/heroDotSimulation';
-import {
-  HERO_TILT_MAX_DEG,
-  HERO_TILT_MEDIA_QUERY,
-} from '../hooks/useHeroTilt';
+import { HERO_TILT_MAX_DEG } from '../hooks/useHeroTilt';
 
 // ---------------------------------------------------------------------------
 // Constants
 // ---------------------------------------------------------------------------
+
+export const HERO_DOT_FIELD_MEDIA_QUERY = '(prefers-reduced-motion: no-preference)';
 
 const ENABLE_WAVE = true;
 const WAVE_CONFIG = WAVE_DEFAULTS;
@@ -439,7 +438,7 @@ export default function HeroDotField({ areaRef }: HeroDotFieldProps): React.Reac
     }
 
     // ── MQ listener ───────────────────────────────────────────────────────
-    const mq = window.matchMedia(HERO_TILT_MEDIA_QUERY);
+    const mq = window.matchMedia(HERO_DOT_FIELD_MEDIA_QUERY);
 
     function handleMqChange(): void {
       if (mq.matches) {
