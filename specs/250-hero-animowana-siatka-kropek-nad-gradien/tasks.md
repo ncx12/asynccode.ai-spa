@@ -21,7 +21,7 @@ Przed pierwszym uruchomieniem testów: `npm ci`.
 
 ## Phase 4: Polish
 
-- [ ] T006 [US2] [C:3] **Weryfikacja końcowa**: Uruchomić `npm test`, `npm run typecheck`, `npm run build`; sprawdzić podgląd przy 375px i 1440px (widoczność, płynność, brak szwu i migotania, czytelność tekstu i CTA), emulację reduced motion, brak nowych żądań oraz LCP/CLS w Lighthouse względem stanu przed zmianą. Zgłosić każdą kontrolę, której nie dało się wykonać. Potwierdzić brak zmian w `src/components/Hero.tsx`.
+- [X] T006 [US2] [C:3] **Weryfikacja końcowa**: Uruchomić `npm test`, `npm run typecheck`, `npm run build`; sprawdzić podgląd przy 375px i 1440px (widoczność, płynność, brak szwu i migotania, czytelność tekstu i CTA), emulację reduced motion, brak nowych żądań oraz LCP/CLS w Lighthouse względem stanu przed zmianą. Zgłosić każdą kontrolę, której nie dało się wykonać. Potwierdzić brak zmian w `src/components/Hero.tsx`.
 
 ## Dependencies
 
