@@ -5,6 +5,7 @@ import HowItWorks from './components/HowItWorks';
 import LiveChatFab from './components/LiveChatFab';
 import ProductVisuals from './components/ProductVisuals';
 import USP from './components/USP';
+import { NAV_LINKS } from './constants/navigation';
 
 export default function App() {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -86,18 +87,11 @@ export default function App() {
           </a>
 
           <nav className="topbar-nav" aria-label="Główna nawigacja">
-            <a href="#usp" className="topbar-link">
-              Mocne strony
-            </a>
-            <a href="#how" className="topbar-link">
-              Jak to działa
-            </a>
-            <a href="#visuals" className="topbar-link">
-              Wizualizacje
-            </a>
-            <a href="#contact" className="topbar-link">
-              Kontakt
-            </a>
+            {NAV_LINKS.map((link) => (
+              <a key={link.href} href={link.href} className="topbar-link">
+                {link.label}
+              </a>
+            ))}
           </nav>
 
           <a href="#contact" className="topbar-cta">

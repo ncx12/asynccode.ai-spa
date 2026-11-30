@@ -28,7 +28,7 @@ export default function Hero() {
           <div className="hero-board-frame">
             <img
               src="/assets/img/asyncode-logo-board.png"
-              alt="asyncode.ai — widok dashboardu z wygenerowanym backlogiem zadań"
+              alt="asyncode.ai — plansza identyfikacji wizualnej prezentująca warianty logo, ideę sygnetu i paletę barw"
               width={1600}
               height={1530}
               className="hero-board-img"

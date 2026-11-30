@@ -1,3 +1,4 @@
+import { NAV_LINKS } from '../constants/navigation';
 import LinkedInIcon from './icons/LinkedIn';
 
 export default function Footer() {
@@ -20,18 +21,11 @@ export default function Footer() {
           </a>
 
           <nav className="footer-nav" aria-label="Nawigacja w stopce">
-            <a href="#usp" className="footer-nav-link">
-              Mocne strony
-            </a>
-            <a href="#how" className="footer-nav-link">
-              Jak to działa
-            </a>
-            <a href="#visuals" className="footer-nav-link">
-              Wizualizacje
-            </a>
-            <a href="#contact" className="footer-nav-link">
-              Kontakt
-            </a>
+            {NAV_LINKS.map((link) => (
+              <a key={link.href} href={link.href} className="footer-nav-link">
+                {link.label}
+              </a>
+            ))}
           </nav>
 
           <div className="footer-socials">

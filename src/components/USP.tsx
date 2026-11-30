@@ -7,6 +7,28 @@ interface UspItem {
   icon: ReactNode;
 }
 
+interface UspIconProps {
+  children: ReactNode;
+}
+
+function UspIcon({ children }: UspIconProps) {
+  return (
+    <svg
+      width={24}
+      height={24}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.5}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      {children}
+    </svg>
+  );
+}
+
 const USP_ITEMS: UspItem[] = [
   {
     id: 'automation',
@@ -14,9 +36,9 @@ const USP_ITEMS: UspItem[] = [
     description:
       'AI sam generuje backlogi, prowadzi zadania i nadzoruje postęp — bez ręcznego mikrozarządzania.',
     icon: (
-      <svg width={24} height={24} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <UspIcon>
         <path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z" />
-      </svg>
+      </UspIcon>
     ),
   },
   {
@@ -25,11 +47,11 @@ const USP_ITEMS: UspItem[] = [
     description:
       'Generuj zadania po polsku lub angielsku — bez wchodzenia w kod, wprost w języku naturalnym.',
     icon: (
-      <svg width={24} height={24} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <UspIcon>
         <circle cx={12} cy={12} r={10} />
         <path d="M2 12h20" />
         <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
-      </svg>
+      </UspIcon>
     ),
   },
   {
@@ -38,10 +60,10 @@ const USP_ITEMS: UspItem[] = [
     description:
       'Statusy, historia zadań i postęp realizacji dostępne na jednym przejrzystym dashboardzie.',
     icon: (
-      <svg width={24} height={24} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <UspIcon>
         <path d="M3 3v18h18" />
         <path d="M7 16l4-4 4 4 5-6" />
-      </svg>
+      </UspIcon>
     ),
   },
   {
@@ -50,10 +72,10 @@ const USP_ITEMS: UspItem[] = [
     description:
       'Separacja danych oraz kontrola uprawnień na poziomie ról gwarantują bezpieczeństwo i przejrzystość.',
     icon: (
-      <svg width={24} height={24} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <UspIcon>
         <rect x={3} y={11} width={18} height={11} rx={2} ry={2} />
         <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-      </svg>
+      </UspIcon>
     ),
   },
   {
@@ -62,9 +84,9 @@ const USP_ITEMS: UspItem[] = [
     description:
       'Działa w chmurze lub lokalnie — zacznij od razu bez czasochłonnej integracji własnych modeli.',
     icon: (
-      <svg width={24} height={24} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <UspIcon>
         <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z" />
-      </svg>
+      </UspIcon>
     ),
   },
 ];

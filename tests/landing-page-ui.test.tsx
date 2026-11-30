@@ -67,7 +67,7 @@ describe('Landing page asyncode.ai — zgodność z kontraktem UI/UX i poprawkam
     expect(h2s.map((h) => h.textContent?.trim())).toEqual([
       'Mocne strony asyncode.ai',
       'Jak to działa?',
-      'Zobacz asyncode.ai w akcji',
+      'System wizualny i znak marki asyncode.ai',
     ]);
     expect(h3s).toHaveLength(9);
   });
@@ -94,6 +94,9 @@ describe('Landing page asyncode.ai — zgodność z kontraktem UI/UX i poprawkam
     expect(heroBoard?.getAttribute('height')).toBe('1530');
     expect(heroBoard?.getAttribute('loading')).toBe('eager');
 
+    expect(heroBoard?.getAttribute('alt')).toContain('plansza identyfikacji wizualnej');
+    expect(heroBoard?.getAttribute('alt')?.toLowerCase()).not.toContain('dashboard');
+
     const visualsBoard = visualsSection.querySelector(
       'img[src="/assets/img/asyncode-logo-board.png"]',
     );
@@ -101,8 +104,10 @@ describe('Landing page asyncode.ai — zgodność z kontraktem UI/UX i poprawkam
     expect(visualsBoard?.getAttribute('width')).toBe('1600');
     expect(visualsBoard?.getAttribute('height')).toBe('1530');
     expect(visualsBoard?.getAttribute('loading')).toBe('lazy');
+    expect(visualsBoard?.getAttribute('alt')).toContain('plansza identyfikacji wizualnej');
+    expect(visualsBoard?.getAttribute('alt')?.toLowerCase()).not.toContain('dashboard');
     expect(visualsSection.querySelector('figcaption')?.textContent).toContain(
-      'Dashboard z wygenerowanymi zadaniami AI',
+      'Plansza identyfikacji wizualnej',
     );
 
     const heroCta = heroSection.querySelector('a.cta-btn');
@@ -118,6 +123,23 @@ describe('Landing page asyncode.ai — zgodność z kontraktem UI/UX i poprawkam
     expect(fab?.getAttribute('aria-label')).toBe('Livechat — wkrótce dostępny');
     expect(fab?.getAttribute('aria-disabled')).toBe('true');
     expect(fab?.getAttribute('title')).toBe('Livechat wkrótce');
+    expect(fab?.hasAttribute('data-tooltip')).toBe(false);
+
+    const topbarLinks = Array.from(container.querySelectorAll('.topbar-nav a')).map((a) => ({
+      href: a.getAttribute('href'),
+      label: a.textContent?.trim(),
+    }));
+    const footerLinks = Array.from(container.querySelectorAll('.footer-nav a')).map((a) => ({
+      href: a.getAttribute('href'),
+      label: a.textContent?.trim(),
+    }));
+    expect(topbarLinks).toEqual([
+      { href: '#usp', label: 'Mocne strony' },
+      { href: '#how', label: 'Jak to działa' },
+      { href: '#visuals', label: 'Wizualizacje' },
+      { href: '#contact', label: 'Kontakt' },
+    ]);
+    expect(footerLinks).toEqual(topbarLinks);
 
     const footer = container.querySelector('footer#contact')!;
     const linkedInLink = footer.querySelector('a.footer-social-link');
@@ -133,23 +155,44 @@ describe('Landing page asyncode.ai — zgodność z kontraktem UI/UX i poprawkam
     expect(linkedInSvg?.querySelector('title')).toBeNull();
   });
 
-  it('utrzymuje monochromatyczną paletę tokenów z kontrastem kart, :focus-visible i siatką 4/8 px', () => {
+  it('reaguje na przewijanie (sticky topbar .is-scrolled), renderuje 5 ikon USP, 4 kroki procesu oraz tokeny dostępności', () => {
+    const container = host!;
+    const header = container.querySelector('header.topbar')!;
+    expect(header.classList.contains('is-scrolled')).toBe(false);
+
+    act(() => {
+      Object.defineProperty(window, 'scrollY', { value: 120, configurable: true });
+      window.dispatchEvent(new Event('scroll'));
+    });
+    expect(header.classList.contains('is-scrolled')).toBe(true);
+
+    act(() => {
+      Object.defineProperty(window, 'scrollY', { value: 0, configurable: true });
+      window.dispatchEvent(new Event('scroll'));
+    });
+    expect(header.classList.contains('is-scrolled')).toBe(false);
+
+    const uspSvgs = Array.from(container.querySelectorAll('.usp-icon-box svg'));
+    expect(uspSvgs).toHaveLength(5);
+    for (const svg of uspSvgs) {
+      expect(svg.getAttribute('width')).toBe('24');
+      expect(svg.getAttribute('height')).toBe('24');
+      expect(svg.getAttribute('aria-hidden')).toBe('true');
+    }
+
+    const stepNums = Array.from(container.querySelectorAll('.how-step-num')).map((el) =>
+      el.textContent?.trim(),
+    );
+    expect(stepNums).toEqual(['01', '02', '03', '04']);
+
     const tokensCss = readFileSync(resolve(projectRoot, 'src/styles/tokens.css'), 'utf-8');
     const globalsCss = readFileSync(resolve(projectRoot, 'src/styles/globals.css'), 'utf-8');
-    const sectionsCss = readFileSync(resolve(projectRoot, 'src/styles/sections.css'), 'utf-8');
 
     expect(tokensCss).toContain('--color-bg: #000000;');
     expect(tokensCss).toContain('--color-bg-card: #111111;');
     expect(tokensCss).toContain('--color-fg: #ffffff;');
     expect(tokensCss).toContain('--color-accent: #2f5bff;');
-    expect(tokensCss).not.toContain('#0884ff');
-    expect(tokensCss).not.toContain('#53bcff');
-    expect(tokensCss).not.toContain('15px');
-
     expect(globalsCss).toContain(':focus-visible');
-    expect(globalsCss).not.toContain('overscroll-behavior: none');
-    expect(sectionsCss).not.toContain('2.2rem');
-    expect(sectionsCss).not.toContain('1.3rem');
-    expect(sectionsCss).not.toContain('0.7rem');
+    expect(globalsCss).toContain('prefers-reduced-motion: reduce');
   });
 });

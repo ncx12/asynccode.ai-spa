@@ -1,8 +1,13 @@
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { act } from 'react';
+import { afterEach, describe, expect, it } from 'vitest';
 
 const projectRoot = resolve(__dirname, '..');
+
+afterEach(() => {
+  document.body.innerHTML = '';
+});
 
 describe('T001 — Inicjalizacja projektu i assety', () => {
   it('zawiera poprawne skrypty dev, build i preview w package.json', () => {
@@ -35,6 +40,15 @@ describe('T001 — Inicjalizacja projektu i assety', () => {
 
     const entryScript = doc.querySelector('script[type="module"][src="/src/main.tsx"]');
     expect(entryScript).not.toBeNull();
+
+    const ogImage = doc.querySelector('meta[property="og:image"]');
+    const twitterImage = doc.querySelector('meta[name="twitter:image"]');
+    expect(ogImage?.getAttribute('content')).toBe(
+      'https://asyncode.ai/assets/img/asyncode-logo-board.png',
+    );
+    expect(twitterImage?.getAttribute('content')).toBe(
+      'https://asyncode.ai/assets/img/asyncode-logo-board.png',
+    );
 
     const faviconLinks = Array.from(doc.querySelectorAll('link[rel*="icon"]'));
     expect(faviconLinks.length).toBeGreaterThan(0);
@@ -78,9 +92,20 @@ describe('T001 — Inicjalizacja projektu i assety', () => {
   });
 
   it('montuje punkt wejścia aplikacji React w kontenerze #app bez błędów', async () => {
+    (globalThis as unknown as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT =
+      true;
     document.body.innerHTML = '<div id="app"></div>';
-    await import('../src/main');
-    const appRoot = document.getElementById('app');
-    expect(appRoot).not.toBeNull();
+
+    await act(async () => {
+      await import('../src/main');
+    });
+
+    const heading = document.querySelector('#app h1');
+    expect(heading).not.toBeNull();
+    expect(heading?.textContent).toContain(
+      'asyncode.ai – Twój asystent AI do generowania backlogów i wdrożeń.',
+    );
+    expect(document.querySelector('#app section#usp')).not.toBeNull();
+    expect(document.querySelector('#app footer#contact')).not.toBeNull();
   });
 });

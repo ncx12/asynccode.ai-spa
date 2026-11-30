@@ -7,12 +7,12 @@ export default function ProductVisuals() {
     >
       <div className="container">
         <header className="section-header">
-          <span className="section-eyebrow">Produkt</span>
+          <span className="section-eyebrow">Identyfikacja wizualna</span>
           <h2 id="visuals-heading" className="section-heading">
-            Zobacz asyncode.ai w akcji
+            System wizualny i znak marki asyncode.ai
           </h2>
           <p className="section-lead">
-            Przejrzysty widok zadań, statusów i historii zmian w jednym spójnym interfejsie.
+            Minimalistyczna konstrukcja łącząca symbol asynchronicznego zadania w toku z kursorem kodu — czytelna zarówno w ciemnych, jak i jasnych interfejsach.
           </p>
         </header>
 
@@ -20,7 +20,7 @@ export default function ProductVisuals() {
           <div className="visuals-frame">
             <img
               src="/assets/img/asyncode-logo-board.png"
-              alt="asyncode.ai — panel zarządzania projektem z wygenerowanym backlogiem AI"
+              alt="asyncode.ai — plansza identyfikacji wizualnej: logo na jasnym i ciemnym tle, skalowanie ikony aplikacji, konstrukcja sygnetu oraz paleta kolorów"
               loading="lazy"
               decoding="async"
               width={1600}
@@ -29,7 +29,7 @@ export default function ProductVisuals() {
             />
           </div>
           <figcaption className="visuals-caption">
-            asyncode.ai · Dashboard z wygenerowanymi zadaniami AI i pełną historią procesu
+            asyncode.ai · Plansza identyfikacji wizualnej — warianty znaku, idea sygnetu i paleta marki
           </figcaption>
         </figure>
       </div>

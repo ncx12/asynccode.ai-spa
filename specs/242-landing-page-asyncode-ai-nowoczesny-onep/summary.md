@@ -1,64 +1,34 @@
-# Podsumowanie realizacji T003 — Implementacja komponentów UI dla asyncode.ai landing page
+# Podsumowanie wdrożenia — Landing page asyncode.ai (T001–T004 + poprawki po AI Code Review)
 
-W ramach zadania T003 zaimplementowano i ostylowano wszystkie kluczowe komponenty sekcyjne wymagane dla statycznego onepagera asyncode.ai:
+## T003 & T004 — Komponenty UI, SEO, dostępność i jakość budowania
 
-- **Hero.tsx** — Zawiera sticky top‑bar (logo i nawigacja kotwicami), nagłówek H1 i lead, przycisk CTA scroll do sekcji USP, kompozycja 2‑kolumnowa na desktopie, obraz board.png z atrybutami alt/rozm./lazy.
-- **USP.tsx** — 5 mocnych stron asynocode.ai jako karty/listelementy, layout responsywny (1/2/3 kolumny) z podziałem na mobile/tablet/desktop. Treść zgodna ze specyfikacją.
-- **HowItWorks.tsx** — 4 kroki ilustrujące działanie, numerowane (1–4), kafelki w siatce.
-- **ProductVisuals.tsx** — Wizual nieklikalny z board.png; alt, rozmiary, ładowanie lazy; efekt parallax CSS na desktop, z obsługą prefers-reduced-motion.
-- **LiveChatFab.tsx** — Pływający FAB z ikoną marki w prawym dolnym rogu, aria-disabled, title "Livechat wkrótce" — nieprzechwytujący focusa, zrozumiały dla AT.
-- **Footer.tsx** (+ **icons/LinkedIn.tsx**) — Logo mono, dynamiczny © rok, link do LinkedIna (external z noopener), wysokokontrastowa ikona SVG.
+Zaimplementowano i zweryfikowano kompletny, statyczny onepager React SPA dla `asyncode.ai` zgodnie ze specyfikacją `specs/242-landing-page-asyncode-ai-nowoczesny-onep/spec.md` oraz kontraktem `specs/242-landing-page-asyncode-ai-nowoczesny-onep/ui-spec.md`:
 
-Wszystkie komponenty mają zapewniony kontrast AA, focus, microinteractions (hover/transition 150‑200ms/ease‑out) i obsługują wymagane mechaniki dostępności.
-
-Brak placeholderów, każda sekcja spełnia wytyczne architektury, responsywności oraz zachowuje minimalistyczną spójność z monochromatycznym brandingiem asyncode.ai.
-
-### Co zostało naprawione i dodane
-- Utworzono i ostylowano Hero.tsx, USP.tsx, HowItWorks.tsx, ProductVisuals.tsx, LiveChatFab.tsx, Footer.tsx oraz icons/LinkedIn.tsx zgodnie z wymaganiami spec.
-- Wszystkie komponenty mają dekoracyjne oraz semantyczne mikrointerakcje i punkty dostępności.
-- Fabrykacja kontrastu i typografii z zachowaniem wytycznych projektowych.
-- Gotowe pod dalsze QA/stylowanie globalne oraz podłączenie do szkieletu App.tsx.
+- **src/App.tsx + src/constants/navigation.ts** — Składa strukturę strony (`skip-link`, sticky `<header className="topbar">` z detekcją przewinięcia `> 80px`, `<main>` z sekcjami, `Footer` oraz globalny `LiveChatFab`) i obsługuje płynne wejście sekcji przez `IntersectionObserver` z poszanowaniem `prefers-reduced-motion`. Wspólna stała `NAV_LINKS` zasila nawigację w nagłówku i stopce bez duplikacji, a pigułkowy przycisk `Kontakt` (`.topbar-cta`) jest ukryty na desktopie (`≥ 1024px`), gdzie widoczna jest pełna nawigacja tekstowa, i pokazywany na mniejszych ekranach (`< 1024px`).
+- **src/components/Hero.tsx** — Zawiera logotyp `asyncode-logo-white.svg`, nagłówek `H1`, lead, główny przycisk CTA przewijający do `#usp` oraz kompozycję 2‑kolumnową na desktopie z ilustracją `public/assets/img/asyncode-logo-board.png` (`loading="eager"`, `width={1600}`, `height={1530}`) i rzetelnym opisem `alt` odpowiadającym zawartości planszy identyfikacji wizualnej.
+- **src/components/USP.tsx** — Prezentuje 5 mocnych stron `asyncode.ai` w responsywnej siatce 3 / 2 / 1 kolumny (desktop / tablet / mobile) z wydzielonym wspólnym komponentem `UspIcon` dla ikon inline SVG (`24x24`, `aria-hidden="true"`).
+- **src/components/HowItWorks.tsx** — Prezentuje 4 numerowane kroki procesu (`01`–`04`) w siatce 4 / 2 / 1 kolumny.
+- **src/components/ProductVisuals.tsx** — Prezentuje planszę `public/assets/img/asyncode-logo-board.png` wewnątrz `<figure>` (`loading="lazy"`, `width={1600}`, `height={1530}`) z nagłówkiem, `alt` i `<figcaption>` opisującymi zgodnie z prawdą system identyfikacji wizualnej i konstrukcję sygnetu marki (zamiast nieistniejącego na grafice widoku dashboardu). Zgodnie z rekomendacją `ui-spec.md` §4.5 świadomie zrezygnowano z opcjonalnego efektu CSS `background-attachment: fixed` (parallax), aby uniknąć przycinania planszy, przesunięć layoutu (CLS) oraz problemów z renderowaniem na mobilnym Safari. *Uwaga biznesowa: przed publikacją produkcyjną warto potwierdzić z klientem ekspozycję planszy zawierającej warianty robocze logo lub podmienić plik na docelowy zrzut interfejsu aplikacji.*
+- **src/components/LiveChatFab.tsx** — Pływający przycisk w prawym dolnym rogu (`type="button"`, `aria-label="Livechat — wkrótce dostępny"`, `aria-disabled="true"`, natywny `title="Livechat wkrótce"`), bez zduplikowanego własnego dymku CSS `::before`, dostępny z klawiatury z wyraźnym obrysem `:focus-visible`.
+- **src/components/Footer.tsx + src/components/icons/LinkedIn.tsx** — Monochromatyczne białe logo `asyncode-logo-mono-white.svg`, wspólna nawigacja z `NAV_LINKS`, dynamiczny rok praw autorskich oraz link do profilu LinkedIn otwierany w nowej karcie z `rel="noopener noreferrer"` (*docelowy adres profilu firmowego warto potwierdzić przed publikacją*).
+- **SEO, zależności i metryki paczki produkcyjnej (`index.html`, `package.json`, `dist/`)**:
+  - Ustawiono pełne, bezwzględne adresy `https://asyncode.ai/assets/img/asyncode-logo-board.png` w meta tagach `og:image` oraz `twitter:image`.
+  - Usunięto nieużywane paczki `@testing-library/react` oraz `@testing-library/jest-dom` z `package.json` i `package-lock.json`.
+  - Wynik produkcyjnego buildu (`npm run build`): `dist/index.html` 1.79 kB (gzip: 0.67 kB), CSS ~12.61 kB (gzip: ~2.96 kB), JS ~152.86 kB (gzip: ~49.52 kB — wyraźnie poniżej limitu 90 kB gzip ze `spec.md` §8). W środowisku kontenerowym brak przeglądarki Chromium/CLI Lighthouse, dlatego gotowość pod cel 90+ zweryfikowano poprzez budżet paczki, jawne wymiary obrazów `width`/`height`, strategię `eager`/`lazy`, kontrasty tokenów WCAG AA, semantykę nagłówków i testy automatyczne Vitest.
 
 ---
 
-# Podsumowanie wdrożenia — T002 (style bazowe i szkielet spa asyncode.ai)
+## T002 — Style bazowe i szkielet SPA
 
-W ramach taska T002 zostały zaimplementowane i zintegrowane wszystkie bazowe style, globalne zmienne kolorów/typografii oraz podstawowy szkielet aplikacji React/SPA. Efekt końcowy to minimalistyczny, monochromatyczny layout na styl asyncode.ai, spełniający wszystkie założenia feature requesta:
-
-- **src/styles/tokens.css** — zmienne CSS dla kolorów (dark/light mode), typografii, spacingu, animacji i base border-radius.
-- **src/styles/globals.css** — CSS reset, font base, a11y, scroll-behavior: smooth, prefer-reduced-motion oraz proste typograficzne utility.
-- **src/styles/sections.css** — stylowanie layoutu sekcji (section-title/description), karty dla USP (card-list), spacing helpers i responsywność.
-- **src/main.tsx** — punkt wejściowy montujący aplikację w `<div id="app">`, ładowanie styli i App.tsx.
-- **src/App.tsx** — szkielet wszystkich sekcji landing page (`hero`, `usp`, `how`, `visuals`, `contact`/stopka); placeholdery pod grafikę/logo, mikrointerakcje kart USP, globalnie widoczny floating button LiveChat (tylko ikonka, bez działania).
-
-Cały kod i style są zgodne z architekturą single-page app, gotowe pod dalsze wdrożenia oraz z plikiem `spec.md`.
+- **src/styles/tokens.css** — Zmienne CSS dla ciemnej, monochromatycznej palety (`#000000` / `#0a0a0a` / `#111111` / `#ffffff` z akcentem marki `#2f5bff`), skali typograficznej `clamp()`, siatki odstępów 4/8 px, promieni i przejść `150–200ms ease-out`.
+- **src/styles/globals.css** — Reset CSS, typografia bazowa, `scroll-behavior: smooth`, widoczny `:focus-visible`, `skip-link` oraz wsparcie `prefers-reduced-motion: reduce`.
+- **src/styles/sections.css** — Style układu sekcji, sticky top-bara, siatek responsywnych (Hero, USP, HowItWorks, ProductVisuals, Footer) oraz przycisku `LiveChatFab`.
+- **src/main.tsx** — Punkt wejściowy montujący `<App />` w `StrictMode` wewnątrz kontenera `#app`.
 
 ---
 
-# Podsumowanie wdrożenia — T001 (inicjalizacja projektu i assety)
+## T001 — Inicjalizacja projektu i zasoby
 
-Wdrożyłem rozwiązanie dla zadania „Landing page asyncode.ai – nowoczesny onepager React bez backendu":
-
-### Co zostało naprawione i dodane
-
-1. **Konfiguracja projektu Vite + React 18 + TypeScript** (`package.json`, `package-lock.json`, `tsconfig.json`, `vite.config.ts`, `vitest.config.ts`, `.gitignore`)
-
-   - Skonfigurowano statyczną aplikację SPA opartą o React 18, TypeScript (tryb `strict`, `jsx: react-jsx`, `target: ESNext`) oraz bundler Vite ze skryptami `dev`, `build`, `preview`, `typecheck` oraz `test`.
-
-   - Dodano reguły `.gitignore` wykluczające artefakty budowania (`dist/`, `node_modules/`) oraz tymczasowe pliki pomocnicze orkiestratora.
-
-2. **Dokument bazowy HTML, metadane i punkt montowania aplikacji** (`index.html`, `src/main.tsx`, `src/vite-env.d.ts`)
-
-   - Utworzono plik wejściowy `index.html` z atrybutem `lang="pl"`, meta `viewport`, kompletem podstawowych tagów SEO / Open Graph / Twitter Card, odwołaniem do ikony favicon SVG oraz kontenerem `#app`.
-
-   - Dodano punkt startowy `src/main.tsx` montujący drzewo React (`StrictMode`) w elemencie `#app` oraz deklaracje typów środowiska Vite w `src/vite-env.d.ts`.
-
-3. **Zasoby brandowe SVG, grafika produktowa i favicon** (`public/favicon.svg`, `public/assets/brand/asyncode-logo.svg`, `public/assets/brand/asyncode-logo-white.svg`, `public/assets/brand/asyncode-logo-mono-black.svg`, `public/assets/brand/asyncode-logo-mono-white.svg`, `public/assets/brand/asyncode-logo-no-tld.svg`, `public/assets/brand/asyncode-mark.svg`, `public/assets/brand/asyncode-mark-white.svg`, `public/assets/brand/asyncode-loader.svg`, `public/assets/img/asyncode-logo-board.png`)
-
-   - Utworzono strukturę katalogów `public/assets/brand` oraz `public/assets/img` i skopiowano wszystkie dostarczone warianty logotypu/sygnetu SVG oraz zrzut tablicy `asyncode-logo-board.png` zgodnie z mapowaniem w specyfikacji.
-
-   - Skonfigurowano statyczny `public/favicon.svg` na bazie sygnetu `asyncode-mark.svg`.
-
-4. **Testy weryfikacyjne inicjalizacji projektu i zasobów** (`tests/project-setup.test.ts`)
-
-   - Dodano zestaw testów jednostkowych/integracyjnych Vitest weryfikujących obecność skryptów w `package.json`, strukturę `index.html` (`lang="pl"`, `viewport`, `#app`, poprawne ścieżki favicon), integralność wszystkich plików graficznych w `public/assets/` oraz bezbłędne montowanie aplikacji w `#app`.
+- **Konfiguracja Vite + React 18 + TypeScript + Vitest** (`package.json`, `tsconfig.json`, `vite.config.ts`, `vitest.config.ts`, `.gitignore`) — Tryb `strict`, skrypty `dev`, `build`, `preview`, `typecheck`, `test` oraz wykluczenie plików pomocniczych orkiestratora z repozytorium.
+- **Zasoby statyczne** (`public/favicon.svg`, `public/assets/brand/*.svg`, `public/assets/img/asyncode-logo-board.png`) — Skopiowano komplet wariantów logotypu/sygnetu SVG oraz planszę identyfikacji wizualnej PNG zgodnie z mapą w `spec.md`.
+- **Testy automatyczne** (`tests/project-setup.test.ts`, `tests/landing-page-ui.test.tsx`) — Weryfikują konfigurację projektu, meta tagi SEO/OG/Twitter, obecność zasobów w `public/`, pełne montowanie drzewa React w `#app` wewnątrz `act` (w tym render nagłówka `#app h1`) oraz zachowanie i dostępność komponentów UI.
