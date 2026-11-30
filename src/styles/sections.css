@@ -440,6 +440,39 @@
   mask-image: linear-gradient(180deg, transparent 0%, #000000 96px);
 }
 
+.section-hero.has-gradient::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: var(--hero-dots);
+  background-size: var(--hero-dots-size);
+  background-repeat: repeat;
+  mix-blend-mode: screen;
+  opacity: 0.6;
+  animation: heroDotsDrift var(--hero-dots-speed) linear infinite;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000000 96px);
+  mask-image: linear-gradient(180deg, transparent 0%, #000000 96px);
+}
+
+@keyframes heroDotsDrift {
+  from {
+    background-position: 0 0;
+  }
+
+  to {
+    background-position: calc(var(--hero-dots-size) * 4) calc(var(--hero-dots-size) * 4);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .section-hero.has-gradient::after {
+    animation: none;
+    opacity: 0.4;
+  }
+}
+
 .hero-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);

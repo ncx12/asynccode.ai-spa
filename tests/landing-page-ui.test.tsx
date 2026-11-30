@@ -984,6 +984,15 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     expect(tokensCss).toContain('--hero-bg-end: rgba(91, 123, 255, 0.16);');
     expect(tokensCss).toContain('--hero-noise: url("data:image/svg+xml,');
     expect(tokensCss).toContain('feTurbulence');
+    const heroDotsTokenMatch = tokensCss.match(/--hero-dots:\s*url\("data:image\/svg\+xml,([^"]+)"\);/);
+    expect(heroDotsTokenMatch).not.toBeNull();
+    expect(heroDotsTokenMatch![1]).toContain('circle');
+    expect(tokensCss).toMatch(/--hero-dots-size:\s*\d+px;/);
+    const heroDotsSpeedMatch = tokensCss.match(/--hero-dots-speed:\s*(\d+(?:\.\d+)?)s;/);
+    expect(heroDotsSpeedMatch).not.toBeNull();
+    const heroDotsSpeedSeconds = Number(heroDotsSpeedMatch![1]);
+    expect(heroDotsSpeedSeconds).toBeGreaterThanOrEqual(25);
+    expect(heroDotsSpeedSeconds).toBeLessThanOrEqual(30);
     expect(tokensCss).toContain('--logo-shadow: drop-shadow(');
     expect(tokensCss).toContain('--logo-shadow-scrolled: drop-shadow(');
     expect(sectionsCss).toMatch(/\.topbar-brand\s*\{[\s\S]*?filter:\s*var\(--logo-shadow\)/);
@@ -991,7 +1000,7 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
       /\.topbar\.is-scrolled\s+\.topbar-brand\s*\{[\s\S]*?filter:\s*var\(--logo-shadow-scrolled\)/,
     );
 
-    // Hero gradient rules: solid fallback, layered ::before (noise, scrim, radial, conic), top-edge mask, no animation, and gradients restricted to hero rules
+    // Hero gradient rules: solid fallback, static layered ::before (noise, scrim, radial, conic), animated ::after dots grid (heroDotsDrift + reduced-motion override), top-edge mask, and gradients restricted to hero rules
     const heroSolidRuleMatch = sectionsCss.match(/\.section-hero\.has-gradient\s*\{([\s\S]*?)\}/);
     expect(heroSolidRuleMatch).not.toBeNull();
     const heroSolidBody = heroSolidRuleMatch![1]!;
@@ -1014,6 +1023,40 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     expect(heroBeforeBody).toContain('-webkit-mask-image: linear-gradient(');
     expect(heroBeforeBody).toContain('mask-image: linear-gradient(');
     expect(heroBeforeBody.toLowerCase()).not.toMatch(/\b(animation|transition|@keyframes)\b/);
+
+    const heroAfterRuleMatch = sectionsCss.match(/\.section-hero\.has-gradient::after\s*\{([\s\S]*?)\}/);
+    expect(heroAfterRuleMatch).not.toBeNull();
+    const heroAfterBody = heroAfterRuleMatch![1]!;
+    expect(heroAfterBody).toContain("content: '';");
+    expect(heroAfterBody).toContain('position: absolute;');
+    expect(heroAfterBody).toContain('inset: 0;');
+    expect(heroAfterBody).toContain('z-index: -1;');
+    expect(heroAfterBody).toContain('pointer-events: none;');
+    expect(heroAfterBody).toContain('background-image: var(--hero-dots);');
+    expect(heroAfterBody).toContain('background-size: var(--hero-dots-size);');
+    expect(heroAfterBody).toContain('background-repeat: repeat;');
+    expect(heroAfterBody).toContain('mix-blend-mode: screen;');
+    expect(heroAfterBody).toContain('opacity: 0.6;');
+    expect(heroAfterBody).toContain('animation: heroDotsDrift var(--hero-dots-speed) linear infinite;');
+    expect(heroAfterBody).toContain('-webkit-mask-image: linear-gradient(180deg, transparent 0%, #000000 96px);');
+    expect(heroAfterBody).toContain('mask-image: linear-gradient(180deg, transparent 0%, #000000 96px);');
+
+    const heroDotsKeyframesMatch = sectionsCss.match(
+      /@keyframes\s+heroDotsDrift\s*\{[\s\S]*?from\s*\{([\s\S]*?)\}[\s\S]*?to\s*\{([\s\S]*?)\}\s*\}/,
+    );
+    expect(heroDotsKeyframesMatch).not.toBeNull();
+    expect(heroDotsKeyframesMatch![1]).toContain('background-position: 0 0;');
+    expect(heroDotsKeyframesMatch![2]).toContain(
+      'background-position: calc(var(--hero-dots-size) * 4) calc(var(--hero-dots-size) * 4);',
+    );
+
+    const heroDotsReducedMotionMatch = sectionsCss.match(
+      /@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{\s*\.section-hero\.has-gradient::after\s*\{([\s\S]*?)\}\s*\}/,
+    );
+    expect(heroDotsReducedMotionMatch).not.toBeNull();
+    const heroDotsReducedMotionBody = heroDotsReducedMotionMatch![1]!;
+    expect(heroDotsReducedMotionBody).toContain('animation: none;');
+    expect(heroDotsReducedMotionBody).toContain('opacity: 0.4;');
 
     expect(sectionsCss).toMatch(/\.hero-visual\s*\{[\s\S]*?position:\s*relative;[\s\S]*?z-index:\s*1;/);
     expect(sectionsCss).toMatch(/\.hero-board-frame\s*\{[\s\S]*?box-shadow:\s*var\(--shadow-visual\);/);
