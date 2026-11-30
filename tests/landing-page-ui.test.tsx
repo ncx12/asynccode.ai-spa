@@ -199,6 +199,7 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     );
     expect(heroDotFieldCanvases).toHaveLength(1);
     expect(heroSection.firstElementChild).toBe(heroDotFieldCanvases[0]);
+    expect(heroDotFieldCanvases[0]?.getAttribute('style')).toBeNull();
 
     expect(heroSection.querySelector('.hero-eyebrow')?.textContent?.trim()).toBe(
       'AUTONOMOUS SPEC-TO-PR ORCHESTRATION',

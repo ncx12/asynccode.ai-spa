@@ -4,12 +4,32 @@ export const PULSE_POOL_SIZE = 8;
 export const PARALLAX_PX_PER_DEG = 1.5;
 export const PULSE_ALPHA_BOOST = 0.4;
 export const PULSE_RADIUS_BOOST_PX = 0.5;
+export const WAVE_MAX_AMPLITUDE_PX = 10;
+
+export type DotFieldMode = 'jitter' | 'grid';
+
+export const DEFAULT_WAVE = {
+  amplitudePx: 8,
+  wavelengthPx: 280,
+  speedRadPerSec: 1.5,
+  directionDeg: 35,
+  phaseOffset: 0,
+} as const;
+
+export const WAVE_DEFAULTS = DEFAULT_WAVE;
 
 export interface DotFieldConfig {
   width: number;
   height: number;
   gap: number;
   jitter?: number;
+  mode?: DotFieldMode;
+  devicePixelRatio?: number;
+  amplitudePx?: number;
+  wavelengthPx?: number;
+  speedRadPerSec?: number;
+  directionDeg?: number;
+  phaseOffset?: number;
 }
 
 export interface DotField {
@@ -22,6 +42,13 @@ export interface DotField {
   velocityY: Float32Array;
   tau: Float32Array;
   normalCache: Float32Array;
+  mode: DotFieldMode;
+  spatialPhase: Float32Array;
+  wavePhase: number;
+  waveAmplitude: number;
+  waveOmega: number;
+  waveDirX: number;
+  waveDirY: number;
 }
 
 export interface PulsePool {
@@ -41,31 +68,162 @@ const DEFAULT_EVENT_RATE = 1.2;
 const MAX_DT_SECONDS = 0.1;
 const TAU_MIN_SECONDS = 1.5;
 const TAU_MAX_SECONDS = 4;
+const TWO_PI = 2 * Math.PI;
 
 function randomUnit(rng: () => number): number {
   return Math.min(1 - Number.EPSILON, Math.max(Number.EPSILON, rng()));
 }
 
-export function clampConfig(config: DotFieldConfig): DotFieldConfig {
+export function clampConfig(config: DotFieldConfig): Required<DotFieldConfig> {
   const gap = Number.isFinite(config.gap) ? Math.max(12, config.gap) : 24;
   const width = Number.isFinite(config.width) ? Math.max(0, config.width) : 0;
   const height = Number.isFinite(config.height) ? Math.max(0, config.height) : 0;
   const jitter = Number.isFinite(config.jitter) ? Math.max(0, Math.min(0.25, config.jitter!)) : 0.25;
-  return { width, height, gap, jitter };
+  const mode: DotFieldMode = config.mode === 'grid' ? 'grid' : 'jitter';
+  const devicePixelRatio = Number.isFinite(config.devicePixelRatio)
+    ? Math.max(1, Math.min(2, config.devicePixelRatio!))
+    : 1;
+  const amplitudePx = Number.isFinite(config.amplitudePx)
+    ? Math.max(0, Math.min(WAVE_MAX_AMPLITUDE_PX, config.amplitudePx!))
+    : DEFAULT_WAVE.amplitudePx;
+  const wavelengthPx = Number.isFinite(config.wavelengthPx)
+    ? Math.max(160, Math.min(480, config.wavelengthPx!))
+    : DEFAULT_WAVE.wavelengthPx;
+  const speedRadPerSec = Number.isFinite(config.speedRadPerSec)
+    ? Math.max(0, Math.min(3, config.speedRadPerSec!))
+    : DEFAULT_WAVE.speedRadPerSec;
+  const directionDeg = Number.isFinite(config.directionDeg)
+    ? ((config.directionDeg! % 360) + 360) % 360
+    : DEFAULT_WAVE.directionDeg;
+  const phaseOffset = Number.isFinite(config.phaseOffset) ? config.phaseOffset! : DEFAULT_WAVE.phaseOffset;
+
+  return {
+    width,
+    height,
+    gap,
+    jitter,
+    mode,
+    devicePixelRatio,
+    amplitudePx,
+    wavelengthPx,
+    speedRadPerSec,
+    directionDeg,
+    phaseOffset,
+  };
+}
+
+interface GridLayout {
+  gap: number;
+  columns: number;
+  rows: number;
+  count: number;
+}
+
+function computeGridLayout(
+  width: number,
+  height: number,
+  initialGap: number,
+  marginCells: number,
+  snap?: (value: number) => number,
+): GridLayout {
+  let gap = snap ? snap(initialGap) : initialGap;
+  let columns = Math.ceil(width / gap) + marginCells;
+  let rows = Math.ceil(height / gap) + marginCells;
+  while (columns * rows > MAX_DOTS && width > 0 && height > 0) {
+    const ratio = Math.sqrt((columns * rows) / MAX_DOTS);
+    const nextGap = Math.max(gap + 1, Math.ceil(gap * ratio));
+    gap = snap ? snap(nextGap) : nextGap;
+    columns = Math.ceil(width / gap) + marginCells;
+    rows = Math.ceil(height / gap) + marginCells;
+  }
+  const count = Math.min(MAX_DOTS, columns * rows);
+  return { gap, columns, rows, count };
+}
+
+function applyWave(field: DotField): void {
+  const { count, spatialPhase, offsetX, offsetY, wavePhase, waveAmplitude, waveDirX, waveDirY } = field;
+  const maxSq = waveAmplitude * waveAmplitude;
+  for (let index = 0; index < count; index += 1) {
+    const s = waveAmplitude * Math.sin(spatialPhase[index] + wavePhase);
+    offsetX[index] = (s * waveDirX) || 0;
+    offsetY[index] = (s * waveDirY) || 0;
+    const storedX = offsetX[index];
+    const storedY = offsetY[index];
+    const magSq = storedX * storedX + storedY * storedY;
+    if (magSq > maxSq) {
+      // Leave a tiny Float32 margin so rounding cannot push the stored vector over waveAmplitude.
+      const scale = (waveAmplitude * (1 - 1e-6)) / Math.sqrt(magSq);
+      offsetX[index] = (storedX * scale) || 0;
+      offsetY[index] = (storedY * scale) || 0;
+    }
+  }
 }
 
 export function createDotField(config: DotFieldConfig, rng: () => number = Math.random): DotField {
   const safe = clampConfig(config);
-  let gap = safe.gap;
-  let columns = Math.ceil(safe.width / gap) + 2;
-  let rows = Math.ceil(safe.height / gap) + 2;
-  while (columns * rows > MAX_DOTS && safe.width > 0 && safe.height > 0) {
-    const ratio = Math.sqrt((columns * rows) / MAX_DOTS);
-    gap = Math.max(gap + 1, Math.ceil(gap * ratio));
-    columns = Math.ceil(safe.width / gap) + 2;
-    rows = Math.ceil(safe.height / gap) + 2;
+
+  if (safe.mode === 'grid') {
+    const dpr = safe.devicePixelRatio;
+    const snap = (value: number): number => Math.round(value * dpr) / dpr;
+    const { gap, columns, rows, count } = computeGridLayout(safe.width, safe.height, safe.gap, 3, snap);
+
+    const baseX = new Float32Array(count);
+    const baseY = new Float32Array(count);
+    const offsetX = new Float32Array(count);
+    const offsetY = new Float32Array(count);
+    const velocityX = new Float32Array(count);
+    const velocityY = new Float32Array(count);
+    const tau = new Float32Array(count);
+    tau.fill(TAU_MIN_SECONDS);
+    const normalCache = new Float32Array(count);
+    const spatialPhase = new Float32Array(count);
+
+    const originX = snap((safe.width - (columns - 1) * gap) / 2) || 0;
+    const originY = snap((safe.height - (rows - 1) * gap) / 2) || 0;
+
+    const thetaRad = (safe.directionDeg * Math.PI) / 180;
+    const dirX = Math.cos(thetaRad) || 0;
+    const dirY = -Math.sin(thetaRad) || 0;
+    const waveNumber = TWO_PI / safe.wavelengthPx;
+    const kx = waveNumber * dirX;
+    const ky = waveNumber * dirY;
+    const phaseOffset = (safe.phaseOffset % TWO_PI) || 0;
+
+    let index = 0;
+    for (let row = 0; row < rows && index < count; row += 1) {
+      const y = originY + row * gap;
+      for (let column = 0; column < columns && index < count; column += 1) {
+        const x = originX + column * gap;
+        baseX[index] = x;
+        baseY[index] = y;
+        spatialPhase[index] = kx * baseX[index] + ky * baseY[index] + phaseOffset;
+        index += 1;
+      }
+    }
+
+    const field: DotField = {
+      count,
+      baseX,
+      baseY,
+      offsetX,
+      offsetY,
+      velocityX,
+      velocityY,
+      tau,
+      normalCache,
+      mode: 'grid',
+      spatialPhase,
+      wavePhase: 0,
+      waveAmplitude: safe.amplitudePx,
+      waveOmega: safe.speedRadPerSec,
+      waveDirX: dirX,
+      waveDirY: dirY,
+    };
+    applyWave(field);
+    return field;
   }
-  const count = Math.min(MAX_DOTS, columns * rows);
+
+  const { gap, columns, rows, count } = computeGridLayout(safe.width, safe.height, safe.gap, 2);
   const baseX = new Float32Array(count);
   const baseY = new Float32Array(count);
   const offsetX = new Float32Array(count);
@@ -86,7 +244,25 @@ export function createDotField(config: DotFieldConfig, rng: () => number = Math.
     }
   }
 
-  return { count, baseX, baseY, offsetX, offsetY, velocityX, velocityY, tau, normalCache };
+  const emptyPhase = new Float32Array(0);
+  return {
+    count,
+    baseX,
+    baseY,
+    offsetX,
+    offsetY,
+    velocityX,
+    velocityY,
+    tau,
+    normalCache,
+    mode: 'jitter',
+    spatialPhase: emptyPhase,
+    wavePhase: 0,
+    waveAmplitude: 0,
+    waveOmega: 0,
+    waveDirX: 0,
+    waveDirY: 0,
+  };
 }
 
 function nextNormal(cache: Float32Array, index: number, rng: () => number): number {
@@ -102,8 +278,30 @@ function nextNormal(cache: Float32Array, index: number, rng: () => number): numb
   return first;
 }
 
+/**
+ * Advances dot offsets by `dtSeconds` (clamped to `[0, 0.1]` s).
+ *
+ * - In `'grid'` mode (coherent longitudinal traveling wave): updates `wavePhase`
+ *   (`∈ [0, 2π)`), then evaluates per-dot displacements using a single `Math.sin`
+ *   per dot (`zero` heap allocations, `rng` unused, no `MICRO_MOTION_MAX_PX`
+ *   clamp). Offsets are recomputed even when `dt === 0` so initial (`t = 0`)
+ *   and post-resize states remain continuous without a first-frame jump.
+ *   Direction convention: `directionDeg` (`θ`) is the mathematical angle of the
+ *   wave vector `k`, measured counter-clockwise (CCW) from `+x` with `+y`
+ *   pointing up (`kx = k·cos θ`, `ky = −k·sin θ` in screen coordinates where
+ *   `+y` points down). For phase `k·r + ωt + φ0`, constant-phase crests travel
+ *   along `−k = (−cos θ, +sin θ)` in screen space — so `θ = 35°` propagates
+ *   diagonally from top-right to bottom-left (NE → SW).
+ * - In `'jitter'` mode: steps independent 2D Ornstein–Uhlenbeck micro-motion
+ *   clamped to `MICRO_MOTION_MAX_PX` (early return when `dt === 0`).
+ */
 export function stepDots(field: DotField, dtSeconds: number, rng: () => number = Math.random): void {
   const dt = Math.max(0, Math.min(MAX_DT_SECONDS, Number.isFinite(dtSeconds) ? dtSeconds : 0));
+  if (field.mode === 'grid') {
+    field.wavePhase = ((((field.wavePhase + field.waveOmega * dt) % TWO_PI) + TWO_PI) % TWO_PI) || 0;
+    applyWave(field);
+    return;
+  }
   if (dt === 0) return;
   for (let index = 0; index < field.count; index += 1) {
     const tau = field.tau[index];

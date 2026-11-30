@@ -3,6 +3,7 @@ import {
   PARALLAX_PX_PER_DEG,
   PULSE_ALPHA_BOOST,
   PULSE_RADIUS_BOOST_PX,
+  WAVE_DEFAULTS,
   createDotField,
   createPulsePool,
   globalDrift,
@@ -19,6 +20,8 @@ import {
 // Constants
 // ---------------------------------------------------------------------------
 
+const ENABLE_WAVE = true;
+const WAVE_CONFIG = WAVE_DEFAULTS;
 const DRIFT_AMPLITUDE_PX = 8;
 const DEFAULT_DRIFT_PERIOD_S = 56;
 const PARALLAX_SMOOTH_MS = 180;
@@ -172,7 +175,9 @@ export default function HeroDotField({ areaRef }: HeroDotFieldProps): React.Reac
 
       if (field !== null) {
         stepDots(field, dtSec);
-        stepPulses(pulsePool, dtSec, field.count, Math.random, PULSE_LAMBDA);
+        if (!ENABLE_WAVE) {
+          stepPulses(pulsePool, dtSec, field.count, Math.random, PULSE_LAMBDA);
+        }
       }
 
       // Parallax smoothing (~180 ms exponential)
@@ -194,11 +199,15 @@ export default function HeroDotField({ areaRef }: HeroDotFieldProps): React.Reac
       smoothParaX += (targetParaX - smoothParaX) * paraAlpha;
       smoothParaY += (targetParaY - smoothParaY) * paraAlpha;
 
-      // Global drift (writes into pre-allocated driftOut)
-      const tMs = ts - startTime;
-      globalDrift(tMs / 1000, driftConfig, driftOut);
+      // Global drift (writes into pre-allocated driftOut when wave is disabled)
+      if (!ENABLE_WAVE) {
+        const tMs = ts - startTime;
+        globalDrift(tMs / 1000, driftConfig, driftOut);
+      }
 
-      draw(driftOut.x + smoothParaX, driftOut.y + smoothParaY);
+      const drawOffsetX = ENABLE_WAVE ? smoothParaX : driftOut.x + smoothParaX;
+      const drawOffsetY = ENABLE_WAVE ? smoothParaY : driftOut.y + smoothParaY;
+      draw(drawOffsetX, drawOffsetY);
 
       rafId = window.requestAnimationFrame(tick);
     }
@@ -306,7 +315,22 @@ export default function HeroDotField({ areaRef }: HeroDotFieldProps): React.Reac
         safeCanvas.height = newH;
       }
 
-      field = createDotField({ width: cssWidth, height: cssHeight, gap: tokens.gap });
+      const prevWavePhase = field?.wavePhase ?? 0;
+
+      field = createDotField(
+        ENABLE_WAVE
+          ? {
+              width: cssWidth,
+              height: cssHeight,
+              gap: tokens.gap,
+              devicePixelRatio: currentDpr,
+              mode: 'grid',
+              ...WAVE_CONFIG,
+            }
+          : { width: cssWidth, height: cssHeight, gap: tokens.gap },
+      );
+      field.wavePhase = prevWavePhase;
+      stepDots(field, 0);
       pulsePool = createPulsePool();
     }
 
@@ -369,7 +393,9 @@ export default function HeroDotField({ areaRef }: HeroDotFieldProps): React.Reac
         themeObserver = new MutationObserver(() => {
           syncTokens();
           if (intersecting && !document.hidden) {
-            draw(driftOut.x + smoothParaX, driftOut.y + smoothParaY);
+            const drawOffsetX = ENABLE_WAVE ? smoothParaX : driftOut.x + smoothParaX;
+            const drawOffsetY = ENABLE_WAVE ? smoothParaY : driftOut.y + smoothParaY;
+            draw(drawOffsetX, drawOffsetY);
           }
         });
         themeObserver.observe(document.documentElement, {
