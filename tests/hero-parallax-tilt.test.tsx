@@ -1,0 +1,903 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { act, StrictMode, createRef } from 'react';
+import { createRoot, type Root } from 'react-dom/client';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import Hero from '../src/components/Hero';
+import {
+  HERO_TILT_MAX_DEG,
+  HERO_TILT_MEDIA_QUERY,
+  useHeroTilt,
+} from '../src/hooks/useHeroTilt';
+
+const projectRoot = resolve(__dirname, '..');
+
+type GlobalPropertySnapshot = {
+  target: object;
+  key: PropertyKey;
+  descriptor: PropertyDescriptor | undefined;
+};
+
+interface MatchMediaController {
+  readonly mockFn: ReturnType<typeof vi.fn>;
+  readonly getChangeListenerCount: () => number;
+  readonly setMatches: (nextMatches: boolean) => void;
+}
+
+interface ObserverRecord {
+  readonly target: Element;
+  readonly disconnectSpy: ReturnType<typeof vi.fn>;
+  readonly trigger: (isIntersecting: boolean) => void;
+}
+
+interface IntersectionObserverController {
+  readonly mockCtor: ReturnType<typeof vi.fn>;
+  readonly instances: ObserverRecord[];
+  readonly setLatestIntersecting: (isIntersecting: boolean) => void;
+}
+
+interface RafController {
+  readonly requestSpy: ReturnType<typeof vi.fn>;
+  readonly cancelSpy: ReturnType<typeof vi.fn>;
+  readonly pendingCount: () => number;
+  readonly flushNext: (timestamp?: number) => void;
+}
+
+interface ParsedCssRule {
+  readonly mediaQuery: string | null;
+  readonly selector: string;
+  readonly declarations: string;
+  readonly startIndex: number;
+}
+
+function snapshotProperty(target: object, key: PropertyKey): GlobalPropertySnapshot {
+  return {
+    target,
+    key,
+    descriptor: Object.getOwnPropertyDescriptor(target, key),
+  };
+}
+
+function restoreProperty({ target, key, descriptor }: GlobalPropertySnapshot): void {
+  if (descriptor) {
+    Object.defineProperty(target, key, descriptor);
+  } else {
+    Reflect.deleteProperty(target, key);
+  }
+}
+
+function installMatchMediaMock(initialMatches: boolean): MatchMediaController {
+  let matches = initialMatches;
+  const changeListeners = new Set<(event: MediaQueryListEvent) => void>();
+
+  const mockFn = vi.fn((query: string): MediaQueryList => {
+    const mql: MediaQueryList = {
+      get matches() {
+        return matches && query === HERO_TILT_MEDIA_QUERY;
+      },
+      media: query,
+      onchange: null,
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      addEventListener: vi.fn((type: string, listener: EventListenerOrEventListenerObject) => {
+        if (type === 'change' && typeof listener === 'function') {
+          changeListeners.add(listener as (event: MediaQueryListEvent) => void);
+        }
+      }),
+      removeEventListener: vi.fn((type: string, listener: EventListenerOrEventListenerObject) => {
+        if (type === 'change' && typeof listener === 'function') {
+          changeListeners.delete(listener as (event: MediaQueryListEvent) => void);
+        }
+      }),
+      dispatchEvent: vi.fn(() => true),
+    };
+    return mql;
+  });
+
+  Object.defineProperty(window, 'matchMedia', {
+    configurable: true,
+    writable: true,
+    value: mockFn,
+  });
+
+  return {
+    mockFn,
+    getChangeListenerCount: () => changeListeners.size,
+    setMatches: (nextMatches: boolean) => {
+      matches = nextMatches;
+      const event = {
+        matches: nextMatches,
+        media: HERO_TILT_MEDIA_QUERY,
+      } as MediaQueryListEvent;
+      for (const listener of Array.from(changeListeners)) {
+        listener(event);
+      }
+    },
+  };
+}
+
+function installIntersectionObserverMock(): IntersectionObserverController {
+  const instances: ObserverRecord[] = [];
+
+  const mockCtor = vi.fn((callback: IntersectionObserverCallback) => {
+    let observedTarget: Element | null = null;
+    let disconnected = false;
+
+    const disconnectSpy = vi.fn(() => {
+      disconnected = true;
+    });
+
+    const observer: IntersectionObserver = {
+      root: null,
+      rootMargin: '0px',
+      thresholds: [0],
+      observe: vi.fn((element: Element) => {
+        observedTarget = element;
+        instances.push({
+          target: element,
+          disconnectSpy,
+          trigger: (isIntersecting: boolean) => {
+            if (disconnected || !observedTarget) return;
+            callback(
+              [
+                {
+                  isIntersecting,
+                  target: observedTarget,
+                  intersectionRatio: isIntersecting ? 1 : 0,
+                  boundingClientRect: observedTarget.getBoundingClientRect(),
+                  intersectionRect: observedTarget.getBoundingClientRect(),
+                  rootBounds: null,
+                  time: 0,
+                } as IntersectionObserverEntry,
+              ],
+              observer,
+            );
+          },
+        });
+      }),
+      unobserve: vi.fn(),
+      disconnect: disconnectSpy,
+      takeRecords: vi.fn(() => []),
+    };
+
+    return observer;
+  });
+
+  Object.defineProperty(window, 'IntersectionObserver', {
+    configurable: true,
+    writable: true,
+    value: mockCtor,
+  });
+  Object.defineProperty(globalThis, 'IntersectionObserver', {
+    configurable: true,
+    writable: true,
+    value: mockCtor,
+  });
+
+  return {
+    mockCtor,
+    instances,
+    setLatestIntersecting: (isIntersecting: boolean) => {
+      const latest = instances[instances.length - 1];
+      if (!latest) {
+        throw new Error('Expected at least one active IntersectionObserver instance');
+      }
+      latest.trigger(isIntersecting);
+    },
+  };
+}
+
+function installRafMock(): RafController {
+  let nextId = 1;
+  const callbacks = new Map<number, FrameRequestCallback>();
+
+  const requestSpy = vi.fn((callback: FrameRequestCallback): number => {
+    const id = nextId++;
+    callbacks.set(id, callback);
+    return id;
+  });
+
+  const cancelSpy = vi.fn((id: number): void => {
+    callbacks.delete(id);
+  });
+
+  Object.defineProperty(window, 'requestAnimationFrame', {
+    configurable: true,
+    writable: true,
+    value: requestSpy,
+  });
+  Object.defineProperty(window, 'cancelAnimationFrame', {
+    configurable: true,
+    writable: true,
+    value: cancelSpy,
+  });
+
+  return {
+    requestSpy,
+    cancelSpy,
+    pendingCount: () => callbacks.size,
+    flushNext: (timestamp = 16) => {
+      const firstEntry = callbacks.entries().next();
+      if (firstEntry.done) return;
+      const [id, callback] = firstEntry.value;
+      callbacks.delete(id);
+      callback(timestamp);
+    },
+  };
+}
+
+function stripCssComments(source: string): string {
+  let result = '';
+  let i = 0;
+  let quote: '"' | "'" | null = null;
+
+  while (i < source.length) {
+    const ch = source[i]!;
+    const next = source[i + 1];
+
+    if (quote) {
+      result += ch;
+      if (ch === '\\' && next !== undefined) {
+        result += next;
+        i += 2;
+        continue;
+      }
+      if (ch === quote) {
+        quote = null;
+      }
+      i += 1;
+      continue;
+    }
+
+    if (ch === '"' || ch === "'") {
+      quote = ch;
+      result += ch;
+      i += 1;
+      continue;
+    }
+
+    if (ch === '/' && next === '*') {
+      i += 2;
+      while (i < source.length && !(source[i] === '*' && source[i + 1] === '/')) {
+        i += 1;
+      }
+      i += 2;
+      continue;
+    }
+
+    result += ch;
+    i += 1;
+  }
+
+  return result;
+}
+
+function findMatchingBrace(source: string, openBraceIndex: number): number {
+  let depth = 0;
+  let quote: '"' | "'" | null = null;
+
+  for (let i = openBraceIndex; i < source.length; i += 1) {
+    const ch = source[i]!;
+    if (quote) {
+      if (ch === '\\') {
+        i += 1;
+        continue;
+      }
+      if (ch === quote) {
+        quote = null;
+      }
+      continue;
+    }
+    if (ch === '"' || ch === "'") {
+      quote = ch;
+      continue;
+    }
+    if (ch === '{') {
+      depth += 1;
+    } else if (ch === '}') {
+      depth -= 1;
+      if (depth === 0) {
+        return i;
+      }
+    }
+  }
+
+  throw new Error(`Unclosed CSS brace starting at index ${openBraceIndex}`);
+}
+
+function parseCssRules(rawCss: string): ParsedCssRule[] {
+  const source = stripCssComments(rawCss);
+  const rules: ParsedCssRule[] = [];
+
+  const scanBlock = (segment: string, baseOffset: number, mediaQuery: string | null) => {
+    let cursor = 0;
+
+    while (cursor < segment.length) {
+      while (cursor < segment.length && /\s/.test(segment[cursor]!)) {
+        cursor += 1;
+      }
+      if (cursor >= segment.length) break;
+
+      const ruleStart = cursor;
+      let quote: '"' | "'" | null = null;
+      let openBrace = -1;
+
+      for (let i = cursor; i < segment.length; i += 1) {
+        const ch = segment[i]!;
+        if (quote) {
+          if (ch === '\\') {
+            i += 1;
+            continue;
+          }
+          if (ch === quote) {
+            quote = null;
+          }
+          continue;
+        }
+        if (ch === '"' || ch === "'") {
+          quote = ch;
+          continue;
+        }
+        if (ch === '{') {
+          openBrace = i;
+          break;
+        }
+      }
+
+      if (openBrace === -1) break;
+
+      const header = segment.slice(ruleStart, openBrace).replace(/\s+/g, ' ').trim();
+      const closeBrace = findMatchingBrace(segment, openBrace);
+      const body = segment.slice(openBrace + 1, closeBrace);
+
+      if (header.startsWith('@media')) {
+        const condition = header.replace(/^@media\s+/, '').trim();
+        scanBlock(body, baseOffset + openBrace + 1, condition);
+      } else if (!header.startsWith('@keyframes')) {
+        rules.push({
+          mediaQuery,
+          selector: header,
+          declarations: body.trim(),
+          startIndex: baseOffset + ruleStart,
+        });
+      }
+
+      cursor = closeBrace + 1;
+    }
+  };
+
+  scanBlock(source, 0, null);
+  return rules;
+}
+
+function mockHeroBounds(section: HTMLElement, rect: Partial<DOMRect> = {}): void {
+  const fullRect: DOMRect = {
+    x: rect.left ?? 100,
+    y: rect.top ?? 200,
+    left: rect.left ?? 100,
+    top: rect.top ?? 200,
+    width: rect.width ?? 800,
+    height: rect.height ?? 400,
+    right: (rect.left ?? 100) + (rect.width ?? 800),
+    bottom: (rect.top ?? 200) + (rect.height ?? 400),
+    toJSON: () => ({}),
+  };
+  vi.spyOn(section, 'getBoundingClientRect').mockReturnValue(fullRect);
+}
+
+function dispatchMouseMove(target: Element, clientX: number, clientY: number): void {
+  target.dispatchEvent(
+    new MouseEvent('mousemove', {
+      bubbles: true,
+      clientX,
+      clientY,
+    }),
+  );
+}
+
+function dispatchMouseLeave(target: Element): void {
+  target.dispatchEvent(
+    new MouseEvent('mouseleave', {
+      bubbles: false,
+    }),
+  );
+}
+
+function getHeroMouseListenerCalls(
+  addListenerSpy: ReturnType<typeof vi.spyOn>,
+  section: HTMLElement,
+): unknown[][] {
+  return addListenerSpy.mock.calls.filter(
+    ([eventName], idx) =>
+      addListenerSpy.mock.instances[idx] === section &&
+      (eventName === 'mousemove' || eventName === 'mouseleave'),
+  );
+}
+
+let host: HTMLDivElement | null = null;
+let root: Root | null = null;
+let snapshots: GlobalPropertySnapshot[] = [];
+
+function renderHero(inStrictMode = true): {
+  section: HTMLElement;
+  boardImg: HTMLImageElement;
+} {
+  if (root) {
+    act(() => {
+      root?.unmount();
+    });
+  }
+  host = document.createElement('div');
+  document.body.innerHTML = '';
+  document.body.appendChild(host);
+  root = createRoot(host);
+  act(() => {
+    root?.render(inStrictMode ? <StrictMode><Hero /></StrictMode> : <Hero />);
+  });
+
+  const section = host.querySelector<HTMLElement>('section#hero');
+  const boardImg = host.querySelector<HTMLImageElement>('.hero-board-img');
+  if (!section || !boardImg) {
+    throw new Error('Expected Hero section and .hero-board-img to render');
+  }
+  return { section, boardImg };
+}
+
+beforeEach(() => {
+  (globalThis as unknown as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+  snapshots = [
+    snapshotProperty(window, 'matchMedia'),
+    snapshotProperty(window, 'IntersectionObserver'),
+    snapshotProperty(globalThis, 'IntersectionObserver'),
+    snapshotProperty(window, 'requestAnimationFrame'),
+    snapshotProperty(window, 'cancelAnimationFrame'),
+  ];
+});
+
+afterEach(() => {
+  if (root) {
+    act(() => {
+      root?.unmount();
+    });
+    root = null;
+  }
+  host = null;
+  document.body.innerHTML = '';
+  vi.restoreAllMocks();
+  for (const snapshot of snapshots) {
+    restoreProperty(snapshot);
+  }
+  snapshots = [];
+});
+
+describe('Hero parallax & subtle 3D tilt (FR #251)', () => {
+  describe('useHeroTilt hook & Hero integration', () => {
+    it('exports canonical desktop media query and ±3° limit, and adds no inline styles on initial render', () => {
+      expect(HERO_TILT_MEDIA_QUERY).toBe(
+        '(min-width: 1024px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)',
+      );
+      expect(HERO_TILT_MAX_DEG).toBe(3);
+
+      installMatchMediaMock(true);
+      const observerCtrl = installIntersectionObserverMock();
+      installRafMock();
+
+      const { section, boardImg } = renderHero();
+      act(() => {
+        observerCtrl.setLatestIntersecting(true);
+      });
+
+      expect(section.getAttribute('style')).toBeNull();
+      expect(boardImg.getAttribute('style')).toBeNull();
+      expect(host?.querySelectorAll('[style]')).toHaveLength(0);
+    });
+
+    it('gracefully skips listeners without errors when matchMedia, IntersectionObserver, or refs are unavailable', () => {
+      const addSpy = vi.spyOn(HTMLElement.prototype, 'addEventListener');
+
+      // 1. Missing window.matchMedia
+      Reflect.deleteProperty(window, 'matchMedia');
+      const observerCtrl = installIntersectionObserverMock();
+      const rafCtrl = installRafMock();
+
+      const firstRender = renderHero();
+      expect(observerCtrl.mockCtor).not.toHaveBeenCalled();
+      expect(getHeroMouseListenerCalls(addSpy, firstRender.section)).toHaveLength(0);
+
+      act(() => {
+        dispatchMouseMove(firstRender.section, 400, 300);
+      });
+      expect(rafCtrl.requestSpy).not.toHaveBeenCalled();
+      expect(firstRender.boardImg.getAttribute('style')).toBeNull();
+
+      // 2. Missing IntersectionObserver
+      const mqlCtrl = installMatchMediaMock(true);
+      Reflect.deleteProperty(window, 'IntersectionObserver');
+      Reflect.deleteProperty(globalThis, 'IntersectionObserver');
+
+      const secondRender = renderHero();
+      expect(mqlCtrl.getChangeListenerCount()).toBe(0);
+      expect(getHeroMouseListenerCalls(addSpy, secondRender.section)).toHaveLength(0);
+      act(() => {
+        dispatchMouseMove(secondRender.section, 400, 300);
+      });
+      expect(rafCtrl.requestSpy).not.toHaveBeenCalled();
+      expect(secondRender.boardImg.getAttribute('style')).toBeNull();
+
+      // 3. Unpopulated refs passed directly to useHeroTilt
+      const observerCtrlAfterRestore = installIntersectionObserverMock();
+      mqlCtrl.mockFn.mockClear();
+
+      function EmptyRefsHarness() {
+        const emptyAreaRef = createRef<HTMLElement>();
+        const emptyTargetRef = createRef<HTMLElement>();
+        useHeroTilt(emptyAreaRef, emptyTargetRef);
+        return <div />;
+      }
+
+      const emptyHost = document.createElement('div');
+      const emptyRoot = createRoot(emptyHost);
+      act(() => {
+        emptyRoot.render(<EmptyRefsHarness />);
+      });
+      expect(mqlCtrl.mockFn).not.toHaveBeenCalled();
+      expect(observerCtrlAfterRestore.mockCtor).not.toHaveBeenCalled();
+      act(() => {
+        emptyRoot.unmount();
+      });
+    });
+
+    it('attaches no mouse listeners or observer when HERO_TILT_MEDIA_QUERY does not match or hero is off-screen', () => {
+      const mqlCtrl = installMatchMediaMock(false);
+      const observerCtrl = installIntersectionObserverMock();
+      const rafCtrl = installRafMock();
+
+      const addSpy = vi.spyOn(HTMLElement.prototype, 'addEventListener');
+      const { section, boardImg } = renderHero();
+      mockHeroBounds(section);
+
+      expect(mqlCtrl.mockFn).toHaveBeenCalledWith(HERO_TILT_MEDIA_QUERY);
+      expect(observerCtrl.instances).toHaveLength(0);
+      expect(getHeroMouseListenerCalls(addSpy, section)).toHaveLength(0);
+
+      act(() => {
+        dispatchMouseMove(section, 500, 400);
+      });
+      expect(rafCtrl.requestSpy).not.toHaveBeenCalled();
+      expect(boardImg.style.getPropertyValue('--hero-tilt-x')).toBe('');
+      expect(boardImg.style.getPropertyValue('--hero-tilt-y')).toBe('');
+
+      // Enable desktop query, but keep Hero outside viewport initially (e.g. direct #pricing entry)
+      act(() => {
+        mqlCtrl.setMatches(true);
+      });
+      expect(observerCtrl.instances).toHaveLength(1);
+      act(() => {
+        observerCtrl.setLatestIntersecting(false);
+        dispatchMouseMove(section, 700, 300);
+      });
+      expect(getHeroMouseListenerCalls(addSpy, section)).toHaveLength(0);
+      expect(rafCtrl.requestSpy).not.toHaveBeenCalled();
+      expect(boardImg.style.getPropertyValue('--hero-tilt-x')).toBe('');
+      expect(boardImg.style.getPropertyValue('--hero-tilt-y')).toBe('');
+    });
+
+    it('throttles rapid mousemove bursts to a single rAF frame and registers passive mousemove listener', () => {
+      installMatchMediaMock(true);
+      const observerCtrl = installIntersectionObserverMock();
+      const rafCtrl = installRafMock();
+      const windowAddSpy = vi.spyOn(window, 'addEventListener');
+
+      const { section, boardImg } = renderHero(false);
+      mockHeroBounds(section, { left: 100, top: 200, width: 800, height: 400 });
+      const sectionAddSpy = vi.spyOn(section, 'addEventListener');
+
+      act(() => {
+        observerCtrl.setLatestIntersecting(true);
+      });
+
+      expect(sectionAddSpy).toHaveBeenCalledWith('mousemove', expect.any(Function), {
+        passive: true,
+      });
+      expect(sectionAddSpy).toHaveBeenCalledWith('mouseleave', expect.any(Function));
+      expect(
+        windowAddSpy.mock.calls.filter(([eventName]) => eventName === 'scroll'),
+      ).toHaveLength(0);
+
+      // Burst of 4 mousemove events before frame runs -> exactly 1 scheduled rAF
+      act(() => {
+        dispatchMouseMove(section, 100, 200);
+        dispatchMouseMove(section, 300, 250);
+        dispatchMouseMove(section, 650, 350);
+        dispatchMouseMove(section, 900, 200);
+      });
+
+      expect(rafCtrl.requestSpy).toHaveBeenCalledTimes(1);
+      expect(rafCtrl.pendingCount()).toBe(1);
+
+      act(() => {
+        rafCtrl.flushNext();
+      });
+
+      expect(rafCtrl.pendingCount()).toBe(0);
+      // Uses the latest coordinates from the burst: (900, 200) -> nx = +1, ny = -1 -> +3deg, +3deg
+      expect(boardImg.style.getPropertyValue('--hero-tilt-y')).toBe('3deg');
+      expect(boardImg.style.getPropertyValue('--hero-tilt-x')).toBe('3deg');
+
+      // A subsequent move after flush schedules a fresh frame
+      act(() => {
+        dispatchMouseMove(section, 500, 400);
+      });
+      expect(rafCtrl.requestSpy).toHaveBeenCalledTimes(2);
+      act(() => {
+        rafCtrl.flushNext();
+      });
+      expect(boardImg.style.getPropertyValue('--hero-tilt-y')).toBe('0deg');
+      expect(boardImg.style.getPropertyValue('--hero-tilt-x')).toBe('0deg');
+    });
+
+    it('maps pointer offsets with accurate X/Y signs, clamps strictly to ±3°, and skips zero-sized bounds', () => {
+      installMatchMediaMock(true);
+      const observerCtrl = installIntersectionObserverMock();
+      const rafCtrl = installRafMock();
+
+      const { section, boardImg } = renderHero();
+      mockHeroBounds(section, { left: 100, top: 200, width: 800, height: 400 });
+
+      act(() => {
+        observerCtrl.setLatestIntersecting(true);
+      });
+
+      const moveAndFlush = (clientX: number, clientY: number) => {
+        act(() => {
+          dispatchMouseMove(section, clientX, clientY);
+          rafCtrl.flushNext();
+        });
+        return {
+          tiltX: Number.parseFloat(boardImg.style.getPropertyValue('--hero-tilt-x')),
+          tiltY: Number.parseFloat(boardImg.style.getPropertyValue('--hero-tilt-y')),
+        };
+      };
+
+      // Center (500, 400) -> neutral 0deg / 0deg
+      const center = moveAndFlush(500, 400);
+      expect(center.tiltX).toBe(0);
+      expect(center.tiltY).toBe(0);
+
+      // Top-right corner (900, 200): right -> +rotateY, top -> +rotateX ("looks" toward cursor)
+      const topRight = moveAndFlush(900, 200);
+      expect(topRight).toEqual({ tiltX: 3, tiltY: 3 });
+
+      // Bottom-left corner (100, 600): left -> -rotateY, bottom -> -rotateX
+      const bottomLeft = moveAndFlush(100, 600);
+      expect(bottomLeft).toEqual({ tiltX: -3, tiltY: -3 });
+
+      // Quarter offset (700, 500): nx = +0.5 -> +1.5deg, ny = +0.5 -> -1.5deg
+      const quarterOffset = moveAndFlush(700, 500);
+      expect(quarterOffset).toEqual({ tiltX: -1.5, tiltY: 1.5 });
+
+      // Far outside hero bounds -> clamped strictly to [-3, 3]
+      const farTopRight = moveAndFlush(4000, -1200);
+      expect(farTopRight).toEqual({ tiltX: 3, tiltY: 3 });
+      expect(Math.abs(farTopRight.tiltX)).toBeLessThanOrEqual(HERO_TILT_MAX_DEG);
+      expect(Math.abs(farTopRight.tiltY)).toBeLessThanOrEqual(HERO_TILT_MAX_DEG);
+
+      const farBottomLeft = moveAndFlush(-2000, 3000);
+      expect(farBottomLeft).toEqual({ tiltX: -3, tiltY: -3 });
+
+      // Zero-dimension rect safely leaves variables untouched
+      act(() => {
+        dispatchMouseLeave(section);
+      });
+      mockHeroBounds(section, { left: 0, top: 0, width: 0, height: 0 });
+      act(() => {
+        dispatchMouseMove(section, 250, 250);
+        rafCtrl.flushNext();
+      });
+      expect(boardImg.style.getPropertyValue('--hero-tilt-x')).toBe('');
+      expect(boardImg.style.getPropertyValue('--hero-tilt-y')).toBe('');
+    });
+
+    it('cancels pending frames and resets tilt on mouseleave, leaving viewport, media query change, and unmount', () => {
+      const mqlCtrl = installMatchMediaMock(true);
+      const observerCtrl = installIntersectionObserverMock();
+      const rafCtrl = installRafMock();
+
+      const { section, boardImg } = renderHero();
+      mockHeroBounds(section, { left: 100, top: 200, width: 800, height: 400 });
+
+      act(() => {
+        observerCtrl.setLatestIntersecting(true);
+      });
+
+      const applyTilt = () => {
+        act(() => {
+          dispatchMouseMove(section, 900, 200);
+          rafCtrl.flushNext();
+        });
+        expect(boardImg.style.getPropertyValue('--hero-tilt-x')).toBe('3deg');
+        expect(boardImg.style.getPropertyValue('--hero-tilt-y')).toBe('3deg');
+      };
+
+      // 1. Reset on mouseleave (including cancelling a queued rAF frame)
+      applyTilt();
+      act(() => {
+        dispatchMouseMove(section, 100, 600);
+      });
+      expect(rafCtrl.pendingCount()).toBe(1);
+      act(() => {
+        dispatchMouseLeave(section);
+      });
+      expect(rafCtrl.cancelSpy).toHaveBeenCalledTimes(1);
+      expect(rafCtrl.pendingCount()).toBe(0);
+      expect(boardImg.style.getPropertyValue('--hero-tilt-x')).toBe('');
+      expect(boardImg.style.getPropertyValue('--hero-tilt-y')).toBe('');
+
+      // 2. Reset & detach when Hero leaves viewport via IntersectionObserver
+      applyTilt();
+      act(() => {
+        dispatchMouseMove(section, 100, 600);
+      });
+      expect(rafCtrl.pendingCount()).toBe(1);
+      act(() => {
+        observerCtrl.setLatestIntersecting(false);
+      });
+      expect(rafCtrl.cancelSpy).toHaveBeenCalledTimes(2);
+      expect(rafCtrl.pendingCount()).toBe(0);
+      expect(boardImg.style.getPropertyValue('--hero-tilt-x')).toBe('');
+      expect(boardImg.style.getPropertyValue('--hero-tilt-y')).toBe('');
+
+      // While outside viewport, mousemove is detached
+      const requestCountBeforeOffscreenMove = rafCtrl.requestSpy.mock.calls.length;
+      act(() => {
+        dispatchMouseMove(section, 800, 250);
+      });
+      expect(rafCtrl.requestSpy).toHaveBeenCalledTimes(requestCountBeforeOffscreenMove);
+
+      // Re-entering viewport restores tilt listeners
+      act(() => {
+        observerCtrl.setLatestIntersecting(true);
+      });
+      applyTilt();
+
+      // 3. Reset & observer disconnect when media query changes to non-matching
+      const observerBeforeChange = observerCtrl.instances[observerCtrl.instances.length - 1]!;
+      act(() => {
+        dispatchMouseMove(section, 100, 600);
+      });
+      expect(rafCtrl.pendingCount()).toBe(1);
+      act(() => {
+        mqlCtrl.setMatches(false);
+      });
+      expect(observerBeforeChange.disconnectSpy).toHaveBeenCalled();
+      expect(rafCtrl.cancelSpy).toHaveBeenCalledTimes(3);
+      expect(rafCtrl.pendingCount()).toBe(0);
+      expect(boardImg.style.getPropertyValue('--hero-tilt-x')).toBe('');
+      expect(boardImg.style.getPropertyValue('--hero-tilt-y')).toBe('');
+
+      // Switching media query back to matching re-enables observer & tilt without reload
+      act(() => {
+        mqlCtrl.setMatches(true);
+        observerCtrl.setLatestIntersecting(true);
+      });
+      applyTilt();
+
+      // 4. Full cleanup and reset on unmount
+      const latestObserver = observerCtrl.instances[observerCtrl.instances.length - 1]!;
+      act(() => {
+        dispatchMouseMove(section, 100, 600);
+      });
+      expect(rafCtrl.pendingCount()).toBe(1);
+      act(() => {
+        root?.unmount();
+      });
+      root = null;
+
+      expect(mqlCtrl.getChangeListenerCount()).toBe(0);
+      expect(latestObserver.disconnectSpy).toHaveBeenCalled();
+      expect(rafCtrl.cancelSpy).toHaveBeenCalledTimes(4);
+      expect(rafCtrl.pendingCount()).toBe(0);
+      expect(boardImg.style.getPropertyValue('--hero-tilt-x')).toBe('');
+      expect(boardImg.style.getPropertyValue('--hero-tilt-y')).toBe('');
+    });
+  });
+
+  describe('CSS parallax, desktop scoping, and token rules', () => {
+    it('defines --hero-dots-speed-parallax: 56s in tokens.css while preserving base --hero-dots-speed', () => {
+      const tokensCss = readFileSync(resolve(projectRoot, 'src/styles/tokens.css'), 'utf-8');
+      expect(tokensCss).toMatch(/--hero-dots-speed:\s*28s;/);
+      expect(tokensCss).toMatch(/--hero-dots-speed-parallax:\s*56s;/);
+    });
+
+    it('restricts background-attachment: fixed, perspective, and will-change strictly to HERO_TILT_MEDIA_QUERY and overrides hero section-fade transform', () => {
+      const tokensCss = readFileSync(resolve(projectRoot, 'src/styles/tokens.css'), 'utf-8');
+      const globalsCss = readFileSync(resolve(projectRoot, 'src/styles/globals.css'), 'utf-8');
+      const sectionsCss = readFileSync(resolve(projectRoot, 'src/styles/sections.css'), 'utf-8');
+
+      const allRules = [
+        ...parseCssRules(tokensCss),
+        ...parseCssRules(globalsCss),
+        ...parseCssRules(sectionsCss),
+      ];
+      const sectionsRules = parseCssRules(sectionsCss);
+
+      const fixedRules = allRules.filter((rule) =>
+        /\bbackground-attachment\s*:\s*fixed\b/.test(rule.declarations),
+      );
+      const anyBgAttachmentRules = allRules.filter((rule) =>
+        /\bbackground-attachment\s*:/.test(rule.declarations),
+      );
+      const perspectiveRules = allRules.filter((rule) =>
+        /\bperspective\s*:/.test(rule.declarations),
+      );
+      const willChangeRules = allRules.filter((rule) =>
+        /\bwill-change\s*:/.test(rule.declarations),
+      );
+
+      expect(fixedRules.length).toBeGreaterThan(0);
+      expect(anyBgAttachmentRules).toEqual(fixedRules);
+      expect(perspectiveRules.length).toBeGreaterThan(0);
+      expect(willChangeRules.length).toBeGreaterThan(0);
+
+      for (const rule of [...fixedRules, ...perspectiveRules, ...willChangeRules]) {
+        expect(rule.mediaQuery).toBe(HERO_TILT_MEDIA_QUERY);
+      }
+
+      // Base and reduced-motion ::after rules precede the desktop parallax override
+      const baseAfterRule = sectionsRules.find(
+        (rule) => rule.mediaQuery === null && rule.selector === '.section-hero.has-gradient::after',
+      );
+      const reducedMotionAfterRule = sectionsRules.find(
+        (rule) =>
+          rule.mediaQuery === '(prefers-reduced-motion: reduce)' &&
+          rule.selector === '.section-hero.has-gradient::after',
+      );
+      const desktopAfterRule = sectionsRules.find(
+        (rule) =>
+          rule.mediaQuery === HERO_TILT_MEDIA_QUERY &&
+          rule.selector === '.section-hero.has-gradient::after',
+      );
+
+      expect(baseAfterRule).toBeDefined();
+      expect(reducedMotionAfterRule).toBeDefined();
+      expect(desktopAfterRule).toBeDefined();
+      expect(desktopAfterRule!.startIndex).toBeGreaterThan(baseAfterRule!.startIndex);
+      expect(desktopAfterRule!.startIndex).toBeGreaterThan(reducedMotionAfterRule!.startIndex);
+      expect(desktopAfterRule!.declarations).toContain('background-attachment: fixed;');
+      expect(desktopAfterRule!.declarations).toContain(
+        'animation-duration: var(--hero-dots-speed-parallax);',
+      );
+
+      // Hero section-fade transform override so background-attachment: fixed works on desktop
+      const heroTransformOverride = sectionsRules.find(
+        (rule) =>
+          rule.mediaQuery === HERO_TILT_MEDIA_QUERY &&
+          rule.selector === '.section-hero.section-fade.will-animate.is-visible',
+      );
+      expect(heroTransformOverride).toBeDefined();
+      expect(heroTransformOverride!.declarations).toContain('transform: none;');
+
+      // Desktop 3D tilt container & image rules placed after base .hero-board-img rule
+      const baseBoardImgRule = sectionsRules.find(
+        (rule) => rule.mediaQuery === null && rule.selector === '.hero-board-img',
+      );
+      const desktopBoardFrameRule = sectionsRules.find(
+        (rule) => rule.mediaQuery === HERO_TILT_MEDIA_QUERY && rule.selector === '.hero-board-frame',
+      );
+      const desktopBoardImgRule = sectionsRules.find(
+        (rule) => rule.mediaQuery === HERO_TILT_MEDIA_QUERY && rule.selector === '.hero-board-img',
+      );
+
+      expect(baseBoardImgRule).toBeDefined();
+      expect(desktopBoardFrameRule).toBeDefined();
+      expect(desktopBoardImgRule).toBeDefined();
+      expect(desktopBoardImgRule!.startIndex).toBeGreaterThan(baseBoardImgRule!.startIndex);
+      expect(desktopBoardFrameRule!.declarations).toContain('perspective: 1000px;');
+      expect(desktopBoardImgRule!.declarations).toContain(
+        'transform: rotateX(var(--hero-tilt-x, 0deg)) rotateY(var(--hero-tilt-y, 0deg)) translateZ(0);',
+      );
+      expect(desktopBoardImgRule!.declarations).toContain('transition: transform 240ms ease-out;');
+      expect(desktopBoardImgRule!.declarations).toContain('will-change: transform;');
+    });
+  });
+});

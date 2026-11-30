@@ -23,3 +23,11 @@ Wdrożyłem rozwiązanie dla zadania „Hero: paralaksa i subtelne 3D dla siatki
    - Utworzono hook `useHeroTilt` ze stałymi `HERO_TILT_MEDIA_QUERY` oraz `HERO_TILT_MAX_DEG = 3`, obsługujący weryfikację API przeglądarki (`matchMedia`, `IntersectionObserver`), nasłuch zmiany media query, odpinanie zdarzeń myszy poza viewportem, throttling przez `requestAnimationFrame`, ograniczenie odchylenia do ±3° oraz pełny reset zmiennych CSS (`--hero-tilt-x`, `--hero-tilt-y`) po opuszczeniu sekcji lub odmontowaniu.
 
    - W `src/components/Hero.tsx` dodano referencje `sectionRef` na `<section id="hero">` oraz `boardImgRef` na obraz `.hero-board-img` i wywołano `useHeroTilt(sectionRef, boardImgRef)` bez modyfikacji struktury DOM, treści ani początkowych stylów inline.
+
+5. **Testy jednostkowe i regresyjne paralaksy CSS oraz hooka tiltu** (`tests/hero-parallax-tilt.test.tsx`)
+
+   - Utworzono zestaw testów z pełnymi, przywracanymi po każdym teście mockami `window.matchMedia`, `IntersectionObserver` oraz `requestAnimationFrame` / `cancelAnimationFrame`.
+
+   - Zweryfikowano zachowanie `useHeroTilt` i komponentu `Hero`: brak atrybutów `style` przy pierwszym renderze, bezpieczne pominięcie nasłuchów przy braku API przeglądarki lub braku dopasowania media query, throttling serii zdarzeń `mousemove` do pojedynczej klatki rAF, prawidłowe znaki obrotu w osiach X/Y i klamrowanie wartości do ±3°, a także anulowanie oczekującej klatki i pełny reset po `mouseleave`, wyjściu sekcji z viewportu, zmianie `matchMedia` oraz odmontowaniu komponentu.
+
+   - Zweryfikowano kontrakt arkuszy CSS: występowanie `background-attachment: fixed`, `perspective` oraz `will-change` wyłącznie wewnątrz bloków `@media` równych `HERO_TILT_MEDIA_QUERY`, obecność nadpisania `transform: none` dla `.section-hero.section-fade.will-animate.is-visible` oraz obecność tokenu `--hero-dots-speed-parallax: 56s` przy pełnym zachowaniu istniejących testów regresyjnych.
