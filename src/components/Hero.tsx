@@ -1,3 +1,6 @@
+import { useRef } from 'react';
+import { useHeroTilt } from '../hooks/useHeroTilt';
+
 export const HERO_ARCHITECTURE_ITEMS: readonly string[] = [
   'Architect → Designer → Developer → Reviewer',
   'Multi-LLM: Claude · OpenAI · Gemini',
@@ -7,8 +10,14 @@ export const HERO_ARCHITECTURE_ITEMS: readonly string[] = [
 ];
 
 export default function Hero() {
+  const sectionRef = useRef<HTMLElement>(null);
+  const boardImgRef = useRef<HTMLImageElement>(null);
+
+  useHeroTilt(sectionRef, boardImgRef);
+
   return (
     <section
+      ref={sectionRef}
       id="hero"
       className="section-hero has-gradient section-fade"
       aria-labelledby="hero-heading"
@@ -48,6 +57,7 @@ export default function Hero() {
         <figure className="hero-visual">
           <div className="hero-board-frame">
             <img
+              ref={boardImgRef}
               src="/assets/img/board.png"
               alt="Supplied asyncode.ai brand identity board showing light and dark wordmark variants, app icon scaling, spinner-and-cursor mark construction, color palette swatches, and alternative mark concepts"
               width={1600}
