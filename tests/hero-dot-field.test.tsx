@@ -4,16 +4,7 @@ import { act, StrictMode, useRef } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import HeroDotField from '../src/components/HeroDotField';
-import {
-  HERO_TILT_MAX_DEG,
-  HERO_TILT_MEDIA_QUERY,
-} from '../src/hooks/useHeroTilt';
-import {
-  createDotField,
-  PARALLAX_PX_PER_DEG,
-  stepDots,
-  WAVE_DEFAULTS,
-} from '../src/lib/heroDotSimulation';
+import { HERO_TILT_MEDIA_QUERY } from '../src/hooks/useHeroTilt';
 
 const projectRoot = resolve(__dirname, '..');
 
@@ -777,12 +768,15 @@ describe('HeroDotField – deactivation and fallback scenarios', () => {
     installMatchMediaMock(false);
     const ioCtrl = installIntersectionObserverMock(true);
     const rafCtrl = installRafMock();
-    installCanvas2dStub();
+    const { ctx } = installCanvas2dStub();
 
     const { section } = renderHarness();
     expect(section.dataset['dotField']).toBeUndefined();
     expect(ioCtrl.instances).toHaveLength(0);
     expect(rafCtrl.requestSpy).not.toHaveBeenCalled();
+    expect(ctx.beginPath).not.toHaveBeenCalled();
+    expect(ctx.arc).not.toHaveBeenCalled();
+    expect(ctx.fill).not.toHaveBeenCalled();
   });
 
   it('pauses rAF when IntersectionObserver reports isIntersecting=false and resumes when re-entering viewport', () => {
@@ -842,7 +836,14 @@ describe('HeroDotField – deactivation and fallback scenarios', () => {
     expect(section.dataset['dotField']).toBe('active');
     expect(rafCtrl.pendingCount()).toBe(1);
 
+    act(() => {
+      rafCtrl.flushNext(16);
+    });
+    expect(ctx.arc).toHaveBeenCalled();
+
     ctx.clearRect.mockClear();
+    ctx.arc.mockClear();
+    ctx.fill.mockClear();
     act(() => {
       mqlCtrl.setMatches(false);
     });
@@ -850,6 +851,8 @@ describe('HeroDotField – deactivation and fallback scenarios', () => {
     expect(section.dataset['dotField']).toBeUndefined();
     expect(rafCtrl.pendingCount()).toBe(0);
     expect(ctx.clearRect).toHaveBeenCalled();
+    expect(ctx.arc).not.toHaveBeenCalled();
+    expect(ctx.fill).not.toHaveBeenCalled();
   });
 });
 
@@ -884,6 +887,15 @@ describe('HeroDotField – CSS and DOM contract assertions', () => {
     );
     expect(reducedMotionDotFieldRule).toBeDefined();
     expect(reducedMotionDotFieldRule!.declarations).toContain('display: none;');
+
+    const reducedMotionAfterRule = rules.find(
+      (r) =>
+        r.mediaQuery === '(prefers-reduced-motion: reduce)' &&
+        r.selector === '.section-hero.has-gradient::after',
+    );
+    expect(reducedMotionAfterRule).toBeDefined();
+    expect(reducedMotionAfterRule!.declarations).toContain('animation: none;');
+    expect(reducedMotionAfterRule!.declarations).toContain('opacity: 0.4;');
 
     const willChangeRules = rules.filter((r) => /\bwill-change\s*:/.test(r.declarations));
     const bgAttachmentRules = rules.filter((r) => /\bbackground-attachment\s*:/.test(r.declarations));

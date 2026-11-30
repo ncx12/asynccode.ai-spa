@@ -464,6 +464,8 @@ describe('grid mode & traveling wave', () => {
 
     for (let frame = 0; frame < 100; frame += 1) {
       stepDots(field, 0.05);
+      expect(field.offsetX).toEqual(initialOffsetX);
+      expect(field.offsetY).toEqual(initialOffsetY);
     }
 
     expect(field.wavePhase).toBe(0);
