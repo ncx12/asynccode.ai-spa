@@ -1953,6 +1953,93 @@ describe('HeroDotField – pointer & touch attraction', () => {
         }
       }
       expect(matchedDots).toBe(prevField.count);
+
+      // (4) Production 1920x1080 DPR 1 -> 2 rebuild right after a 600 px pointer jump (mouse & touch)
+      for (const kind of ['mouse', 'touch'] as const) {
+        Object.defineProperty(window, 'devicePixelRatio', {
+          configurable: true,
+          writable: true,
+          value: 1,
+        });
+        const prodMount = renderHarness(false);
+        mockSectionBounds(prodMount.section, 1920, 1080);
+        act(() => {
+          roCtrl.triggerAll();
+        });
+        const prodCount = createDotField({
+          width: 1920,
+          height: 1080,
+          gap: 24,
+          mode: 'grid',
+          devicePixelRatio: 1,
+          ...WAVE_DEFAULTS,
+        }).count;
+
+        const frameMs = 1000 / 60;
+        let tsNow = frameMs;
+        flushFramesVerified(rafCtrl, ctx, [tsNow], prodCount);
+        act(() => {
+          if (kind === 'mouse') {
+            prodMount.section.dispatchEvent(createTimedMouseEvent('mousemove', 400, 540, 20));
+          } else {
+            prodMount.section.dispatchEvent(
+              createTouchEvent('touchstart', [{ clientX: 400, clientY: 540 }], 20),
+            );
+          }
+        });
+
+        const settleStamps = Array.from({ length: 18 }, () => {
+          tsNow += frameMs;
+          return tsNow;
+        });
+        for (const stamp of settleStamps) {
+          act(() => {
+            rafCtrl.flushNext(stamp);
+          });
+        }
+        ctx.fill.mockClear();
+        ctx.arc.mockClear();
+
+        // Jump pointer by 600 px and flush 2 frames so offset rate-limiting is actively clamping
+        act(() => {
+          if (kind === 'mouse') {
+            prodMount.section.dispatchEvent(
+              createTimedMouseEvent('mousemove', 1000, 540, tsNow + 4),
+            );
+          } else {
+            prodMount.section.dispatchEvent(
+              createTouchEvent('touchmove', [{ clientX: 1000, clientY: 540 }], tsNow + 4),
+            );
+          }
+        });
+        tsNow += frameMs;
+        flushFramesVerified(rafCtrl, ctx, [tsNow], prodCount);
+        tsNow += frameMs;
+        const beforeDprJumpCoords = flushFramesVerified(rafCtrl, ctx, [tsNow], prodCount);
+
+        // Trigger DPR 1 -> 2 rebuild mid-jump via ResizeObserver and flush next 60 Hz frame
+        Object.defineProperty(window, 'devicePixelRatio', {
+          configurable: true,
+          writable: true,
+          value: 2,
+        });
+        act(() => {
+          roCtrl.triggerAll();
+        });
+        tsNow += frameMs;
+        const afterDprJumpCoords = flushFramesVerified(rafCtrl, ctx, [tsNow], prodCount);
+
+        // Max 16.67 ms dot step (<= 2.92 px) + parallax smoothing step (<= 0.5 px) stays <= 3.5 px (no 17.64 px jump)
+        let maxCanvasStep = 0;
+        for (let i = 0; i < prodCount; i += 1) {
+          const step = Math.hypot(
+            afterDprJumpCoords[i]!.x - beforeDprJumpCoords[i]!.x,
+            afterDprJumpCoords[i]!.y - beforeDprJumpCoords[i]!.y,
+          );
+          if (step > maxCanvasStep) maxCanvasStep = step;
+        }
+        expect(maxCanvasStep).toBeLessThanOrEqual(3.5);
+      }
     } finally {
       restoreProperty(dprSnap);
     }

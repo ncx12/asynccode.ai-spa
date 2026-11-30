@@ -156,6 +156,91 @@ function sanitizeInteraction(
   out.idle = !(out.m > 0) && steerClose;
 }
 
+interface TargetPhaseCoeffs {
+  fx: number;
+  fy: number;
+  eps2: number;
+  a: number;
+  b: number;
+  mk: number;
+  c0: number;
+}
+
+const TARGET_PHASE_COEFFS_SCRATCH: TargetPhaseCoeffs = {
+  fx: 0,
+  fy: 0,
+  eps2: 0,
+  a: 0,
+  b: 0,
+  mk: 0,
+  c0: 0,
+};
+
+function computeTargetPhaseCoeffs(
+  field: Readonly<DotField>,
+  sanitized: Readonly<SanitizedInteraction>,
+  softeningPx: number,
+  out: TargetPhaseCoeffs,
+): void {
+  const k = field.waveNumber || 0;
+  const dir0x = field.waveDirX || 0;
+  const dir0y = field.waveDirY || 0;
+  const phi0 = field.phaseOffset || 0;
+  const wavePhase = field.wavePhase || 0;
+  const eps = Math.max(0, softeningPx || 0);
+
+  const m = sanitized.m;
+  const sx = sanitized.sx;
+  const sy = sanitized.sy;
+  const fx = sanitized.fx;
+  const fy = sanitized.fy;
+  const oneMinusM = 1 - m;
+
+  out.fx = fx;
+  out.fy = fy;
+  out.eps2 = eps * eps;
+  out.a = oneMinusM * k * sx;
+  out.b = oneMinusM * k * sy;
+  out.mk = m * k;
+  // c0 = k·(dir0·F) + φ0 + wavePhase − (1−m)·k·(steer·F) − m·k·ε
+  out.c0 =
+    k * (dir0x * fx + dir0y * fy) +
+    phi0 +
+    wavePhase -
+    oneMinusM * k * (sx * fx + sy * fy) -
+    out.mk * eps;
+}
+
+function evaluateTargetPhaseFromRho(
+  coeffs: Readonly<TargetPhaseCoeffs>,
+  x: number,
+  y: number,
+  rho: number,
+): number {
+  return coeffs.a * x + coeffs.b * y + coeffs.mk * rho + coeffs.c0;
+}
+
+function evaluateTargetPhaseAtPoint(
+  coeffs: Readonly<TargetPhaseCoeffs>,
+  x: number,
+  y: number,
+): number {
+  const dx = x - coeffs.fx;
+  const dy = y - coeffs.fy;
+  const rho = Math.sqrt(dx * dx + dy * dy + coeffs.eps2);
+  return evaluateTargetPhaseFromRho(coeffs, x, y, rho);
+}
+
+function sampleDotPhaseResidual(
+  field: Readonly<DotField>,
+  idx: number,
+  coeffs: Readonly<TargetPhaseCoeffs>,
+): number {
+  return wrapPi(
+    field.phase[idx]! - evaluateTargetPhaseAtPoint(coeffs, field.baseX[idx]!, field.baseY[idx]!),
+  );
+}
+
 export function wrapPi(angle: number): number {
   if (!Number.isFinite(angle)) {
     return 0;
@@ -273,13 +358,8 @@ function applyInteractiveWave(
   const offsetY = field.offsetY;
   const phase = field.phase;
 
-  const k = field.waveNumber || 0;
   const A = field.waveAmplitude || 0;
   const omega = field.waveOmega || 0;
-  const dir0x = field.waveDirX || 0;
-  const dir0y = field.waveDirY || 0;
-  const phi0 = field.phaseOffset || 0;
-  const wavePhase = field.wavePhase || 0;
 
   // Defaults from params
   const R = Math.max(0, params.lensRadiusPx || 0);
@@ -287,26 +367,24 @@ function applyInteractiveWave(
   const pullPx = Math.max(0, params.pullPx || 0);
   const swell = Math.max(0, params.amplitudeSwell || 0);
   const slew = Math.max(0, params.maxPhaseSlewRadPerSec || 0);
-  const eps = Math.max(0, params.softeningPx || 0);
 
-  // Sanitize interaction via shared zero-allocation helper
+  // Sanitize interaction & precompute frame target-phase constants via shared zero-alloc helpers
   sanitizeInteraction(field, interaction, SANITIZED_INTERACTION_SCRATCH);
+  computeTargetPhaseCoeffs(
+    field,
+    SANITIZED_INTERACTION_SCRATCH,
+    params.softeningPx,
+    TARGET_PHASE_COEFFS_SCRATCH,
+  );
   const m = SANITIZED_INTERACTION_SCRATCH.m;
   const sx = SANITIZED_INTERACTION_SCRATCH.sx;
   const sy = SANITIZED_INTERACTION_SCRATCH.sy;
   const Fx = SANITIZED_INTERACTION_SCRATCH.fx;
   const Fy = SANITIZED_INTERACTION_SCRATCH.fy;
-
-  // Precompute frame constants
   const oneMinusM = 1 - m;
-  const a = oneMinusM * k * sx;
-  const b = oneMinusM * k * sy;
-  const mk = m * k;
-  // c0 = k·(dir0·F) + φ0 + wavePhase − (1−m)·k·(steer·F) − m·k·ε
-  const c0 = k * (dir0x * Fx + dir0y * Fy) + phi0 + wavePhase - oneMinusM * k * (sx * Fx + sy * Fy) - mk * eps;
+  const eps2 = TARGET_PHASE_COEFFS_SCRATCH.eps2;
 
   const maxStep = (omega + slew) * dt;
-  const clampOffsetStep = dt > 0;
   const maxOffsetStep = MAX_OFFSET_SPEED_PX_PER_SEC * dt * (1 - 1e-6);
   const maxOffsetStepSq = maxOffsetStep * maxOffsetStep;
   let maxErr = 0;
@@ -319,15 +397,17 @@ function applyInteractiveWave(
   const safePullPx = pullPx * (1 - 1e-6);
 
   for (let i = 0; i < count; i += 1) {
-    const dx = baseX[i] - Fx;
-    const dy = baseY[i] - Fy;
+    const bx = baseX[i];
+    const by = baseY[i];
+    const dx = bx - Fx;
+    const dy = by - Fy;
     const d2 = dx * dx + dy * dy;
-    const rho = Math.sqrt(d2 + eps * eps);
+    const rho = Math.sqrt(d2 + eps2);
     const inv_rho = 1 / (rho || 1); // rho ≥ eps > 0
     const inv = 1 / (d2 + R2 || 1); // shared for swell and pull
 
     // Target phase and anti-jerk phase slew
-    const target = a * baseX[i] + b * baseY[i] + mk * rho + c0;
+    const target = evaluateTargetPhaseFromRho(TARGET_PHASE_COEFFS_SCRATCH, bx, by, rho);
     const diff = wrapPi(target - phase[i]);
     const step = Math.max(-maxStep, Math.min(maxStep, diff));
     const nextPhase = wrapPi(phase[i] + step);
@@ -356,29 +436,27 @@ function applyInteractiveWave(
     if (!Number.isFinite(ox)) ox = 0;
     if (!Number.isFinite(oy)) oy = 0;
 
-    if (clampOffsetStep) {
-      const prevOx = offsetX[i];
-      const prevOy = offsetY[i];
-      const dOx = ox - prevOx;
-      const dOy = oy - prevOy;
-      const dOffSq = dOx * dOx + dOy * dOy;
-      if (dOffSq > maxOffsetStepSq) {
-        // Euclidean length via octagonal seed + 3 Newton steps (zero Math.sqrt calls)
-        const ax = dOx < 0 ? -dOx : dOx;
-        const ay = dOy < 0 ? -dOy : dOy;
-        const hi = ax > ay ? ax : ay;
-        const lo = ax > ay ? ay : ax;
-        let len = hi + 0.41421356237309503 * lo;
-        len = 0.5 * (len + dOffSq / len);
-        len = 0.5 * (len + dOffSq / len);
-        len = 0.5 * (len + dOffSq / len);
-        const scale = maxOffsetStep / len;
-        ox = prevOx + dOx * scale;
-        oy = prevOy + dOy * scale;
-        const resRad = (len - maxOffsetStep) / WAVE_MAX_AMPLITUDE_PX;
-        if (resRad > maxOffsetResidualRad) {
-          maxOffsetResidualRad = resRad;
-        }
+    const prevOx = offsetX[i];
+    const prevOy = offsetY[i];
+    const dOx = ox - prevOx;
+    const dOy = oy - prevOy;
+    const dOffSq = dOx * dOx + dOy * dOy;
+    if (dOffSq > maxOffsetStepSq) {
+      // Euclidean length via octagonal seed + 3 Newton steps (zero Math.sqrt calls)
+      const ax = dOx < 0 ? -dOx : dOx;
+      const ay = dOy < 0 ? -dOy : dOy;
+      const hi = ax > ay ? ax : ay;
+      const lo = ax > ay ? ay : ax;
+      let len = hi + 0.41421356237309503 * lo;
+      len = 0.5 * (len + dOffSq / len);
+      len = 0.5 * (len + dOffSq / len);
+      len = 0.5 * (len + dOffSq / len);
+      const scale = maxOffsetStep / len;
+      ox = prevOx + dOx * scale;
+      oy = prevOy + dOy * scale;
+      const resRad = (len - maxOffsetStep) / WAVE_MAX_AMPLITUDE_PX;
+      if (resRad > maxOffsetResidualRad) {
+        maxOffsetResidualRad = resRad;
       }
     }
 
@@ -506,9 +584,10 @@ export function createDotField(config: DotFieldConfig, rng: () => number = Math.
 }
 
 /**
- * Transfers wave continuity (`wavePhase` and interactive per-dot `phase[]`)
- * from `prevField` onto a rebuilt `nextField` when viewport dimensions or
- * `devicePixelRatio` change, avoiding planar-reset jumps during active or
+ * Transfers wave continuity (`wavePhase`, interactive per-dot `phase[]`, and
+ * last rendered `offsetX[]` / `offsetY[]`) from `prevField` onto a rebuilt
+ * `nextField` when viewport dimensions or `devicePixelRatio` change, avoiding
+ * planar-reset or rate-limiter release jumps during active, fast-moving, or
  * decaying pointer interaction.
  */
 export function transferDotFieldState(
@@ -527,40 +606,19 @@ export function transferDotFieldState(
     return;
   }
 
-  sanitizeInteraction(nextField, interaction, SANITIZED_INTERACTION_SCRATCH);
-  const m = SANITIZED_INTERACTION_SCRATCH.m;
-  const sx = SANITIZED_INTERACTION_SCRATCH.sx;
-  const sy = SANITIZED_INTERACTION_SCRATCH.sy;
-  const fx = SANITIZED_INTERACTION_SCRATCH.fx;
-  const fy = SANITIZED_INTERACTION_SCRATCH.fy;
-  const idle = SANITIZED_INTERACTION_SCRATCH.idle;
-
   if (prevField.phaseSettled) {
-    if (idle) {
-      nextField.phaseSettled = true;
-      applyWave(nextField);
-    }
+    nextField.phaseSettled = true;
+    applyWave(nextField);
     return;
   }
 
-  const k = nextField.waveNumber || 0;
-  const dir0x = nextField.waveDirX || 0;
-  const dir0y = nextField.waveDirY || 0;
-  const phi0 = nextField.phaseOffset || 0;
-  const wavePhase = nextField.wavePhase || 0;
-  const eps = Math.max(0, params.softeningPx || 0);
-  const eps2 = eps * eps;
-
-  const oneMinusM = 1 - m;
-  const a = oneMinusM * k * sx;
-  const b = oneMinusM * k * sy;
-  const mk = m * k;
-  const c0 =
-    k * (dir0x * fx + dir0y * fy) +
-    phi0 +
-    wavePhase -
-    oneMinusM * k * (sx * fx + sy * fy) -
-    mk * eps;
+  sanitizeInteraction(nextField, interaction, SANITIZED_INTERACTION_SCRATCH);
+  computeTargetPhaseCoeffs(
+    nextField,
+    SANITIZED_INTERACTION_SCRATCH,
+    params.softeningPx,
+    TARGET_PHASE_COEFFS_SCRATCH,
+  );
 
   const prevOriginX = prevField.baseX[0]!;
   const prevOriginY = prevField.baseY[0]!;
@@ -593,61 +651,29 @@ export function transferDotFieldState(
     const v = Math.max(0, Math.min(maxRow, (y - prevOriginY) * invPrevGap));
     const c0Idx = Math.floor(u);
     const r0Idx = Math.floor(v);
-    const c1Idx = c0Idx < maxCol ? c0Idx + 1 : maxCol;
-    const r1Idx = r0Idx < maxRow ? r0Idx + 1 : maxRow;
     const tx = u - c0Idx;
     const ty = v - r0Idx;
 
+    const idx00 = r0Idx * prevCols + c0Idx;
     let residual: number;
+    let ox: number;
+    let oy: number;
+
     if (tx < 1e-6 && ty < 1e-6) {
-      const idx = r0Idx * prevCols + c0Idx;
-      const bx = prevField.baseX[idx]!;
-      const by = prevField.baseY[idx]!;
-      const dxb = bx - fx;
-      const dyb = by - fy;
-      const targetPrev = a * bx + b * by + mk * Math.sqrt(dxb * dxb + dyb * dyb + eps2) + c0;
-      residual = wrapPi(prevField.phase[idx]! - targetPrev);
+      residual = sampleDotPhaseResidual(prevField, idx00, TARGET_PHASE_COEFFS_SCRATCH);
+      ox = prevField.offsetX[idx00]!;
+      oy = prevField.offsetY[idx00]!;
     } else {
-      const idx00 = r0Idx * prevCols + c0Idx;
+      const c1Idx = c0Idx < maxCol ? c0Idx + 1 : maxCol;
+      const r1Idx = r0Idx < maxRow ? r0Idx + 1 : maxRow;
       const idx10 = r0Idx * prevCols + c1Idx;
       const idx01 = r1Idx * prevCols + c0Idx;
       const idx11 = r1Idx * prevCols + c1Idx;
 
-      const bx00 = prevField.baseX[idx00]!;
-      const by00 = prevField.baseY[idx00]!;
-      const dx00 = bx00 - fx;
-      const dy00 = by00 - fy;
-      const r00 = wrapPi(
-        prevField.phase[idx00]! -
-          (a * bx00 + b * by00 + mk * Math.sqrt(dx00 * dx00 + dy00 * dy00 + eps2) + c0),
-      );
-
-      const bx10 = prevField.baseX[idx10]!;
-      const by10 = prevField.baseY[idx10]!;
-      const dx10 = bx10 - fx;
-      const dy10 = by10 - fy;
-      const r10 = wrapPi(
-        prevField.phase[idx10]! -
-          (a * bx10 + b * by10 + mk * Math.sqrt(dx10 * dx10 + dy10 * dy10 + eps2) + c0),
-      );
-
-      const bx01 = prevField.baseX[idx01]!;
-      const by01 = prevField.baseY[idx01]!;
-      const dx01 = bx01 - fx;
-      const dy01 = by01 - fy;
-      const r01 = wrapPi(
-        prevField.phase[idx01]! -
-          (a * bx01 + b * by01 + mk * Math.sqrt(dx01 * dx01 + dy01 * dy01 + eps2) + c0),
-      );
-
-      const bx11 = prevField.baseX[idx11]!;
-      const by11 = prevField.baseY[idx11]!;
-      const dx11 = bx11 - fx;
-      const dy11 = by11 - fy;
-      const r11 = wrapPi(
-        prevField.phase[idx11]! -
-          (a * bx11 + b * by11 + mk * Math.sqrt(dx11 * dx11 + dy11 * dy11 + eps2) + c0),
-      );
+      const r00 = sampleDotPhaseResidual(prevField, idx00, TARGET_PHASE_COEFFS_SCRATCH);
+      const r10 = sampleDotPhaseResidual(prevField, idx10, TARGET_PHASE_COEFFS_SCRATCH);
+      const r01 = sampleDotPhaseResidual(prevField, idx01, TARGET_PHASE_COEFFS_SCRATCH);
+      const r11 = sampleDotPhaseResidual(prevField, idx11, TARGET_PHASE_COEFFS_SCRATCH);
 
       const w00 = (1 - tx) * (1 - ty);
       const w10 = tx * (1 - ty);
@@ -659,12 +685,23 @@ export function transferDotFieldState(
       const sinSum =
         w00 * Math.sin(r00) + w10 * Math.sin(r10) + w01 * Math.sin(r01) + w11 * Math.sin(r11);
       residual = Math.atan2(sinSum, cosSum);
+
+      ox =
+        w00 * prevField.offsetX[idx00]! +
+        w10 * prevField.offsetX[idx10]! +
+        w01 * prevField.offsetX[idx01]! +
+        w11 * prevField.offsetX[idx11]!;
+      oy =
+        w00 * prevField.offsetY[idx00]! +
+        w10 * prevField.offsetY[idx10]! +
+        w01 * prevField.offsetY[idx01]! +
+        w11 * prevField.offsetY[idx11]!;
     }
 
-    const dx = x - fx;
-    const dy = y - fy;
-    const targetNext = a * x + b * y + mk * Math.sqrt(dx * dx + dy * dy + eps2) + c0;
+    const targetNext = evaluateTargetPhaseAtPoint(TARGET_PHASE_COEFFS_SCRATCH, x, y);
     nextField.phase[i] = wrapPi(targetNext + residual);
+    nextField.offsetX[i] = Number.isFinite(ox) ? ox || 0 : 0;
+    nextField.offsetY[i] = Number.isFinite(oy) ? oy || 0 : 0;
   }
 
   nextField.phaseSettled = false;

@@ -1339,5 +1339,89 @@ describe('pointer interaction (gravity-lens steered wave)', () => {
       if (jump > maxDprJumpPx) maxDprJumpPx = jump;
     }
     expect(maxDprJumpPx).toBeLessThanOrEqual(0.3);
+
+    // 3. Combined fast-motion + DPR 1->2 rebuild: 600 px target jump on engaged follower (mouse & touch)
+    for (const kind of ['mouse', 'touch'] as const) {
+      const prodConfig = {
+        width: 1920,
+        height: 1080,
+        gap: 24,
+        mode: 'grid' as const,
+        devicePixelRatio: 1,
+        ...DEFAULT_WAVE,
+      };
+      const prodField = createDotField(prodConfig);
+      const follower = createPointerFollower(prodField.waveDirX, prodField.waveDirY);
+      const dt16 = 0.016;
+
+      setPointerTarget(follower, 400, 540, kind);
+      for (let s = 0; s < 90; s += 1) {
+        stepPointerFollower(follower, dt16);
+        stepDots(prodField, dt16, undefined, follower);
+      }
+
+      // Jump target by 600 px and step 3 frames so the offset rate limiter is actively clamping
+      setPointerTarget(follower, 1000, 540, kind);
+      for (let f = 0; f < 3; f += 1) {
+        stepPointerFollower(follower, dt16);
+        stepDots(prodField, dt16, undefined, follower);
+      }
+
+      // Rebuild at DPR 2 with dt = 0 (exact syncSize() sequence) -> zero offset jump (was up to 17.64 px)
+      const rebuiltDpr2 = createDotField({ ...prodConfig, devicePixelRatio: 2 });
+      transferDotFieldState(prodField, rebuiltDpr2, follower);
+      stepDots(rebuiltDpr2, 0, undefined, follower);
+
+      let maxFastDprJump = 0;
+      for (let i = 0; i < prodField.count; i += 1) {
+        const jump = Math.hypot(
+          rebuiltDpr2.offsetX[i] - prodField.offsetX[i],
+          rebuiltDpr2.offsetY[i] - prodField.offsetY[i],
+        );
+        if (jump > maxFastDprJump) maxFastDprJump = jump;
+      }
+      expect(maxFastDprJump).toBeLessThanOrEqual(1e-3);
+
+      // Subsequent 16 ms frames after rebuild continue respecting <= 3 px/frame per-dot step bound
+      const prevOx = new Float32Array(rebuiltDpr2.count);
+      const prevOy = new Float32Array(rebuiltDpr2.count);
+      for (let f = 0; f < 20; f += 1) {
+        prevOx.set(rebuiltDpr2.offsetX);
+        prevOy.set(rebuiltDpr2.offsetY);
+        stepPointerFollower(follower, dt16);
+        stepDots(rebuiltDpr2, dt16, undefined, follower);
+        for (let i = 0; i < rebuiltDpr2.count; i += 1) {
+          const stepPx = Math.hypot(rebuiltDpr2.offsetX[i] - prevOx[i], rebuiltDpr2.offsetY[i] - prevOy[i]);
+          expect(stepPx).toBeLessThanOrEqual(3);
+        }
+      }
+
+      // Odd-dimensioned grid (1921x1081) where DPR 1->2 shifts baseX/baseY by 0.5 px (bilinear branch)
+      const oddConfig = { ...prodConfig, width: 1921, height: 1081 };
+      const oddField = createDotField(oddConfig);
+      const oddFollower = createPointerFollower(oddField.waveDirX, oddField.waveDirY);
+      setPointerTarget(oddFollower, 400, 540, kind);
+      for (let s = 0; s < 90; s += 1) {
+        stepPointerFollower(oddFollower, dt16);
+        stepDots(oddField, dt16, undefined, oddFollower);
+      }
+      setPointerTarget(oddFollower, 1000, 540, kind);
+      for (let f = 0; f < 3; f += 1) {
+        stepPointerFollower(oddFollower, dt16);
+        stepDots(oddField, dt16, undefined, oddFollower);
+      }
+      const oddDpr2 = createDotField({ ...oddConfig, devicePixelRatio: 2 });
+      transferDotFieldState(oddField, oddDpr2, oddFollower);
+      stepDots(oddDpr2, 0, undefined, oddFollower);
+      let maxOddJump = 0;
+      for (let i = 0; i < oddField.count; i += 1) {
+        const jump = Math.hypot(
+          oddDpr2.offsetX[i] - oddField.offsetX[i],
+          oddDpr2.offsetY[i] - oddField.offsetY[i],
+        );
+        if (jump > maxOddJump) maxOddJump = jump;
+      }
+      expect(maxOddJump).toBeLessThanOrEqual(0.35);
+    }
   });
 });
