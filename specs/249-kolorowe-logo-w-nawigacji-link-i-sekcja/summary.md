@@ -27,3 +27,9 @@ Wdrożyłem rozwiązanie dla zadania „Kolorowe logo w nawigacji, link i sekcja
    - Dodano wpis `{ href: '#pricing', label: 'Pricing' }` w `NAV_LINKS` bezpośrednio po `Capabilities`, zapewniając spójną obecność odnośnika w górnym pasku nawigacji, menu mobilnym oraz stopce.
 
    - Zaimportowano komponent `Pricing` w `src/App.tsx` i osadzono go wewnątrz `<main id="main-content">` bezpośrednio pomiędzy sekcjami `<UseCases />` a `<FinalCta />`.
+
+5. **Style sekcji `Pricing` oraz dopasowanie responsywnego paska nawigacji** (`src/styles/sections.css`, `specs/249-kolorowe-logo-w-nawigacji-link-i-sekcja/tasks.md`)
+
+   - Dodano komplet stylów sekcji `.section-pricing`, siatki `.pricing-grid` (3 równe kolumny `repeat(3, minmax(0, 1fr))` od `1024px` wzwyż oraz 1 kolumna `minmax(0, 1fr)` poniżej `1024px`) oraz kart `.pricing-card` i `.pricing-card--featured` o wyrównanej wysokości (`flex-direction: column`) z blokiem ceny i pełnoszerokościowymi przyciskami CTA przypiętymi do dołu karty, z zachowaniem kontrastu WCAG AA i bezpiecznego łamania długiego tekstu bez przepełnienia na ekranach `375px`.
+
+   - Zagęszczono odstępy w górnym pasku nawigacji dla przedziału `1024px–1199px` (`.topbar-inner` i `.topbar-nav` `gap: var(--space-12)`, `.topbar-link` `letter-spacing: 0.04em` oraz kompaktowe odstępy i rozmiar tekstu w `.topbar-actions`), dzięki czemu wszystkie pięć linków nawigacyjnych oraz akcje mieszczą się w jednej linii bez ucinania, zawijania ani poziomego przewijania, przy zachowaniu minimalnego rozmiaru obszarów dotykowych `44px` oraz nienaruszonego progu menu mobilnego `1023px`.

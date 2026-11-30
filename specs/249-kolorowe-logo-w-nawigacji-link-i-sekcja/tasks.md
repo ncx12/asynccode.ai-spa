@@ -15,7 +15,7 @@
 - [X] T003 [P] [US2] [C:4] **Pricing component**: Create `src/components/Pricing.tsx` with the typed `PRICING_PLANS` data and markup per spec.md copy and plan.md (region, headings, CTAs, `aria-describedby`, reused `StrokeIcon`).
 - [X] T004 [P] [US2] [C:1] **Navigation entry**: In `src/constants/navigation.ts` add `{ href: '#pricing', label: 'Pricing' }` after Capabilities.
 - [X] T005 [US2] [C:2] **Mount section**: In `src/App.tsx` import `Pricing` and render it between `<UseCases />` and `<FinalCta />`.
-- [ ] T006 [US2] [C:4] **Pricing and nav styles**: In `src/styles/sections.css` add the grid and card styles (1 column below 1024px, 3 from 1024px) and tighten the 1024–1199px top bar so five links fit.
+- [X] T006 [US2] [C:4] **Pricing and nav styles**: In `src/styles/sections.css` add the grid and card styles (1 column below 1024px, 3 from 1024px) and tighten the 1024–1199px top bar so five links fit.
 - [ ] T007 [US2] [C:4] **Pricing tests**: In `tests/landing-page-ui.test.tsx` update nav, footer, mobile menu, section order and `h2` expectations; assert the top bar link targets `#pricing`, clicking it closes the mobile menu, the region labelling, 3 plans with 4–6 points, price placeholders and CTA destinations.
 
 ## Phase 3: User Story 1 - Color logo (P2)
