@@ -11,7 +11,7 @@ Przed pierwszym uruchomieniem testów: `npm ci`.
 
 ## Phase 2: User Story 1 - Paralaksa kropek (P1, MVP)
 
-- [ ] T002 [US1] [C:4] **CSS paralaksy**: W `src/styles/sections.css` po bloku reduced motion dla `.section-hero.has-gradient::after` dodać blok desktopowy z plan.md: `background-attachment: fixed`, wolniejszy dryf oraz `transform: none` dla `.section-hero.section-fade.will-animate.is-visible` (bez tego `fixed` nie działa).
+- [X] T002 [US1] [C:4] **CSS paralaksy**: W `src/styles/sections.css` po bloku reduced motion dla `.section-hero.has-gradient::after` dodać blok desktopowy z plan.md: `background-attachment: fixed`, wolniejszy dryf oraz `transform: none` dla `.section-hero.section-fade.will-animate.is-visible` (bez tego `fixed` nie działa).
 
 ## Phase 3: User Story 2 - Tilt mockupu (P2)
 
