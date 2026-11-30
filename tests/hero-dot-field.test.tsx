@@ -13,6 +13,7 @@ import {
   PARALLAX_PX_PER_DEG,
   stepDots,
   WAVE_DEFAULTS,
+  WAVE_INTERACTION_DEFAULTS,
 } from '../src/lib/heroDotSimulation';
 
 const projectRoot = resolve(__dirname, '..');
@@ -347,19 +348,25 @@ function setDocumentHidden(hidden: boolean): void {
   });
 }
 
-function mockSectionBounds(section: HTMLElement, width = 800, height = 400): void {
+function mockSectionBounds(
+  section: HTMLElement,
+  width = 800,
+  height = 400,
+  left = 0,
+  top = 0,
+) {
   const fullRect: DOMRect = {
-    x: 0,
-    y: 0,
-    left: 0,
-    top: 0,
+    x: left,
+    y: top,
+    left,
+    top,
     width,
     height,
-    right: width,
-    bottom: height,
+    right: left + width,
+    bottom: top + height,
     toJSON: () => ({}),
   };
-  vi.spyOn(section, 'getBoundingClientRect').mockReturnValue(fullRect);
+  return vi.spyOn(section, 'getBoundingClientRect').mockReturnValue(fullRect);
 }
 
 function stripCssComments(source: string): string {
@@ -1116,5 +1123,638 @@ describe('HeroDotField – CSS and DOM contract assertions', () => {
     expect(activeAfterRule!.startIndex).toBeGreaterThan(desktopAfterRule!.startIndex);
     expect(activeAfterRule!.declarations).toContain('opacity: 0;');
     expect(activeAfterRule!.declarations).toContain('animation: none;');
+  });
+});
+
+describe('HeroDotField – pointer & touch attraction', () => {
+  interface Point2D {
+    readonly x: number;
+    readonly y: number;
+  }
+
+  function readArcCoords(ctx: Canvas2dStub): Point2D[] {
+    return ctx.arc.mock.calls.map((call) => ({
+      x: call[0] as number,
+      y: call[1] as number,
+    }));
+  }
+
+  function assertAllCoordsFinite(coords: readonly Point2D[]): void {
+    for (const pt of coords) {
+      expect(Number.isFinite(pt.x)).toBe(true);
+      expect(Number.isFinite(pt.y)).toBe(true);
+    }
+  }
+
+  function selectDotIndicesWithinRadius(
+    width: number,
+    height: number,
+    focusX: number,
+    focusY: number,
+    radiusPx: number,
+  ): { fieldCount: number; indices: number[] } {
+    const field = createDotField({
+      width,
+      height,
+      gap: 24,
+      mode: 'grid',
+      devicePixelRatio: 1,
+      ...WAVE_DEFAULTS,
+    });
+    const indices: number[] = [];
+    for (let i = 0; i < field.count; i += 1) {
+      const dist = Math.hypot(field.baseX[i]! - focusX, field.baseY[i]! - focusY);
+      if (dist > 0 && dist <= radiusPx) {
+        indices.push(i);
+      }
+    }
+    return { fieldCount: field.count, indices };
+  }
+
+  function meanDistanceForIndices(
+    coords: readonly Point2D[],
+    indices: readonly number[],
+    targetX: number,
+    targetY: number,
+  ): number {
+    let sum = 0;
+    for (const idx of indices) {
+      const pt = coords[idx]!;
+      sum += Math.hypot(pt.x - targetX, pt.y - targetY);
+    }
+    return sum / indices.length;
+  }
+
+  function createTouchEvent(
+    type: 'touchstart' | 'touchmove' | 'touchend' | 'touchcancel',
+    touches: ReadonlyArray<{ clientX: number; clientY: number }>,
+    timeStamp?: number,
+  ): Event {
+    const event = new Event(type, { bubbles: true, cancelable: true });
+    Object.defineProperty(event, 'touches', {
+      configurable: true,
+      value: touches,
+    });
+    if (timeStamp !== undefined) {
+      Object.defineProperty(event, 'timeStamp', {
+        configurable: true,
+        value: timeStamp,
+      });
+    }
+    return event;
+  }
+
+  function createTimedMouseEvent(
+    type: 'mousemove' | 'mouseleave',
+    clientX: number,
+    clientY: number,
+    timeStamp?: number,
+  ): MouseEvent {
+    const event = new MouseEvent(type, {
+      bubbles: type === 'mousemove',
+      cancelable: true,
+      clientX,
+      clientY,
+    });
+    if (timeStamp !== undefined) {
+      Object.defineProperty(event, 'timeStamp', {
+        configurable: true,
+        value: timeStamp,
+      });
+    }
+    return event;
+  }
+
+  function flushFramesVerified(
+    rafCtrl: RafController,
+    ctx: Canvas2dStub,
+    timestamps: readonly number[],
+    expectedCount: number,
+  ): Point2D[] {
+    let latest: Point2D[] = [];
+    for (const ts of timestamps) {
+      ctx.fill.mockClear();
+      ctx.arc.mockClear();
+      act(() => {
+        rafCtrl.flushNext(ts);
+      });
+      expect(ctx.fill).toHaveBeenCalledTimes(1);
+      expect(ctx.arc).toHaveBeenCalledTimes(expectedCount);
+      latest = readArcCoords(ctx);
+      assertAllCoordsFinite(latest);
+    }
+    return latest;
+  }
+
+  it('attracts dots within lens radius R on mousemove over ~30 frames (1 fill/frame, finite coords, no Math.random) and settles to baseline within 0.05 px after mouseleave + ~120 frames with parallax decayed', () => {
+    const width = 600;
+    const height = 320;
+    const centerX = width / 2;
+    const centerY = height / 2;
+    const { fieldCount, indices: lensIndices } = selectDotIndicesWithinRadius(
+      width,
+      height,
+      centerX,
+      centerY,
+      WAVE_INTERACTION_DEFAULTS.lensRadiusPx,
+    );
+    expect(lensIndices.length).toBeGreaterThan(20);
+
+    const engageTimestamps = Array.from({ length: 30 }, (_, i) => 16 + (i + 1) * 20);
+    const releaseStartTs = engageTimestamps[engageTimestamps.length - 1]!;
+    const releaseTimestamps = Array.from({ length: 120 }, (_, i) => releaseStartTs + (i + 1) * 50);
+
+    const randomSpy = vi.spyOn(Math, 'random');
+
+    installMatchMediaMock(true);
+    installIntersectionObserverMock(true);
+    const roCtrl = installResizeObserverMock();
+    const rafCtrl = installRafMock();
+    const { ctx } = installCanvas2dStub();
+
+    // 1. Reference run without pointer interaction (identical frame timestamps)
+    const refMount = renderHarness(false);
+    mockSectionBounds(refMount.section, width, height);
+    act(() => {
+      roCtrl.triggerAll();
+    });
+    flushFramesVerified(rafCtrl, ctx, [16], fieldCount);
+    const refAt30 = flushFramesVerified(rafCtrl, ctx, engageTimestamps, fieldCount);
+    const refAt150 = flushFramesVerified(rafCtrl, ctx, releaseTimestamps, fieldCount);
+
+    // 2. Interactive run: mousemove at center + 30 frames -> mouseleave + 120 frames
+    const liveMount = renderHarness(false);
+    mockSectionBounds(liveMount.section, width, height);
+    act(() => {
+      roCtrl.triggerAll();
+    });
+    flushFramesVerified(rafCtrl, ctx, [16], fieldCount);
+
+    act(() => {
+      liveMount.section.dispatchEvent(createTimedMouseEvent('mousemove', centerX, centerY));
+    });
+    const liveAt30 = flushFramesVerified(rafCtrl, ctx, engageTimestamps, fieldCount);
+
+    const differingCount = liveAt30.filter(
+      (pt, i) => Math.hypot(pt.x - refAt30[i]!.x, pt.y - refAt30[i]!.y) > 0.5,
+    ).length;
+    expect(differingCount).toBeGreaterThan(20);
+
+    const liveMeanRadiusDist = meanDistanceForIndices(liveAt30, lensIndices, centerX, centerY);
+    const refMeanRadiusDist = meanDistanceForIndices(refAt30, lensIndices, centerX, centerY);
+    expect(liveMeanRadiusDist).toBeLessThan(refMeanRadiusDist);
+
+    // Release via mouseleave + 120 frames -> returns to reference within 0.05 px
+    act(() => {
+      liveMount.section.dispatchEvent(createTimedMouseEvent('mouseleave', 0, 0));
+    });
+    const liveAt150 = flushFramesVerified(rafCtrl, ctx, releaseTimestamps, fieldCount);
+
+    for (let i = 0; i < fieldCount; i += 1) {
+      expect(Math.abs(liveAt150[i]!.x - refAt150[i]!.x)).toBeLessThanOrEqual(0.05);
+      expect(Math.abs(liveAt150[i]!.y - refAt150[i]!.y)).toBeLessThanOrEqual(0.05);
+    }
+
+    // 3. Also verify off-center mousemove (active non-zero parallax) decays within 0.05 px after mouseleave + 120 frames
+    const paraMount = renderHarness(false);
+    mockSectionBounds(paraMount.section, width, height);
+    act(() => {
+      roCtrl.triggerAll();
+    });
+    flushFramesVerified(rafCtrl, ctx, [16], fieldCount);
+    act(() => {
+      paraMount.section.dispatchEvent(createTimedMouseEvent('mousemove', width - 20, height - 20));
+    });
+    flushFramesVerified(rafCtrl, ctx, engageTimestamps, fieldCount);
+    act(() => {
+      paraMount.section.dispatchEvent(createTimedMouseEvent('mouseleave', 0, 0));
+    });
+    const paraReleased = flushFramesVerified(rafCtrl, ctx, releaseTimestamps, fieldCount);
+    for (let i = 0; i < fieldCount; i += 1) {
+      expect(Math.abs(paraReleased[i]!.x - refAt150[i]!.x)).toBeLessThanOrEqual(0.05);
+      expect(Math.abs(paraReleased[i]!.y - refAt150[i]!.y)).toBeLessThanOrEqual(0.05);
+    }
+
+    expect(randomSpy).not.toHaveBeenCalled();
+  });
+
+  it('engages attraction on touchstart/touchmove events and decays back to baseline within 0.05 px after touchend with empty touches', () => {
+    const width = 600;
+    const height = 320;
+    const centerX = width / 2;
+    const centerY = height / 2;
+    const { fieldCount, indices: lensIndices } = selectDotIndicesWithinRadius(
+      width,
+      height,
+      centerX,
+      centerY,
+      WAVE_INTERACTION_DEFAULTS.lensRadiusPx,
+    );
+
+    const engageTimestamps = Array.from({ length: 30 }, (_, i) => 16 + (i + 1) * 20);
+    const releaseStartTs = engageTimestamps[engageTimestamps.length - 1]!;
+    const releaseTimestamps = Array.from({ length: 120 }, (_, i) => releaseStartTs + (i + 1) * 50);
+
+    const randomSpy = vi.spyOn(Math, 'random');
+
+    // Mobile viewport media query configuration (only HERO_DOT_FIELD_MEDIA_QUERY matches)
+    installMatchMediaMock(true, [HERO_DOT_FIELD_MEDIA_QUERY]);
+    installIntersectionObserverMock(true);
+    const roCtrl = installResizeObserverMock();
+    const rafCtrl = installRafMock();
+    const { ctx } = installCanvas2dStub();
+
+    // Reference run without touch
+    const refMount = renderHarness(false);
+    mockSectionBounds(refMount.section, width, height);
+    act(() => {
+      roCtrl.triggerAll();
+    });
+    flushFramesVerified(rafCtrl, ctx, [16], fieldCount);
+    const refAt30 = flushFramesVerified(rafCtrl, ctx, engageTimestamps, fieldCount);
+    const refAt150 = flushFramesVerified(rafCtrl, ctx, releaseTimestamps, fieldCount);
+
+    // Touch run: touchstart + touchmove at section center -> 30 frames -> touchend([]) -> 120 frames
+    const touchMount = renderHarness(false);
+    mockSectionBounds(touchMount.section, width, height);
+    act(() => {
+      roCtrl.triggerAll();
+    });
+    flushFramesVerified(rafCtrl, ctx, [16], fieldCount);
+
+    act(() => {
+      touchMount.section.dispatchEvent(
+        createTouchEvent('touchstart', [{ clientX: centerX + 12, clientY: centerY - 8 }], 100),
+      );
+      touchMount.section.dispatchEvent(
+        createTouchEvent('touchmove', [{ clientX: centerX, clientY: centerY }], 108),
+      );
+    });
+
+    const touchAt30 = flushFramesVerified(rafCtrl, ctx, engageTimestamps, fieldCount);
+
+    const differingCount = touchAt30.filter(
+      (pt, i) => Math.hypot(pt.x - refAt30[i]!.x, pt.y - refAt30[i]!.y) > 0.5,
+    ).length;
+    expect(differingCount).toBeGreaterThan(20);
+
+    const touchMeanRadiusDist = meanDistanceForIndices(touchAt30, lensIndices, centerX, centerY);
+    const refMeanRadiusDist = meanDistanceForIndices(refAt30, lensIndices, centerX, centerY);
+    expect(touchMeanRadiusDist).toBeLessThan(refMeanRadiusDist);
+
+    act(() => {
+      touchMount.section.dispatchEvent(createTouchEvent('touchend', [], 700));
+    });
+
+    const touchAt150 = flushFramesVerified(rafCtrl, ctx, releaseTimestamps, fieldCount);
+    for (let i = 0; i < fieldCount; i += 1) {
+      expect(Math.abs(touchAt150[i]!.x - refAt150[i]!.x)).toBeLessThanOrEqual(0.05);
+      expect(Math.abs(touchAt150[i]!.y - refAt150[i]!.y)).toBeLessThanOrEqual(0.05);
+    }
+
+    expect(randomSpy).not.toHaveBeenCalled();
+  });
+
+  it('registers touchstart, touchmove, and mousemove with { passive: true } on section and never calls preventDefault on touch events', () => {
+    installMatchMediaMock(true);
+    installIntersectionObserverMock(true);
+    const roCtrl = installResizeObserverMock();
+    const rafCtrl = installRafMock();
+    installCanvas2dStub();
+
+    const eventTargetAddSpy = vi.spyOn(EventTarget.prototype, 'addEventListener');
+    const windowAddSpy = vi.spyOn(window, 'addEventListener');
+
+    const { section } = renderHarness(false);
+    mockSectionBounds(section, 600, 320);
+    act(() => {
+      roCtrl.triggerAll();
+    });
+
+    for (const eventName of ['touchstart', 'touchmove', 'mousemove'] as const) {
+      const matchingCalls = eventTargetAddSpy.mock.calls.filter(
+        ([name], idx) =>
+          (eventTargetAddSpy.mock.instances[idx] as unknown) === section && name === eventName,
+      );
+      expect(matchingCalls.length).toBeGreaterThan(0);
+      for (const [, , options] of matchingCalls) {
+        expect(options).toEqual(expect.objectContaining({ passive: true }));
+      }
+    }
+
+    const scrollCalls = windowAddSpy.mock.calls.filter(([name]) => name === 'scroll');
+    expect(scrollCalls.length).toBeGreaterThan(0);
+    for (const [, , options] of scrollCalls) {
+      expect(options).toEqual(expect.objectContaining({ passive: true }));
+    }
+
+    const touchEvents = [
+      createTouchEvent('touchstart', [{ clientX: 200, clientY: 120 }], 100),
+      createTouchEvent('touchmove', [{ clientX: 240, clientY: 150 }], 120),
+      createTouchEvent('touchend', [], 160),
+      createTouchEvent('touchcancel', [], 180),
+    ];
+    const preventSpies = touchEvents.map((evt) => vi.spyOn(evt, 'preventDefault'));
+
+    act(() => {
+      for (const evt of touchEvents) {
+        section.dispatchEvent(evt);
+      }
+      rafCtrl.flushNext(32);
+    });
+
+    for (const spy of preventSpies) {
+      expect(spy).not.toHaveBeenCalled();
+    }
+  });
+
+  it('ignores emulated mousemove events within 800 ms after touchend and accepts mousemove once 800 ms have elapsed', () => {
+    const width = 600;
+    const height = 320;
+    const centerX = width / 2;
+    const centerY = height / 2;
+    const { fieldCount } = selectDotIndicesWithinRadius(
+      width,
+      height,
+      centerX,
+      centerY,
+      WAVE_INTERACTION_DEFAULTS.lensRadiusPx,
+    );
+    const frameTimestamps = Array.from({ length: 20 }, (_, i) => 16 + (i + 1) * 20);
+
+    installMatchMediaMock(true);
+    installIntersectionObserverMock(true);
+    const roCtrl = installResizeObserverMock();
+    const rafCtrl = installRafMock();
+    const { ctx } = installCanvas2dStub();
+
+    // Baseline reference with no pointer activity
+    const refMount = renderHarness(false);
+    mockSectionBounds(refMount.section, width, height);
+    act(() => {
+      roCtrl.triggerAll();
+    });
+    flushFramesVerified(rafCtrl, ctx, [16], fieldCount);
+    const refCoords = flushFramesVerified(rafCtrl, ctx, frameTimestamps, fieldCount);
+
+    // Quick tap (touchstart -> touchend) followed by emulated mousemove within 800 ms
+    const guardedMount = renderHarness(false);
+    mockSectionBounds(guardedMount.section, width, height);
+    act(() => {
+      roCtrl.triggerAll();
+    });
+    flushFramesVerified(rafCtrl, ctx, [16], fieldCount);
+
+    act(() => {
+      guardedMount.section.dispatchEvent(
+        createTouchEvent('touchstart', [{ clientX: centerX, clientY: centerY }], 1000),
+      );
+      guardedMount.section.dispatchEvent(createTouchEvent('touchend', [], 1050));
+      // Emulated mousemove 350 ms and 799 ms after touchend (< 800 ms guard)
+      guardedMount.section.dispatchEvent(
+        createTimedMouseEvent('mousemove', centerX, centerY, 1400),
+      );
+      guardedMount.section.dispatchEvent(
+        createTimedMouseEvent('mousemove', centerX, centerY, 1849),
+      );
+    });
+
+    const guardedCoords = flushFramesVerified(rafCtrl, ctx, frameTimestamps, fieldCount);
+    for (let i = 0; i < fieldCount; i += 1) {
+      expect(guardedCoords[i]!.x).toBeCloseTo(refCoords[i]!.x, 5);
+      expect(guardedCoords[i]!.y).toBeCloseTo(refCoords[i]!.y, 5);
+    }
+
+    // Real mousemove at >= 800 ms after touchend engages attraction
+    const postGuardTimestamps = Array.from(
+      { length: 20 },
+      (_, i) => frameTimestamps[frameTimestamps.length - 1]! + (i + 1) * 20,
+    );
+    act(() => {
+      guardedMount.section.dispatchEvent(
+        createTimedMouseEvent('mousemove', centerX, centerY, 1850),
+      );
+    });
+    const engagedCoords = flushFramesVerified(rafCtrl, ctx, postGuardTimestamps, fieldCount);
+
+    // Compare against advancing baseline over the same postGuardTimestamps
+    const refMount2 = renderHarness(false);
+    mockSectionBounds(refMount2.section, width, height);
+    act(() => {
+      roCtrl.triggerAll();
+    });
+    flushFramesVerified(rafCtrl, ctx, [16, ...frameTimestamps], fieldCount);
+    const refCoordsAfter = flushFramesVerified(rafCtrl, ctx, postGuardTimestamps, fieldCount);
+
+    const movedDots = engagedCoords.filter(
+      (pt, i) => Math.hypot(pt.x - refCoordsAfter[i]!.x, pt.y - refCoordsAfter[i]!.y) > 0.5,
+    ).length;
+    expect(movedDots).toBeGreaterThan(20);
+  });
+
+  it('lazily refreshes bounds on window scroll at most once per frame so subsequent touchmove computes focus from updated bounds', () => {
+    const width = 600;
+    const height = 320;
+    const newLeft = 120;
+    const newTop = 40;
+    const touchClientX = newLeft + width / 2;
+    const touchClientY = newTop + height / 2;
+    const { fieldCount } = selectDotIndicesWithinRadius(
+      width,
+      height,
+      width / 2,
+      height / 2,
+      WAVE_INTERACTION_DEFAULTS.lensRadiusPx,
+    );
+    const engageTimestamps = Array.from({ length: 25 }, (_, i) => 16 + (i + 1) * 20);
+
+    installMatchMediaMock(true, [HERO_DOT_FIELD_MEDIA_QUERY]);
+    installIntersectionObserverMock(true);
+    const roCtrl = installResizeObserverMock();
+    const rafCtrl = installRafMock();
+    const { ctx } = installCanvas2dStub();
+
+    // Expected coordinates when mounted directly with the scrolled bounds (left=120, top=40)
+    const directMount = renderHarness(false);
+    mockSectionBounds(directMount.section, width, height, newLeft, newTop);
+    act(() => {
+      roCtrl.triggerAll();
+    });
+    flushFramesVerified(rafCtrl, ctx, [16], fieldCount);
+    act(() => {
+      directMount.section.dispatchEvent(
+        createTouchEvent('touchmove', [{ clientX: touchClientX, clientY: touchClientY }], 200),
+      );
+    });
+    const expectedNewBoundsCoords = flushFramesVerified(
+      rafCtrl,
+      ctx,
+      engageTimestamps,
+      fieldCount,
+    );
+
+    // Expected coordinates if stale bounds (left=0, top=260) had been used instead
+    const staleMount = renderHarness(false);
+    mockSectionBounds(staleMount.section, width, height, 0, 260);
+    act(() => {
+      roCtrl.triggerAll();
+    });
+    flushFramesVerified(rafCtrl, ctx, [16], fieldCount);
+    act(() => {
+      staleMount.section.dispatchEvent(
+        createTouchEvent('touchmove', [{ clientX: touchClientX, clientY: touchClientY }], 200),
+      );
+    });
+    const staleBoundsCoords = flushFramesVerified(rafCtrl, ctx, engageTimestamps, fieldCount);
+
+    // Live mount: starts at (left=0, top=260), then window scrolls and bounds change to (left=120, top=40)
+    const scrolledMount = renderHarness(false);
+    const boundsSpy = mockSectionBounds(scrolledMount.section, width, height, 0, 260);
+    act(() => {
+      roCtrl.triggerAll();
+    });
+    flushFramesVerified(rafCtrl, ctx, [16], fieldCount);
+
+    // Update mocked rect as if page scrolled; fire multiple scroll events before next rAF
+    boundsSpy.mockReturnValue({
+      x: newLeft,
+      y: newTop,
+      left: newLeft,
+      top: newTop,
+      width,
+      height,
+      right: newLeft + width,
+      bottom: newTop + height,
+      toJSON: () => ({}),
+    });
+    boundsSpy.mockClear();
+
+    act(() => {
+      window.dispatchEvent(new Event('scroll'));
+      window.dispatchEvent(new Event('scroll'));
+      window.dispatchEvent(new Event('scroll'));
+    });
+    // Lazy invalidation: scroll handler itself must not call getBoundingClientRect synchronously
+    expect(boundsSpy).toHaveBeenCalledTimes(0);
+
+    // Also flush one idle frame with no active pointer: bounds refresh is deferred until pointer is active
+    flushFramesVerified(rafCtrl, ctx, [36], fieldCount);
+    expect(boundsSpy).toHaveBeenCalledTimes(0);
+
+    // Now touchmove arrives; align timestamps for comparison against directMount (restart loop cleanly or step identically)
+    // Re-test on clean scrolled mount aligned to timestamp 16 -> engageTimestamps
+    const alignedMount = renderHarness(false);
+    const alignedBoundsSpy = mockSectionBounds(alignedMount.section, width, height, 0, 260);
+    act(() => {
+      roCtrl.triggerAll();
+    });
+    flushFramesVerified(rafCtrl, ctx, [16], fieldCount);
+
+    alignedBoundsSpy.mockReturnValue({
+      x: newLeft,
+      y: newTop,
+      left: newLeft,
+      top: newTop,
+      width,
+      height,
+      right: newLeft + width,
+      bottom: newTop + height,
+      toJSON: () => ({}),
+    });
+    alignedBoundsSpy.mockClear();
+
+    act(() => {
+      window.dispatchEvent(new Event('scroll'));
+      window.dispatchEvent(new Event('scroll'));
+      alignedMount.section.dispatchEvent(
+        createTouchEvent('touchmove', [{ clientX: touchClientX, clientY: touchClientY }], 200),
+      );
+    });
+    expect(alignedBoundsSpy).toHaveBeenCalledTimes(0);
+
+    let actualCoords: Point2D[] = [];
+    for (let idx = 0; idx < engageTimestamps.length; idx += 1) {
+      alignedBoundsSpy.mockClear();
+      // Fire multiple scrolls mid-flight on frame 5 to confirm <= 1 refresh/frame even under repeated scroll
+      if (idx === 5) {
+        act(() => {
+          window.dispatchEvent(new Event('scroll'));
+          window.dispatchEvent(new Event('scroll'));
+        });
+      }
+      actualCoords = flushFramesVerified(rafCtrl, ctx, [engageTimestamps[idx]!], fieldCount);
+      expect(alignedBoundsSpy.mock.calls.length).toBeLessThanOrEqual(1);
+      if (idx === 0 || idx === 5) {
+        expect(alignedBoundsSpy).toHaveBeenCalledTimes(1);
+      } else {
+        expect(alignedBoundsSpy).toHaveBeenCalledTimes(0);
+      }
+    }
+
+    for (let i = 0; i < fieldCount; i += 1) {
+      expect(actualCoords[i]!.x).toBeCloseTo(expectedNewBoundsCoords[i]!.x, 5);
+      expect(actualCoords[i]!.y).toBeCloseTo(expectedNewBoundsCoords[i]!.y, 5);
+    }
+
+    const diffVsStale = actualCoords.filter(
+      (pt, i) => Math.hypot(pt.x - staleBoundsCoords[i]!.x, pt.y - staleBoundsCoords[i]!.y) > 0.5,
+    ).length;
+    expect(diffVsStale).toBeGreaterThan(20);
+  });
+
+  it('balances add/remove for touchstart, touchmove, touchend, touchcancel on section and scroll on window when unmounted in StrictMode without invoking Math.random', () => {
+    installMatchMediaMock(true);
+    installIntersectionObserverMock(true);
+    installResizeObserverMock();
+    const rafCtrl = installRafMock();
+    installCanvas2dStub();
+
+    const randomSpy = vi.spyOn(Math, 'random');
+    const windowAddSpy = vi.spyOn(window, 'addEventListener');
+    const windowRemoveSpy = vi.spyOn(window, 'removeEventListener');
+    const eventTargetAddSpy = vi.spyOn(EventTarget.prototype, 'addEventListener');
+    const eventTargetRemoveSpy = vi.spyOn(EventTarget.prototype, 'removeEventListener');
+
+    const { section } = renderHarness(true);
+    mockSectionBounds(section, 600, 320);
+
+    act(() => {
+      section.dispatchEvent(createTouchEvent('touchstart', [{ clientX: 300, clientY: 160 }], 100));
+      window.dispatchEvent(new Event('scroll'));
+      rafCtrl.flushNext(32);
+      section.dispatchEvent(createTouchEvent('touchend', [], 140));
+    });
+
+    act(() => {
+      root?.unmount();
+    });
+    root = null;
+
+    for (const touchEventName of ['touchstart', 'touchmove', 'touchend', 'touchcancel'] as const) {
+      const added = eventTargetAddSpy.mock.calls.filter(
+        ([name], idx) =>
+          (eventTargetAddSpy.mock.instances[idx] as unknown) === section && name === touchEventName,
+      );
+      const removed = eventTargetRemoveSpy.mock.calls.filter(
+        ([name], idx) =>
+          (eventTargetRemoveSpy.mock.instances[idx] as unknown) === section &&
+          name === touchEventName,
+      );
+      expect(added.length).toBeGreaterThan(0);
+      expect(removed.length).toBe(added.length);
+      for (let i = 0; i < added.length; i += 1) {
+        expect(removed[i]![1]).toBe(added[i]![1]);
+      }
+    }
+
+    const scrollAdded = windowAddSpy.mock.calls.filter(([name]) => name === 'scroll');
+    const scrollRemoved = windowRemoveSpy.mock.calls.filter(([name]) => name === 'scroll');
+    expect(scrollAdded.length).toBeGreaterThan(0);
+    expect(scrollRemoved.length).toBe(scrollAdded.length);
+    for (let i = 0; i < scrollAdded.length; i += 1) {
+      expect(scrollRemoved[i]![1]).toBe(scrollAdded[i]![1]);
+    }
+
+    expect(randomSpy).not.toHaveBeenCalled();
   });
 });
