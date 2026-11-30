@@ -81,6 +81,7 @@ const DEFAULT_EVENT_RATE = 1.2;
 const MAX_DT_SECONDS = 0.1;
 const TAU_MIN_SECONDS = 1.5;
 const TAU_MAX_SECONDS = 4;
+const TWO_PI = 2 * Math.PI;
 
 function randomUnit(rng: () => number): number {
   return Math.min(1 - Number.EPSILON, Math.max(Number.EPSILON, rng()));
@@ -160,11 +161,26 @@ function computeGridLayout(
 }
 
 function applyWave(field: DotField): void {
-  const { count, spatialPhase, wavePhase, waveAmplitude, waveDirX, waveDirY, offsetX, offsetY } = field;
+  const { count, phaseSin, phaseCos, offsetX, offsetY, wavePhase, waveAmplitude, waveDirX, waveDirY, wave } = field;
+  const b = wavePhase + wave.phaseOffset;
+  const sb = Math.sin(b);
+  const cb = Math.cos(b);
+  const maxSq = waveAmplitude * waveAmplitude;
   for (let index = 0; index < count; index += 1) {
-    const displacement = waveAmplitude * Math.sin(spatialPhase[index] + wavePhase);
-    offsetX[index] = (displacement * waveDirX) || 0;
-    offsetY[index] = (displacement * waveDirY) || 0;
+    const rawUnit = phaseSin[index] * cb + phaseCos[index] * sb;
+    const unit = rawUnit > 1 ? 1 : rawUnit < -1 ? -1 : rawUnit;
+    const s = waveAmplitude * unit;
+    offsetX[index] = (s * waveDirX) || 0;
+    offsetY[index] = (s * waveDirY) || 0;
+    const storedX = offsetX[index];
+    const storedY = offsetY[index];
+    const magSq = storedX * storedX + storedY * storedY;
+    if (magSq > maxSq) {
+      // Leave a tiny Float32 margin so rounding cannot push the stored vector over waveAmplitude.
+      const scale = (waveAmplitude * (1 - 1e-6)) / Math.sqrt(magSq);
+      offsetX[index] = (storedX * scale) || 0;
+      offsetY[index] = (storedY * scale) || 0;
+    }
   }
 }
 
@@ -208,8 +224,9 @@ export function createDotField(config: DotFieldConfig, rng: () => number = Math.
         baseY[index] = y;
         const basePhase = kx * baseX[index] + ky * baseY[index];
         spatialPhase[index] = basePhase + safe.phaseOffset;
-        phaseSin[index] = Math.sin(basePhase);
-        phaseCos[index] = Math.cos(basePhase);
+        const alignedBasePhase = spatialPhase[index] - safe.phaseOffset;
+        phaseSin[index] = Math.sin(alignedBasePhase);
+        phaseCos[index] = Math.cos(alignedBasePhase);
         index += 1;
       }
     }
@@ -311,8 +328,38 @@ function nextNormal(cache: Float32Array, index: number, rng: () => number): numb
   return first;
 }
 
+/**
+ * Advances dot offsets by `dtSeconds` (clamped to `[0, 0.1]` s).
+ *
+ * - In `'grid'` mode (coherent longitudinal traveling wave): updates `waveTime`
+ *   (wrapped modulo `2π / ω` when `ω > 0`) and `wavePhase` (`∈ [0, 2π)`), then
+ *   evaluates per-dot displacements using a single `Math.sin` / `Math.cos` pair
+ *   per call (`zero` heap allocations, `rng` unused, no `MICRO_MOTION_MAX_PX`
+ *   clamp). Offsets are recomputed even when `dt === 0` so initial (`t = 0`)
+ *   and post-resize states remain continuous without a first-frame jump.
+ *   Direction convention: `directionDeg` (`θ`) is the mathematical angle of the
+ *   wave vector `k`, measured counter-clockwise (CCW) from `+x` with `+y`
+ *   pointing up (`kx = k·cos θ`, `ky = −k·sin θ` in screen coordinates where
+ *   `+y` points down). For phase `k·r + ωt + φ0`, constant-phase crests travel
+ *   along `−k = (−cos θ, +sin θ)` in screen space — so `θ = 35°` propagates
+ *   diagonally from top-right to bottom-left (NE → SW).
+ * - In `'jitter'` mode: steps independent 2D Ornstein–Uhlenbeck micro-motion
+ *   clamped to `MICRO_MOTION_MAX_PX` (early return when `dt === 0`).
+ */
 export function stepDots(field: DotField, dtSeconds: number, rng: () => number = Math.random): void {
   const dt = Math.max(0, Math.min(MAX_DT_SECONDS, Number.isFinite(dtSeconds) ? dtSeconds : 0));
+  if (field.mode === 'grid') {
+    const omega = field.waveOmega;
+    field.wavePhase = ((((field.wavePhase + omega * dt) % TWO_PI) + TWO_PI) % TWO_PI) || 0;
+    if (omega > 0) {
+      const period = TWO_PI / omega;
+      field.waveTime = (dt === 0 ? field.wavePhase / omega : (field.waveTime + dt) % period) || 0;
+    } else {
+      field.waveTime += dt;
+    }
+    applyWave(field);
+    return;
+  }
   if (dt === 0) return;
   for (let index = 0; index < field.count; index += 1) {
     const tau = field.tau[index];
