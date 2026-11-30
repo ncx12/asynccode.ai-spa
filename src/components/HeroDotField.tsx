@@ -373,9 +373,21 @@ export default function HeroDotField({ areaRef }: HeroDotFieldProps): React.Reac
       pulsePool = createPulsePool();
     }
 
-    // ── Pointer & scroll handling ─────────────────────────────────────────
+    // ── Pointer, touch & scroll handling ──────────────────────────────────
+    function applyPrimaryTouch(touch: Touch, timeStamp: number): void {
+      if (!Number.isFinite(touch.clientX) || !Number.isFinite(touch.clientY)) return;
+      pointerX = touch.clientX;
+      pointerY = touch.clientY;
+      pointerKind = 'touch';
+      hasPointer = true;
+      if (Number.isFinite(timeStamp)) {
+        lastTouchAt = timeStamp;
+      }
+    }
+
     function handleMouseMove(event: MouseEvent): void {
       if (event.timeStamp - lastTouchAt < TOUCH_MOUSE_GUARD_MS) return;
+      if (!Number.isFinite(event.clientX) || !Number.isFinite(event.clientY)) return;
       pointerX = event.clientX;
       pointerY = event.clientY;
       pointerKind = 'mouse';
@@ -386,6 +398,32 @@ export default function HeroDotField({ areaRef }: HeroDotFieldProps): React.Reac
       pointerX = 0;
       pointerY = 0;
       hasPointer = false;
+    }
+
+    function handleTouchStart(event: TouchEvent): void {
+      const touch = event.touches?.[0];
+      if (!touch) return;
+      applyPrimaryTouch(touch, event.timeStamp);
+    }
+
+    function handleTouchMove(event: TouchEvent): void {
+      const touch = event.touches?.[0];
+      if (!touch) return;
+      applyPrimaryTouch(touch, event.timeStamp);
+    }
+
+    function handleTouchEnd(event: TouchEvent): void {
+      if (Number.isFinite(event.timeStamp)) {
+        lastTouchAt = event.timeStamp;
+      }
+      const touch = event.touches?.[0];
+      if (!touch || event.touches.length === 0) {
+        pointerX = 0;
+        pointerY = 0;
+        hasPointer = false;
+        return;
+      }
+      applyPrimaryTouch(touch, event.timeStamp);
     }
 
     function handleScroll(): void {
@@ -449,6 +487,10 @@ export default function HeroDotField({ areaRef }: HeroDotFieldProps): React.Reac
       window.addEventListener('scroll', handleScroll, { passive: true });
       safeArea.addEventListener('mousemove', handleMouseMove, { passive: true });
       safeArea.addEventListener('mouseleave', handleMouseLeave);
+      safeArea.addEventListener('touchstart', handleTouchStart, { passive: true });
+      safeArea.addEventListener('touchmove', handleTouchMove, { passive: true });
+      safeArea.addEventListener('touchend', handleTouchEnd);
+      safeArea.addEventListener('touchcancel', handleTouchEnd);
     }
 
     function deactivate(): void {
@@ -468,10 +510,16 @@ export default function HeroDotField({ areaRef }: HeroDotFieldProps): React.Reac
         window.removeEventListener('scroll', handleScroll);
         safeArea.removeEventListener('mousemove', handleMouseMove);
         safeArea.removeEventListener('mouseleave', handleMouseLeave);
+        safeArea.removeEventListener('touchstart', handleTouchStart);
+        safeArea.removeEventListener('touchmove', handleTouchMove);
+        safeArea.removeEventListener('touchend', handleTouchEnd);
+        safeArea.removeEventListener('touchcancel', handleTouchEnd);
         isActive = false;
       }
 
       intersecting = false;
+      pointerX = 0;
+      pointerY = 0;
       hasPointer = false;
       pointerKind = 'mouse';
       lastTouchAt = -Infinity;
