@@ -131,18 +131,122 @@ export function clampConfig(config: DotFieldConfig): Required<DotFieldConfig> {
   };
 }
 
-export function createDotField(config: DotFieldConfig, rng: () => number = Math.random): DotField {
-  const safe = clampConfig(config);
-  let gap = safe.gap;
-  let columns = Math.ceil(safe.width / gap) + 2;
-  let rows = Math.ceil(safe.height / gap) + 2;
-  while (columns * rows > MAX_DOTS && safe.width > 0 && safe.height > 0) {
+interface GridLayout {
+  gap: number;
+  columns: number;
+  rows: number;
+  count: number;
+}
+
+function computeGridLayout(
+  width: number,
+  height: number,
+  initialGap: number,
+  marginCells: number,
+  snap?: (value: number) => number,
+): GridLayout {
+  let gap = snap ? snap(initialGap) : initialGap;
+  let columns = Math.ceil(width / gap) + marginCells;
+  let rows = Math.ceil(height / gap) + marginCells;
+  while (columns * rows > MAX_DOTS && width > 0 && height > 0) {
     const ratio = Math.sqrt((columns * rows) / MAX_DOTS);
-    gap = Math.max(gap + 1, Math.ceil(gap * ratio));
-    columns = Math.ceil(safe.width / gap) + 2;
-    rows = Math.ceil(safe.height / gap) + 2;
+    const nextGap = Math.max(gap + 1, Math.ceil(gap * ratio));
+    gap = snap ? snap(nextGap) : nextGap;
+    columns = Math.ceil(width / gap) + marginCells;
+    rows = Math.ceil(height / gap) + marginCells;
   }
   const count = Math.min(MAX_DOTS, columns * rows);
+  return { gap, columns, rows, count };
+}
+
+function applyWave(field: DotField): void {
+  const { count, spatialPhase, wavePhase, waveAmplitude, waveDirX, waveDirY, offsetX, offsetY } = field;
+  for (let index = 0; index < count; index += 1) {
+    const displacement = waveAmplitude * Math.sin(spatialPhase[index] + wavePhase);
+    offsetX[index] = (displacement * waveDirX) || 0;
+    offsetY[index] = (displacement * waveDirY) || 0;
+  }
+}
+
+export function createDotField(config: DotFieldConfig, rng: () => number = Math.random): DotField {
+  const safe = clampConfig(config);
+
+  if (safe.mode === 'grid') {
+    const dpr = safe.dpr;
+    const snap = (value: number): number => Math.round(value * dpr) / dpr;
+    const { gap, columns, rows, count } = computeGridLayout(safe.width, safe.height, safe.gap, 3, snap);
+
+    const baseX = new Float32Array(count);
+    const baseY = new Float32Array(count);
+    const offsetX = new Float32Array(count);
+    const offsetY = new Float32Array(count);
+    const velocityX = new Float32Array(count);
+    const velocityY = new Float32Array(count);
+    const tau = new Float32Array(count);
+    tau.fill(TAU_MIN_SECONDS);
+    const normalCache = new Float32Array(count);
+    const spatialPhase = new Float32Array(count);
+    const phaseSin = new Float32Array(count);
+    const phaseCos = new Float32Array(count);
+
+    const originX = snap((safe.width - (columns - 1) * gap) / 2) || 0;
+    const originY = snap((safe.height - (rows - 1) * gap) / 2) || 0;
+
+    const thetaRad = (safe.directionDeg * Math.PI) / 180;
+    const dirX = Math.cos(thetaRad) || 0;
+    const dirY = -Math.sin(thetaRad) || 0;
+    const waveNumber = (2 * Math.PI) / safe.wavelengthPx;
+    const kx = waveNumber * dirX;
+    const ky = waveNumber * dirY;
+
+    let index = 0;
+    for (let row = 0; row < rows && index < count; row += 1) {
+      const y = originY + row * gap;
+      for (let column = 0; column < columns && index < count; column += 1) {
+        const x = originX + column * gap;
+        baseX[index] = x;
+        baseY[index] = y;
+        const basePhase = kx * baseX[index] + ky * baseY[index];
+        spatialPhase[index] = basePhase + safe.phaseOffset;
+        phaseSin[index] = Math.sin(basePhase);
+        phaseCos[index] = Math.cos(basePhase);
+        index += 1;
+      }
+    }
+
+    const field: DotField = {
+      count,
+      baseX,
+      baseY,
+      offsetX,
+      offsetY,
+      velocityX,
+      velocityY,
+      tau,
+      normalCache,
+      mode: 'grid',
+      spatialPhase,
+      wavePhase: 0,
+      waveTime: 0,
+      phaseSin,
+      phaseCos,
+      wave: {
+        amplitude: safe.amplitudePx,
+        dirX,
+        dirY,
+        omega: safe.speedRadPerSec,
+        phaseOffset: safe.phaseOffset,
+      },
+      waveAmplitude: safe.amplitudePx,
+      waveOmega: safe.speedRadPerSec,
+      waveDirX: dirX,
+      waveDirY: dirY,
+    };
+    applyWave(field);
+    return field;
+  }
+
+  const { gap, columns, rows, count } = computeGridLayout(safe.width, safe.height, safe.gap, 2);
   const baseX = new Float32Array(count);
   const baseY = new Float32Array(count);
   const offsetX = new Float32Array(count);
