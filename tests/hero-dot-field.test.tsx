@@ -1019,19 +1019,34 @@ describe('HeroDotField – deactivation and fallback scenarios', () => {
     expect(rafCtrl.pendingCount()).toBe(1);
   });
 
-  it('deactivates dynamically on media query change (e.g. reduced-motion enabled) and clears canvas & attribute', () => {
+  it('deactivates dynamically on media query change during active interaction (e.g. reduced-motion enabled): stops rAF, removes touch/mouse/scroll listeners, and clears canvas & attribute', () => {
     const mqlCtrl = installMatchMediaMock(true);
     installIntersectionObserverMock(true);
     installResizeObserverMock();
     const rafCtrl = installRafMock();
     const { ctx } = installCanvas2dStub();
 
-    const { section } = renderHarness();
+    const windowAddSpy = vi.spyOn(window, 'addEventListener');
+    const windowRemoveSpy = vi.spyOn(window, 'removeEventListener');
+    const eventTargetAddSpy = vi.spyOn(EventTarget.prototype, 'addEventListener');
+    const eventTargetRemoveSpy = vi.spyOn(EventTarget.prototype, 'removeEventListener');
+
+    const { section } = renderHarness(false);
+    mockSectionBounds(section, 600, 320);
     expect(section.dataset['dotField']).toBe('active');
     expect(rafCtrl.pendingCount()).toBe(1);
 
+    // Engage active touch + scroll interaction and advance frames before enabling RMW
     act(() => {
+      const touchEvt = new Event('touchmove', { bubbles: true, cancelable: true });
+      Object.defineProperty(touchEvt, 'touches', {
+        configurable: true,
+        value: [{ clientX: 300, clientY: 160 }],
+      });
+      section.dispatchEvent(touchEvt);
+      window.dispatchEvent(new Event('scroll'));
       rafCtrl.flushNext(16);
+      rafCtrl.flushNext(36);
     });
     expect(ctx.arc).toHaveBeenCalled();
 
@@ -1044,9 +1059,41 @@ describe('HeroDotField – deactivation and fallback scenarios', () => {
 
     expect(section.dataset['dotField']).toBeUndefined();
     expect(rafCtrl.pendingCount()).toBe(0);
+    expect(rafCtrl.cancelSpy).toHaveBeenCalled();
     expect(ctx.clearRect).toHaveBeenCalled();
     expect(ctx.arc).not.toHaveBeenCalled();
     expect(ctx.fill).not.toHaveBeenCalled();
+
+    for (const evtName of [
+      'touchstart',
+      'touchmove',
+      'touchend',
+      'touchcancel',
+      'mousemove',
+      'mouseleave',
+    ] as const) {
+      const added = eventTargetAddSpy.mock.calls.filter(
+        ([name], idx) =>
+          (eventTargetAddSpy.mock.instances[idx] as unknown) === section && name === evtName,
+      );
+      const removed = eventTargetRemoveSpy.mock.calls.filter(
+        ([name], idx) =>
+          (eventTargetRemoveSpy.mock.instances[idx] as unknown) === section && name === evtName,
+      );
+      expect(added.length).toBeGreaterThan(0);
+      expect(removed.length).toBe(added.length);
+      for (let i = 0; i < added.length; i += 1) {
+        expect(removed[i]![1]).toBe(added[i]![1]);
+      }
+    }
+
+    const scrollAdded = windowAddSpy.mock.calls.filter(([name]) => name === 'scroll');
+    const scrollRemoved = windowRemoveSpy.mock.calls.filter(([name]) => name === 'scroll');
+    expect(scrollAdded.length).toBeGreaterThan(0);
+    expect(scrollRemoved.length).toBe(scrollAdded.length);
+    for (let i = 0; i < scrollAdded.length; i += 1) {
+      expect(scrollRemoved[i]![1]).toBe(scrollAdded[i]![1]);
+    }
   });
 });
 

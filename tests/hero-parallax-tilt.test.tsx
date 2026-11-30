@@ -592,6 +592,62 @@ describe('Hero parallax & subtle 3D tilt (FR #251)', () => {
       expect(boardImg.style.getPropertyValue('--hero-tilt-y')).toBe('');
     });
 
+    it('keeps mockup tilt (--hero-tilt-x/y) gated strictly by HERO_TILT_MEDIA_QUERY and unresponsive to touch events even when HERO_DOT_FIELD_MEDIA_QUERY is active', () => {
+      // 1. Mobile viewport: HERO_DOT_FIELD_MEDIA_QUERY matches, HERO_TILT_MEDIA_QUERY does not
+      installMatchMediaMock(true, [HERO_DOT_FIELD_MEDIA_QUERY]);
+      const mobileObserverCtrl = installIntersectionObserverMock();
+      const mobileRafCtrl = installRafMock();
+      const addSpy = vi.spyOn(HTMLElement.prototype, 'addEventListener');
+
+      const mobileRender = renderHero(false);
+      mockHeroBounds(mobileRender.section, { left: 0, top: 0, width: 390, height: 844 });
+
+      expect(getHeroMouseListenerCalls(addSpy, mobileRender.section)).toHaveLength(0);
+      // useHeroTilt creates no IntersectionObserver when HERO_TILT_MEDIA_QUERY is false
+      expect(mobileObserverCtrl.instances).toHaveLength(0);
+
+      const dispatchTouch = (
+        target: Element,
+        type: 'touchstart' | 'touchmove' | 'touchend',
+        touches: ReadonlyArray<{ clientX: number; clientY: number }>,
+      ) => {
+        const evt = new Event(type, { bubbles: true, cancelable: true });
+        Object.defineProperty(evt, 'touches', { configurable: true, value: touches });
+        target.dispatchEvent(evt);
+      };
+
+      act(() => {
+        dispatchTouch(mobileRender.section, 'touchstart', [{ clientX: 350, clientY: 120 }]);
+        dispatchTouch(mobileRender.section, 'touchmove', [{ clientX: 380, clientY: 40 }]);
+        dispatchMouseMove(mobileRender.section, 380, 40);
+      });
+      expect(mobileRafCtrl.requestSpy).not.toHaveBeenCalled();
+      expect(mobileRender.boardImg.style.getPropertyValue('--hero-tilt-x')).toBe('');
+      expect(mobileRender.boardImg.style.getPropertyValue('--hero-tilt-y')).toBe('');
+      expect(mobileRender.boardImg.getAttribute('style')).toBeNull();
+
+      // 2. Desktop viewport: HERO_TILT_MEDIA_QUERY matches, but touch events never schedule tilt or mutate --hero-tilt-x/y
+      installMatchMediaMock(true);
+      const desktopObserverCtrl = installIntersectionObserverMock();
+      const desktopRafCtrl = installRafMock();
+
+      const desktopRender = renderHero(false);
+      mockHeroBounds(desktopRender.section, { left: 100, top: 200, width: 800, height: 400 });
+      act(() => {
+        desktopObserverCtrl.setLatestIntersecting(true);
+      });
+
+      act(() => {
+        dispatchTouch(desktopRender.section, 'touchstart', [{ clientX: 900, clientY: 200 }]);
+        dispatchTouch(desktopRender.section, 'touchmove', [{ clientX: 900, clientY: 200 }]);
+        dispatchTouch(desktopRender.section, 'touchend', []);
+      });
+      expect(desktopRafCtrl.requestSpy).not.toHaveBeenCalled();
+      expect(desktopRender.boardImg.style.getPropertyValue('--hero-tilt-x')).toBe('');
+      expect(desktopRender.boardImg.style.getPropertyValue('--hero-tilt-y')).toBe('');
+      expect(desktopRender.boardImg.getAttribute('style')).toBeNull();
+    });
+
     it('throttles rapid mousemove bursts to a single rAF frame and registers passive mousemove listener', () => {
       installMatchMediaMock(true);
       const observerCtrl = installIntersectionObserverMock();
