@@ -5,6 +5,7 @@ export const PARALLAX_PX_PER_DEG = 1.5;
 export const PULSE_ALPHA_BOOST = 0.4;
 export const PULSE_RADIUS_BOOST_PX = 0.5;
 export const WAVE_MAX_AMPLITUDE_PX = 10;
+export const WAVE_ELEVATION_NEUTRAL = 0.5;
 
 export type DotFieldMode = 'jitter' | 'grid';
 
@@ -329,6 +330,10 @@ function computeGridLayout(
   return { gap, columns, rows, count };
 }
 
+function clamp01(value: number): number {
+  return !(value > 0) ? 0 : value >= 1 ? 1 : value;
+}
+
 function applyWave(field: DotField): void {
   const {
     count,
@@ -344,15 +349,14 @@ function applyWave(field: DotField): void {
   if (!(waveAmplitude > 0)) {
     offsetX.fill(0);
     offsetY.fill(0);
-    waveElevation.fill(0);
+    waveElevation.fill(WAVE_ELEVATION_NEUTRAL);
     return;
   }
   const maxSq = waveAmplitude * waveAmplitude;
   const ampScale = Math.min(1, waveAmplitude / DEFAULT_WAVE.amplitudePx);
   for (let index = 0; index < count; index += 1) {
     const sinVal = Math.sin(spatialPhase[index] + wavePhase);
-    const elev = 0.5 * (1 + sinVal) * ampScale;
-    waveElevation[index] = elev <= 0 ? 0 : elev >= 1 ? 1 : elev;
+    waveElevation[index] = clamp01(WAVE_ELEVATION_NEUTRAL + 0.5 * sinVal * ampScale);
     const s = waveAmplitude * sinVal;
     offsetX[index] = (s * waveDirX) || 0;
     offsetY[index] = (s * waveDirY) || 0;
@@ -460,10 +464,11 @@ function applyInteractiveWave(
     const sinVal = Math.sin(nextPhase);
     const s = ampLocal * sinVal;
     if (A > 0) {
-      const rawElev = 0.5 * (1 + sinVal) * ampScale * (ampLocal * invBaseAmp);
-      waveElevation[i] = rawElev <= 0 ? 0 : rawElev >= 1 ? 1 : rawElev;
+      waveElevation[i] = clamp01(
+        WAVE_ELEVATION_NEUTRAL + 0.5 * sinVal * ampScale * (ampLocal * invBaseAmp),
+      );
     } else {
-      waveElevation[i] = 0;
+      waveElevation[i] = WAVE_ELEVATION_NEUTRAL;
     }
 
     // Polarization blends steer with radial towards focus (|p| <= 1)
@@ -593,6 +598,7 @@ export function createDotField(config: DotFieldConfig, rng: () => number = Math.
   const tau = new Float32Array(count);
   const normalCache = new Float32Array(count);
   const waveElevation = new Float32Array(count);
+  waveElevation.fill(WAVE_ELEVATION_NEUTRAL);
   let index = 0;
 
   for (let row = 0; row < rows && index < count; row += 1) {
@@ -769,10 +775,11 @@ export function transferDotFieldState(
       const rawAmp = A + swellScale * inv;
       const ampLocal = rawAmp < safeMaxAmp ? rawAmp : safeMaxAmp;
       const sinVal = Math.sin(nextPhase);
-      const rawElev = 0.5 * (1 + sinVal) * ampScale * (ampLocal * invBaseAmp);
-      nextField.waveElevation[i] = rawElev <= 0 ? 0 : rawElev >= 1 ? 1 : rawElev;
+      nextField.waveElevation[i] = clamp01(
+        WAVE_ELEVATION_NEUTRAL + 0.5 * sinVal * ampScale * (ampLocal * invBaseAmp),
+      );
     } else {
-      nextField.waveElevation[i] = 0;
+      nextField.waveElevation[i] = WAVE_ELEVATION_NEUTRAL;
     }
   }
 

@@ -30,6 +30,7 @@ import { HERO_TILT_MAX_DEG } from '../hooks/useHeroTilt';
 
 export const HERO_DOT_FIELD_MEDIA_QUERY = '(prefers-reduced-motion: no-preference)';
 export const HERO_DOT_ELEVATION_BUCKETS = 24;
+export const HERO_DOT_TROUGH_BAND_END = 0.3;
 
 const ENABLE_WAVE = true;
 const WAVE_CONFIG = WAVE_DEFAULTS;
@@ -112,12 +113,16 @@ function parseCssColorToRgb(value: string): RgbColor | null {
   return null;
 }
 
+function smoothstep(edge0: number, edge1: number, x: number): number {
+  if (!(edge1 > edge0)) return x < edge0 ? 0 : 1;
+  const t = Math.max(0, Math.min(1, (x - edge0) / (edge1 - edge0)));
+  return t * t * (3 - 2 * t);
+}
+
 function readCssTokens(canvas: HTMLCanvasElement): {
   color: string;
   alpha: number;
-  baseColorRgb: RgbColor;
-  crestColorRgb: RgbColor;
-  crestAlpha: number;
+  troughAlpha: number;
   radius: number;
   gap: number;
   driftPeriodS: number;
@@ -136,26 +141,16 @@ function readCssTokens(canvas: HTMLCanvasElement): {
     (0.2126 * baseColorRgb.r + 0.7152 * baseColorRgb.g + 0.0722 * baseColorRgb.b) / 255;
   const isLightDotsOnDarkBg = relativeLuminance >= 0.5;
 
-  const crestColorRaw = style.getPropertyValue('--hero-dot-field-crest-color').trim();
-  const parsedCrest = crestColorRaw !== '' ? parseCssColorToRgb(crestColorRaw) : null;
-  const crestColorRgb: RgbColor =
-    parsedCrest ??
-    (isLightDotsOnDarkBg
-      ? DEFAULT_BASE_RGB
-      : {
-          r: Math.round(baseColorRgb.r + (255 - baseColorRgb.r) * 0.45),
-          g: Math.round(baseColorRgb.g + (255 - baseColorRgb.g) * 0.45),
-          b: Math.round(baseColorRgb.b + (255 - baseColorRgb.b) * 0.48),
-        });
-
-  const crestAlphaStr = style.getPropertyValue('--hero-dot-field-crest-alpha').trim();
-  const crestAlphaRaw = crestAlphaStr !== '' ? parseFloat(crestAlphaStr) : Number.NaN;
-  const defaultCrestAlpha = isLightDotsOnDarkBg
-    ? Math.min(1, alpha * 2.3)
-    : Math.min(1, Math.max(0.05, alpha * 0.62));
-  const crestAlpha = Number.isFinite(crestAlphaRaw)
-    ? Math.max(0, Math.min(1, crestAlphaRaw))
-    : defaultCrestAlpha;
+  const defaultTroughAlpha = Math.max(
+    0,
+    Math.min(1, isLightDotsOnDarkBg ? alpha * 0.4 : alpha * 1.4),
+  );
+  const troughAlphaStr = style.getPropertyValue('--hero-dot-field-trough-alpha').trim();
+  const troughAlphaRaw = troughAlphaStr !== '' ? Number(troughAlphaStr) : Number.NaN;
+  const troughAlpha =
+    Number.isFinite(troughAlphaRaw) && troughAlphaRaw >= 0 && troughAlphaRaw <= 1
+      ? troughAlphaRaw
+      : defaultTroughAlpha;
 
   const radiusRaw = parseFloat(style.getPropertyValue('--hero-dot-field-radius').trim());
   const radius = Number.isFinite(radiusRaw) && radiusRaw > 0 ? radiusRaw : DEFAULT_RADIUS;
@@ -171,9 +166,7 @@ function readCssTokens(canvas: HTMLCanvasElement): {
   return {
     color,
     alpha,
-    baseColorRgb,
-    crestColorRgb,
-    crestAlpha,
+    troughAlpha,
     radius,
     gap,
     driftPeriodS,
@@ -498,29 +491,15 @@ export default function HeroDotField({ areaRef }: HeroDotFieldProps): React.Reac
       dotRadius = tokens.radius;
       driftConfig.period = tokens.driftPeriodS;
 
-      const { r: baseR, g: baseG, b: baseB } = tokens.baseColorRgb;
-      const { r: crestR, g: crestG, b: crestB } = tokens.crestColorRgb;
-      const sameRgb = baseR === crestR && baseG === crestG && baseB === crestB;
       const maxBucket = HERO_DOT_ELEVATION_BUCKETS - 1;
-
-      paletteColors[0] = tokens.color;
-      paletteAlphas[0] = tokens.alpha;
-
-      for (let b = 1; b <= maxBucket; b += 1) {
+      for (let b = 0; b <= maxBucket; b += 1) {
+        paletteColors[b] = tokens.color;
         const t = b / maxBucket;
-        paletteAlphas[b] =
-          b === maxBucket ? tokens.crestAlpha : tokens.alpha + t * (tokens.crestAlpha - tokens.alpha);
-        if (sameRgb) {
-          paletteColors[b] = tokens.color;
+        if (t >= HERO_DOT_TROUGH_BAND_END) {
+          paletteAlphas[b] = tokens.alpha;
         } else {
-          const r = Math.round(baseR + t * (crestR - baseR));
-          const g = Math.round(baseG + t * (crestG - baseG));
-          const bl = Math.round(baseB + t * (crestB - baseB));
-          if (r === baseR && g === baseG && bl === baseB) {
-            paletteColors[b] = tokens.color;
-          } else {
-            paletteColors[b] = `rgb(${r}, ${g}, ${bl})`;
-          }
+          const u = smoothstep(0, HERO_DOT_TROUGH_BAND_END, t);
+          paletteAlphas[b] = tokens.troughAlpha + u * (tokens.alpha - tokens.troughAlpha);
         }
       }
 

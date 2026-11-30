@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import HeroDotField, {
   HERO_DOT_ELEVATION_BUCKETS,
   HERO_DOT_FIELD_MEDIA_QUERY,
+  HERO_DOT_TROUGH_BAND_END,
 } from '../src/components/HeroDotField';
 import {
   HERO_TILT_MAX_DEG,
@@ -13,11 +14,42 @@ import {
 } from '../src/hooks/useHeroTilt';
 import {
   createDotField,
+  type DotField,
+  type DotFieldConfig,
   PARALLAX_PX_PER_DEG,
+  PULSE_ALPHA_BOOST,
+  PULSE_RADIUS_BOOST_PX,
+  pulseEnvelope,
+  type PulsePool,
   stepDots,
   WAVE_DEFAULTS,
+  WAVE_ELEVATION_NEUTRAL,
   WAVE_INTERACTION_DEFAULTS,
 } from '../src/lib/heroDotSimulation';
+
+let createDotFieldOverride:
+  | ((
+      config: DotFieldConfig,
+      rng: (() => number) | undefined,
+      actualCreate: (config: DotFieldConfig, rng?: () => number) => DotField,
+    ) => DotField)
+  | null = null;
+let createPulsePoolOverride: ((actualCreate: () => PulsePool) => PulsePool) | null = null;
+
+vi.mock('../src/lib/heroDotSimulation', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../src/lib/heroDotSimulation')>();
+  return {
+    ...actual,
+    createDotField: (config: DotFieldConfig, rng?: () => number) =>
+      createDotFieldOverride
+        ? createDotFieldOverride(config, rng, actual.createDotField)
+        : actual.createDotField(config, rng),
+    createPulsePool: () =>
+      createPulsePoolOverride
+        ? createPulsePoolOverride(actual.createPulsePool)
+        : actual.createPulsePool(),
+  };
+});
 
 const projectRoot = resolve(__dirname, '..');
 
@@ -578,6 +610,8 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  createDotFieldOverride = null;
+  createPulsePoolOverride = null;
   if (root) {
     act(() => {
       root?.unmount();
@@ -602,6 +636,7 @@ interface RecordedFillPass {
   readonly fillStyle: string;
   readonly globalAlpha: number;
   readonly dots: Point2D[];
+  readonly radii: number[];
 }
 
 /**
@@ -659,20 +694,25 @@ function readArcCoords(ctx: Canvas2dStub, explicitColumns?: number): Point2D[] {
 function recordCanvasFillPasses(ctx: Canvas2dStub): RecordedFillPass[] {
   const passes: RecordedFillPass[] = [];
   let currentDots: Point2D[] = [];
+  let currentRadii: number[] = [];
 
   ctx.beginPath.mockImplementation(() => {
     currentDots = [];
+    currentRadii = [];
   });
-  ctx.arc.mockImplementation((x: number, y: number) => {
+  ctx.arc.mockImplementation((x: number, y: number, r: number) => {
     currentDots.push({ x, y });
+    currentRadii.push(r);
   });
   ctx.fill.mockImplementation(() => {
     passes.push({
       fillStyle: ctx.fillStyle,
       globalAlpha: ctx.globalAlpha,
       dots: currentDots,
+      radii: currentRadii,
     });
     currentDots = [];
+    currentRadii = [];
   });
 
   return passes;
@@ -919,11 +959,8 @@ describe('HeroDotField – activation, lifecycle, and Canvas 2D drawing', () => 
             if (prop === '--hero-dot-field-alpha') {
               return theme === 'light' ? '0.26' : '0.2';
             }
-            if (prop === '--hero-dot-field-crest-color') {
-              return theme === 'light' ? '#71717a' : '#ffffff';
-            }
-            if (prop === '--hero-dot-field-crest-alpha') {
-              return theme === 'light' ? '0.16' : '0.46';
+            if (prop === '--hero-dot-field-trough-alpha') {
+              return theme === 'light' ? '0.36' : '0.08';
             }
             return base.getPropertyValue(prop);
           },
@@ -939,11 +976,11 @@ describe('HeroDotField – activation, lifecycle, and Canvas 2D drawing', () => 
     expect(recordedPasses.length).toBeGreaterThanOrEqual(2);
     expect(recordedPasses.length).toBeLessThanOrEqual(HERO_DOT_ELEVATION_BUCKETS);
     expect(recordedPasses[0]!.fillStyle).toBe('#ffffff');
-    expect(recordedPasses[0]!.globalAlpha).toBeCloseTo(0.2, 5);
+    expect(recordedPasses[0]!.globalAlpha).toBeCloseTo(0.08, 5);
     expect(recordedPasses[recordedPasses.length - 1]!.fillStyle).toBe('#ffffff');
-    expect(recordedPasses[recordedPasses.length - 1]!.globalAlpha).toBeCloseTo(0.46, 5);
+    expect(recordedPasses[recordedPasses.length - 1]!.globalAlpha).toBeCloseTo(0.2, 5);
 
-    // Mutating data-theme to 'light' updates canvas LUT tokens (base 0.26 -> crest #71717a @ 0.16) without ResizeObserver
+    // Mutating data-theme to 'light' updates canvas LUT tokens (trough 0.36 -> base #000 @ 0.26) without ResizeObserver
     ctx.fill.mockClear();
     recordedPasses.length = 0;
     await act(async () => {
@@ -953,9 +990,9 @@ describe('HeroDotField – activation, lifecycle, and Canvas 2D drawing', () => 
     expect(recordedPasses.length).toBeGreaterThanOrEqual(2);
     expect(recordedPasses.length).toBeLessThanOrEqual(HERO_DOT_ELEVATION_BUCKETS);
     expect(recordedPasses[0]!.fillStyle).toBe('#000');
-    expect(recordedPasses[0]!.globalAlpha).toBeCloseTo(0.26, 5);
-    expect(recordedPasses[recordedPasses.length - 1]!.fillStyle).toBe('rgb(113, 113, 122)');
-    expect(recordedPasses[recordedPasses.length - 1]!.globalAlpha).toBeCloseTo(0.16, 5);
+    expect(recordedPasses[0]!.globalAlpha).toBeCloseTo(0.36, 5);
+    expect(recordedPasses[recordedPasses.length - 1]!.fillStyle).toBe('#000');
+    expect(recordedPasses[recordedPasses.length - 1]!.globalAlpha).toBeCloseTo(0.26, 5);
 
     // Mutating data-theme back to 'dark' restores dark tokens untouched
     recordedPasses.length = 0;
@@ -963,9 +1000,9 @@ describe('HeroDotField – activation, lifecycle, and Canvas 2D drawing', () => 
       document.documentElement.setAttribute('data-theme', 'dark');
     });
     expect(recordedPasses[0]!.fillStyle).toBe('#ffffff');
-    expect(recordedPasses[0]!.globalAlpha).toBeCloseTo(0.2, 5);
+    expect(recordedPasses[0]!.globalAlpha).toBeCloseTo(0.08, 5);
     expect(recordedPasses[recordedPasses.length - 1]!.fillStyle).toBe('#ffffff');
-    expect(recordedPasses[recordedPasses.length - 1]!.globalAlpha).toBeCloseTo(0.46, 5);
+    expect(recordedPasses[recordedPasses.length - 1]!.globalAlpha).toBeCloseTo(0.2, 5);
 
     // Unmount disconnects MutationObserver so further data-theme changes are ignored
     act(() => {
@@ -1216,11 +1253,11 @@ describe('HeroDotField – CSS and DOM contract assertions', () => {
     const lightTokensRule = tokenRules.find(
       (r) => r.mediaQuery === null && r.selector === ":root[data-theme='light']",
     );
+    expect(tokensCss).not.toContain('--hero-dot-field-crest-');
     expect(rootTokensRule).toBeDefined();
     expect(rootTokensRule!.declarations).toContain('--hero-dot-field-color: #ffffff;');
     expect(rootTokensRule!.declarations).toContain('--hero-dot-field-alpha: 0.2;');
-    expect(rootTokensRule!.declarations).toContain('--hero-dot-field-crest-color: #ffffff;');
-    expect(rootTokensRule!.declarations).toContain('--hero-dot-field-crest-alpha: 0.46;');
+    expect(rootTokensRule!.declarations).toContain('--hero-dot-field-trough-alpha: 0.08;');
     expect(rootTokensRule!.declarations).toContain('--hero-dot-field-radius: 1.25;');
     expect(rootTokensRule!.declarations).toContain('--hero-dot-field-gap: var(--hero-dots-size);');
     expect(rootTokensRule!.declarations).toContain("fill='white' fill-opacity='0.2'");
@@ -1229,8 +1266,7 @@ describe('HeroDotField – CSS and DOM contract assertions', () => {
     expect(lightTokensRule!.declarations).toContain('--hero-dot-field-color: #000;');
     expect(lightTokensRule!.declarations).toContain('--hero-dot-field-alpha: 0.26;');
     expect(lightTokensRule!.declarations).not.toContain('--hero-dot-field-alpha: 0.14;');
-    expect(lightTokensRule!.declarations).toContain('--hero-dot-field-crest-color: #71717a;');
-    expect(lightTokensRule!.declarations).toContain('--hero-dot-field-crest-alpha: 0.16;');
+    expect(lightTokensRule!.declarations).toContain('--hero-dot-field-trough-alpha: 0.36;');
     expect(lightTokensRule!.declarations).toContain("fill='black' fill-opacity='0.2'");
 
     const dotFieldRule = rules.find(
@@ -2230,7 +2266,7 @@ describe('HeroDotField – pointer & touch attraction', () => {
   });
 });
 
-describe('HeroDotField – fold height color modulation & light/dark theme contrast', () => {
+describe('HeroDotField – original color restoration, darker troughs & LUT snapshots', () => {
   interface RgbTuple {
     readonly r: number;
     readonly g: number;
@@ -2275,7 +2311,9 @@ describe('HeroDotField – fold height color modulation & light/dark theme contr
     return (0.2126 * outR + 0.7152 * outG + 0.0722 * outB) / 255;
   }
 
-  it('preserves exact dark-mode trough base (#ffffff @ 0.2) and brightens crests proportionally up to 0.46 on planar and cursor-steered waves', () => {
+  it('QA 1 & QA 3 (dark): matches 24-bucket LUT snapshot, darkens troughs via smoothstep (0.08 -> 0.2), and keeps original #ffffff @ 0.2 for elev >= 0.3 with zero rgb(...) crest colors', () => {
+    expect(HERO_DOT_TROUGH_BAND_END).toBe(0.3);
+
     installMatchMediaMock(true);
     installIntersectionObserverMock(true);
     const roCtrl = installResizeObserverMock();
@@ -2291,8 +2329,7 @@ describe('HeroDotField – fold height color modulation & light/dark theme contr
         getPropertyValue: (prop: string) => {
           if (prop === '--hero-dot-field-color') return '#ffffff';
           if (prop === '--hero-dot-field-alpha') return '0.2';
-          if (prop === '--hero-dot-field-crest-color') return '#ffffff';
-          if (prop === '--hero-dot-field-crest-alpha') return '0.46';
+          if (prop === '--hero-dot-field-trough-alpha') return '0.08';
           return base.getPropertyValue(prop);
         },
       } as CSSStyleDeclaration;
@@ -2320,30 +2357,66 @@ describe('HeroDotField – fold height color modulation & light/dark theme contr
       rafCtrl.flushNext(16);
     });
 
-    // All 24 buckets populated on 800x400 grid; dark mode keeps canonical '#ffffff' string across all buckets
+    // All 24 buckets populated on 800x400 grid
     expect(passes.length).toBe(HERO_DOT_ELEVATION_BUCKETS);
-    expect(passes[0]!.fillStyle).toBe('#ffffff');
-    expect(passes[0]!.globalAlpha).toBeCloseTo(0.2, 5);
-    expect(passes[passes.length - 1]!.fillStyle).toBe('#ffffff');
-    expect(passes[passes.length - 1]!.globalAlpha).toBeCloseTo(0.46, 5);
 
+    const darkSnapshot = passes.map((p) => `${p.fillStyle} @ ${p.globalAlpha.toFixed(4)}`);
+    expect(darkSnapshot).toMatchInlineSnapshot(`
+      [
+        "#ffffff @ 0.0800",
+        "#ffffff @ 0.0868",
+        "#ffffff @ 0.1044",
+        "#ffffff @ 0.1283",
+        "#ffffff @ 0.1542",
+        "#ffffff @ 0.1777",
+        "#ffffff @ 0.1944",
+        "#ffffff @ 0.2000",
+        "#ffffff @ 0.2000",
+        "#ffffff @ 0.2000",
+        "#ffffff @ 0.2000",
+        "#ffffff @ 0.2000",
+        "#ffffff @ 0.2000",
+        "#ffffff @ 0.2000",
+        "#ffffff @ 0.2000",
+        "#ffffff @ 0.2000",
+        "#ffffff @ 0.2000",
+        "#ffffff @ 0.2000",
+        "#ffffff @ 0.2000",
+        "#ffffff @ 0.2000",
+        "#ffffff @ 0.2000",
+        "#ffffff @ 0.2000",
+        "#ffffff @ 0.2000",
+        "#ffffff @ 0.2000",
+      ]
+    `);
+
+    const maxBucket = HERO_DOT_ELEVATION_BUCKETS - 1;
     const darkBg: RgbTuple = { r: 9, g: 9, b: 11 }; // --hero-bg: #09090b
-    for (let b = 0; b < passes.length; b += 1) {
+    const baseDarkLum = compositedLuminance('#ffffff', 0.2, darkBg);
+
+    expect(passes[0]!.globalAlpha).toBeCloseTo(0.08, 6);
+    expect(compositedLuminance(passes[0]!.fillStyle, passes[0]!.globalAlpha, darkBg)).toBeLessThan(
+      baseDarkLum,
+    );
+
+    for (let b = 0; b <= maxBucket; b += 1) {
+      const t = b / maxBucket;
       expect(passes[b]!.fillStyle).toBe('#ffffff');
-      if (b > 0) {
+      expect(passes[b]!.fillStyle).not.toMatch(/^rgb\(/i);
+
+      if (t >= HERO_DOT_TROUGH_BAND_END) {
+        expect(passes[b]!.globalAlpha).toBe(0.2);
+      } else if (b > 0) {
+        // Strictly monotonically increasing alpha across the trough band (b = 0..6) and into b = 7
         expect(passes[b]!.globalAlpha).toBeGreaterThan(passes[b - 1]!.globalAlpha);
-        const lumCurr = compositedLuminance(passes[b]!.fillStyle, passes[b]!.globalAlpha, darkBg);
-        const lumPrev = compositedLuminance(
-          passes[b - 1]!.fillStyle,
-          passes[b - 1]!.globalAlpha,
-          darkBg,
-        );
-        expect(lumCurr).toBeGreaterThan(lumPrev);
+        expect(passes[b]!.globalAlpha).toBeLessThan(0.2);
+      }
+      if (b === 7) {
+        expect(passes[b]!.globalAlpha).toBeGreaterThan(passes[b - 1]!.globalAlpha);
       }
     }
 
     // Verify every drawn dot maps to the exact bucket for its simulated waveElevation[i]
-    const maxBucket = HERO_DOT_ELEVATION_BUCKETS - 1;
     let totalMatched = 0;
     for (let b = 0; b < passes.length; b += 1) {
       for (const dot of passes[b]!.dots) {
@@ -2364,7 +2437,7 @@ describe('HeroDotField – fold height color modulation & light/dark theme contr
     }
     expect(totalMatched).toBe(simField.count);
 
-    // Engage cursor lens at center and advance 20 frames -> crests still brighten monotonically
+    // Engage cursor lens at center and advance 20 frames -> never emits rgb(...) crest colors or exceeds base 0.2
     act(() => {
       section.dispatchEvent(
         new MouseEvent('mousemove', { bubbles: true, clientX: width / 2, clientY: height / 2 }),
@@ -2377,14 +2450,19 @@ describe('HeroDotField – fold height color modulation & light/dark theme contr
       });
       expect(passes.length).toBeGreaterThanOrEqual(2);
       expect(passes.length).toBeLessThanOrEqual(HERO_DOT_ELEVATION_BUCKETS);
-      for (let b = 1; b < passes.length; b += 1) {
+      for (let b = 0; b < passes.length; b += 1) {
         expect(passes[b]!.fillStyle).toBe('#ffffff');
-        expect(passes[b]!.globalAlpha).toBeGreaterThan(passes[b - 1]!.globalAlpha);
+        expect(passes[b]!.fillStyle).not.toMatch(/^rgb\(/i);
+        expect(passes[b]!.globalAlpha).toBeGreaterThanOrEqual(0.08);
+        expect(passes[b]!.globalAlpha).toBeLessThanOrEqual(0.2);
+        if (b > 0) {
+          expect(passes[b]!.globalAlpha).toBeGreaterThanOrEqual(passes[b - 1]!.globalAlpha);
+        }
       }
     }
   });
 
-  it('darkens light-mode base dots (#000 @ 0.26 vs legacy 0.14) while brightening wave crests smoothly toward #71717a @ 0.16', () => {
+  it('QA 2 & QA 3 (light): matches 24-bucket LUT snapshot, darkens troughs via higher alpha (0.36 -> 0.26), and keeps #000 @ 0.26 for elev >= 0.3 without #71717a or rgb(...)', () => {
     installMatchMediaMock(true);
     installIntersectionObserverMock(true);
     const roCtrl = installResizeObserverMock();
@@ -2400,8 +2478,7 @@ describe('HeroDotField – fold height color modulation & light/dark theme contr
         getPropertyValue: (prop: string) => {
           if (prop === '--hero-dot-field-color') return '#000';
           if (prop === '--hero-dot-field-alpha') return '0.26';
-          if (prop === '--hero-dot-field-crest-color') return '#71717a';
-          if (prop === '--hero-dot-field-crest-alpha') return '0.16';
+          if (prop === '--hero-dot-field-trough-alpha') return '0.36';
           return base.getPropertyValue(prop);
         },
       } as CSSStyleDeclaration;
@@ -2419,44 +2496,64 @@ describe('HeroDotField – fold height color modulation & light/dark theme contr
     });
 
     expect(passes.length).toBe(HERO_DOT_ELEVATION_BUCKETS);
-    expect(passes[0]!.fillStyle).toBe('#000');
-    expect(passes[0]!.globalAlpha).toBeCloseTo(0.26, 5);
-    expect(passes[passes.length - 1]!.fillStyle).toBe('rgb(113, 113, 122)');
-    expect(passes[passes.length - 1]!.globalAlpha).toBeCloseTo(0.16, 5);
 
+    const lightSnapshot = passes.map((p) => `${p.fillStyle} @ ${p.globalAlpha.toFixed(4)}`);
+    expect(lightSnapshot).toMatchInlineSnapshot(`
+      [
+        "#000 @ 0.3600",
+        "#000 @ 0.3543",
+        "#000 @ 0.3397",
+        "#000 @ 0.3197",
+        "#000 @ 0.2981",
+        "#000 @ 0.2786",
+        "#000 @ 0.2647",
+        "#000 @ 0.2600",
+        "#000 @ 0.2600",
+        "#000 @ 0.2600",
+        "#000 @ 0.2600",
+        "#000 @ 0.2600",
+        "#000 @ 0.2600",
+        "#000 @ 0.2600",
+        "#000 @ 0.2600",
+        "#000 @ 0.2600",
+        "#000 @ 0.2600",
+        "#000 @ 0.2600",
+        "#000 @ 0.2600",
+        "#000 @ 0.2600",
+        "#000 @ 0.2600",
+        "#000 @ 0.2600",
+        "#000 @ 0.2600",
+        "#000 @ 0.2600",
+      ]
+    `);
+
+    const maxBucket = HERO_DOT_ELEVATION_BUCKETS - 1;
     const lightBg: RgbTuple = { r: 255, g: 255, b: 255 }; // --hero-bg: #ffffff
-    const legacyLightLuminance = compositedLuminance('#000', 0.14, lightBg); // 0.86
+    const baseLightLum = compositedLuminance('#000', 0.26, lightBg); // 0.74
+    const troughLightLum = compositedLuminance(passes[0]!.fillStyle, passes[0]!.globalAlpha, lightBg); // 0.64
 
-    // Trough luminance (0.74) is distinctly darker than legacy 0.86, and every higher bucket is strictly brighter
-    const troughLuminance = compositedLuminance(
-      passes[0]!.fillStyle,
-      passes[0]!.globalAlpha,
-      lightBg,
-    );
-    expect(troughLuminance).toBeLessThan(legacyLightLuminance - 0.1);
+    // Troughs are distinctly darker on white background than base 0.26
+    expect(troughLightLum).toBeLessThan(baseLightLum - 0.09);
 
-    let weightedLumSum = 0;
-    let dotTotal = 0;
-    for (let b = 0; b < passes.length; b += 1) {
-      const lumCurr = compositedLuminance(passes[b]!.fillStyle, passes[b]!.globalAlpha, lightBg);
-      weightedLumSum += lumCurr * passes[b]!.dots.length;
-      dotTotal += passes[b]!.dots.length;
-      if (b > 0) {
-        const lumPrev = compositedLuminance(
-          passes[b - 1]!.fillStyle,
-          passes[b - 1]!.globalAlpha,
-          lightBg,
-        );
-        expect(lumCurr).toBeGreaterThan(lumPrev);
+    for (let b = 0; b <= maxBucket; b += 1) {
+      const t = b / maxBucket;
+      expect(passes[b]!.fillStyle).toBe('#000');
+      expect(passes[b]!.fillStyle).not.toMatch(/^rgb\(/i);
+
+      if (t >= HERO_DOT_TROUGH_BAND_END) {
+        expect(passes[b]!.globalAlpha).toBe(0.26);
+      } else if (b > 0) {
+        // Strictly monotonically decreasing alpha across trough band (0.36 -> 0.26)
+        expect(passes[b]!.globalAlpha).toBeLessThan(passes[b - 1]!.globalAlpha);
+        expect(passes[b]!.globalAlpha).toBeGreaterThan(0.26);
+      }
+      if (b === 7) {
+        expect(passes[b]!.globalAlpha).toBeLessThan(passes[b - 1]!.globalAlpha);
       }
     }
-
-    // Field-wide mean luminance in light mode is also darker (higher contrast on white) than legacy 0.14
-    const meanFieldLuminance = weightedLumSum / dotTotal;
-    expect(meanFieldLuminance).toBeLessThan(legacyLightLuminance);
   });
 
-  it('derives luminance-aware crest defaults when crest CSS tokens are omitted and handles malformed CSS token values safely', () => {
+  it('QA 4 (INV-3 neutrality): draws a single batched path in exact base color and base alpha when waveAmplitude is 0', () => {
     installMatchMediaMock(true);
     installIntersectionObserverMock(true);
     const roCtrl = installResizeObserverMock();
@@ -2464,7 +2561,162 @@ describe('HeroDotField – fold height color modulation & light/dark theme contr
     const { ctx } = installCanvas2dStub();
     const passes = recordCanvasFillPasses(ctx);
 
-    let mockMode: 'dark-fallback' | 'light-fallback' | 'malformed' = 'dark-fallback';
+    let theme: 'dark' | 'light' = 'dark';
+    const nativeGetComputedStyle = window.getComputedStyle.bind(window);
+    vi.spyOn(window, 'getComputedStyle').mockImplementation((elt: Element) => {
+      const base = nativeGetComputedStyle(elt);
+      return {
+        ...base,
+        getPropertyValue: (prop: string) => {
+          if (prop === '--hero-dot-field-color') return theme === 'light' ? '#000' : '#ffffff';
+          if (prop === '--hero-dot-field-alpha') return theme === 'light' ? '0.26' : '0.2';
+          if (prop === '--hero-dot-field-trough-alpha') return theme === 'light' ? '0.36' : '0.08';
+          return base.getPropertyValue(prop);
+        },
+      } as CSSStyleDeclaration;
+    });
+
+    const createdFields: DotField[] = [];
+    createDotFieldOverride = (cfg, rng, actualCreate) => {
+      const f = actualCreate({ ...cfg, amplitudePx: 0 }, rng);
+      createdFields.push(f);
+      return f;
+    };
+
+    for (const currentTheme of ['dark', 'light'] as const) {
+      theme = currentTheme;
+      createdFields.length = 0;
+
+      const { section } = renderHarness(false);
+      mockSectionBounds(section, 600, 320);
+      act(() => {
+        roCtrl.triggerAll();
+      });
+
+      const activeField = createdFields[createdFields.length - 1]!;
+      expect(activeField.count).toBeGreaterThan(0);
+      for (let i = 0; i < activeField.count; i += 1) {
+        expect(activeField.waveElevation[i]).toBe(WAVE_ELEVATION_NEUTRAL);
+      }
+
+      passes.length = 0;
+      act(() => {
+        rafCtrl.flushNext(16);
+      });
+
+      // Exactly 1 batched path in base color & base alpha covering 100% of dots (zero darkened dots)
+      expect(passes).toHaveLength(1);
+      expect(passes[0]!.fillStyle).toBe(currentTheme === 'light' ? '#000' : '#ffffff');
+      expect(passes[0]!.globalAlpha).toBe(currentTheme === 'light' ? 0.26 : 0.2);
+      expect(passes[0]!.dots).toHaveLength(activeField.count);
+    }
+  });
+
+  it('INV-4 (pulses): renders active pulses in base color and base-modulated alpha regardless of trough or crest elevation', () => {
+    installMatchMediaMock(true);
+    installIntersectionObserverMock(true);
+    const roCtrl = installResizeObserverMock();
+    const rafCtrl = installRafMock();
+    const { ctx } = installCanvas2dStub();
+    const passes = recordCanvasFillPasses(ctx);
+
+    const nativeGetComputedStyle = window.getComputedStyle.bind(window);
+    vi.spyOn(window, 'getComputedStyle').mockImplementation((elt: Element) => {
+      const base = nativeGetComputedStyle(elt);
+      return {
+        ...base,
+        getPropertyValue: (prop: string) => {
+          if (prop === '--hero-dot-field-color') return '#ffffff';
+          if (prop === '--hero-dot-field-alpha') return '0.2';
+          if (prop === '--hero-dot-field-trough-alpha') return '0.08';
+          return base.getPropertyValue(prop);
+        },
+      } as CSSStyleDeclaration;
+    });
+
+    let latestField: DotField | null = null;
+    createDotFieldOverride = (cfg, rng, actualCreate) => {
+      const f = actualCreate(cfg, rng);
+      latestField = f;
+      return f;
+    };
+
+    let troughIdx = 0;
+    let crestIdx = 1;
+    createPulsePoolOverride = (actualCreate) => {
+      const pool = actualCreate();
+      if (latestField) {
+        let minElev = Number.POSITIVE_INFINITY;
+        let maxElev = Number.NEGATIVE_INFINITY;
+        for (let i = 0; i < latestField.count; i += 1) {
+          const e = latestField.waveElevation[i]!;
+          if (e < minElev) {
+            minElev = e;
+            troughIdx = i;
+          }
+          if (e > maxElev) {
+            maxElev = e;
+            crestIdx = i;
+          }
+        }
+        pool.count = 2;
+        pool.dotIndex[0] = troughIdx;
+        pool.age[0] = 0.1;
+        pool.duration[0] = 0.2; // progress 0.5 -> env = 1
+        pool.dotIndex[1] = crestIdx;
+        pool.age[1] = 0.05;
+        pool.duration[1] = 0.2; // progress 0.25 -> env = 0.5
+      }
+      return pool;
+    };
+
+    const { section } = renderHarness(false);
+    mockSectionBounds(section, 800, 400);
+    act(() => {
+      roCtrl.triggerAll();
+    });
+
+    expect(latestField).not.toBeNull();
+    expect(latestField!.waveElevation[troughIdx]!).toBeLessThan(0.05);
+    expect(latestField!.waveElevation[crestIdx]!).toBeGreaterThan(0.95);
+
+    passes.length = 0;
+    act(() => {
+      rafCtrl.flushNext(16);
+    });
+
+    const pulsePasses = passes.slice(-2);
+    const bucketPasses = passes.slice(0, -2);
+    const bucketDotCount = bucketPasses.reduce((sum, p) => sum + p.dots.length, 0);
+    expect(bucketDotCount).toBe(latestField!.count - 2);
+
+    const env0 = pulseEnvelope(0.5);
+    const env1 = pulseEnvelope(0.25);
+    expect(pulsePasses[0]!.fillStyle).toBe('#ffffff');
+    expect(pulsePasses[0]!.globalAlpha).toBeCloseTo(
+      Math.min(1, 0.2 * (1 + PULSE_ALPHA_BOOST * env0)),
+      6,
+    );
+    expect(pulsePasses[0]!.radii[0]).toBeCloseTo(1.25 + PULSE_RADIUS_BOOST_PX * env0, 6);
+
+    expect(pulsePasses[1]!.fillStyle).toBe('#ffffff');
+    expect(pulsePasses[1]!.globalAlpha).toBeCloseTo(
+      Math.min(1, 0.2 * (1 + PULSE_ALPHA_BOOST * env1)),
+      6,
+    );
+    expect(pulsePasses[1]!.radii[0]).toBeCloseTo(1.25 + PULSE_RADIUS_BOOST_PX * env1, 6);
+  });
+
+  it('derives luminance-aware trough-alpha defaults when CSS token is omitted or out-of-range and handles malformed CSS tokens safely', () => {
+    installMatchMediaMock(true);
+    installIntersectionObserverMock(true);
+    const roCtrl = installResizeObserverMock();
+    const rafCtrl = installRafMock();
+    const { ctx } = installCanvas2dStub();
+    const passes = recordCanvasFillPasses(ctx);
+
+    let mockMode: 'dark-fallback' | 'light-fallback' | 'out-of-range' | 'malformed' =
+      'dark-fallback';
     const nativeGetComputedStyle = window.getComputedStyle.bind(window);
     vi.spyOn(window, 'getComputedStyle').mockImplementation((elt: Element) => {
       const base = nativeGetComputedStyle(elt);
@@ -2474,35 +2726,28 @@ describe('HeroDotField – fold height color modulation & light/dark theme contr
           if (mockMode === 'dark-fallback') {
             if (prop === '--hero-dot-field-color') return '#ffffff';
             if (prop === '--hero-dot-field-alpha') return '0.2';
-            if (
-              prop === '--hero-dot-field-crest-color' ||
-              prop === '--hero-dot-field-crest-alpha'
-            ) {
-              return '';
-            }
+            if (prop === '--hero-dot-field-trough-alpha') return '';
           } else if (mockMode === 'light-fallback') {
             if (prop === '--hero-dot-field-color') return 'rgb(0, 0, 0)';
             if (prop === '--hero-dot-field-alpha') return '0.26';
-            if (
-              prop === '--hero-dot-field-crest-color' ||
-              prop === '--hero-dot-field-crest-alpha'
-            ) {
-              return '';
-            }
+            if (prop === '--hero-dot-field-trough-alpha') return '';
+          } else if (mockMode === 'out-of-range') {
+            if (prop === '--hero-dot-field-color') return '#000';
+            if (prop === '--hero-dot-field-alpha') return '0.8';
+            if (prop === '--hero-dot-field-trough-alpha') return '99';
           } else {
             if (prop === '--hero-dot-field-color') return 'not-a-valid-color';
             if (prop === '--hero-dot-field-alpha') return '-5';
-            if (prop === '--hero-dot-field-crest-color') return '#12345';
-            if (prop === '--hero-dot-field-crest-alpha') return '99';
+            if (prop === '--hero-dot-field-trough-alpha') return 'invalid-alpha';
           }
           return base.getPropertyValue(prop);
         },
       } as CSSStyleDeclaration;
     });
 
-    // 1. Dark fallback without crest tokens -> #ffffff from 0.2 up to 0.2 * 2.3 = 0.46
+    // 1. Dark fallback without trough token -> troughAlpha = 0.2 * 0.4 = 0.08, base = 0.2
     const darkMount = renderHarness(false);
-    mockSectionBounds(darkMount.section, 600, 320);
+    mockSectionBounds(darkMount.section, 800, 400);
     act(() => {
       roCtrl.triggerAll();
     });
@@ -2511,14 +2756,14 @@ describe('HeroDotField – fold height color modulation & light/dark theme contr
       rafCtrl.flushNext(16);
     });
     expect(passes[0]!.fillStyle).toBe('#ffffff');
-    expect(passes[0]!.globalAlpha).toBeCloseTo(0.2, 5);
+    expect(passes[0]!.globalAlpha).toBeCloseTo(0.2 * 0.4, 6);
     expect(passes[passes.length - 1]!.fillStyle).toBe('#ffffff');
-    expect(passes[passes.length - 1]!.globalAlpha).toBeCloseTo(0.46, 5);
+    expect(passes[passes.length - 1]!.globalAlpha).toBeCloseTo(0.2, 6);
 
-    // 2. Light fallback without crest tokens -> monotonic brightening on white background
+    // 2. Light fallback without trough token -> troughAlpha = min(1, 0.26 * 1.4) = 0.364, base = 0.26
     mockMode = 'light-fallback';
     const lightMount = renderHarness(false);
-    mockSectionBounds(lightMount.section, 600, 320);
+    mockSectionBounds(lightMount.section, 800, 400);
     act(() => {
       roCtrl.triggerAll();
     });
@@ -2526,20 +2771,30 @@ describe('HeroDotField – fold height color modulation & light/dark theme contr
     act(() => {
       rafCtrl.flushNext(16);
     });
-    const whiteBg: RgbTuple = { r: 255, g: 255, b: 255 };
-    expect(passes[0]!.globalAlpha).toBeCloseTo(0.26, 5);
-    for (let b = 1; b < passes.length; b += 1) {
-      expect(
-        compositedLuminance(passes[b]!.fillStyle, passes[b]!.globalAlpha, whiteBg),
-      ).toBeGreaterThan(
-        compositedLuminance(passes[b - 1]!.fillStyle, passes[b - 1]!.globalAlpha, whiteBg),
-      );
-    }
+    expect(passes[0]!.fillStyle).toBe('rgb(0, 0, 0)');
+    expect(passes[0]!.globalAlpha).toBeCloseTo(0.26 * 1.4, 6);
+    expect(passes[passes.length - 1]!.fillStyle).toBe('rgb(0, 0, 0)');
+    expect(passes[passes.length - 1]!.globalAlpha).toBeCloseTo(0.26, 6);
 
-    // 3. Malformed CSS tokens clamp alpha to [0, 1] and fall back to #ffffff without throwing
+    // 3. Out-of-range trough token ('99') falls back to min(1, 0.8 * 1.4) = 1
+    mockMode = 'out-of-range';
+    const rangeMount = renderHarness(false);
+    mockSectionBounds(rangeMount.section, 800, 400);
+    act(() => {
+      roCtrl.triggerAll();
+    });
+    passes.length = 0;
+    act(() => {
+      rafCtrl.flushNext(16);
+    });
+    expect(passes[0]!.fillStyle).toBe('#000');
+    expect(passes[0]!.globalAlpha).toBe(1);
+    expect(passes[passes.length - 1]!.globalAlpha).toBeCloseTo(0.8, 6);
+
+    // 4. Malformed CSS tokens clamp alpha to [0, 1] and fall back to #ffffff without throwing
     mockMode = 'malformed';
     const badMount = renderHarness(false);
-    mockSectionBounds(badMount.section, 600, 320);
+    mockSectionBounds(badMount.section, 800, 400);
     act(() => {
       roCtrl.triggerAll();
     });
@@ -2551,6 +2806,6 @@ describe('HeroDotField – fold height color modulation & light/dark theme contr
     expect(passes.length).toBeLessThanOrEqual(HERO_DOT_ELEVATION_BUCKETS);
     expect(passes[0]!.fillStyle).toBe('#ffffff');
     expect(passes[0]!.globalAlpha).toBe(0);
-    expect(passes[passes.length - 1]!.globalAlpha).toBe(1);
+    expect(passes[passes.length - 1]!.globalAlpha).toBe(0);
   });
 });
