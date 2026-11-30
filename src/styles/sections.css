@@ -466,6 +466,13 @@
   }
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .section-hero.has-gradient::after {
+    animation: none;
+    opacity: 0.4;
+  }
+}
+
 .hero-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);

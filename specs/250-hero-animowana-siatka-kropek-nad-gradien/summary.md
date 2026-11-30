@@ -10,3 +10,6 @@ Wdrożyłem rozwiązanie dla zadania „Hero: animowana siatka kropek nad gradie
 2. **Warstwa pseudo-elementu `::after` i animacja dryfu siatki kropek** (`src/styles/sections.css`)
    - Bezpośrednio po regule `.section-hero.has-gradient::before` (bez poprzedzającego komentarza CSS) dodano regułę `.section-hero.has-gradient::after` z pozycjonowaniem absolutnym (`inset: 0`, `z-index: -1`, `pointer-events: none`), powtarzanym tłem `var(--hero-dots)` o rozmiarze `var(--hero-dots-size)`, trybem mieszania `mix-blend-mode: screen`, kryciem `opacity: 0.6` oraz górną maską zanikania (`-webkit-mask-image` i `mask-image: linear-gradient(180deg, transparent 0%, #000000 96px)`).
    - Dodano definicję `@keyframes heroDotsDrift` przesuwającą `background-position` liniowo po przekątnej od `0 0` do `calc(var(--hero-dots-size) * 4) calc(var(--hero-dots-size) * 4)` w pętli `var(--hero-dots-speed) linear infinite`, bez modyfikacji `src/components/Hero.tsx` ani struktury DOM.
+
+3. **Obsługa dostępności `prefers-reduced-motion` dla siatki kropek** (`src/styles/sections.css`)
+   - Po regule bazowej `.section-hero.has-gradient::after` oraz `@keyframes heroDotsDrift` dodano blok `@media (prefers-reduced-motion: reduce)`, który dla `.section-hero.has-gradient::after` wyłącza animację (`animation: none`) i obniża krycie wzoru do `opacity: 0.4`.

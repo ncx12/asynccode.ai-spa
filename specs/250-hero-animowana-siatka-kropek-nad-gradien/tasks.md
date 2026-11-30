@@ -15,7 +15,7 @@ Przed pierwszym uruchomieniem testów: `npm ci`.
 
 ## Phase 3: User Story 2 - Dostępność i wydajność (P1)
 
-- [ ] T003 [US2] [C:2] **Reduced motion**: W `src/styles/sections.css`, po regule z T002, dodać `@media (prefers-reduced-motion: reduce)` z `animation: none` i `opacity: 0.4` dla `.section-hero.has-gradient::after`.
+- [X] T003 [US2] [C:2] **Reduced motion**: W `src/styles/sections.css`, po regule z T002, dodać `@media (prefers-reduced-motion: reduce)` z `animation: none` i `opacity: 0.4` dla `.section-hero.has-gradient::after`.
 - [ ] T004 [P] [US2] [C:3] **Testy CSS**: W `tests/landing-page-ui.test.tsx` rozszerzyć blok „Hero gradient rules” (i jego komentarz) o asercje: trzy tokeny (data-URL z `circle`, prędkość 25–30 s); deklaracje `::after` z FR-002–FR-005; `@keyframes heroDotsDrift` z `background-position`; reguła reduced motion z `animation: none` i `opacity: 0.4`. Zachować zakaz animacji dla reguły głównej i `::before`.
 - [ ] T005 [P] [US2] [C:2] **Brief**: W `docs/landing-page-brief.md` zaktualizować opisy tła hero (ok. linii 33, 54, 253): statyczny `::before` oraz dryfująca siatka kropek w `::after`, statyczna przy reduced motion.
 
