@@ -316,7 +316,6 @@ export default function HeroDotField({ areaRef }: HeroDotFieldProps): React.Reac
       }
 
       const prevWavePhase = field?.wavePhase ?? 0;
-      const prevWaveTime = field?.waveTime ?? 0;
 
       field = createDotField(
         ENABLE_WAVE
@@ -325,14 +324,12 @@ export default function HeroDotField({ areaRef }: HeroDotFieldProps): React.Reac
               height: cssHeight,
               gap: tokens.gap,
               devicePixelRatio: currentDpr,
-              dpr: currentDpr,
               mode: 'grid',
               ...WAVE_CONFIG,
             }
           : { width: cssWidth, height: cssHeight, gap: tokens.gap },
       );
       field.wavePhase = prevWavePhase;
-      field.waveTime = prevWaveTime;
       stepDots(field, 0);
       pulsePool = createPulsePool();
     }

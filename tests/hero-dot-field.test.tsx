@@ -630,7 +630,6 @@ describe('HeroDotField – activation, lifecycle, and Canvas 2D drawing', () => 
       gap: 24,
       mode: 'grid',
       devicePixelRatio: 1,
-      dpr: 1,
       ...WAVE_DEFAULTS,
     });
     expect(expectedField.count).toBeGreaterThan(0);

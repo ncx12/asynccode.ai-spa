@@ -402,6 +402,25 @@ describe('grid mode & traveling wave', () => {
       expect(Math.abs(closedFormField.offsetX[i] - s * dirX)).toBeLessThanOrEqual(1e-3);
       expect(Math.abs(closedFormField.offsetY[i] - s * dirY)).toBeLessThanOrEqual(1e-3);
     }
+
+    // Large finite phaseOffset preserves spatial wave without Float32 quantization loss.
+    const largeOffset = 1e8;
+    const largeOffsetField = createDotField({
+      width: 400,
+      height: 300,
+      gap: 24,
+      mode: 'grid',
+      amplitudePx,
+      wavelengthPx,
+      speedRadPerSec,
+      directionDeg,
+      phaseOffset: largeOffset,
+    });
+    for (let i = 0; i < largeOffsetField.count; i += 1) {
+      const s = amplitudePx * Math.sin(kx * largeOffsetField.baseX[i] + ky * largeOffsetField.baseY[i] + largeOffset);
+      expect(Math.abs(largeOffsetField.offsetX[i] - s * dirX)).toBeLessThanOrEqual(1e-3);
+      expect(Math.abs(largeOffsetField.offsetY[i] - s * dirY)).toBeLessThanOrEqual(1e-3);
+    }
   });
 
   it('propagates the wave crest along -k (NE -> SW for theta = 35 deg) by omega * deltaT / |k|', () => {
@@ -513,15 +532,15 @@ describe('grid mode & traveling wave', () => {
     expect(underMin.speedRadPerSec).toBe(0);
     expect(underMin.directionDeg).toBe(35);
 
-    // Amplitude is additionally bounded by 0.45 * gap so adjacent dots never cross.
-    const smallGapClamped = clampConfig({
+    // Amplitude is clamped solely to [0, WAVE_MAX_AMPLITUDE_PX] (default 8) regardless of gap >= 12.
+    const smallGapMax = clampConfig({
       width: 400,
       height: 300,
       gap: 12,
       mode: 'grid',
       amplitudePx: 10,
     });
-    expect(smallGapClamped.amplitudePx).toBeCloseTo(0.45 * 12, 6);
+    expect(smallGapMax.amplitudePx).toBe(WAVE_MAX_AMPLITUDE_PX);
 
     const smallGapDefault = clampConfig({
       width: 400,
@@ -529,7 +548,7 @@ describe('grid mode & traveling wave', () => {
       gap: 16,
       mode: 'grid',
     });
-    expect(smallGapDefault.amplitudePx).toBeCloseTo(0.45 * 16, 6);
+    expect(smallGapDefault.amplitudePx).toBe(DEFAULT_WAVE.amplitudePx);
 
     // Non-finite inputs fall back to DEFAULT_WAVE (and safe defaults).
     const nonFinite = clampConfig({
@@ -554,7 +573,7 @@ describe('grid mode & traveling wave', () => {
     expect(nonFinite.phaseOffset).toBe(DEFAULT_WAVE.phaseOffset);
   });
 
-  it('does not advance waveTime, wavePhase, or offsets when dt is NaN or negative', () => {
+  it('does not advance wavePhase or offsets when dt is NaN or negative', () => {
     const field = createDotField({
       width: 640,
       height: 400,
@@ -569,14 +588,12 @@ describe('grid mode & traveling wave', () => {
     stepDots(field, 0.1);
     stepDots(field, 0.1);
 
-    const expectedWaveTime = field.waveTime;
     const expectedWavePhase = field.wavePhase;
     const expectedOffsetX = Float32Array.from(field.offsetX);
     const expectedOffsetY = Float32Array.from(field.offsetY);
 
     for (const invalidDt of [Number.NaN, -0.016, -10, Number.NEGATIVE_INFINITY, Number.POSITIVE_INFINITY]) {
       stepDots(field, invalidDt);
-      expect(field.waveTime).toBe(expectedWaveTime);
       expect(field.wavePhase).toBe(expectedWavePhase);
       expect(field.offsetX).toEqual(expectedOffsetX);
       expect(field.offsetY).toEqual(expectedOffsetY);
