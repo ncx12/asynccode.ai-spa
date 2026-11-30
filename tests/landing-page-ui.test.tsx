@@ -421,7 +421,7 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     });
     expect(header.classList.contains('is-scrolled')).toBe(false);
 
-    // Mobile menu disclosure contract
+    // Mobile menu disclosure contract + keyboard Escape focus return + desktop resize reset
     const toggle = container.querySelector<HTMLButtonElement>('.topbar-menu-toggle')!;
     const nav = container.querySelector<HTMLElement>('#primary-navigation')!;
 
@@ -429,11 +429,13 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     expect(toggle.getAttribute('aria-controls')).toBe('primary-navigation');
     expect(toggle.getAttribute('aria-label')).toBe('Open menu');
     expect(nav.classList.contains('is-open')).toBe(false);
+    expect(header.classList.contains('is-menu-open')).toBe(false);
 
     act(() => toggle.click());
     expect(toggle.getAttribute('aria-expanded')).toBe('true');
     expect(toggle.getAttribute('aria-label')).toBe('Close menu');
     expect(nav.classList.contains('is-open')).toBe(true);
+    expect(header.classList.contains('is-menu-open')).toBe(true);
     expect(Array.from(nav.querySelectorAll('a')).map((link) => link.getAttribute('href'))).toEqual([
       '#how',
       '#capabilities',
@@ -445,6 +447,40 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     expect(toggle.getAttribute('aria-expanded')).toBe('false');
     expect(toggle.getAttribute('aria-label')).toBe('Open menu');
     expect(nav.classList.contains('is-open')).toBe(false);
+    expect(header.classList.contains('is-menu-open')).toBe(false);
+
+    // Pressing Escape closes the open mobile menu and restores focus to the toggle button
+    act(() => {
+      toggle.click();
+      nav.querySelector<HTMLAnchorElement>('a[href="#capabilities"]')?.focus();
+    });
+    expect(nav.classList.contains('is-open')).toBe(true);
+    act(() => {
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    });
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    expect(nav.classList.contains('is-open')).toBe(false);
+    expect(document.activeElement).toBe(toggle);
+
+    // Resizing viewport to >= 1024px resets mobile menu state
+    act(() => toggle.click());
+    expect(nav.classList.contains('is-open')).toBe(true);
+    act(() => {
+      Object.defineProperty(window, 'innerWidth', { value: 1280, configurable: true });
+      window.dispatchEvent(new Event('resize'));
+    });
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    expect(nav.classList.contains('is-open')).toBe(false);
+
+    // Heading hierarchy & section aria-labelledby integrity (zero skipped heading levels)
+    expect(container.querySelectorAll('h4, h5, h6')).toHaveLength(0);
+    for (const section of Array.from(container.querySelectorAll('main > section'))) {
+      const labelledBy = section.getAttribute('aria-labelledby');
+      expect(labelledBy).toBeTruthy();
+      const targetHeading = container.querySelector(`[id="${labelledBy}"]`);
+      expect(targetHeading).not.toBeNull();
+      expect(['H1', 'H2']).toContain(targetHeading?.tagName);
+    }
 
     // Reduced-motion JS behavior: skips scroll-fade animation class when prefers-reduced-motion matches
     Object.defineProperty(window, 'matchMedia', {
@@ -470,6 +506,21 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     const sectionsCss = readFileSync(resolve(projectRoot, 'src/styles/sections.css'), 'utf-8');
     const viteConfig = readFileSync(resolve(projectRoot, 'vite.config.ts'), 'utf-8');
 
+    const allowedHexPalette = new Set([
+      '#000000',
+      '#09090b',
+      '#18181b',
+      '#27272a',
+      '#71717a',
+      '#e4e4e7',
+      '#f4f4f5',
+      '#ffffff',
+    ]);
+    const hexMatches = `${tokensCss}\n${globalsCss}\n${sectionsCss}`.match(/#[0-9a-fA-F]{3,8}\b/g) ?? [];
+    for (const hex of hexMatches) {
+      expect(allowedHexPalette.has(hex.toLowerCase()), `Disallowed color hex: ${hex}`).toBe(true);
+    }
+
     expect(tokensCss).toContain('--color-bg: #000000;');
     expect(tokensCss).toContain('--color-bg-soft: #09090b;');
     expect(tokensCss).toContain('--color-bg-card: #18181b;');
@@ -481,9 +532,13 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     expect(globalsCss).toContain(':focus-visible');
     expect(globalsCss).toContain('overflow-x: clip;');
     expect(globalsCss).toContain('prefers-reduced-motion: reduce');
+    expect(sectionsCss).toContain('@media (max-width: 1199px)');
     expect(sectionsCss).toContain('@media (max-width: 1023px)');
+    expect(sectionsCss).toContain('@media (max-width: 767px)');
     expect(sectionsCss).toContain('@media (max-width: 639px)');
+    expect(sectionsCss).toContain('@media (max-width: 400px)');
     expect(sectionsCss).toContain('content: attr(data-label);');
+    expect(sectionsCss).toContain('env(safe-area-inset-bottom, 0px)');
     expect(viteConfig).toContain('.asyncode.dev');
     expect(viteConfig).toMatch(/preview:\s*\{[\s\S]*?allowedHosts:\s*\[\s*['"]\.asyncode\.dev['"]\s*\]/);
   });

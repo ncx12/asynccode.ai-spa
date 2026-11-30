@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Footer from './components/Footer';
 import Comparison from './components/Comparison';
 import FinalCta from './components/FinalCta';
@@ -15,6 +15,7 @@ import { NAV_LINKS } from './constants/navigation';
 export default function App() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
+  const menuToggleRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -25,6 +26,32 @@ export default function App() {
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
+
+  useEffect(() => {
+    if (!isMobileNavOpen) {
+      return;
+    }
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setIsMobileNavOpen(false);
+        menuToggleRef.current?.focus();
+      }
+    };
+
+    const handleResize = () => {
+      if (window.innerWidth >= 1024) {
+        setIsMobileNavOpen(false);
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    window.addEventListener('resize', handleResize, { passive: true });
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('resize', handleResize);
+    };
+  }, [isMobileNavOpen]);
 
   useEffect(() => {
     if (typeof window === 'undefined' || typeof IntersectionObserver === 'undefined') {
@@ -71,9 +98,16 @@ export default function App() {
         Skip to content
       </a>
 
-      <header className={`topbar${isScrolled ? ' is-scrolled' : ''}`}>
+      <header
+        className={`topbar${isScrolled ? ' is-scrolled' : ''}${isMobileNavOpen ? ' is-menu-open' : ''}`}
+      >
         <div className="container topbar-inner">
-          <a href="#hero" className="topbar-brand" aria-label="asyncode.ai home">
+          <a
+            href="#hero"
+            className="topbar-brand"
+            aria-label="asyncode.ai home"
+            onClick={() => setIsMobileNavOpen(false)}
+          >
             <img
               src="/assets/brand/asyncode-logo-white.svg"
               alt="asyncode.ai"
@@ -93,6 +127,7 @@ export default function App() {
           </a>
 
           <button
+            ref={menuToggleRef}
             className="topbar-menu-toggle"
             type="button"
             aria-expanded={isMobileNavOpen}
@@ -119,7 +154,7 @@ export default function App() {
             <a href="https://panel.asyncode.ai" className="topbar-login">
               Log in
             </a>
-            <a href="#contact" className="topbar-cta">
+            <a href="#contact" className="topbar-cta" onClick={() => setIsMobileNavOpen(false)}>
               Book a live demo
             </a>
           </div>

@@ -51,7 +51,7 @@
 
 - [X] T019 [US1] [C:3] **Audit all public copy against canonical brief**: Review `src/components/Hero.tsx`, `src/components/TheShift.tsx`, `src/components/USP.tsx`, `src/components/HowItWorks.tsx`, and `src/components/MultiLlmCostControl.tsx` against `docs/landing-page-brief.md`; remove unsupported metrics, social proof, claims, or placeholder text, including unsubstantiated percentage claims.
 - [X] T020 [US2] [C:3] **Audit links, assets, and full section order**: Review `src/App.tsx`, `src/constants/navigation.ts`, `src/components/ProductVisuals.tsx`, `src/components/Comparison.tsx`, `src/components/UseCases.tsx`, `src/components/FinalCta.tsx`, and `src/components/Footer.tsx`; confirm every anchor resolves, board alt text matches the asset, social destinations are real, and all ten numbered sections are represented.
-- [ ] T021 [US3] [C:4] **Run responsive and accessibility review**: Review rendered landing behavior at 375px, 768px, 1024px, and 1440px+; check keyboard navigation/focus, reduced motion, contrast, comparison readability, single H1, landmark structure, and no horizontal page overflow; correct issues in the owning component/style files.
+- [X] T021 [US3] [C:4] **Run responsive and accessibility review**: Review rendered landing behavior at 375px, 768px, 1024px, and 1440px+; check keyboard navigation/focus, reduced motion, contrast, comparison readability, single H1, landmark structure, and no horizontal page overflow; correct issues in the owning component/style files.
 
 ## Dependencies & Execution Order
 

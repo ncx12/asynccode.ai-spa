@@ -9,7 +9,7 @@
   /* ── Kolory tekstu (WCAG AA/AAA na ciemnych tłach) ── */
   --color-fg: #ffffff;
   --color-fg-muted: #e4e4e7;
-  --color-fg-subtle: #a1a1aa;
+  --color-fg-subtle: rgba(228, 228, 231, 0.78);
   --color-fg-inverse: #000000;
 
   /* ── Akcent marki (jedyny akcent z plików SVG logo) ── */

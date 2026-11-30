@@ -55,7 +55,7 @@
   table-layout: fixed;
   font-size: var(--text-small);
   line-height: 1.5;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 .comparison-table th,
@@ -65,13 +65,17 @@
   border-bottom: 1px solid var(--color-border);
   text-align: left;
   vertical-align: top;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 .comparison-table thead th {
   color: var(--color-fg);
   background: var(--color-bg-card);
   font-weight: 600;
+}
+
+.comparison-table thead th:first-child {
+  width: 24%;
 }
 
 .comparison-table thead th span {
@@ -83,7 +87,7 @@
 }
 
 .comparison-table tbody th {
-  width: 25%;
+  width: 24%;
   color: var(--color-fg);
   font-weight: 500;
 }
@@ -201,7 +205,8 @@
   transition: background-color var(--transition-mid), border-color var(--transition-mid);
 }
 
-.topbar.is-scrolled {
+.topbar.is-scrolled,
+.topbar.is-menu-open {
   background-color: var(--color-bg-topbar);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
@@ -219,6 +224,8 @@
 .topbar-brand {
   display: inline-flex;
   align-items: center;
+  min-width: 44px;
+  min-height: 44px;
   flex-shrink: 0;
 }
 
@@ -245,7 +252,7 @@
   height: 44px;
   align-items: center;
   justify-content: center;
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--color-border-hover);
   border-radius: var(--radius-pill);
   background: transparent;
   color: var(--color-fg);
@@ -255,7 +262,7 @@
 
 .topbar-menu-toggle:hover {
   background-color: var(--color-bg-card);
-  border-color: var(--color-border-hover);
+  border-color: var(--color-fg);
 }
 
 .topbar-link {
@@ -266,6 +273,7 @@
   font-weight: 500;
   letter-spacing: 0.08em;
   text-transform: uppercase;
+  white-space: nowrap;
   color: var(--color-fg-muted);
   padding: var(--space-12) var(--space-4);
 }
@@ -288,7 +296,7 @@
   min-height: 44px;
   gap: var(--space-8);
   padding: var(--space-8) var(--space-20);
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--color-border-hover);
   border-radius: var(--radius-pill);
   font-size: var(--text-small);
   font-weight: 500;
@@ -316,7 +324,7 @@
 
 .topbar-login:hover {
   background-color: var(--color-bg-card);
-  border-color: var(--color-border-hover);
+  border-color: var(--color-fg);
   color: var(--color-fg);
 }
 
@@ -356,7 +364,7 @@
   min-height: 44px;
   gap: var(--space-8);
   padding: var(--space-16) var(--space-24);
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--color-border-hover);
   border-radius: var(--radius-pill);
   font-size: var(--text-body);
   font-weight: 500;
@@ -566,7 +574,7 @@
 }
 
 .usp-card-desc {
-  font-size: var(--text-body);
+  font-size: var(--text-small);
   line-height: var(--lh-body);
   color: var(--color-fg-muted);
   overflow-wrap: anywhere;
@@ -607,6 +615,11 @@
   font-variant-numeric: tabular-nums;
   color: var(--color-border-hover);
   margin-bottom: var(--space-4);
+  transition: color var(--transition-fast);
+}
+
+.how-card:hover .how-step-num {
+  color: var(--color-fg-subtle);
 }
 
 .how-card-title {
@@ -1008,11 +1021,11 @@
   }
 }
 
-/* ── Sekcja 5: Stopka (#contact) ───────────────────────────────────────── */
+/* ── Section 9: Footer & LiveChat FAB ──────────────────────────────────── */
 .site-footer {
   background-color: var(--color-bg);
   border-top: 1px solid var(--color-border);
-  padding: var(--space-48) 0 var(--space-32);
+  padding: var(--space-48) 0 calc(var(--space-96) + env(safe-area-inset-bottom, 0px));
 }
 
 .footer-top {
@@ -1034,6 +1047,7 @@
 .footer-logo-link {
   display: inline-flex;
   align-items: center;
+  min-height: 44px;
   opacity: 0.85;
 }
 
@@ -1056,10 +1070,14 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: var(--space-24);
+  gap: var(--space-16) var(--space-24);
 }
 
 .footer-nav-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: var(--space-4);
   font-size: var(--text-small);
   color: var(--color-fg-subtle);
 }
@@ -1078,16 +1096,16 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: var(--space-40);
-  height: var(--space-40);
+  width: 44px;
+  height: 44px;
   border-radius: var(--radius-pill);
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--color-border-hover);
   color: var(--color-fg-muted);
 }
 
 .footer-social-link:hover {
   color: var(--color-fg);
-  border-color: var(--color-border-hover);
+  border-color: var(--color-fg);
   background-color: var(--color-bg-card);
 }
 
@@ -1102,8 +1120,8 @@
 /* ── Pływający placeholder LiveChat FAB ────────────────────────────────── */
 .livechat-fab {
   position: fixed;
-  right: var(--space-32);
-  bottom: var(--space-32);
+  right: calc(var(--space-32) + env(safe-area-inset-right, 0px));
+  bottom: calc(var(--space-32) + env(safe-area-inset-bottom, 0px));
   z-index: 200;
   width: 56px;
   height: 56px;
@@ -1159,7 +1177,31 @@
   transform: translateY(-50%) translateX(0);
 }
 
-/* ── Responsywność: Tablet (< 1024px) i Mobile (< 640px) ──────────────── */
+/* ── Responsywność: Small Desktop (< 1200px), Tablet (< 1024px) i Mobile ─ */
+@media (max-width: 1199px) {
+  .topbar-inner {
+    gap: var(--space-16);
+  }
+
+  .topbar-nav {
+    gap: var(--space-16);
+  }
+
+  .topbar-link {
+    font-size: var(--text-xs);
+    letter-spacing: 0.06em;
+  }
+
+  .topbar-cta,
+  .topbar-login {
+    padding-inline: var(--space-16);
+  }
+
+  .usp-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 @media (max-width: 1023px) {
   .topbar-inner {
     position: relative;
@@ -1193,6 +1235,8 @@
   }
 
   .topbar-link {
+    font-size: var(--text-small);
+    letter-spacing: 0.08em;
     padding: var(--space-12) var(--space-16);
   }
 
@@ -1222,9 +1266,95 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
+  .comparison-table {
+    font-size: var(--text-xs);
+  }
+
+  .comparison-table thead th:first-child,
+  .comparison-table tbody th {
+    width: 22%;
+  }
+
   .comparison-table th,
   .comparison-table td {
-    padding: var(--space-12);
+    padding: var(--space-12) var(--space-8);
+  }
+}
+
+@media (max-width: 767px) {
+  .comparison-table-wrap {
+    border: 0;
+    overflow: visible;
+  }
+
+  .comparison-table,
+  .comparison-table tbody,
+  .comparison-table tr,
+  .comparison-table th,
+  .comparison-table td {
+    display: block;
+    width: 100%;
+    font-size: var(--text-small);
+  }
+
+  .comparison-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+
+  .comparison-table tbody tr {
+    margin-bottom: var(--space-16);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    background: var(--color-bg-card);
+  }
+
+  .comparison-table tbody tr:last-child {
+    margin-bottom: 0;
+  }
+
+  .comparison-table tbody th,
+  .comparison-table tbody td {
+    border: 0;
+    padding: var(--space-12) var(--space-16);
+  }
+
+  .comparison-table tbody th {
+    width: 100%;
+    background: var(--color-bg-soft);
+    font-weight: 600;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .comparison-table tbody td + td {
+    border-top: 1px solid var(--color-border);
+  }
+
+  .comparison-table tbody td.comparison-asyncode {
+    background: var(--color-bg-card-hover);
+  }
+
+  .comparison-table tbody td::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 4px;
+    color: var(--color-fg-subtle);
+    font-family: var(--font-mono);
+    font-size: var(--text-eyebrow);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .comparison-table tbody td.comparison-asyncode::before {
+    color: var(--color-fg);
   }
 }
 
@@ -1282,68 +1412,32 @@
   }
 
   .livechat-fab {
-    right: var(--space-20);
-    bottom: var(--space-24);
+    right: calc(var(--space-20) + env(safe-area-inset-right, 0px));
+    bottom: calc(var(--space-24) + env(safe-area-inset-bottom, 0px));
   }
+}
 
-  .comparison-table-wrap {
-    border: 0;
-    overflow: visible;
-  }
-
-  .comparison-table,
-  .comparison-table tbody,
-  .comparison-table tr,
-  .comparison-table th,
-  .comparison-table td {
-    display: block;
+@media (max-width: 479px) {
+  .hero-actions > *,
+  .final-cta-actions > * {
     width: 100%;
-  }
-
-  .comparison-table thead {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-  }
-
-  .comparison-table tbody tr {
-    margin-bottom: var(--space-16);
-    border: 1px solid var(--color-border);
-    background: var(--color-bg-card);
-  }
-
-  .comparison-table tbody th,
-  .comparison-table tbody td {
-    border: 0;
-    padding: var(--space-12) var(--space-16);
-  }
-
-  .comparison-table tbody th {
-    border-bottom: 1px solid var(--color-border);
-  }
-
-  .comparison-table tbody td::before {
-    content: attr(data-label);
-    display: block;
-    margin-bottom: 4px;
-    color: var(--color-fg-subtle);
-    font-size: 0.8em;
-    font-weight: 600;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .hero-board-frame,
   .hero-board-frame:hover,
-  .cta-btn:active {
+  .cta-btn:active,
+  .cta-btn-secondary:active,
+  .livechat-fab:hover,
+  .livechat-fab:focus-visible {
     transform: none;
+  }
+
+  .livechat-fab-tooltip,
+  .livechat-fab:hover .livechat-fab-tooltip,
+  .livechat-fab:focus-visible .livechat-fab-tooltip {
+    transform: translateY(-50%);
   }
 }
 

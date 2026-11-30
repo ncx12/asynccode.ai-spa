@@ -8,7 +8,7 @@ import App from './App';
 const rootElement = document.getElementById('app');
 
 if (!rootElement) {
-  throw new Error('Brak elementu głównego #app w index.html.');
+  throw new Error('Root element #app was not found in index.html.');
 }
 
 createRoot(rootElement).render(
