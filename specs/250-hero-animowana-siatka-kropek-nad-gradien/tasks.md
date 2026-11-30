@@ -7,7 +7,7 @@ Przed pierwszym uruchomieniem testów: `npm ci`.
 
 ## Phase 1: Foundation
 
-- [ ] T001 [US1] [C:2] **Tokeny kropek**: W `src/styles/tokens.css` dodać `--hero-dots`, `--hero-dots-size` i `--hero-dots-speed` według plan.md.
+- [X] T001 [US1] [C:2] **Tokeny kropek**: W `src/styles/tokens.css` dodać `--hero-dots`, `--hero-dots-size` i `--hero-dots-speed` według plan.md.
 
 ## Phase 2: User Story 1 - Animowana siatka (P1, MVP)
 
