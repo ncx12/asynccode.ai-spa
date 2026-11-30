@@ -1,20 +1,38 @@
-import './ProductVisuals.css';
+export default function ProductVisuals() {
+  return (
+    <section
+      id="visuals"
+      className="section-visuals section-pad section-fade"
+      aria-labelledby="visuals-heading"
+    >
+      <div className="container">
+        <header className="section-header">
+          <span className="section-eyebrow">Produkt</span>
+          <h2 id="visuals-heading" className="section-heading">
+            Zobacz asyncode.ai w akcji
+          </h2>
+          <p className="section-lead">
+            Przejrzysty widok zadań, statusów i historii zmian w jednym spójnym interfejsie.
+          </p>
+        </header>
 
-const ProductVisuals = () => (
-  <section id="visuals" className="section-visuals">
-    <div className="visuals-image-wrap">
-      <img
-        src="/assets/img/asyncode-logo-board.png"
-        alt="Widok tablicy asyncode.ai (przykład)"
-        loading="lazy"
-        width={750}
-        height={460}
-        className="visuals-img"
-        draggable="false"
-      />
-    </div>
-    <small className="visuals-caption">Widok tablicy zadań asyncode.ai (przykład)</small>
-  </section>
-);
-
-export default ProductVisuals;
+        <figure className="visuals-figure">
+          <div className="visuals-frame">
+            <img
+              src="/assets/img/asyncode-logo-board.png"
+              alt="asyncode.ai — panel zarządzania projektem z wygenerowanym backlogiem AI"
+              loading="lazy"
+              decoding="async"
+              width={1600}
+              height={1530}
+              className="visuals-img"
+            />
+          </div>
+          <figcaption className="visuals-caption">
+            asyncode.ai · Dashboard z wygenerowanymi zadaniami AI i pełną historią procesu
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+  );
+}

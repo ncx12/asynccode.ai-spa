@@ -1,17 +1,27 @@
-import './LiveChatFab.css';
-
-const LiveChatFab = () => (
-  <button
-    className="livechat-fab"
-    aria-disabled="true"
-    title="Livechat wkrótce"
-    tabIndex={-1}
-    type="button"
-  >
-    <span className="livechat-fab-icon" aria-label="Livechat soon">
-      <img src="/assets/brand/asyncode-mark-white.svg" width={28} height={28} alt="Livechat ikona (asyncode)" draggable="false" />
-    </span>
-  </button>
-);
-
-export default LiveChatFab;
+export default function LiveChatFab() {
+  return (
+    <button
+      type="button"
+      className="livechat-fab"
+      aria-label="Livechat — wkrótce dostępny"
+      aria-disabled="true"
+      title="Livechat wkrótce"
+      data-tooltip="Livechat wkrótce"
+      tabIndex={0}
+    >
+      <svg
+        width={24}
+        height={24}
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth={1.75}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+      </svg>
+    </button>
+  );
+}

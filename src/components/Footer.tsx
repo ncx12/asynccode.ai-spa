@@ -1,37 +1,56 @@
-import './Footer.css';
 import LinkedInIcon from './icons/LinkedIn';
 
-const currentYear = new Date().getFullYear();
+export default function Footer() {
+  const currentYear = new Date().getFullYear();
 
-const Footer = () => (
-  <footer id="contact" className="section-footer">
-    <div className="footer-inner">
-      <div className="footer-brand">
-        <img
-          src="/assets/brand/asyncode-logo-mono-white.svg"
-          alt="asyncode.ai logo"
-          width={32}
-          height={32}
-          className="footer-logo"
-          draggable="false"
-        />
-        <span className="footer-copyright">
-          © asyncode.ai {currentYear}. Wszystkie prawa zastrzeżone.
-        </span>
-      </div>
-      <div className="footer-social">
-        <a
-          href="https://linkedin.com/" // link docelowy do profilu
-          target="_blank"
-          rel="noopener"
-          className="footer-social-link"
-          aria-label="asyncode LinkedIn"
-        >
-          <LinkedInIcon />
-        </a>
-      </div>
-    </div>
-  </footer>
-);
+  return (
+    <footer id="contact" className="site-footer">
+      <div className="container">
+        <div className="footer-top">
+          <a href="#hero" className="footer-logo-link" aria-label="asyncode.ai — powrót na początek strony">
+            <img
+              src="/assets/brand/asyncode-logo-mono-white.svg"
+              alt="asyncode.ai"
+              width={133}
+              height={24}
+              className="footer-logo"
+              loading="lazy"
+              decoding="async"
+            />
+          </a>
 
-export default Footer;
+          <nav className="footer-nav" aria-label="Nawigacja w stopce">
+            <a href="#usp" className="footer-nav-link">
+              Mocne strony
+            </a>
+            <a href="#how" className="footer-nav-link">
+              Jak to działa
+            </a>
+            <a href="#visuals" className="footer-nav-link">
+              Wizualizacje
+            </a>
+            <a href="#contact" className="footer-nav-link">
+              Kontakt
+            </a>
+          </nav>
+
+          <div className="footer-socials">
+            <a
+              href="https://www.linkedin.com/company/asyncode"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="asyncode.ai na LinkedIn"
+              className="footer-social-link"
+            >
+              <LinkedInIcon />
+            </a>
+          </div>
+        </div>
+
+        <div className="footer-bottom">
+          © {currentYear} asyncode.ai · Wszelkie prawa zastrzeżone
+        </div>
+      </div>
+    </footer>
+  );
+}

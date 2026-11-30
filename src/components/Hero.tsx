@@ -1,36 +1,43 @@
-import './Hero.css';
+export default function Hero() {
+  return (
+    <section id="hero" className="section-hero section-fade" aria-labelledby="hero-heading">
+      <div className="container hero-grid">
+        <div className="hero-copy">
+          <img
+            src="/assets/brand/asyncode-logo-white.svg"
+            alt="asyncode.ai"
+            width={200}
+            height={36}
+            className="hero-brand-logo"
+            decoding="async"
+          />
+          <h1 id="hero-heading" className="hero-title">
+            asyncode.ai – Twój asystent AI do generowania backlogów i wdrożeń.
+          </h1>
+          <p className="hero-lead">
+            Minimum formalności, pełna kontrola procesu. Od opisu potrzeb po gotowe zadania i kod pod nadzorem zespołu.
+          </p>
+          <div className="hero-actions">
+            <a href="#usp" className="cta-btn">
+              Poznaj asyncode.ai ↓
+            </a>
+          </div>
+        </div>
 
-const Hero = () => (
-  <header id="hero" className="section-hero">
-    <nav className="hero-topbar" aria-label="Główna nawigacja">
-      <a href="#hero" className="hero-logo-link" aria-label="asyncode.ai home">
-        <img src="/assets/brand/asyncode-logo-mono-white.svg" alt="asyncode.ai logo" width={38} height={38} />
-      </a>
-      <ul className="hero-nav-list">
-        <li><a href="#usp">Mocne strony</a></li>
-        <li><a href="#how">Jak to działa</a></li>
-        <li><a href="#contact">Kontakt</a></li>
-      </ul>
-    </nav>
-    <div className="hero-content">
-      <div className="hero-col hero-left">
-        <h1>asyncode.ai – Twój asystent AI do generowania backlogów i wdrożeń.</h1>
-        <p className="hero-lead">Minimum formalności, pełna kontrola procesu.</p>
-        <a href="#usp" className="cta-btn">Poznaj asyncode.ai</a>
+        <div className="hero-visual">
+          <div className="hero-board-frame">
+            <img
+              src="/assets/img/asyncode-logo-board.png"
+              alt="asyncode.ai — widok dashboardu z wygenerowanym backlogiem zadań"
+              width={1600}
+              height={1530}
+              className="hero-board-img"
+              loading="eager"
+              decoding="async"
+            />
+          </div>
+        </div>
       </div>
-      <div className="hero-col hero-right">
-        <img
-          src="/assets/img/asyncode-logo-board.png"
-          alt="Widok tablicy zadań asyncode.ai (przykład)"
-          width={520}
-          height={340}
-          className="hero-board-img"
-          loading="eager"
-          draggable="false"
-        />
-      </div>
-    </div>
-  </header>
-);
-
-export default Hero;
+    </section>
+  );
+}
