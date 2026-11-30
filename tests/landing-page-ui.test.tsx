@@ -192,8 +192,20 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     expect(heroSection.classList.contains('has-gradient')).toBe(true);
     expect(container.querySelector('section#hero.section-hero.has-gradient')).not.toBeNull();
 
+    const heroDotFieldCanvases = heroSection.querySelectorAll(
+      'canvas.hero-dot-field[aria-hidden="true"]',
+    );
+    expect(heroDotFieldCanvases).toHaveLength(1);
+    expect(heroSection.firstElementChild).toBe(heroDotFieldCanvases[0]);
+
     expect(heroSection.querySelector('.hero-eyebrow')?.textContent?.trim()).toBe(
       'AUTONOMOUS SPEC-TO-PR ORCHESTRATION',
+    );
+    expect(heroSection.querySelector('h1#hero-heading')?.textContent).toContain(
+      'Stop babysitting AI in your IDE.',
+    );
+    expect(heroSection.querySelector('h1#hero-heading')?.textContent).toContain(
+      'Delegate tickets. Ship reviewed PRs.',
     );
 
     const heroPrimaryCta = heroSection.querySelector<HTMLAnchorElement>('a.cta-btn');

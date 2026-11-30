@@ -484,6 +484,29 @@
   }
 }
 
+.section-hero[data-dot-field='active']::after {
+  opacity: 0;
+  animation: none;
+}
+
+.section-hero .hero-dot-field {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000000 96px);
+  mask-image: linear-gradient(180deg, transparent 0%, #000000 96px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .section-hero .hero-dot-field {
+    display: none;
+  }
+}
+
 .hero-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);

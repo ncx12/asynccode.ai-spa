@@ -1,0 +1,846 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { act, StrictMode, useRef } from 'react';
+import { createRoot, type Root } from 'react-dom/client';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import HeroDotField from '../src/components/HeroDotField';
+import { HERO_TILT_MEDIA_QUERY } from '../src/hooks/useHeroTilt';
+
+const projectRoot = resolve(__dirname, '..');
+
+type GlobalPropertySnapshot = {
+  target: object;
+  key: PropertyKey;
+  descriptor: PropertyDescriptor | undefined;
+};
+
+interface MatchMediaController {
+  readonly mockFn: ReturnType<typeof vi.fn>;
+  readonly getChangeListenerCount: () => number;
+  readonly setMatches: (nextMatches: boolean) => void;
+}
+
+interface ObserverRecord {
+  readonly target: Element;
+  readonly disconnectSpy: ReturnType<typeof vi.fn>;
+  readonly trigger: (isIntersecting: boolean) => void;
+}
+
+interface IntersectionObserverController {
+  readonly mockCtor: ReturnType<typeof vi.fn>;
+  readonly instances: ObserverRecord[];
+  readonly setLatestIntersecting: (isIntersecting: boolean) => void;
+}
+
+interface ResizeObserverRecord {
+  readonly target: Element;
+  readonly disconnectSpy: ReturnType<typeof vi.fn>;
+  readonly trigger: () => void;
+}
+
+interface ResizeObserverController {
+  readonly mockCtor: ReturnType<typeof vi.fn>;
+  readonly instances: ResizeObserverRecord[];
+  readonly triggerAll: () => void;
+}
+
+interface RafController {
+  readonly requestSpy: ReturnType<typeof vi.fn>;
+  readonly cancelSpy: ReturnType<typeof vi.fn>;
+  readonly pendingCount: () => number;
+  readonly flushNext: (timestamp?: number) => void;
+}
+
+interface Canvas2dStub {
+  readonly setTransform: ReturnType<typeof vi.fn>;
+  readonly clearRect: ReturnType<typeof vi.fn>;
+  readonly beginPath: ReturnType<typeof vi.fn>;
+  readonly moveTo: ReturnType<typeof vi.fn>;
+  readonly arc: ReturnType<typeof vi.fn>;
+  readonly fill: ReturnType<typeof vi.fn>;
+  readonly save: ReturnType<typeof vi.fn>;
+  readonly restore: ReturnType<typeof vi.fn>;
+  readonly scale: ReturnType<typeof vi.fn>;
+  fillStyle: string;
+  globalAlpha: number;
+}
+
+function snapshotProperty(target: object, key: PropertyKey): GlobalPropertySnapshot {
+  return {
+    target,
+    key,
+    descriptor: Object.getOwnPropertyDescriptor(target, key),
+  };
+}
+
+function restoreProperty({ target, key, descriptor }: GlobalPropertySnapshot): void {
+  if (descriptor) {
+    Object.defineProperty(target, key, descriptor);
+  } else {
+    Reflect.deleteProperty(target, key);
+  }
+}
+
+function installMatchMediaMock(initialMatches: boolean): MatchMediaController {
+  let matches = initialMatches;
+  const changeListeners = new Set<(event: MediaQueryListEvent) => void>();
+
+  const mockFn = vi.fn((query: string): MediaQueryList => {
+    const mql: MediaQueryList = {
+      get matches() {
+        return matches && query === HERO_TILT_MEDIA_QUERY;
+      },
+      media: query,
+      onchange: null,
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      addEventListener: vi.fn((type: string, listener: EventListenerOrEventListenerObject) => {
+        if (type === 'change' && typeof listener === 'function') {
+          changeListeners.add(listener as (event: MediaQueryListEvent) => void);
+        }
+      }),
+      removeEventListener: vi.fn((type: string, listener: EventListenerOrEventListenerObject) => {
+        if (type === 'change' && typeof listener === 'function') {
+          changeListeners.delete(listener as (event: MediaQueryListEvent) => void);
+        }
+      }),
+      dispatchEvent: vi.fn(() => true),
+    };
+    return mql;
+  });
+
+  Object.defineProperty(window, 'matchMedia', {
+    configurable: true,
+    writable: true,
+    value: mockFn,
+  });
+
+  return {
+    mockFn,
+    getChangeListenerCount: () => changeListeners.size,
+    setMatches: (nextMatches: boolean) => {
+      matches = nextMatches;
+      const event = {
+        matches: nextMatches,
+        media: HERO_TILT_MEDIA_QUERY,
+      } as MediaQueryListEvent;
+      for (const listener of Array.from(changeListeners)) {
+        listener(event);
+      }
+    },
+  };
+}
+
+function installIntersectionObserverMock(autoTriggerIntersecting?: boolean): IntersectionObserverController {
+  const instances: ObserverRecord[] = [];
+
+  const mockCtor = vi.fn((callback: IntersectionObserverCallback) => {
+    let observedTarget: Element | null = null;
+    let disconnected = false;
+
+    const disconnectSpy = vi.fn(() => {
+      disconnected = true;
+    });
+
+    const observer: IntersectionObserver = {
+      root: null,
+      rootMargin: '0px',
+      thresholds: [0],
+      observe: vi.fn((element: Element) => {
+        observedTarget = element;
+        const record: ObserverRecord = {
+          target: element,
+          disconnectSpy,
+          trigger: (isIntersecting: boolean) => {
+            if (disconnected || !observedTarget) return;
+            callback(
+              [
+                {
+                  isIntersecting,
+                  target: observedTarget,
+                  intersectionRatio: isIntersecting ? 1 : 0,
+                  boundingClientRect: observedTarget.getBoundingClientRect(),
+                  intersectionRect: observedTarget.getBoundingClientRect(),
+                  rootBounds: null,
+                  time: 0,
+                } as IntersectionObserverEntry,
+              ],
+              observer,
+            );
+          },
+        };
+        instances.push(record);
+        if (typeof autoTriggerIntersecting === 'boolean') {
+          record.trigger(autoTriggerIntersecting);
+        }
+      }),
+      unobserve: vi.fn(),
+      disconnect: disconnectSpy,
+      takeRecords: vi.fn(() => []),
+    };
+
+    return observer;
+  });
+
+  Object.defineProperty(window, 'IntersectionObserver', {
+    configurable: true,
+    writable: true,
+    value: mockCtor,
+  });
+  Object.defineProperty(globalThis, 'IntersectionObserver', {
+    configurable: true,
+    writable: true,
+    value: mockCtor,
+  });
+
+  return {
+    mockCtor,
+    instances,
+    setLatestIntersecting: (isIntersecting: boolean) => {
+      const latest = instances[instances.length - 1];
+      if (!latest) {
+        throw new Error('Expected at least one active IntersectionObserver instance');
+      }
+      latest.trigger(isIntersecting);
+    },
+  };
+}
+
+function installResizeObserverMock(): ResizeObserverController {
+  const instances: ResizeObserverRecord[] = [];
+
+  const mockCtor = vi.fn((callback: ResizeObserverCallback) => {
+    let observedTarget: Element | null = null;
+    let disconnected = false;
+
+    const disconnectSpy = vi.fn(() => {
+      disconnected = true;
+    });
+
+    const observer: ResizeObserver = {
+      observe: vi.fn((element: Element) => {
+        observedTarget = element;
+        instances.push({
+          target: element,
+          disconnectSpy,
+          trigger: () => {
+            if (disconnected || !observedTarget) return;
+            callback([], observer);
+          },
+        });
+      }),
+      unobserve: vi.fn(),
+      disconnect: disconnectSpy,
+    };
+
+    return observer;
+  });
+
+  Object.defineProperty(window, 'ResizeObserver', {
+    configurable: true,
+    writable: true,
+    value: mockCtor,
+  });
+  Object.defineProperty(globalThis, 'ResizeObserver', {
+    configurable: true,
+    writable: true,
+    value: mockCtor,
+  });
+
+  return {
+    mockCtor,
+    instances,
+    triggerAll: () => {
+      for (const inst of instances) {
+        inst.trigger();
+      }
+    },
+  };
+}
+
+function installRafMock(): RafController {
+  let nextId = 1;
+  const callbacks = new Map<number, FrameRequestCallback>();
+
+  const requestSpy = vi.fn((callback: FrameRequestCallback): number => {
+    const id = nextId++;
+    callbacks.set(id, callback);
+    return id;
+  });
+
+  const cancelSpy = vi.fn((id: number): void => {
+    callbacks.delete(id);
+  });
+
+  Object.defineProperty(window, 'requestAnimationFrame', {
+    configurable: true,
+    writable: true,
+    value: requestSpy,
+  });
+  Object.defineProperty(window, 'cancelAnimationFrame', {
+    configurable: true,
+    writable: true,
+    value: cancelSpy,
+  });
+
+  return {
+    requestSpy,
+    cancelSpy,
+    pendingCount: () => callbacks.size,
+    flushNext: (timestamp = 16) => {
+      const firstEntry = callbacks.entries().next();
+      if (firstEntry.done) return;
+      const [id, callback] = firstEntry.value;
+      callbacks.delete(id);
+      callback(timestamp);
+    },
+  };
+}
+
+function installCanvas2dStub(): {
+  ctx: Canvas2dStub;
+  getContextSpy: ReturnType<typeof vi.fn>;
+} {
+  const ctx: Canvas2dStub = {
+    setTransform: vi.fn(),
+    clearRect: vi.fn(),
+    beginPath: vi.fn(),
+    moveTo: vi.fn(),
+    arc: vi.fn(),
+    fill: vi.fn(),
+    save: vi.fn(),
+    restore: vi.fn(),
+    scale: vi.fn(),
+    fillStyle: '#ffffff',
+    globalAlpha: 1,
+  };
+
+  const getContextSpy = vi.fn((contextId: string) =>
+    contextId === '2d' ? (ctx as unknown as CanvasRenderingContext2D) : null,
+  );
+
+  Object.defineProperty(HTMLCanvasElement.prototype, 'getContext', {
+    configurable: true,
+    writable: true,
+    value: getContextSpy,
+  });
+
+  return { ctx, getContextSpy };
+}
+
+function setDocumentHidden(hidden: boolean): void {
+  Object.defineProperty(document, 'hidden', {
+    configurable: true,
+    get: () => hidden,
+  });
+}
+
+function mockSectionBounds(section: HTMLElement, width = 800, height = 400): void {
+  const fullRect: DOMRect = {
+    x: 0,
+    y: 0,
+    left: 0,
+    top: 0,
+    width,
+    height,
+    right: width,
+    bottom: height,
+    toJSON: () => ({}),
+  };
+  vi.spyOn(section, 'getBoundingClientRect').mockReturnValue(fullRect);
+}
+
+function stripCssComments(source: string): string {
+  let result = '';
+  let i = 0;
+  let quote: '"' | "'" | null = null;
+
+  while (i < source.length) {
+    const ch = source[i]!;
+    const next = source[i + 1];
+
+    if (quote) {
+      result += ch;
+      if (ch === '\\' && next !== undefined) {
+        result += next;
+        i += 2;
+        continue;
+      }
+      if (ch === quote) {
+        quote = null;
+      }
+      i += 1;
+      continue;
+    }
+
+    if (ch === '"' || ch === "'") {
+      quote = ch;
+      result += ch;
+      i += 1;
+      continue;
+    }
+
+    if (ch === '/' && next === '*') {
+      i += 2;
+      while (i < source.length && !(source[i] === '*' && source[i + 1] === '/')) {
+        i += 1;
+      }
+      i += 2;
+      continue;
+    }
+
+    result += ch;
+    i += 1;
+  }
+
+  return result;
+}
+
+function findMatchingBrace(source: string, openBraceIndex: number): number {
+  let depth = 0;
+  let quote: '"' | "'" | null = null;
+
+  for (let i = openBraceIndex; i < source.length; i += 1) {
+    const ch = source[i]!;
+    if (quote) {
+      if (ch === '\\') {
+        i += 1;
+        continue;
+      }
+      if (ch === quote) {
+        quote = null;
+      }
+      continue;
+    }
+    if (ch === '"' || ch === "'") {
+      quote = ch;
+      continue;
+    }
+    if (ch === '{') {
+      depth += 1;
+    } else if (ch === '}') {
+      depth -= 1;
+      if (depth === 0) {
+        return i;
+      }
+    }
+  }
+
+  throw new Error(`Unclosed CSS brace starting at index ${openBraceIndex}`);
+}
+
+interface ParsedCssRule {
+  readonly mediaQuery: string | null;
+  readonly selector: string;
+  readonly declarations: string;
+  readonly startIndex: number;
+}
+
+function parseCssRules(rawCss: string): ParsedCssRule[] {
+  const source = stripCssComments(rawCss);
+  const rules: ParsedCssRule[] = [];
+
+  const scanBlock = (segment: string, baseOffset: number, mediaQuery: string | null) => {
+    let cursor = 0;
+
+    while (cursor < segment.length) {
+      while (cursor < segment.length && /\s/.test(segment[cursor]!)) {
+        cursor += 1;
+      }
+      if (cursor >= segment.length) break;
+
+      const ruleStart = cursor;
+      let quote: '"' | "'" | null = null;
+      let openBrace = -1;
+
+      for (let i = cursor; i < segment.length; i += 1) {
+        const ch = segment[i]!;
+        if (quote) {
+          if (ch === '\\') {
+            i += 1;
+            continue;
+          }
+          if (ch === quote) {
+            quote = null;
+          }
+          continue;
+        }
+        if (ch === '"' || ch === "'") {
+          quote = ch;
+          continue;
+        }
+        if (ch === '{') {
+          openBrace = i;
+          break;
+        }
+      }
+
+      if (openBrace === -1) break;
+
+      const header = segment.slice(ruleStart, openBrace).replace(/\s+/g, ' ').trim();
+      const closeBrace = findMatchingBrace(segment, openBrace);
+      const body = segment.slice(openBrace + 1, closeBrace);
+
+      if (header.startsWith('@media')) {
+        const condition = header.replace(/^@media\s+/, '').trim();
+        scanBlock(body, baseOffset + openBrace + 1, condition);
+      } else if (!header.startsWith('@keyframes')) {
+        rules.push({
+          mediaQuery,
+          selector: header,
+          declarations: body.trim(),
+          startIndex: baseOffset + ruleStart,
+        });
+      }
+
+      cursor = closeBrace + 1;
+    }
+  };
+
+  scanBlock(source, 0, null);
+  return rules;
+}
+
+function DotFieldHarness() {
+  const areaRef = useRef<HTMLElement>(null);
+  return (
+    <section ref={areaRef} id="hero" className="section-hero has-gradient section-fade">
+      <HeroDotField areaRef={areaRef} />
+    </section>
+  );
+}
+
+let host: HTMLDivElement | null = null;
+let root: Root | null = null;
+let snapshots: GlobalPropertySnapshot[] = [];
+
+function renderHarness(inStrictMode = true): {
+  section: HTMLElement;
+  canvas: HTMLCanvasElement;
+} {
+  if (root) {
+    act(() => {
+      root?.unmount();
+    });
+  }
+  host = document.createElement('div');
+  document.body.innerHTML = '';
+  document.body.appendChild(host);
+  root = createRoot(host);
+  act(() => {
+    root?.render(inStrictMode ? <StrictMode><DotFieldHarness /></StrictMode> : <DotFieldHarness />);
+  });
+
+  const section = host.querySelector<HTMLElement>('section#hero');
+  const canvas = host.querySelector<HTMLCanvasElement>('canvas.hero-dot-field');
+  if (!section || !canvas) {
+    throw new Error('Expected section#hero and canvas.hero-dot-field to render');
+  }
+  return { section, canvas };
+}
+
+beforeEach(() => {
+  (globalThis as unknown as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+  snapshots = [
+    snapshotProperty(window, 'matchMedia'),
+    snapshotProperty(window, 'IntersectionObserver'),
+    snapshotProperty(globalThis, 'IntersectionObserver'),
+    snapshotProperty(window, 'ResizeObserver'),
+    snapshotProperty(globalThis, 'ResizeObserver'),
+    snapshotProperty(window, 'requestAnimationFrame'),
+    snapshotProperty(window, 'cancelAnimationFrame'),
+    snapshotProperty(HTMLCanvasElement.prototype, 'getContext'),
+    snapshotProperty(document, 'hidden'),
+  ];
+  setDocumentHidden(false);
+});
+
+afterEach(() => {
+  if (root) {
+    act(() => {
+      root?.unmount();
+    });
+    root = null;
+  }
+  host = null;
+  document.body.innerHTML = '';
+  vi.restoreAllMocks();
+  for (const snapshot of snapshots) {
+    restoreProperty(snapshot);
+  }
+  snapshots = [];
+});
+
+describe('HeroDotField – activation, lifecycle, and Canvas 2D drawing', () => {
+  it('mounts with aria-hidden="true", activates data-dot-field="active", schedules rAF, draws batch dots, and sets no inline style', () => {
+    installMatchMediaMock(true);
+    const ioCtrl = installIntersectionObserverMock(true);
+    installResizeObserverMock();
+    const rafCtrl = installRafMock();
+    const { ctx } = installCanvas2dStub();
+
+    const { section, canvas } = renderHarness();
+    mockSectionBounds(section, 600, 320);
+
+    expect(canvas.getAttribute('aria-hidden')).toBe('true');
+    expect(section.dataset['dotField']).toBe('active');
+    expect(canvas.getAttribute('style')).toBeNull();
+    expect(section.getAttribute('style')).toBeNull();
+    expect(ioCtrl.instances.length).toBeGreaterThan(0);
+    expect(rafCtrl.pendingCount()).toBe(1);
+
+    act(() => {
+      rafCtrl.flushNext(32);
+    });
+
+    expect(ctx.clearRect).toHaveBeenCalled();
+    expect(ctx.beginPath).toHaveBeenCalled();
+    expect(ctx.arc).toHaveBeenCalled();
+    expect(ctx.fill).toHaveBeenCalled();
+    expect(rafCtrl.pendingCount()).toBe(1);
+  });
+
+  it('cleans up event listeners, observers, data-dot-field attribute, and rAF on unmount in StrictMode', () => {
+    const mqlCtrl = installMatchMediaMock(true);
+    const ioCtrl = installIntersectionObserverMock(true);
+    const roCtrl = installResizeObserverMock();
+    const rafCtrl = installRafMock();
+    installCanvas2dStub();
+
+    const docAddSpy = vi.spyOn(document, 'addEventListener');
+    const docRemoveSpy = vi.spyOn(document, 'removeEventListener');
+    const eventTargetAddSpy = vi.spyOn(EventTarget.prototype, 'addEventListener');
+    const eventTargetRemoveSpy = vi.spyOn(EventTarget.prototype, 'removeEventListener');
+
+    const { section } = renderHarness(true);
+    expect(section.dataset['dotField']).toBe('active');
+    expect(rafCtrl.pendingCount()).toBe(1);
+
+    act(() => {
+      root?.unmount();
+    });
+    root = null;
+
+    expect(section.dataset['dotField']).toBeUndefined();
+    expect(mqlCtrl.getChangeListenerCount()).toBe(0);
+    expect(rafCtrl.pendingCount()).toBe(0);
+
+    for (const inst of ioCtrl.instances) {
+      expect(inst.disconnectSpy).toHaveBeenCalled();
+    }
+    for (const inst of roCtrl.instances) {
+      expect(inst.disconnectSpy).toHaveBeenCalled();
+    }
+
+    const visAdded = docAddSpy.mock.calls.filter(([name]) => name === 'visibilitychange').length;
+    const visRemoved = docRemoveSpy.mock.calls.filter(([name]) => name === 'visibilitychange').length;
+    expect(visAdded).toBeGreaterThan(0);
+    expect(visRemoved).toBe(visAdded);
+
+    const mouseMoveAdded = eventTargetAddSpy.mock.calls.filter(
+      ([name], idx) =>
+        (eventTargetAddSpy.mock.instances[idx] as unknown) === section && name === 'mousemove',
+    ).length;
+    const mouseMoveRemoved = eventTargetRemoveSpy.mock.calls.filter(
+      ([name], idx) =>
+        (eventTargetRemoveSpy.mock.instances[idx] as unknown) === section && name === 'mousemove',
+    ).length;
+    expect(mouseMoveAdded).toBeGreaterThan(0);
+    expect(mouseMoveRemoved).toBe(mouseMoveAdded);
+
+    const mouseLeaveAdded = eventTargetAddSpy.mock.calls.filter(
+      ([name], idx) =>
+        (eventTargetAddSpy.mock.instances[idx] as unknown) === section && name === 'mouseleave',
+    ).length;
+    const mouseLeaveRemoved = eventTargetRemoveSpy.mock.calls.filter(
+      ([name], idx) =>
+        (eventTargetRemoveSpy.mock.instances[idx] as unknown) === section && name === 'mouseleave',
+    ).length;
+    expect(mouseLeaveAdded).toBeGreaterThan(0);
+    expect(mouseLeaveRemoved).toBe(mouseLeaveAdded);
+  });
+});
+
+describe('HeroDotField – deactivation and fallback scenarios', () => {
+  it('exits early without observers, listeners, or errors when matchMedia, IntersectionObserver, or getContext("2d") is unavailable', () => {
+    const rafCtrl = installRafMock();
+
+    // 1. No window.matchMedia
+    Reflect.deleteProperty(window, 'matchMedia');
+    const ioCtrl1 = installIntersectionObserverMock(true);
+    installCanvas2dStub();
+    const first = renderHarness();
+    expect(first.section.dataset['dotField']).toBeUndefined();
+    expect(ioCtrl1.mockCtor).not.toHaveBeenCalled();
+    expect(rafCtrl.requestSpy).not.toHaveBeenCalled();
+
+    // 2. No IntersectionObserver
+    const mqlCtrl2 = installMatchMediaMock(true);
+    Reflect.deleteProperty(window, 'IntersectionObserver');
+    Reflect.deleteProperty(globalThis, 'IntersectionObserver');
+    const second = renderHarness();
+    expect(second.section.dataset['dotField']).toBeUndefined();
+    expect(mqlCtrl2.getChangeListenerCount()).toBe(0);
+    expect(rafCtrl.requestSpy).not.toHaveBeenCalled();
+
+    // 3. getContext('2d') returns null
+    const mqlCtrl3 = installMatchMediaMock(true);
+    const ioCtrl3 = installIntersectionObserverMock(true);
+    Object.defineProperty(HTMLCanvasElement.prototype, 'getContext', {
+      configurable: true,
+      writable: true,
+      value: vi.fn(() => null),
+    });
+    const third = renderHarness();
+    expect(third.section.dataset['dotField']).toBeUndefined();
+    expect(mqlCtrl3.getChangeListenerCount()).toBe(0);
+    expect(ioCtrl3.mockCtor).not.toHaveBeenCalled();
+    expect(rafCtrl.requestSpy).not.toHaveBeenCalled();
+  });
+
+  it('does not activate when prefers-reduced-motion or mobile viewport makes HERO_TILT_MEDIA_QUERY false', () => {
+    installMatchMediaMock(false);
+    const ioCtrl = installIntersectionObserverMock(true);
+    const rafCtrl = installRafMock();
+    installCanvas2dStub();
+
+    const { section } = renderHarness();
+    expect(section.dataset['dotField']).toBeUndefined();
+    expect(ioCtrl.instances).toHaveLength(0);
+    expect(rafCtrl.requestSpy).not.toHaveBeenCalled();
+  });
+
+  it('pauses rAF when IntersectionObserver reports isIntersecting=false and resumes when re-entering viewport', () => {
+    installMatchMediaMock(true);
+    const ioCtrl = installIntersectionObserverMock(true);
+    installResizeObserverMock();
+    const rafCtrl = installRafMock();
+    installCanvas2dStub();
+
+    const { section } = renderHarness();
+    expect(section.dataset['dotField']).toBe('active');
+    expect(rafCtrl.pendingCount()).toBe(1);
+
+    act(() => {
+      ioCtrl.setLatestIntersecting(false);
+    });
+    expect(rafCtrl.pendingCount()).toBe(0);
+    expect(rafCtrl.cancelSpy).toHaveBeenCalled();
+
+    act(() => {
+      ioCtrl.setLatestIntersecting(true);
+    });
+    expect(rafCtrl.pendingCount()).toBe(1);
+  });
+
+  it('pauses rAF when document becomes hidden and resumes when visible again', () => {
+    installMatchMediaMock(true);
+    installIntersectionObserverMock(true);
+    installResizeObserverMock();
+    const rafCtrl = installRafMock();
+    installCanvas2dStub();
+
+    renderHarness();
+    expect(rafCtrl.pendingCount()).toBe(1);
+
+    act(() => {
+      setDocumentHidden(true);
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+    expect(rafCtrl.pendingCount()).toBe(0);
+
+    act(() => {
+      setDocumentHidden(false);
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+    expect(rafCtrl.pendingCount()).toBe(1);
+  });
+
+  it('deactivates dynamically on media query change (e.g. reduced-motion enabled) and clears canvas & attribute', () => {
+    const mqlCtrl = installMatchMediaMock(true);
+    installIntersectionObserverMock(true);
+    installResizeObserverMock();
+    const rafCtrl = installRafMock();
+    const { ctx } = installCanvas2dStub();
+
+    const { section } = renderHarness();
+    expect(section.dataset['dotField']).toBe('active');
+    expect(rafCtrl.pendingCount()).toBe(1);
+
+    ctx.clearRect.mockClear();
+    act(() => {
+      mqlCtrl.setMatches(false);
+    });
+
+    expect(section.dataset['dotField']).toBeUndefined();
+    expect(rafCtrl.pendingCount()).toBe(0);
+    expect(ctx.clearRect).toHaveBeenCalled();
+  });
+});
+
+describe('HeroDotField – CSS and DOM contract assertions', () => {
+  it('verifies .hero-dot-field has pointer-events: none, top 96px mask, reduced-motion display: none, and no will-change outside HERO_TILT_MEDIA_QUERY', () => {
+    const tokensCss = readFileSync(resolve(projectRoot, 'src/styles/tokens.css'), 'utf-8');
+    const sectionsCss = readFileSync(resolve(projectRoot, 'src/styles/sections.css'), 'utf-8');
+    const rules = parseCssRules(sectionsCss);
+
+    expect(tokensCss).toContain('--hero-dot-field-color: #ffffff;');
+    expect(tokensCss).toContain('--hero-dot-field-alpha: 0.2;');
+    expect(tokensCss).toContain('--hero-dot-field-radius: 1.25;');
+    expect(tokensCss).toContain('--hero-dot-field-gap: var(--hero-dots-size);');
+
+    const dotFieldRule = rules.find(
+      (r) => r.mediaQuery === null && r.selector === '.section-hero .hero-dot-field',
+    );
+    expect(dotFieldRule).toBeDefined();
+    expect(dotFieldRule!.declarations).toContain('position: absolute;');
+    expect(dotFieldRule!.declarations).toContain('inset: 0;');
+    expect(dotFieldRule!.declarations).toContain('z-index: -1;');
+    expect(dotFieldRule!.declarations).toContain('pointer-events: none;');
+    expect(dotFieldRule!.declarations).toContain(
+      'mask-image: linear-gradient(180deg, transparent 0%, #000000 96px);',
+    );
+    expect(dotFieldRule!.declarations).not.toContain('will-change');
+
+    const reducedMotionDotFieldRule = rules.find(
+      (r) =>
+        r.mediaQuery === '(prefers-reduced-motion: reduce)' &&
+        r.selector === '.section-hero .hero-dot-field',
+    );
+    expect(reducedMotionDotFieldRule).toBeDefined();
+    expect(reducedMotionDotFieldRule!.declarations).toContain('display: none;');
+
+    const willChangeRules = rules.filter((r) => /\bwill-change\s*:/.test(r.declarations));
+    const bgAttachmentRules = rules.filter((r) => /\bbackground-attachment\s*:/.test(r.declarations));
+    for (const rule of [...willChangeRules, ...bgAttachmentRules]) {
+      expect(rule.mediaQuery).toBe(HERO_TILT_MEDIA_QUERY);
+    }
+  });
+
+  it('verifies .section-hero[data-dot-field="active"]::after hides the CSS dot fallback after base and desktop ::after rules', () => {
+    const sectionsCss = readFileSync(resolve(projectRoot, 'src/styles/sections.css'), 'utf-8');
+    const rules = parseCssRules(sectionsCss);
+
+    const baseAfterRule = rules.find(
+      (r) => r.mediaQuery === null && r.selector === '.section-hero.has-gradient::after',
+    );
+    const desktopAfterRule = rules.find(
+      (r) =>
+        r.mediaQuery === HERO_TILT_MEDIA_QUERY &&
+        r.selector === '.section-hero.has-gradient::after',
+    );
+    const activeAfterRule = rules.find(
+      (r) =>
+        r.mediaQuery === null &&
+        r.selector === ".section-hero[data-dot-field='active']::after",
+    );
+
+    expect(baseAfterRule).toBeDefined();
+    expect(desktopAfterRule).toBeDefined();
+    expect(activeAfterRule).toBeDefined();
+    expect(activeAfterRule!.startIndex).toBeGreaterThan(baseAfterRule!.startIndex);
+    expect(activeAfterRule!.startIndex).toBeGreaterThan(desktopAfterRule!.startIndex);
+    expect(activeAfterRule!.declarations).toContain('opacity: 0;');
+    expect(activeAfterRule!.declarations).toContain('animation: none;');
+  });
+});
