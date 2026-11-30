@@ -87,9 +87,74 @@ export interface DriftConfig {
 
 const DEFAULT_EVENT_RATE = 1.2;
 const MAX_DT_SECONDS = 0.1;
+const MAX_OFFSET_SPEED_PX_PER_SEC = 175;
 const TAU_MIN_SECONDS = 1.5;
 const TAU_MAX_SECONDS = 4;
 const TWO_PI = 2 * Math.PI;
+
+interface SanitizedInteraction {
+  m: number;
+  sx: number;
+  sy: number;
+  fx: number;
+  fy: number;
+  idle: boolean;
+}
+
+const SANITIZED_INTERACTION_SCRATCH: SanitizedInteraction = {
+  m: 0,
+  sx: 1,
+  sy: 0,
+  fx: 0,
+  fy: 0,
+  idle: true,
+};
+
+function sanitizeInteraction(
+  field: Readonly<DotField>,
+  interaction: Readonly<WaveInteraction> | null | undefined,
+  out: SanitizedInteraction,
+): void {
+  const dir0x = field.waveDirX || 0;
+  const dir0y = field.waveDirY || 0;
+
+  if (
+    !interaction ||
+    !Number.isFinite(interaction.focusX) ||
+    !Number.isFinite(interaction.focusY)
+  ) {
+    out.m = 0;
+    out.sx = dir0x;
+    out.sy = dir0y;
+    out.fx = 0;
+    out.fy = 0;
+    out.idle = true;
+    return;
+  }
+
+  out.fx = interaction.focusX;
+  out.fy = interaction.focusY;
+  out.m = Number.isFinite(interaction.engagement)
+    ? Math.max(0, Math.min(1, interaction.engagement))
+    : 0;
+
+  let sx = dir0x;
+  let sy = dir0y;
+  if (Number.isFinite(interaction.steerX) && Number.isFinite(interaction.steerY)) {
+    const ns = interaction.steerX * interaction.steerX + interaction.steerY * interaction.steerY;
+    if (ns >= 1e-12) {
+      sx = interaction.steerX;
+      sy = interaction.steerY;
+    }
+  }
+  out.sx = sx;
+  out.sy = sy;
+
+  const dxs = sx - dir0x;
+  const dys = sy - dir0y;
+  const steerClose = dxs * dxs + dys * dys < 1e-12;
+  out.idle = !(out.m > 0) && steerClose;
+}
 
 export function wrapPi(angle: number): number {
   if (!Number.isFinite(angle)) {
@@ -224,39 +289,13 @@ function applyInteractiveWave(
   const slew = Math.max(0, params.maxPhaseSlewRadPerSec || 0);
   const eps = Math.max(0, params.softeningPx || 0);
 
-  // Sanitize interaction
-  let m = 0;
-  let sx = dir0x;
-  let sy = dir0y;
-  let Fx = 0;
-  let Fy = 0;
-
-  if (interaction) {
-    const rawM = interaction.engagement;
-    if (Number.isFinite(rawM)) {
-      m = Math.max(0, Math.min(1, rawM));
-    }
-    let isSteerFinite = Number.isFinite(interaction.steerX) && Number.isFinite(interaction.steerY);
-    if (isSteerFinite) {
-      const ns = interaction.steerX * interaction.steerX + interaction.steerY * interaction.steerY;
-      if (ns >= 1e-12) {
-        sx = interaction.steerX;
-        sy = interaction.steerY;
-      }
-    }
-    const focusFinite = Number.isFinite(interaction.focusX) && Number.isFinite(interaction.focusY);
-    if (focusFinite) {
-      Fx = interaction.focusX;
-      Fy = interaction.focusY;
-    } else {
-      // Treat as no interaction when focus is invalid
-      m = 0;
-      Fx = 0;
-      Fy = 0;
-      sx = dir0x;
-      sy = dir0y;
-    }
-  }
+  // Sanitize interaction via shared zero-allocation helper
+  sanitizeInteraction(field, interaction, SANITIZED_INTERACTION_SCRATCH);
+  const m = SANITIZED_INTERACTION_SCRATCH.m;
+  const sx = SANITIZED_INTERACTION_SCRATCH.sx;
+  const sy = SANITIZED_INTERACTION_SCRATCH.sy;
+  const Fx = SANITIZED_INTERACTION_SCRATCH.fx;
+  const Fy = SANITIZED_INTERACTION_SCRATCH.fy;
 
   // Precompute frame constants
   const oneMinusM = 1 - m;
@@ -267,7 +306,11 @@ function applyInteractiveWave(
   const c0 = k * (dir0x * Fx + dir0y * Fy) + phi0 + wavePhase - oneMinusM * k * (sx * Fx + sy * Fy) - mk * eps;
 
   const maxStep = (omega + slew) * dt;
+  const clampOffsetStep = dt > 0;
+  const maxOffsetStep = MAX_OFFSET_SPEED_PX_PER_SEC * dt * (1 - 1e-6);
+  const maxOffsetStepSq = maxOffsetStep * maxOffsetStep;
   let maxErr = 0;
+  let maxOffsetResidualRad = 0;
 
   // Guarantees |offsetᵢ| = |s·pᵢ + pullᵢ| ≤ ampLocal·1 + pullPx·m ≤ WAVE_MAX_AMPLITUDE_PX + pullPx
   // by triangle inequality (|pᵢ| ≤ 1 and |pullᵢ| = 2·pullPx·m·R·d/(d²+R²) ≤ pullPx·m)
@@ -313,11 +356,37 @@ function applyInteractiveWave(
     if (!Number.isFinite(ox)) ox = 0;
     if (!Number.isFinite(oy)) oy = 0;
 
+    if (clampOffsetStep) {
+      const prevOx = offsetX[i];
+      const prevOy = offsetY[i];
+      const dOx = ox - prevOx;
+      const dOy = oy - prevOy;
+      const dOffSq = dOx * dOx + dOy * dOy;
+      if (dOffSq > maxOffsetStepSq) {
+        // Euclidean length via octagonal seed + 3 Newton steps (zero Math.sqrt calls)
+        const ax = dOx < 0 ? -dOx : dOx;
+        const ay = dOy < 0 ? -dOy : dOy;
+        const hi = ax > ay ? ax : ay;
+        const lo = ax > ay ? ay : ax;
+        let len = hi + 0.41421356237309503 * lo;
+        len = 0.5 * (len + dOffSq / len);
+        len = 0.5 * (len + dOffSq / len);
+        len = 0.5 * (len + dOffSq / len);
+        const scale = maxOffsetStep / len;
+        ox = prevOx + dOx * scale;
+        oy = prevOy + dOy * scale;
+        const resRad = (len - maxOffsetStep) / WAVE_MAX_AMPLITUDE_PX;
+        if (resRad > maxOffsetResidualRad) {
+          maxOffsetResidualRad = resRad;
+        }
+      }
+    }
+
     offsetX[i] = ox || 0;
     offsetY[i] = oy || 0;
   }
 
-  return maxErr || 0;
+  return Math.max(maxErr, maxOffsetResidualRad) || 0;
 }
 
 
@@ -436,6 +505,171 @@ export function createDotField(config: DotFieldConfig, rng: () => number = Math.
   };
 }
 
+/**
+ * Transfers wave continuity (`wavePhase` and interactive per-dot `phase[]`)
+ * from `prevField` onto a rebuilt `nextField` when viewport dimensions or
+ * `devicePixelRatio` change, avoiding planar-reset jumps during active or
+ * decaying pointer interaction.
+ */
+export function transferDotFieldState(
+  prevField: Readonly<DotField>,
+  nextField: DotField,
+  interaction?: Readonly<WaveInteraction> | null,
+  params: Readonly<typeof WAVE_INTERACTION_DEFAULTS> = WAVE_INTERACTION_DEFAULTS,
+): void {
+  nextField.wavePhase = prevField.wavePhase || 0;
+  if (
+    prevField.mode !== 'grid' ||
+    nextField.mode !== 'grid' ||
+    prevField.count <= 0 ||
+    nextField.count <= 0
+  ) {
+    return;
+  }
+
+  sanitizeInteraction(nextField, interaction, SANITIZED_INTERACTION_SCRATCH);
+  const m = SANITIZED_INTERACTION_SCRATCH.m;
+  const sx = SANITIZED_INTERACTION_SCRATCH.sx;
+  const sy = SANITIZED_INTERACTION_SCRATCH.sy;
+  const fx = SANITIZED_INTERACTION_SCRATCH.fx;
+  const fy = SANITIZED_INTERACTION_SCRATCH.fy;
+  const idle = SANITIZED_INTERACTION_SCRATCH.idle;
+
+  if (prevField.phaseSettled) {
+    if (idle) {
+      nextField.phaseSettled = true;
+      applyWave(nextField);
+    }
+    return;
+  }
+
+  const k = nextField.waveNumber || 0;
+  const dir0x = nextField.waveDirX || 0;
+  const dir0y = nextField.waveDirY || 0;
+  const phi0 = nextField.phaseOffset || 0;
+  const wavePhase = nextField.wavePhase || 0;
+  const eps = Math.max(0, params.softeningPx || 0);
+  const eps2 = eps * eps;
+
+  const oneMinusM = 1 - m;
+  const a = oneMinusM * k * sx;
+  const b = oneMinusM * k * sy;
+  const mk = m * k;
+  const c0 =
+    k * (dir0x * fx + dir0y * fy) +
+    phi0 +
+    wavePhase -
+    oneMinusM * k * (sx * fx + sy * fy) -
+    mk * eps;
+
+  const prevOriginX = prevField.baseX[0]!;
+  const prevOriginY = prevField.baseY[0]!;
+  let prevCols = prevField.count;
+  for (let c = 1; c < prevField.count; c += 1) {
+    if (Math.abs(prevField.baseY[c]! - prevOriginY) > 1e-3) {
+      prevCols = c;
+      break;
+    }
+  }
+  const prevRows = prevCols > 0 ? Math.floor(prevField.count / prevCols) : 0;
+  if (prevCols <= 0 || prevRows <= 0) {
+    return;
+  }
+  const rawPrevGap =
+    prevCols > 1
+      ? prevField.baseX[1]! - prevOriginX
+      : prevRows > 1
+        ? prevField.baseY[prevCols]! - prevOriginY
+        : 24;
+  const invPrevGap = rawPrevGap > 1e-6 ? 1 / rawPrevGap : 1 / 24;
+  const maxCol = prevCols - 1;
+  const maxRow = prevRows - 1;
+
+  for (let i = 0; i < nextField.count; i += 1) {
+    const x = nextField.baseX[i]!;
+    const y = nextField.baseY[i]!;
+
+    const u = Math.max(0, Math.min(maxCol, (x - prevOriginX) * invPrevGap));
+    const v = Math.max(0, Math.min(maxRow, (y - prevOriginY) * invPrevGap));
+    const c0Idx = Math.floor(u);
+    const r0Idx = Math.floor(v);
+    const c1Idx = c0Idx < maxCol ? c0Idx + 1 : maxCol;
+    const r1Idx = r0Idx < maxRow ? r0Idx + 1 : maxRow;
+    const tx = u - c0Idx;
+    const ty = v - r0Idx;
+
+    let residual: number;
+    if (tx < 1e-6 && ty < 1e-6) {
+      const idx = r0Idx * prevCols + c0Idx;
+      const bx = prevField.baseX[idx]!;
+      const by = prevField.baseY[idx]!;
+      const dxb = bx - fx;
+      const dyb = by - fy;
+      const targetPrev = a * bx + b * by + mk * Math.sqrt(dxb * dxb + dyb * dyb + eps2) + c0;
+      residual = wrapPi(prevField.phase[idx]! - targetPrev);
+    } else {
+      const idx00 = r0Idx * prevCols + c0Idx;
+      const idx10 = r0Idx * prevCols + c1Idx;
+      const idx01 = r1Idx * prevCols + c0Idx;
+      const idx11 = r1Idx * prevCols + c1Idx;
+
+      const bx00 = prevField.baseX[idx00]!;
+      const by00 = prevField.baseY[idx00]!;
+      const dx00 = bx00 - fx;
+      const dy00 = by00 - fy;
+      const r00 = wrapPi(
+        prevField.phase[idx00]! -
+          (a * bx00 + b * by00 + mk * Math.sqrt(dx00 * dx00 + dy00 * dy00 + eps2) + c0),
+      );
+
+      const bx10 = prevField.baseX[idx10]!;
+      const by10 = prevField.baseY[idx10]!;
+      const dx10 = bx10 - fx;
+      const dy10 = by10 - fy;
+      const r10 = wrapPi(
+        prevField.phase[idx10]! -
+          (a * bx10 + b * by10 + mk * Math.sqrt(dx10 * dx10 + dy10 * dy10 + eps2) + c0),
+      );
+
+      const bx01 = prevField.baseX[idx01]!;
+      const by01 = prevField.baseY[idx01]!;
+      const dx01 = bx01 - fx;
+      const dy01 = by01 - fy;
+      const r01 = wrapPi(
+        prevField.phase[idx01]! -
+          (a * bx01 + b * by01 + mk * Math.sqrt(dx01 * dx01 + dy01 * dy01 + eps2) + c0),
+      );
+
+      const bx11 = prevField.baseX[idx11]!;
+      const by11 = prevField.baseY[idx11]!;
+      const dx11 = bx11 - fx;
+      const dy11 = by11 - fy;
+      const r11 = wrapPi(
+        prevField.phase[idx11]! -
+          (a * bx11 + b * by11 + mk * Math.sqrt(dx11 * dx11 + dy11 * dy11 + eps2) + c0),
+      );
+
+      const w00 = (1 - tx) * (1 - ty);
+      const w10 = tx * (1 - ty);
+      const w01 = (1 - tx) * ty;
+      const w11 = tx * ty;
+
+      const cosSum =
+        w00 * Math.cos(r00) + w10 * Math.cos(r10) + w01 * Math.cos(r01) + w11 * Math.cos(r11);
+      const sinSum =
+        w00 * Math.sin(r00) + w10 * Math.sin(r10) + w01 * Math.sin(r01) + w11 * Math.sin(r11);
+      residual = Math.atan2(sinSum, cosSum);
+    }
+
+    const dx = x - fx;
+    const dy = y - fy;
+    const targetNext = a * x + b * y + mk * Math.sqrt(dx * dx + dy * dy + eps2) + c0;
+    nextField.phase[i] = wrapPi(targetNext + residual);
+  }
+
+  nextField.phaseSettled = false;
+}
+
 function nextNormal(cache: Float32Array, index: number, rng: () => number): number {
   const cached = cache[index];
   if (cached !== 0) {
@@ -475,24 +709,8 @@ export function stepDots(
   if (field.mode === 'grid') {
     field.wavePhase = ((((field.wavePhase + field.waveOmega * dt) % TWO_PI) + TWO_PI) % TWO_PI) || 0;
 
-    // Decide whether interaction is effectively idle
-    let idle = true;
-    if (interaction) {
-      const m = Number.isFinite(interaction.engagement) ? Math.max(0, Math.min(1, interaction.engagement)) : 0;
-      let sx = field.waveDirX;
-      let sy = field.waveDirY;
-      if (Number.isFinite(interaction.steerX) && Number.isFinite(interaction.steerY)) {
-        const ns = interaction.steerX * interaction.steerX + interaction.steerY * interaction.steerY;
-        if (ns >= 1e-12) {
-          sx = interaction.steerX;
-          sy = interaction.steerY;
-        }
-      }
-      const dxs = sx - field.waveDirX;
-      const dys = sy - field.waveDirY;
-      const steerClose = dxs * dxs + dys * dys < 1e-12;
-      idle = !(m > 0) && steerClose;
-    }
+    sanitizeInteraction(field, interaction, SANITIZED_INTERACTION_SCRATCH);
+    const idle = SANITIZED_INTERACTION_SCRATCH.idle;
 
     if (idle && field.phaseSettled) {
       applyWave(field);

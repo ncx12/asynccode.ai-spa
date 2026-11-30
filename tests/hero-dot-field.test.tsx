@@ -1804,4 +1804,216 @@ describe('HeroDotField – pointer & touch attraction', () => {
 
     expect(randomSpy).not.toHaveBeenCalled();
   });
+
+  it('preserves dot positions without jump across ResizeObserver callbacks during active interaction (same geometry, DPR change, and viewport resize)', () => {
+    const width = 600;
+    const height = 320;
+    const centerX = width / 2;
+    const centerY = height / 2;
+    const { fieldCount } = selectDotIndicesWithinRadius(
+      width,
+      height,
+      centerX,
+      centerY,
+      WAVE_INTERACTION_DEFAULTS.lensRadiusPx,
+    );
+
+    installMatchMediaMock(true);
+    installIntersectionObserverMock(true);
+    const roCtrl = installResizeObserverMock();
+    const rafCtrl = installRafMock();
+    const { ctx } = installCanvas2dStub();
+    const dprSnap = snapshotProperty(window, 'devicePixelRatio');
+
+    try {
+      Object.defineProperty(window, 'devicePixelRatio', {
+        configurable: true,
+        writable: true,
+        value: 1,
+      });
+
+      // Reference run without ResizeObserver firing mid-interaction
+      const refMount = renderHarness(false);
+      mockSectionBounds(refMount.section, width, height);
+      act(() => {
+        roCtrl.triggerAll();
+      });
+      flushFramesVerified(rafCtrl, ctx, [16], fieldCount);
+      act(() => {
+        refMount.section.dispatchEvent(createTimedMouseEvent('mousemove', centerX, centerY, 50));
+      });
+      const engageTs = Array.from({ length: 30 }, (_, i) => 16 + (i + 1) * 20);
+      flushFramesVerified(rafCtrl, ctx, engageTs, fieldCount);
+      const refNextTs = engageTs[engageTs.length - 1]! + 20;
+      const refAfterNext = flushFramesVerified(rafCtrl, ctx, [refNextTs], fieldCount);
+
+      // Live run: ResizeObserver fires mid-interaction (1) at identical geometry, then (2) with DPR 1 -> 2, then (3) viewport resize
+      const liveMount = renderHarness(false);
+      const boundsSpy = mockSectionBounds(liveMount.section, width, height);
+      act(() => {
+        roCtrl.triggerAll();
+      });
+      flushFramesVerified(rafCtrl, ctx, [16], fieldCount);
+      act(() => {
+        liveMount.section.dispatchEvent(createTimedMouseEvent('mousemove', centerX, centerY, 50));
+      });
+      const beforeRoCoords = flushFramesVerified(rafCtrl, ctx, engageTs, fieldCount);
+
+      // (1) Unchanged geometry ResizeObserver callback -> exact match with uninterrupted reference frame
+      act(() => {
+        roCtrl.triggerAll();
+      });
+      const afterSameRoCoords = flushFramesVerified(rafCtrl, ctx, [refNextTs], fieldCount);
+      for (let i = 0; i < fieldCount; i += 1) {
+        expect(afterSameRoCoords[i]!.x).toBeCloseTo(refAfterNext[i]!.x, 5);
+        expect(afterSameRoCoords[i]!.y).toBeCloseTo(refAfterNext[i]!.y, 5);
+        const stepFromPrev = Math.hypot(
+          afterSameRoCoords[i]!.x - beforeRoCoords[i]!.x,
+          afterSameRoCoords[i]!.y - beforeRoCoords[i]!.y,
+        );
+        expect(stepFromPrev).toBeLessThanOrEqual(3);
+      }
+
+      // (2) DPR change 1 -> 2 during active interaction -> no planar reset jump (max shift < 1.5 px across 20 ms frame + DPR snap)
+      Object.defineProperty(window, 'devicePixelRatio', {
+        configurable: true,
+        writable: true,
+        value: 2,
+      });
+      act(() => {
+        roCtrl.triggerAll();
+      });
+      const afterDprCoords = flushFramesVerified(rafCtrl, ctx, [refNextTs + 20], fieldCount);
+      for (let i = 0; i < fieldCount; i += 1) {
+        const delta = Math.hypot(
+          afterDprCoords[i]!.x - afterSameRoCoords[i]!.x,
+          afterDprCoords[i]!.y - afterSameRoCoords[i]!.y,
+        );
+        expect(delta).toBeLessThanOrEqual(1.5);
+      }
+
+      // (3) Viewport resize (600x320 -> 648x368, +2 grid cells -> centered grid shares interior coordinates)
+      const resizedWidth = 648;
+      const resizedHeight = 368;
+      boundsSpy.mockReturnValue({
+        x: 0,
+        y: 0,
+        left: 0,
+        top: 0,
+        width: resizedWidth,
+        height: resizedHeight,
+        right: resizedWidth,
+        bottom: resizedHeight,
+        toJSON: () => ({}),
+      });
+      act(() => {
+        roCtrl.triggerAll();
+      });
+      const resizedField = createDotField({
+        width: resizedWidth,
+        height: resizedHeight,
+        gap: 24,
+        mode: 'grid',
+        devicePixelRatio: 2,
+        ...WAVE_DEFAULTS,
+      });
+      const afterResizeCoords = flushFramesVerified(
+        rafCtrl,
+        ctx,
+        [refNextTs + 40],
+        resizedField.count,
+      );
+      const prevField = createDotField({
+        width,
+        height,
+        gap: 24,
+        mode: 'grid',
+        devicePixelRatio: 2,
+        ...WAVE_DEFAULTS,
+      });
+
+      // Match overlapping dots by identical base coordinates and verify smooth < 2 px single-frame motion
+      let matchedDots = 0;
+      for (let i = 0; i < prevField.count; i += 1) {
+        const bx = prevField.baseX[i]!;
+        const by = prevField.baseY[i]!;
+        for (let j = 0; j < resizedField.count; j += 1) {
+          if (
+            Math.abs(resizedField.baseX[j]! - bx) < 1e-3 &&
+            Math.abs(resizedField.baseY[j]! - by) < 1e-3
+          ) {
+            matchedDots += 1;
+            const delta = Math.hypot(
+              afterResizeCoords[j]!.x - afterDprCoords[i]!.x,
+              afterResizeCoords[j]!.y - afterDprCoords[i]!.y,
+            );
+            expect(delta).toBeLessThanOrEqual(2);
+            break;
+          }
+        }
+      }
+      expect(matchedDots).toBe(prevField.count);
+    } finally {
+      restoreProperty(dprSnap);
+    }
+  });
+
+  it('sustains full 60 FPS across 600 callbacks at 1000/60 ms (with float rounding and VSync jitter) while capping 120 Hz at 60 FPS', () => {
+    installMatchMediaMock(true);
+    installIntersectionObserverMock(true);
+    const roCtrl = installResizeObserverMock();
+    const rafCtrl = installRafMock();
+    const { ctx } = installCanvas2dStub();
+
+    // 1. Exact 60 Hz: 600 callbacks after initialization spaced by 1000 / 60 ms
+    const mount60 = renderHarness(false);
+    mockSectionBounds(mount60.section, 600, 320);
+    act(() => {
+      roCtrl.triggerAll();
+      rafCtrl.flushNext(1000 / 60);
+    });
+
+    ctx.fill.mockClear();
+    let ts60 = 1000 / 60;
+    act(() => {
+      for (let f = 1; f <= 600; f += 1) {
+        ts60 += 1000 / 60;
+        rafCtrl.flushNext(ts60);
+      }
+    });
+    expect(ctx.fill).toHaveBeenCalledTimes(600);
+
+    // 2. 60 Hz with realistic +-0.7 ms VSync jitter: interval remainder prevents frame drops
+    const mountJitter = renderHarness(false);
+    mockSectionBounds(mountJitter.section, 600, 320);
+    act(() => {
+      roCtrl.triggerAll();
+      rafCtrl.flushNext(0);
+    });
+
+    ctx.fill.mockClear();
+    act(() => {
+      for (let f = 1; f <= 120; f += 1) {
+        const jitter = Math.sin(f * 1.7) * 0.7;
+        rafCtrl.flushNext(f * (1000 / 60) + jitter);
+      }
+    });
+    expect(ctx.fill).toHaveBeenCalledTimes(120);
+
+    // 3. 120 Hz display (1000 / 120 ms per callback): 240 callbacks over 2 s -> capped to 120 draws (60 FPS)
+    const mount120 = renderHarness(false);
+    mockSectionBounds(mount120.section, 600, 320);
+    act(() => {
+      roCtrl.triggerAll();
+      rafCtrl.flushNext(0);
+    });
+
+    ctx.fill.mockClear();
+    act(() => {
+      for (let f = 1; f <= 240; f += 1) {
+        rafCtrl.flushNext(f * (1000 / 120));
+      }
+    });
+    expect(ctx.fill).toHaveBeenCalledTimes(120);
+  });
 });

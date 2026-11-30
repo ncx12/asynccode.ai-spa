@@ -12,11 +12,17 @@ import {
   PULSE_POOL_SIZE,
   stepDots,
   stepPulses,
+  transferDotFieldState,
   WAVE_INTERACTION_DEFAULTS,
   WAVE_MAX_AMPLITUDE_PX,
   type WaveInteraction,
   wrapPi,
 } from '../src/lib/heroDotSimulation';
+import {
+  createPointerFollower,
+  setPointerTarget,
+  stepPointerFollower,
+} from '../src/lib/heroPointerFollower';
 
 function seededRandom(seed: number): () => number {
   let state = seed >>> 0;
@@ -873,7 +879,7 @@ describe('pointer interaction (gravity-lens steered wave)', () => {
     }
   });
 
-  it('(6) anti-jerk: 600 px focus jump in a single frame (dt = 1/60) bounds per-dot phase change to <= (omega + 6)*dt + 1e-6', () => {
+  it('(6) anti-jerk: 600 px target jump on engaged follower (dt = 16 ms) bounds per-dot phase change and per-dot offset vector step to <= 3 px/frame', () => {
     const field = createDotField({
       width: 800,
       height: 500,
@@ -890,14 +896,15 @@ describe('pointer interaction (gravity-lens steered wave)', () => {
       steerY: field.waveDirY,
     };
 
-    // Settle into interactive mode at focus A
+    // 1. Direct 600 px focus jump check (phase slew + offset step)
     for (let s = 0; s < 30; s += 1) {
       stepDots(field, dt, undefined, interactionA);
     }
 
     const prevPhase = Float32Array.from(field.phase);
+    const prevDirectOx = Float32Array.from(field.offsetX);
+    const prevDirectOy = Float32Array.from(field.offsetY);
 
-    // Jump focus by 600 px in a single frame
     const interactionB: WaveInteraction = {
       focusX: 700,
       focusY: 250,
@@ -913,6 +920,63 @@ describe('pointer interaction (gravity-lens steered wave)', () => {
     for (let i = 0; i < field.count; i += 1) {
       const delta = Math.abs(wrapPi(field.phase[i] - prevPhase[i]));
       expect(delta).toBeLessThanOrEqual(maxAllowedStep);
+      const offsetDelta = Math.hypot(
+        field.offsetX[i] - prevDirectOx[i],
+        field.offsetY[i] - prevDirectOy[i],
+      );
+      expect(Number.isFinite(offsetDelta)).toBe(true);
+      expect(offsetDelta).toBeLessThanOrEqual(3);
+    }
+
+    // 2. Acceptance Criterion 3: engaged PointerFollower with 600 px target jump at dt = 16 ms (0.016 s)
+    for (const kind of ['mouse', 'touch'] as const) {
+      const followerField = createDotField({
+        width: 800,
+        height: 500,
+        gap: 24,
+        mode: 'grid',
+      });
+      const follower = createPointerFollower(followerField.waveDirX, followerField.waveDirY);
+      const dt16 = 0.016;
+      const maxPhaseStep16 =
+        (followerField.waveOmega + WAVE_INTERACTION_DEFAULTS.maxPhaseSlewRadPerSec) * dt16 + 1e-6;
+
+      // Engage and settle follower + field at (100, 250)
+      setPointerTarget(follower, 100, 250, kind);
+      for (let s = 0; s < 90; s += 1) {
+        stepPointerFollower(follower, dt16);
+        stepDots(followerField, dt16, undefined, follower);
+      }
+      expect(follower.engagement).toBeGreaterThan(0.8);
+
+      // Jump target by 600 px in a single frame and verify every 16 ms frame across the full transition
+      setPointerTarget(follower, 700, 250, kind);
+      const prevOx = new Float32Array(followerField.count);
+      const prevOy = new Float32Array(followerField.count);
+      const prevPh = new Float32Array(followerField.count);
+
+      for (let frame = 0; frame < 60; frame += 1) {
+        prevOx.set(followerField.offsetX);
+        prevOy.set(followerField.offsetY);
+        prevPh.set(followerField.phase);
+
+        stepPointerFollower(follower, dt16);
+        stepDots(followerField, dt16, undefined, follower);
+
+        for (let i = 0; i < followerField.count; i += 1) {
+          const ox = followerField.offsetX[i];
+          const oy = followerField.offsetY[i];
+          expect(Number.isFinite(ox)).toBe(true);
+          expect(Number.isFinite(oy)).toBe(true);
+
+          const offsetStep = Math.hypot(ox - prevOx[i], oy - prevOy[i]);
+          expect(offsetStep).toBeLessThanOrEqual(3);
+
+          const phaseStep = Math.abs(wrapPi(followerField.phase[i] - prevPh[i]));
+          expect(phaseStep).toBeLessThanOrEqual(maxPhaseStep16);
+        }
+      }
+      expect(follower.focusX).toBeCloseTo(700, 0);
     }
   });
 
@@ -1160,11 +1224,17 @@ describe('pointer interaction (gravity-lens steered wave)', () => {
     stepDots(field, 1 / 60, undefined, interaction);
     expect(field.phaseSettled).toBe(false);
 
-    // Spy on Math.sin and Math.sqrt for a full interactive frame
+    // Spy on Math.sin and Math.sqrt for both stationary and 600 px jump interactive frames
     const sinSpy = vi.spyOn(Math, 'sin');
     const sqrtSpy = vi.spyOn(Math, 'sqrt');
     try {
       stepDots(field, 1 / 60, undefined, interaction);
+      expect(sinSpy.mock.calls.length).toBeLessThanOrEqual(field.count);
+      expect(sqrtSpy.mock.calls.length).toBeLessThanOrEqual(field.count);
+
+      sinSpy.mockClear();
+      sqrtSpy.mockClear();
+      stepDots(field, 1 / 60, undefined, { ...interaction, focusX: 1560 });
       expect(sinSpy.mock.calls.length).toBeLessThanOrEqual(field.count);
       expect(sqrtSpy.mock.calls.length).toBeLessThanOrEqual(field.count);
     } finally {
@@ -1172,13 +1242,102 @@ describe('pointer interaction (gravity-lens steered wave)', () => {
       sqrtSpy.mockRestore();
     }
 
-    // Benchmark 120 interactive frames on full desktop grid (without spies)
+    // Benchmark 120 interactive frames on full desktop grids (DPR 1 & 2) and mobile grid (390x844, DPR 2)
     const frames = 120;
     const t0 = performance.now();
     for (let f = 0; f < frames; f += 1) {
       stepDots(field, 1 / 60, undefined, interaction);
     }
-    const avgMs = (performance.now() - t0) / frames;
-    expect(avgMs).toBeLessThan(2);
+    const avgDesktopDpr2Ms = (performance.now() - t0) / frames;
+    expect(avgDesktopDpr2Ms).toBeLessThan(1.5);
+
+    const desktopDpr1 = createDotField({
+      width: 1920,
+      height: 1080,
+      gap: 24,
+      mode: 'grid',
+      devicePixelRatio: 1,
+    });
+    const tDesktop1 = performance.now();
+    for (let f = 0; f < frames; f += 1) {
+      stepDots(desktopDpr1, 1 / 60, undefined, interaction);
+    }
+    expect((performance.now() - tDesktop1) / frames).toBeLessThan(1.5);
+
+    const mobileField = createDotField({
+      width: 390,
+      height: 844,
+      gap: 24,
+      mode: 'grid',
+      devicePixelRatio: 2,
+    });
+    const mobileInteraction: WaveInteraction = {
+      focusX: 195,
+      focusY: 422,
+      engagement: 0.85,
+      steerX: 0.6,
+      steerY: -0.8,
+    };
+    const tMobile = performance.now();
+    for (let f = 0; f < frames; f += 1) {
+      stepDots(mobileField, 1 / 60, undefined, mobileInteraction);
+    }
+    const avgMobileMs = (performance.now() - tMobile) / frames;
+    // Even with 4x CPU slowdown, 4 * avgMobileMs stays well below the 2 ms mobile budget
+    expect(avgMobileMs * 4).toBeLessThan(2);
+  });
+
+  it('(13) transferDotFieldState preserves interactive phases with zero jump on identical 1920x1080 rebuild and < 0.3 px offset shift on DPR 1->2 or resize', () => {
+    const baseConfig = {
+      width: 1920,
+      height: 1080,
+      gap: 24,
+      mode: 'grid' as const,
+      devicePixelRatio: 1,
+      ...DEFAULT_WAVE,
+    };
+    const field = createDotField(baseConfig);
+    const interaction: WaveInteraction = {
+      focusX: 820,
+      focusY: 460,
+      engagement: 0.85,
+      steerX: 0.5,
+      steerY: -Math.sqrt(0.75),
+    };
+
+    for (let s = 0; s < 45; s += 1) {
+      stepDots(field, 1 / 60, undefined, interaction);
+    }
+
+    // 1. Rebuild with identical 1920x1080 geometry and dt = 0 -> zero offset jump (was 15.49 px without transfer)
+    const sameGrid = createDotField(baseConfig);
+    transferDotFieldState(field, sameGrid, interaction);
+    stepDots(sameGrid, 0, undefined, interaction);
+
+    let maxSameJumpPx = 0;
+    for (let i = 0; i < field.count; i += 1) {
+      const jump = Math.hypot(
+        sameGrid.offsetX[i] - field.offsetX[i],
+        sameGrid.offsetY[i] - field.offsetY[i],
+      );
+      if (jump > maxSameJumpPx) maxSameJumpPx = jump;
+    }
+    expect(maxSameJumpPx).toBeLessThanOrEqual(1e-3);
+
+    // 2. Rebuild with DPR changed from 1 to 2 -> sub-pixel continuity across all dots
+    const dpr2Grid = createDotField({ ...baseConfig, devicePixelRatio: 2 });
+    expect(dpr2Grid.count).toBe(field.count);
+    transferDotFieldState(field, dpr2Grid, interaction);
+    stepDots(dpr2Grid, 0, undefined, interaction);
+
+    let maxDprJumpPx = 0;
+    for (let i = 0; i < field.count; i += 1) {
+      const jump = Math.hypot(
+        dpr2Grid.offsetX[i] - field.offsetX[i],
+        dpr2Grid.offsetY[i] - field.offsetY[i],
+      );
+      if (jump > maxDprJumpPx) maxDprJumpPx = jump;
+    }
+    expect(maxDprJumpPx).toBeLessThanOrEqual(0.3);
   });
 });

@@ -11,6 +11,7 @@ import {
   pulseEnvelope,
   stepDots,
   stepPulses,
+  transferDotFieldState,
 } from '../lib/heroDotSimulation';
 import {
   type PointerKind,
@@ -36,6 +37,7 @@ const PARALLAX_SMOOTH_MS = 180;
 const TOUCH_MOUSE_GUARD_MS = 800;
 const CAP_FPS = 60;
 const MIN_FRAME_MS = 1000 / CAP_FPS;
+const FRAME_TOLERANCE_MS = 1;
 const MAX_DPR = 2;
 const PULSE_LAMBDA = 1.2;
 const DEFAULT_ALPHA = 0.2;
@@ -130,6 +132,8 @@ export default function HeroDotField({ areaRef }: HeroDotFieldProps): React.Reac
     // ── Mutable state (pre-allocated for zero-allocation loop) ────────────
     let rafId: number | null = null;
     let lastTimestamp = 0;
+    let nextFrameTimestamp = 0;
+    let loopInitialized = false;
     let intersecting = false;
     let startTime = 0;
 
@@ -161,6 +165,10 @@ export default function HeroDotField({ areaRef }: HeroDotFieldProps): React.Reac
     let dotAlpha = DEFAULT_ALPHA;
     let dotRadius = DEFAULT_RADIUS;
     let currentDpr = 1;
+    let lastCssWidth = 0;
+    let lastCssHeight = 0;
+    let lastGap = 0;
+    let lastDpr = 0;
 
     const driftConfig = {
       amplitude: DRIFT_AMPLITUDE_PX,
@@ -185,17 +193,24 @@ export default function HeroDotField({ areaRef }: HeroDotFieldProps): React.Reac
 
     // ── rAF tick (zero object / array allocations) ────────────────────────
     function tick(ts: number): void {
-      if (startTime === 0) {
+      if (!loopInitialized) {
+        loopInitialized = true;
         startTime = ts;
         lastTimestamp = ts;
+        nextFrameTimestamp = ts + MIN_FRAME_MS;
+      } else if (ts !== startTime) {
+        if (ts + FRAME_TOLERANCE_MS < nextFrameTimestamp) {
+          rafId = window.requestAnimationFrame(tick);
+          return;
+        }
+        const overrunMs = ts - nextFrameTimestamp;
+        nextFrameTimestamp =
+          overrunMs < MIN_FRAME_MS
+            ? nextFrameTimestamp + MIN_FRAME_MS
+            : ts - (overrunMs % MIN_FRAME_MS) + MIN_FRAME_MS;
       }
 
       const rawDtMs = ts - lastTimestamp;
-      if (rawDtMs < MIN_FRAME_MS && ts !== startTime) {
-        rafId = window.requestAnimationFrame(tick);
-        return;
-      }
-
       const dtMs = Math.min(Math.max(0, rawDtMs), 100);
       const dtSec = dtMs / 1000;
       lastTimestamp = ts;
@@ -258,6 +273,8 @@ export default function HeroDotField({ areaRef }: HeroDotFieldProps): React.Reac
     function startLoop(): void {
       if (rafId !== null || !intersecting || document.hidden) return;
       lastTimestamp = 0;
+      nextFrameTimestamp = 0;
+      loopInitialized = false;
       startTime = 0;
       rafId = window.requestAnimationFrame(tick);
     }
@@ -354,9 +371,18 @@ export default function HeroDotField({ areaRef }: HeroDotFieldProps): React.Reac
         safeCanvas.height = newH;
       }
 
-      const prevWavePhase = field?.wavePhase ?? 0;
+      if (
+        field !== null &&
+        cssWidth === lastCssWidth &&
+        cssHeight === lastCssHeight &&
+        tokens.gap === lastGap &&
+        currentDpr === lastDpr
+      ) {
+        return;
+      }
 
-      field = createDotField(
+      const prevField = field;
+      const nextField = createDotField(
         ENABLE_WAVE
           ? {
               width: cssWidth,
@@ -368,8 +394,17 @@ export default function HeroDotField({ areaRef }: HeroDotFieldProps): React.Reac
             }
           : { width: cssWidth, height: cssHeight, gap: tokens.gap },
       );
-      field.wavePhase = prevWavePhase;
-      stepDots(field, 0, undefined, follower);
+
+      if (prevField !== null) {
+        transferDotFieldState(prevField, nextField, ENABLE_WAVE ? follower : null);
+      }
+
+      field = nextField;
+      lastCssWidth = cssWidth;
+      lastCssHeight = cssHeight;
+      lastGap = tokens.gap;
+      lastDpr = currentDpr;
+      stepDots(field, 0, undefined, ENABLE_WAVE ? follower : null);
       pulsePool = createPulsePool();
     }
 
@@ -526,6 +561,11 @@ export default function HeroDotField({ areaRef }: HeroDotFieldProps): React.Reac
       boundsDirty = false;
       smoothParaX = 0;
       smoothParaY = 0;
+      field = null;
+      lastCssWidth = 0;
+      lastCssHeight = 0;
+      lastGap = 0;
+      lastDpr = 0;
       resetPointerFollower(follower);
 
       safeCtx.setTransform(1, 0, 0, 1, 0, 0);
