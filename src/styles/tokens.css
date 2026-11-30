@@ -25,6 +25,10 @@
   --hero-dots-size: 24px;
   --hero-dots-speed: 28s;
   --hero-dots-speed-parallax: 56s;
+  --hero-dot-field-color: #ffffff;
+  --hero-dot-field-alpha: 0.2;
+  --hero-dot-field-radius: 1.25;
+  --hero-dot-field-gap: var(--hero-dots-size);
   --logo-shadow: drop-shadow(0 0 8px rgba(255, 255, 255, 0.08));
   --logo-shadow-scrolled: drop-shadow(0 1px 10px rgba(255, 255, 255, 0.16));
 

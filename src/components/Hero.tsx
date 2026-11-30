@@ -1,4 +1,5 @@
 import { useRef } from 'react';
+import HeroDotField from './HeroDotField';
 import { useHeroTilt } from '../hooks/useHeroTilt';
 
 export const HERO_ARCHITECTURE_ITEMS: readonly string[] = [
@@ -22,6 +23,7 @@ export default function Hero() {
       className="section-hero has-gradient section-fade"
       aria-labelledby="hero-heading"
     >
+      <HeroDotField areaRef={sectionRef} />
       <div className="container hero-grid">
         <div className="hero-copy">
           <span className="hero-eyebrow">AUTONOMOUS SPEC-TO-PR ORCHESTRATION</span>
