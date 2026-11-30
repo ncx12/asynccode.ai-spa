@@ -605,6 +605,18 @@
   display: block;
 }
 
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .hero-board-frame {
+    perspective: 1000px;
+  }
+
+  .hero-board-img {
+    transform: rotateX(var(--hero-tilt-x, 0deg)) rotateY(var(--hero-tilt-y, 0deg)) translateZ(0);
+    transition: transform 240ms ease-out;
+    will-change: transform;
+  }
+}
+
 /* ── Section 3: Capabilities / USP (#capabilities) ─────────────────────── */
 .section-usp {
   background-color: var(--color-bg-soft);

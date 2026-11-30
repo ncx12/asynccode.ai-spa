@@ -15,7 +15,7 @@ Przed pierwszym uruchomieniem testów: `npm ci`.
 
 ## Phase 3: User Story 2 - Tilt mockupu (P2)
 
-- [ ] T003 [US2] [C:3] **CSS tiltu**: W `src/styles/sections.css` po `.hero-board-img` dodać blok desktopowy z plan.md (`perspective`, `transform` na zmiennych `--hero-tilt-x/y`, `transition` ease-out, `will-change`).
+- [X] T003 [US2] [C:3] **CSS tiltu**: W `src/styles/sections.css` po `.hero-board-img` dodać blok desktopowy z plan.md (`perspective`, `transform` na zmiennych `--hero-tilt-x/y`, `transition` ease-out, `will-change`).
 - [ ] T004 [P] [US2] [C:5] **Hook tiltu**: Utworzyć `src/hooks/useHeroTilt.ts` według plan.md: guard media query z obsługą `change`, `IntersectionObserver`, throttle rAF, clamp ±3°, reset i pełny cleanup. Eksportować `HERO_TILT_MEDIA_QUERY` i `HERO_TILT_MAX_DEG`.
 - [ ] T005 [US2] [C:2] **Podpięcie w Hero**: W `src/components/Hero.tsx` dodać dwa refy i wywołanie `useHeroTilt`, bez zmian DOM i treści. Zależy od T004.
 

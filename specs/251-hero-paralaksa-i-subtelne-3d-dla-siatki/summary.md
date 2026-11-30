@@ -11,3 +11,9 @@ Wdrożyłem rozwiązanie dla zadania „Hero: paralaksa i subtelne 3D dla siatki
    - Po bloku `@media (prefers-reduced-motion: reduce)` dla `.section-hero.has-gradient::after` dodano blok `@media (min-width: 1024px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)`, w którym dla `.section-hero.has-gradient::after` ustawiono `background-attachment: fixed` oraz `animation-duration: var(--hero-dots-speed-parallax)`, zachowując bazowy kafel, krycie, maskę i `mix-blend-mode: screen`.
 
    - W tym samym zapytaniu desktopowym nadpisano `.section-hero.section-fade.will-animate.is-visible` regułą `transform: none`, eliminując transformację `translateY(0)` z animacji wejścia sekcji, która w przeglądarkach wyłączałaby działanie `background-attachment: fixed` na warstwie `::after`.
+
+3. **Style CSS dla subtelnego efektu 3D tilt mockupu na desktopie** (`src/styles/sections.css`)
+
+   - Po regule bazowej `.hero-board-img` dodano blok `@media (min-width: 1024px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)`, nadający kontenerowi `.hero-board-frame` perspektywę `perspective: 1000px`.
+
+   - Dla obrazu `.hero-board-img` w tym samym zapytaniu zdefiniowano kompozytowaną transformację `transform: rotateX(var(--hero-tilt-x, 0deg)) rotateY(var(--hero-tilt-y, 0deg)) translateZ(0)`, płynne wygładzanie i powrót `transition: transform 240ms ease-out` oraz wskazówkę `will-change: transform`.
