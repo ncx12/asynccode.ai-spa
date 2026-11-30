@@ -1,0 +1,231 @@
+# asyncode.ai — Landing Page Copy & Agent Implementation Brief (EN)
+
+> **Purpose:** Single source of truth for AI agents (Architect, UI/UX Designer, Developer, Reviewer) building the public marketing landing page for **asyncode.ai**.  
+> **Language of final website:** English (US).  
+> **Last updated:** 2026-11-30  
+
+---
+
+## 1. Brand Essence & Positioning
+
+- **Product Name:** `asyncode.ai` (lowercase wordmark in UI/logo; `Asyncode` in prose when capitalized at the start of a sentence)
+- **Category:** Autonomous Spec-to-PR Orchestration Platform / *The Async Software Factory*
+- **Core Thesis:** IDE copilots (Cursor, Copilot, Windsurf, terminal agents) are **synchronous** — they still require an engineer sitting at the keyboard babysitting one thread at a time. **asyncode.ai** turns software delivery into an **asynchronous, structured pipeline**: delegate a feature request in plain language (with screenshots or docs), and receive a specified, implemented, visually audited, cross-model reviewed Pull Request ready to preview and merge.
+- **Core Tagline Options (Hero):**
+  - Primary: **Stop babysitting AI in your IDE. Delegate tickets, ship reviewed PRs.**
+  - Concise alternative: **The Async Software Factory.**
+  - Descriptive subtitle: **Turn plain-language feature requests into specified, tested, cross-model reviewed Pull Requests—running asynchronously in isolated git worktrees.**
+
+### Target Audience (ICP)
+1. **Software Houses & Digital Agencies** delivering and maintaining multiple client codebases in parallel (Laravel/PHP, Next.js/React/TypeScript, Python, Go).
+2. **SaaS Product Teams (5–50 people)** looking to clear backlog items (new views, bugfixes, integrations, tests, refactors) without scaling headcount linearly.
+3. **Technical Founders, CTOs & Product Leads** who want to delegate from product requirements and review clean, verified PRs instead of micromanaging prompts.
+
+### Tone of Voice
+- **Engineering-credible, crisp, concrete.** Write for senior engineers, CTOs, and agency owners who immediately distrust AI hype.
+- **Show mechanism, not magic.** Mention real primitives: `spec.md`, `ui-spec.md`, `git worktree`, Code Graph, cross-model review, per-branch preview environments, token & cost telemetry.
+- **No fluff or fabricated claims.** Never invent fake logos, fake testimonials, fake customer counts, or unverified percentages. Only state real, shipped capabilities.
+
+---
+
+## 2. Visual & UX Direction for Design / Dev Agents
+
+- **Palette:** Strict monochrome branding — deep black (`#000000` / `#09090B`), crisp white (`#FFFFFF`), structural graphite/neutral grays (`#18181B`, `#27272A`, `#71717A`, `#E4E4E7`, `#F4F4F5`). Minimalist editorial contrast; avoid rainbow gradients or generic neon SaaS aesthetics.
+- **Typography:** Clean geometric/grotesque sans-serif for headlines and body (`Inter` / `Geist` / system-ui fallback) paired with tabular monospace (`JetBrains Mono` / `ui-monospace`, `font-variant-numeric: tabular-nums`) for technical tokens (`spec.md`, `git worktree`, `*.asyncode.dev`, token counts, costs, branch names).
+- **Layout & Craft:** Generous whitespace, sharp 1px structural borders, subtle micro-interactions (hover transitions, smooth anchor scrolling, crisp focus rings). Fully responsive from `375px` mobile through `1440px+` desktop without horizontal overflow.
+- **Provided Brand Assets:** Use the attached monochrome SVG logos / brand marks and `board.png` (product dashboard screenshot) as authentic product visuals.
+- **Static SPA Architecture:** Pure frontend React static build (zero backend required; deployable directly to Vercel, Netlify, or static hosting). Include `preview: { allowedHosts: ['.asyncode.dev'] }` (or `true`) in `vite.config.ts` so preview environments work cleanly under `*.asyncode.dev`.
+- **Livechat Placeholder:** Standalone floating chat trigger button in the bottom-right corner — crisp, accessible, visually integrated into the monochrome design, non-functional placeholder (no backend form/script; optionally a subtle tooltip `"Live chat coming soon"`).
+
+---
+
+## 3. Complete Section-by-Section Landing Page Copy (English)
+
+Agents implementing the landing page should use the copy below as the canonical baseline. Minor tightening for rhythm or layout fit is allowed as long as all technical claims remain accurate and grounded in Section 4.
+
+### Section 0: Top Navigation Bar
+- **Brand:** `asyncode.ai` SVG logo
+- **Links:** `How it works` · `Capabilities` · `Comparison` · `Use cases`
+- **Primary CTA Button:** `Book a live demo` (or `Request access`)
+
+---
+
+### Section 1: Hero
+- **Eyebrow pill (mono):** `AUTONOMOUS SPEC-TO-PR ORCHESTRATION`
+- **Headline (H1):**
+  > Stop babysitting AI in your IDE.  
+  > Delegate tickets. Ship reviewed PRs.
+- **Subheadline:**
+  > **asyncode.ai** is an asynchronous software factory for product and engineering teams. Describe a feature in plain language—our multi-LLM pipeline routes every step across **Claude, OpenAI, and Gemini** to balance quality and cost, writes code in an isolated `git worktree`, runs visual & cross-model code review, and delivers a merge-ready Pull Request with a live preview.
+- **Primary CTA:** `See it on your backlog`
+- **Secondary CTA:** `Explore the pipeline` (smooth scroll to *How it works*)
+- **Compact Architecture Strip (5 inline mono items below CTAs):**
+  - `Architect → Designer → Developer → Reviewer`
+  - `Multi-LLM: Claude · OpenAI · Gemini`
+  - `Complexity-based cost optimization`
+  - `Isolated git worktrees`
+  - `Per-branch *.asyncode.dev previews`
+- **Hero Visual:** Framed high-contrast presentation of `board.png` (caption/label: `Live task orchestration, spec artifacts, cross-model verdicts, and exact token/cost telemetry`).
+
+---
+
+### Section 2: The Shift — Why Synchronous AI Hits a Ceiling
+- **Section Eyebrow:** `THE PARADIGM SHIFT`
+- **Heading (H2):**
+  > IDE copilots speed up typing. They still bottleneck on one human per terminal.
+- **Two-Column Contrast:**
+  - **Column A — Synchronous AI Tools (IDE Copilots & Terminal Agents)**
+    - One engineer babysits one prompt loop at a time.
+    - Context drifts across long sessions; single models miss their own blind spots.
+    - No specification contract before editing production files.
+    - Hard to delegate from Product, QA, or CTO level without opening an IDE.
+  - **Column B — Asynchronous Software Factory (`asyncode.ai`)**
+    - Queue multiple tickets in parallel across isolated `git worktree` sandboxes.
+    - Explicit artifacts before code: `spec.md`, `ui-spec.md`, `plan.md`, and atomic `tasks.md`.
+    - Independent cross-model review catches regressions and drives automated fix loops.
+    - Full visibility for both engineering and product: live streams, Q&A checkpoints, and exact cost per PR.
+
+---
+
+### Section 3: Core Strengths & Differentiators (USP Grid)
+- **Section Eyebrow:** `BUILT FOR REAL CODEBASES`
+- **Heading (H2):**
+  > Not a black-box coder. An auditable engineering pipeline.
+- **Subheading:**
+  > Every feature moves through strict architectural roles, verifiable artifacts, and hard cost guardrails.
+
+**8 Differentiator Cards (agents may group into a 2×4 or 2×3 + 2 featured Bento layout):**
+
+1. **Four-Role Engineering Pipeline (`Architect → Designer → Developer → Reviewer`)**  
+   No single prompt winging it. An Architect maps the repo and writes `spec.md`, `plan.md`, and `tasks.md`; a UI/UX Designer defines `ui-spec.md`; Developers implement atomic subtasks; an independent Reviewer audits the diff against strict engineering constitutions (SOLID, DRY, zero placeholders, regression tests).
+
+2. **Cross-Model Code Review & Self-Healing Fixes**  
+   Review bots only leave comments. Asyncode assigns a Reviewer from a **different LLM family** than the Developer—eliminating shared blind spots—then automatically implements every requested fix, adds missing tests, and drives the PR to `APPROVED`.
+
+3. **Code Graph & Blast-Radius Awareness**  
+   Before writing a line of code, Asyncode indexes your repository's module graph, hub files, and symbol dependencies. Architects reuse existing canonical modules instead of duplicating logic, and Reviewers inspect blast radius across dependent files.
+
+4. **Automated Visual UI Audit & Per-Branch Previews (`*.asyncode.dev`)**  
+   UI changes are verified on a running application—not just static diffs. Asyncode spins up ephemeral multi-DB environments (MySQL, PostgreSQL, SQLite, MongoDB) for automated visual review, and gives teams password-protected preview URLs (`https://<project>--<branch>.asyncode.dev`) per branch.
+
+5. **Multi-LLM Orchestration & Aggressive Cost Optimization**  
+   Never overpay by throwing one flagship model at every step—and never get locked into a single vendor. Asyncode combines **Anthropic Claude, OpenAI, and Google Gemini** through a 10-level complexity router: fast, economical models handle triage, chat, and first-pass fixes, while flagship models escalate only when real architectural complexity requires it. Cache-optimized static prefixes (KV-Cache), 2-iteration loop caps, and optional per-project CLI-first execution (`cli:openai`, `cli:anthropic`) with automatic API fallback keep token spend predictable and transparent.
+
+6. **Parallel `git worktree` Isolation & Smart Epic Splitting**  
+   Run multiple features and subtasks concurrently in the same repository without branch collisions. Complex multi-module requests are automatically evaluated and decomposed into tracked child tickets under an Epic, with lossless Git conflict resolution and optional auto-merge.
+
+7. **Built for Product, Tech Leads & Clients Together**  
+   Submit tasks in English or Polish via an interactive AI intake sidebar with screenshots and attachments. When requirements are ambiguous, agents pause cleanly (`awaiting_user_input`) to ask targeted questions—giving non-coding stakeholders full visibility into progress, diffs, and live execution streams.
+
+8. **Project Isolation, RBAC & Full Cost Transparency**  
+   Strict organization and project isolation, role-based access control, encrypted secrets, and granular per-step token and USD cost telemetry (including KV-cache hit rates and net API spend excluding subscription CLI runs).
+
+---
+
+### Section 4: How It Works (4-Step Process)
+- **Section Eyebrow:** `WORKFLOW`
+- **Heading (H2):**
+  > From plain-language ticket to reviewed Pull Request in four stages.
+
+1. **`01` — Connect Repo & Delegate**  
+   Connect your GitHub or local Git repository, set model/budget guardrails, and submit a feature request—optionally refining scope and attaching screenshots with the built-in AI intake assistant.
+2. **`02` — Architecture, Spec & UI Contract**  
+   Using your repository's Code Graph, the Architect generates `spec.md`, `plan.md`, and atomic `tasks.md` (plus `ui-spec.md` for UI scope). Large multi-module requests can split into an Epic automatically.
+3. **`03` — Parallel Implementation in Isolated Worktrees**  
+   Dynamic Developer agents execute subtasks inside dedicated `git worktree` sandboxes, running typechecks, unit/integration tests, and resolving Git conflicts automatically.
+4. **`04` — Visual Audit, Cross-Model Review & Merge**  
+   UI work is visually audited on a live ephemeral environment; an independent Reviewer from another LLM family audits the PR and triggers automated fixes until `APPROVED`. Preview live on `*.asyncode.dev` and merge with one click—or let auto-merge close the loop.
+
+---
+
+### Section 4B: Multi-LLM Engine & Cost Optimization Spotlight *(Recommended dedicated section)*
+- **Section Eyebrow:** `MULTI-LLM & COST CONTROL`
+- **Heading (H2):**
+  > Right model for every role. Built to cut AI spend—not burn it.
+- **Subheading:**
+  > Running a single frontier model on every prompt wastes 60–75% of your token budget and creates blind spots. **asyncode.ai** orchestrates multiple LLM families across every stage of delivery.
+- **4 Compact Mechanism Blocks (monochrome grid with mono labels):**
+  1. **`NO VENDOR LOCK-IN` — Best-of-Breed Multi-LLM Routing**  
+     Combine **Anthropic Claude**, **OpenAI GPT / o-series**, and **Google Gemini** in one workflow. Pair one family for implementation with a different family for independent Code Review, and configure `minModel`–`maxModel` guardrails per project or ticket.
+  2. **`10-LEVEL COMPLEXITY SCALE` — Pay for Intelligence Only When Needed**  
+     Every ticket and subtask is scored on a 1–10 complexity scale. Lightweight models handle Q&A, triage, sanity checks, and straightforward edits; flagship models activate only when architectural difficulty justifies the cost.
+  3. **`TIERED ESCALATION & LOOP CAPS` — Zero Runaway Token Burn**  
+     First-pass review fixes run on a fast, low-cost model; only unresolved issues escalate to a top-tier model. After two failed fix loops, the task pauses cleanly for human guidance (`awaiting_user_input`) instead of burning tokens endlessly.
+  4. **`KV-CACHE + CLI-FIRST HYBRID` — Maximum Input Efficiency**  
+     Cacheable static repository prefixes maximize prompt KV-cache reuse across multi-step runs, while optional per-project local CLI providers (`cli:openai`, `cli:anthropic`) run first before seamlessly falling back to HTTP APIs—with exact gross & net cost visibility on every PR.
+
+---
+
+### Section 5: Product Showcase & Telemetry Proof
+- **Section Eyebrow:** `FULL VISIBILITY`
+- **Heading (H2):**
+  > Every decision, diff, and cent accounted for.
+- **Visual:** Clean monochrome showcase around `board.png` with 4 concise callout annotations:
+  - **Lifecycle Timeline:** Track every stage (`Specify → Design → Implement → Visual Audit → Review → Merge`) with exact durations and providers.
+  - **Live Agent Stream:** Watch reasoning, tool calls, and test runs in real time—or steer a running task mid-flight.
+  - **Cross-Model Verdict:** Inspect structured review findings, severity levels, and verification status before merging.
+  - **Token & Cost Ledger:** Exact input, KV-cache, and output token breakdown per model, per role, and per step.
+- **Credibility Note (factual, non-hyped):**
+  > *Asyncode builds Asyncode.* Built and battle-tested daily on production Next.js/TypeScript and Laravel/PHP repositories—not toy demos.
+
+---
+
+### Section 6: Competitive Comparison Table
+- **Section Eyebrow:** `HOW WE COMPARE`
+- **Heading (H2):**
+  > Why teams choose an async factory over single-agent tools.
+
+| Capability | IDE Copilots *(Cursor / Copilot)* | Black-Box Cloud Agents *(Devin / Factory)* | PR Review Bots *(CodeRabbit / Greptile)* | **asyncode.ai** |
+| :--- | :---: | :---: | :---: | :---: |
+| Asynchronous background execution | No (IDE-bound) | Yes | Partial (review only) | **Yes (parallel worktrees)** |
+| Explicit spec & UI contract before code | Manual | Opaque | No | **Yes (`spec.md` + `ui-spec.md`)** |
+| Independent cross-model Code Review | No | Single-stack | Comments only | **Yes + automated fix loops** |
+| Live Visual UI Audit + Preview URLs | No | Limited | No | **Yes (multi-DB + `*.asyncode.dev`)** |
+| Complexity-based Multi-LLM cost routing | Manual switch | Fixed / opaque | Fixed | **10-level routing (Claude/OpenAI/Gemini)** |
+| Cost optimization (KV-Cache + loop caps + CLI-first) | None | Opaque credits | Flat fee | **KV-Cache + 2-loop cap + CLI/API hybrid** |
+| Built for POs, CTOs & Agencies (RBAC) | Dev-only | Dev-focused | Dev-only | **Yes (intake chat + RBAC + telemetry)** |
+
+---
+
+### Section 7: Who It's For (Use Cases / ICP)
+- **Section Eyebrow:** `WHO IT'S FOR`
+- **Heading (H2):**
+  > Designed for teams shipping across real production backlogs.
+- **3 Cards:**
+  1. **Software Houses & Agencies**  
+     Manage multiple client repositories under strict project isolation and RBAC. Deliver bugfixes, new screens, and tested PRs across Laravel, Next.js, React, Python, and Go without expanding headcount.
+  2. **SaaS Product Teams (5–50)**  
+     Offload well-scoped backlog features, UI iterations, integrations, and regression test coverage to parallel async agents while senior engineers focus on core architecture.
+  3. **Technical Founders & CTOs**  
+     Turn product ideas and annotated screenshots directly into specs, live branch previews, and cross-model reviewed Pull Requests—with transparent token cost per ticket.
+
+---
+
+### Section 8: Final CTA
+- **Heading (H2):**
+  > Ready to put your backlog on async autopilot?
+- **Body:**
+  > Run three real tickets from your repository through **asyncode.ai** and inspect the specs, tests, cross-model reviews, and exact token costs firsthand.
+- **Primary CTA:** `Book a live demo`
+- **Secondary CTA:** `View sample workflow` (or `Contact us`)
+
+---
+
+### Section 9: Footer & Livechat Placeholder
+- **Footer Content:**
+  - `asyncode.ai` monochrome logo + short line: `Autonomous Spec-to-PR Software Factory.`
+  - Compact nav links matching top bar (`How it works`, `Capabilities`, `Comparison`, `Use cases`).
+  - Social icon links (LinkedIn + GitHub / X icons with accessible `aria-label`s).
+  - Copyright: `© 2026 asyncode.ai. All rights reserved.`
+- **Floating Livechat Placeholder:**
+  - Fixed bottom-right monochrome circular button with crisp chat icon, accessible `aria-label="Live chat (coming soon)"`, subtle hover lift/tooltip, zero backend wiring.
+
+---
+
+## 4. Factual Guardrails for Implementing Agents
+
+1. **Zero invented metrics or social proof:** Do **not** fabricate user counts ("10,000+ teams"), fake company logos, fake quotes, or fake pricing numbers unless explicitly requested in the FR.
+2. **Stick to shipped architecture:** Every claim above maps directly to implemented modules in SFaaS (`SpecKit` 4-role pipeline, `Code Graph`, `git worktree` isolation, `Cross-Model Review` + `Tiered Escalation`, `Visual UI Audit` + multi-DB ephemeral environments, `*.asyncode.dev` password-gated branch previews, 10-level complexity routing, hybrid `cli:openai`/`cli:anthropic` + HTTP API, automatic Epic splitting, RBAC, and exact token/cost telemetry).
+3. **Strict monochrome fidelity:** Do not introduce colorful gradients, neon purple/blue hero glows, or cluttered marketing badges. Contrast, typography, spacing, and real product artifacts carry the visual weight.
+4. **No backend coupling:** Buttons like `Book a live demo` / `Request access` may scroll to a clean contact/CTA anchor or link via `mailto:` / static action without requiring any API endpoint.
+5. **Accessibility & Performance:** Semantic landmarks (`<header>`, `<main>`, `<section>`, `<footer>`), single `<h1>`, keyboard-accessible focus states, `alt` attributes on all SVGs/images (`board.png`), and clean static `vite build`.
