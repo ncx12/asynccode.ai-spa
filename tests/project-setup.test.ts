@@ -91,6 +91,15 @@ describe('T001 — Inicjalizacja projektu i assety', () => {
     expect(faviconSvg).toBe(markSvg);
   });
 
+  it('udostępnia poprawny public/robots.txt zezwalający na indeksowanie (audyt SEO Lighthouse)', () => {
+    const robotsPath = resolve(projectRoot, 'public/robots.txt');
+    expect(existsSync(robotsPath)).toBe(true);
+    const robots = readFileSync(robotsPath, 'utf-8');
+    expect(robots).toMatch(/^User-agent: \*$/m);
+    expect(robots).toMatch(/^Allow: \/$/m);
+    expect(robots).not.toMatch(/^Disallow: \/$/m);
+  });
+
   it('montuje punkt wejścia aplikacji React w kontenerze #app bez błędów', async () => {
     (globalThis as unknown as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT =
       true;

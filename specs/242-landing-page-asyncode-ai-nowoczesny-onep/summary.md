@@ -14,7 +14,15 @@ Zaimplementowano i zweryfikowano kompletny, statyczny onepager React SPA dla `as
 - **SEO, zależności i metryki paczki produkcyjnej (`index.html`, `package.json`, `dist/`)**:
   - Ustawiono pełne, bezwzględne adresy `https://asyncode.ai/assets/img/asyncode-logo-board.png` w meta tagach `og:image` oraz `twitter:image`.
   - Usunięto nieużywane paczki `@testing-library/react` oraz `@testing-library/jest-dom` z `package.json` i `package-lock.json`.
-  - Wynik produkcyjnego buildu (`npm run build`): `dist/index.html` 1.79 kB (gzip: 0.67 kB), CSS ~12.61 kB (gzip: ~2.96 kB), JS ~152.86 kB (gzip: ~49.52 kB — wyraźnie poniżej limitu 90 kB gzip ze `spec.md` §8). W środowisku kontenerowym brak przeglądarki Chromium/CLI Lighthouse, dlatego gotowość pod cel 90+ zweryfikowano poprzez budżet paczki, jawne wymiary obrazów `width`/`height`, strategię `eager`/`lazy`, kontrasty tokenów WCAG AA, semantykę nagłówków i testy automatyczne Vitest.
+  - Wynik produkcyjnego buildu (`npm run build`): `dist/index.html` 1.79 kB (gzip: 0.67 kB), CSS ~12.61 kB (gzip: ~2.96 kB), JS ~152.86 kB (gzip: ~49.52 kB — wyraźnie poniżej limitu 90 kB gzip ze `spec.md` §8). Dodano `public/robots.txt` (`User-agent: *` / `Allow: /`) — wcześniej fallback SPA zwracał `index.html` pod `/robots.txt`, co obniżało wynik audytu SEO `robots-txt`; obecność i poprawność pliku pokrywa test w `tests/project-setup.test.ts`.
+- **Pomiar Lighthouse (T004 — kryterium 90+ w P/A/BP/SEO, mobile i desktop)** — Lighthouse CLI 13.6.0 + Chrome for Testing (headless) 158.0.8127.88, produkcyjny build (`npm run build`) serwowany przez `vite preview` (`http://localhost:4173/`), 3 przebiegi na profil (domyślna emulacja mobile z throttlingiem oraz `--preset=desktop`). Wyniki były identyczne we wszystkich przebiegach:
+
+  | Profil | Performance | Accessibility | Best Practices | SEO | FCP | LCP | TBT | CLS |
+  |---|---|---|---|---|---|---|---|---|
+  | Mobile | 98 | 100 | 100 | 100 | 0.8 s | 2.4–2.5 s | 0 ms | 0 |
+  | Desktop | 100 | 100 | 100 | 100 | 0.2–0.3 s | 0.5–0.6 s | 0 ms | 0 |
+
+  Przed dodaniem `robots.txt` SEO wynosiło 92 (pozostałe kategorie bez zmian). Jedyny audyt mobile poniżej 100%, czyli `largest-contentful-paint` (wynik 0.91; LCP to ilustracja Hero `asyncode-logo-board.png`), nie zagraża progowi 90. Pomiar lokalny nie uwzględnia CDN/kompresji hostingu (Vercel/Netlify), które zwykle dodatkowo poprawiają wynik.
 
 ---
 
