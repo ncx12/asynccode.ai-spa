@@ -4,12 +4,41 @@ export const PULSE_POOL_SIZE = 8;
 export const PARALLAX_PX_PER_DEG = 1.5;
 export const PULSE_ALPHA_BOOST = 0.4;
 export const PULSE_RADIUS_BOOST_PX = 0.5;
+export const WAVE_MAX_AMPLITUDE_PX = 10;
+
+export type DotFieldMode = 'jitter' | 'grid';
+
+export interface WaveParams {
+  amplitude: number;
+  dirX: number;
+  dirY: number;
+  omega: number;
+  phaseOffset: number;
+}
+
+export const DEFAULT_WAVE = {
+  amplitudePx: 8,
+  wavelengthPx: 280,
+  speedRadPerSec: 1.5,
+  directionDeg: 35,
+  phaseOffset: 0,
+} as const;
+
+export const WAVE_DEFAULTS = DEFAULT_WAVE;
 
 export interface DotFieldConfig {
   width: number;
   height: number;
   gap: number;
   jitter?: number;
+  mode?: DotFieldMode;
+  devicePixelRatio?: number;
+  dpr?: number;
+  amplitudePx?: number;
+  wavelengthPx?: number;
+  speedRadPerSec?: number;
+  directionDeg?: number;
+  phaseOffset?: number;
 }
 
 export interface DotField {
@@ -22,6 +51,17 @@ export interface DotField {
   velocityY: Float32Array;
   tau: Float32Array;
   normalCache: Float32Array;
+  mode: DotFieldMode;
+  spatialPhase: Float32Array;
+  wavePhase: number;
+  waveTime: number;
+  phaseSin: Float32Array;
+  phaseCos: Float32Array;
+  wave: WaveParams;
+  waveAmplitude: number;
+  waveOmega: number;
+  waveDirX: number;
+  waveDirY: number;
 }
 
 export interface PulsePool {
@@ -46,12 +86,49 @@ function randomUnit(rng: () => number): number {
   return Math.min(1 - Number.EPSILON, Math.max(Number.EPSILON, rng()));
 }
 
-export function clampConfig(config: DotFieldConfig): DotFieldConfig {
+export function clampConfig(config: DotFieldConfig): Required<DotFieldConfig> {
   const gap = Number.isFinite(config.gap) ? Math.max(12, config.gap) : 24;
   const width = Number.isFinite(config.width) ? Math.max(0, config.width) : 0;
   const height = Number.isFinite(config.height) ? Math.max(0, config.height) : 0;
   const jitter = Number.isFinite(config.jitter) ? Math.max(0, Math.min(0.25, config.jitter!)) : 0.25;
-  return { width, height, gap, jitter };
+  const mode: DotFieldMode = config.mode === 'grid' ? 'grid' : 'jitter';
+  const devicePixelRatio = Number.isFinite(config.devicePixelRatio)
+    ? Math.max(1, Math.min(2, config.devicePixelRatio!))
+    : Number.isFinite(config.dpr)
+      ? Math.max(1, Math.min(2, config.dpr!))
+      : 1;
+  const dpr = Number.isFinite(config.dpr)
+    ? Math.max(1, Math.min(4, config.dpr!))
+    : devicePixelRatio;
+  const maxAmplitude = Math.min(WAVE_MAX_AMPLITUDE_PX, 12, 0.45 * gap);
+  const amplitudePx = Number.isFinite(config.amplitudePx)
+    ? Math.max(0, Math.min(maxAmplitude, config.amplitudePx!))
+    : Math.min(maxAmplitude, DEFAULT_WAVE.amplitudePx);
+  const wavelengthPx = Number.isFinite(config.wavelengthPx)
+    ? Math.max(160, Math.min(480, config.wavelengthPx!))
+    : DEFAULT_WAVE.wavelengthPx;
+  const speedRadPerSec = Number.isFinite(config.speedRadPerSec)
+    ? Math.max(0, Math.min(3, config.speedRadPerSec!))
+    : DEFAULT_WAVE.speedRadPerSec;
+  const directionDeg = Number.isFinite(config.directionDeg)
+    ? ((config.directionDeg! % 360) + 360) % 360
+    : DEFAULT_WAVE.directionDeg;
+  const phaseOffset = Number.isFinite(config.phaseOffset) ? config.phaseOffset! : DEFAULT_WAVE.phaseOffset;
+
+  return {
+    width,
+    height,
+    gap,
+    jitter,
+    mode,
+    devicePixelRatio,
+    dpr,
+    amplitudePx,
+    wavelengthPx,
+    speedRadPerSec,
+    directionDeg,
+    phaseOffset,
+  };
 }
 
 export function createDotField(config: DotFieldConfig, rng: () => number = Math.random): DotField {
@@ -86,7 +163,35 @@ export function createDotField(config: DotFieldConfig, rng: () => number = Math.
     }
   }
 
-  return { count, baseX, baseY, offsetX, offsetY, velocityX, velocityY, tau, normalCache };
+  const emptyPhase = new Float32Array(0);
+  return {
+    count,
+    baseX,
+    baseY,
+    offsetX,
+    offsetY,
+    velocityX,
+    velocityY,
+    tau,
+    normalCache,
+    mode: 'jitter',
+    spatialPhase: emptyPhase,
+    wavePhase: 0,
+    waveTime: 0,
+    phaseSin: emptyPhase,
+    phaseCos: emptyPhase,
+    wave: {
+      amplitude: 0,
+      dirX: 0,
+      dirY: 0,
+      omega: 0,
+      phaseOffset: 0,
+    },
+    waveAmplitude: 0,
+    waveOmega: 0,
+    waveDirX: 0,
+    waveDirY: 0,
+  };
 }
 
 function nextNormal(cache: Float32Array, index: number, rng: () => number): number {
