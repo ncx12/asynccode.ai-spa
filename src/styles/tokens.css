@@ -1,27 +1,28 @@
 :root {
   /* ── Kolory tła (zasada 60-30-10, monochromatyczny dark enterprise) ── */
   --color-bg: #000000;
-  --color-bg-soft: #0a0a0a;
-  --color-bg-card: #111111;
-  --color-bg-card-hover: #161616;
+  --color-bg-soft: #09090b;
+  --color-bg-card: #18181b;
+  --color-bg-card-hover: #27272a;
   --color-bg-topbar: rgba(0, 0, 0, 0.88);
 
   /* ── Kolory tekstu (WCAG AA/AAA na ciemnych tłach) ── */
   --color-fg: #ffffff;
-  --color-fg-muted: #bfbfbf;
-  --color-fg-subtle: #8a8a8a;
+  --color-fg-muted: #e4e4e7;
+  --color-fg-subtle: rgba(228, 228, 231, 0.78);
   --color-fg-inverse: #000000;
 
   /* ── Akcent marki (jedyny akcent z plików SVG logo) ── */
-  --color-accent: #2f5bff;
-  --color-accent-soft: rgba(47, 91, 255, 0.12);
+  --color-accent: #ffffff;
+  --color-accent-soft: #27272a;
 
   /* ── Obramowania ── */
-  --color-border: #2a2a2a;
-  --color-border-hover: #444444;
+  --color-border: #27272a;
+  --color-border-hover: #71717a;
 
   /* ── Typografia ── */
-  --font-stack: system-ui, -apple-system, 'Segoe UI', Roboto, 'Inter', Helvetica, Arial, sans-serif;
+  --font-stack: Inter, Geist, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
   --text-h1: clamp(32px, 5vw, 56px);
   --text-h2: clamp(24px, 3.5vw, 36px);
@@ -62,8 +63,7 @@
   /* ── Cienie ── */
   --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.5), 0 0 0 1px var(--color-border);
   --shadow-card-hover: 0 8px 24px rgba(0, 0, 0, 0.65), 0 0 0 1px var(--color-border-hover);
-  --shadow-visual: 0 0 0 1px var(--color-border), 0 24px 56px rgba(0, 0, 0, 0.72),
-    0 0 80px rgba(47, 91, 255, 0.08);
+  --shadow-visual: 0 0 0 1px var(--color-border), 0 24px 56px rgba(0, 0, 0, 0.72);
   --shadow-fab: 0 8px 24px rgba(0, 0, 0, 0.8);
 
   /* ── Przejścia ── */

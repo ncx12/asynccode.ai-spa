@@ -1,15 +1,21 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Footer from './components/Footer';
+import Comparison from './components/Comparison';
+import FinalCta from './components/FinalCta';
 import Hero from './components/Hero';
 import HowItWorks from './components/HowItWorks';
 import LiveChatFab from './components/LiveChatFab';
+import MultiLlmCostControl from './components/MultiLlmCostControl';
 import ProductVisuals from './components/ProductVisuals';
+import TheShift from './components/TheShift';
+import UseCases from './components/UseCases';
 import USP from './components/USP';
 import { NAV_LINKS } from './constants/navigation';
 
 export default function App() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
+  const menuToggleRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -20,6 +26,32 @@ export default function App() {
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
+
+  useEffect(() => {
+    if (!isMobileNavOpen) {
+      return;
+    }
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setIsMobileNavOpen(false);
+        menuToggleRef.current?.focus();
+      }
+    };
+
+    const handleResize = () => {
+      if (window.innerWidth >= 1024) {
+        setIsMobileNavOpen(false);
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    window.addEventListener('resize', handleResize, { passive: true });
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('resize', handleResize);
+    };
+  }, [isMobileNavOpen]);
 
   useEffect(() => {
     if (typeof window === 'undefined' || typeof IntersectionObserver === 'undefined') {
@@ -63,14 +95,21 @@ export default function App() {
   return (
     <>
       <a href="#hero" className="skip-link">
-        Przejdź do treści
+        Skip to content
       </a>
 
-      <header className={`topbar${isScrolled ? ' is-scrolled' : ''}`}>
+      <header
+        className={`topbar${isScrolled ? ' is-scrolled' : ''}${isMobileNavOpen ? ' is-menu-open' : ''}`}
+      >
         <div className="container topbar-inner">
-          <a href="#hero" className="topbar-brand" aria-label="asyncode.ai — strona główna">
+          <a
+            href="#hero"
+            className="topbar-brand"
+            aria-label="asyncode.ai home"
+            onClick={() => setIsMobileNavOpen(false)}
+          >
             <img
-              src="/assets/brand/asyncode-logo-white.svg"
+              src="/assets/brand/asyncode-logo-mono-white.svg"
               alt="asyncode.ai"
               width={155}
               height={28}
@@ -78,7 +117,7 @@ export default function App() {
               decoding="async"
             />
             <img
-              src="/assets/brand/asyncode-mark-white.svg"
+              src="/assets/brand/asyncode-mark-mono-white.svg"
               alt="asyncode.ai"
               width={23}
               height={28}
@@ -88,11 +127,12 @@ export default function App() {
           </a>
 
           <button
+            ref={menuToggleRef}
             className="topbar-menu-toggle"
             type="button"
             aria-expanded={isMobileNavOpen}
             aria-controls="primary-navigation"
-            aria-label={isMobileNavOpen ? 'Zamknij menu' : 'Otwórz menu'}
+            aria-label={isMobileNavOpen ? 'Close menu' : 'Open menu'}
             onClick={() => setIsMobileNavOpen((isOpen) => !isOpen)}
           >
             <span aria-hidden="true">{isMobileNavOpen ? '×' : '☰'}</span>
@@ -101,7 +141,7 @@ export default function App() {
           <nav
             id="primary-navigation"
             className={`topbar-nav${isMobileNavOpen ? ' is-open' : ''}`}
-            aria-label="Główna nawigacja"
+            aria-label="Primary navigation"
           >
             {NAV_LINKS.map((link) => (
               <a key={link.href} href={link.href} className="topbar-link" onClick={() => setIsMobileNavOpen(false)}>
@@ -110,17 +150,27 @@ export default function App() {
             ))}
           </nav>
 
-          <a href="#contact" className="topbar-cta">
-            Kontakt
-          </a>
+          <div className="topbar-actions">
+            <a href="https://panel.asyncode.ai" className="topbar-login">
+              Log in
+            </a>
+            <a href="#contact" className="topbar-cta" onClick={() => setIsMobileNavOpen(false)}>
+              Book a live demo
+            </a>
+          </div>
         </div>
       </header>
 
       <main id="main-content">
         <Hero />
+        <TheShift />
         <USP />
         <HowItWorks />
+        <MultiLlmCostControl />
         <ProductVisuals />
+        <Comparison />
+        <UseCases />
+        <FinalCta />
       </main>
 
       <Footer />
