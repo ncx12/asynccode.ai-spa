@@ -6,6 +6,7 @@ import Hero from './components/Hero';
 import HowItWorks from './components/HowItWorks';
 import LiveChatFab from './components/LiveChatFab';
 import MultiLlmCostControl from './components/MultiLlmCostControl';
+import Pricing from './components/Pricing';
 import ProductVisuals from './components/ProductVisuals';
 import TheShift from './components/TheShift';
 import UseCases from './components/UseCases';
@@ -170,6 +171,7 @@ export default function App() {
         <ProductVisuals />
         <Comparison />
         <UseCases />
+        <Pricing />
         <FinalCta />
       </main>
 

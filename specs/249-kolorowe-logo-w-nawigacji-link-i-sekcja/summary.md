@@ -21,3 +21,9 @@ Wdrożyłem rozwiązanie dla zadania „Kolorowe logo w nawigacji, link i sekcja
    - Zaimplementowano semantyczną strukturę regionu dostępności (`section#pricing` z `role="region"` i `aria-labelledby="pricing-heading"`), hierarchię nagłówków `h2` (`#pricing-heading`) i `h3` (`#pricing-plan-*`) bez przeskakiwania poziomów oraz bez atrybutów inline `style`, reużywając wspólny komponent ikon `StrokeIcon` dla znaczników listy funkcjonalności.
 
    - Dodano natywne linki akcji CTA (`<a href>` bez `role="button"`): w karcie `Starter` główny przycisk `Get started` prowadzący w tej samej karcie do `https://panel.asyncode.ai` (`.cta-btn`) i drugorzędny `Book a live demo` do `#contact` (`.cta-btn-secondary`), a w kartach `Pro` i `Enterprise` główny przycisk `Book a live demo` do `#contact` (`.cta-btn`), powiązane z nagłówkami planów przez `aria-describedby`.
+
+4. **Nawigacja i osadzenie sekcji `Pricing` w głównym układzie strony** (`src/constants/navigation.ts`, `src/App.tsx`, `specs/249-kolorowe-logo-w-nawigacji-link-i-sekcja/tasks.md`)
+
+   - Dodano wpis `{ href: '#pricing', label: 'Pricing' }` w `NAV_LINKS` bezpośrednio po `Capabilities`, zapewniając spójną obecność odnośnika w górnym pasku nawigacji, menu mobilnym oraz stopce.
+
+   - Zaimportowano komponent `Pricing` w `src/App.tsx` i osadzono go wewnątrz `<main id="main-content">` bezpośrednio pomiędzy sekcjami `<UseCases />` a `<FinalCta />`.
