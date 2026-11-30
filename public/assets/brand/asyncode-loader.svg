@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 81.97 100" width="81.97" height="100" role="img" aria-label="asyncode — loading"><title>asyncode — loading</title><style>
+.spin{transform-box:view-box;transform-origin:40.98px 50px;animation:spin 1.1s linear infinite}
+.blink{animation:blink 1.06s steps(1,end) infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes blink{50%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.spin,.blink{animation:none}}
+</style><path class="spin" d="M33.95 19.55A31.25 31.25 0 1 1 10.8 41.91" fill="none" stroke="#0D0F14" stroke-width="19.47" stroke-linecap="round"/><path class="blink" d="M72.23 9.73V90.27" stroke="#2F5BFF" stroke-width="19.47" stroke-linecap="round"/></svg>

@@ -1,0 +1,86 @@
+import { existsSync, readFileSync, statSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { describe, expect, it } from 'vitest';
+
+const projectRoot = resolve(__dirname, '..');
+
+describe('T001 — Inicjalizacja projektu i assety', () => {
+  it('zawiera poprawne skrypty dev, build i preview w package.json', () => {
+    const pkgRaw = readFileSync(resolve(projectRoot, 'package.json'), 'utf-8');
+    const pkg = JSON.parse(pkgRaw) as {
+      scripts?: Record<string, string>;
+      dependencies?: Record<string, string>;
+    };
+
+    expect(pkg.scripts?.dev).toBeDefined();
+    expect(pkg.scripts?.build).toBeDefined();
+    expect(pkg.scripts?.preview).toBeDefined();
+    expect(pkg.dependencies?.react).toMatch(/^\^?18\./);
+    expect(pkg.dependencies?.['react-dom']).toMatch(/^\^?18\./);
+  });
+
+  it('posiada poprawny plik index.html z lang="pl", viewport, favicon i kontenerem #app', () => {
+    const html = readFileSync(resolve(projectRoot, 'index.html'), 'utf-8');
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(html, 'text/html');
+
+    expect(doc.documentElement.getAttribute('lang')).toBe('pl');
+
+    const viewport = doc.querySelector('meta[name="viewport"]');
+    expect(viewport).not.toBeNull();
+    expect(viewport?.getAttribute('content')).toContain('width=device-width');
+
+    const appRoot = doc.getElementById('app');
+    expect(appRoot).not.toBeNull();
+
+    const entryScript = doc.querySelector('script[type="module"][src="/src/main.tsx"]');
+    expect(entryScript).not.toBeNull();
+
+    const faviconLinks = Array.from(doc.querySelectorAll('link[rel*="icon"]'));
+    expect(faviconLinks.length).toBeGreaterThan(0);
+    for (const link of faviconLinks) {
+      const href = link.getAttribute('href');
+      expect(href).toBeTruthy();
+      const diskPath = resolve(projectRoot, 'public', (href ?? '').replace(/^\//, ''));
+      expect(existsSync(diskPath)).toBe(true);
+    }
+  });
+
+  it('zawiera wszystkie wymagane zasoby brandowe SVG oraz ilustrację PNG w public/assets', () => {
+    const expectedBrandAssets = [
+      'public/assets/brand/asyncode-logo.svg',
+      'public/assets/brand/asyncode-logo-white.svg',
+      'public/assets/brand/asyncode-logo-mono-black.svg',
+      'public/assets/brand/asyncode-logo-mono-white.svg',
+      'public/assets/brand/asyncode-logo-no-tld.svg',
+      'public/assets/brand/asyncode-mark.svg',
+      'public/assets/brand/asyncode-mark-white.svg',
+      'public/assets/brand/asyncode-loader.svg',
+      'public/favicon.svg',
+    ];
+
+    for (const relativePath of expectedBrandAssets) {
+      const fullPath = resolve(projectRoot, relativePath);
+      expect(existsSync(fullPath), `Brak pliku: ${relativePath}`).toBe(true);
+      const content = readFileSync(fullPath, 'utf-8');
+      expect(content).toContain('<svg');
+      expect(content).toContain('</svg>');
+    }
+
+    const boardPngPath = resolve(projectRoot, 'public/assets/img/asyncode-logo-board.png');
+    expect(existsSync(boardPngPath)).toBe(true);
+    const pngStats = statSync(boardPngPath);
+    expect(pngStats.size).toBeGreaterThan(10_000);
+
+    const markSvg = readFileSync(resolve(projectRoot, 'public/assets/brand/asyncode-mark.svg'), 'utf-8');
+    const faviconSvg = readFileSync(resolve(projectRoot, 'public/favicon.svg'), 'utf-8');
+    expect(faviconSvg).toBe(markSvg);
+  });
+
+  it('montuje punkt wejścia aplikacji React w kontenerze #app bez błędów', async () => {
+    document.body.innerHTML = '<div id="app"></div>';
+    await import('../src/main');
+    const appRoot = document.getElementById('app');
+    expect(appRoot).not.toBeNull();
+  });
+});
