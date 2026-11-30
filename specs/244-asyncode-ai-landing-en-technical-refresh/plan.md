@@ -116,6 +116,8 @@ public/assets/img/board.png
 
 ### Agent Provider & Review Policy Record (T018)
 
+**Review disposition (2026-11-30): unresolved; do not treat the feature as approved.** The history below records five automated fix loops before the pause, which is a confirmed violation of the two-loop cap. The operator's `kontynuuj` authorized further work after the pause; it does not retroactively make the earlier run compliant. Provider identity also remains unverified because the required raw `agent_run_logs` evidence is outside this isolated worktree. T018 therefore remains open.
+
 - **Policy (`FR-015` / `SC-007`)**: `specs/244-asyncode-ai-landing-en-technical-refresh/spec.md` and `specs/244-asyncode-ai-landing-en-technical-refresh/ui-spec.md` require local CLI provider `cli:opus-5-5` for the UI/UX Designer, a Reviewer from a different LLM family than every Developer used on the branch, and an automated fix-loop cap of two (`max_loops = 2`) before pausing in `awaiting_user_input`.
 - **Stage Dispatch Audit Trail (Worktree & Session Verifiable Identifiers)**:
 
@@ -133,6 +135,13 @@ public/assets/img/board.png
   1. Restore the unmodified supplied brand board (`main:public/assets/img/asyncode-logo-board.png` → `public/assets/img/board.png`, `1600×1530`, `100%` binary identity) and describe its actual contents truthfully in `src/components/Hero.tsx` and `src/components/ProductVisuals.tsx`.
   2. Restore all 7 capability rows and 4 tool columns (including vendor examples) in `src/components/Comparison.tsx` verbatim from Section 6 of `docs/landing-page-brief.md`.
   3. Remove the unverified `linkedin.com/company/asyncode` placeholder URL from `src/components/Footer.tsx` in accordance with `spec.md` Edge Cases and `FR-011`.
+
+### Review Findings Disposition
+
+- **Loop-cap finding**: Confirmed historical policy violation; it cannot be undone by later work. The continuation instruction allowed work to resume, but did not waive or satisfy the cap. No additional automated review/fix loop is being claimed here.
+- **Provider-verification finding**: Unresolved. The plan contains worktree-visible commit/session identifiers, but those do not prove the raw Designer or Reviewer provider. T018 stays open pending an authorized export of the external provider records.
+- **Footer social-link finding**: Unresolved against FR-011. The project has no verified official social destination. A web search for `asyncode.ai` and its LinkedIn/GitHub profiles produced no verifiable official profile; the previously used LinkedIn URL was removed as unverified. Do not add guessed destinations. T012's conditional rule (“only for real destinations available to the project”) was followed, but this does not fulfill FR-011 or the landing brief's social-link acceptance criterion. The official profile URLs must be supplied or independently verified before adding links and accessible labels.
+- **Overall review disposition**: `CHANGES_REQUESTED`; no claim of PR approval or full policy compliance.
 
 ## Complexity Tracking
 

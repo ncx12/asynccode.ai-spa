@@ -22,7 +22,7 @@
 
 **Goal**: Give technical buyers the product evidence, alternatives comparison and use-case fit from the brief.
 
-**Independent Test**: Verify the product visual and four callouts, all comparison columns/rows, three audience cards, final CTA content, and English footer/social navigation.
+**Independent Test**: Verify the product visual and four callouts, all comparison columns/rows, three audience cards, final CTA content, and English footer navigation; verify social links only when official destinations are confirmed.
 
 - [X] T008 [P] [US2] [C:4] **Refactor product showcase around supplied board**: Update `src/components/ProductVisuals.tsx` with the `FULL VISIBILITY` section, accurate board image alternative text, and callouts for lifecycle timeline, live agent stream, cross-model verdict, and token/cost ledger; include the brief credibility note only as supplied.
 - [X] T009 [P] [US2] [C:5] **Build comparison matrix**: Create `src/components/Comparison.tsx` with IDE Copilots, Black-Box Cloud Agents, PR Review Bots and asyncode.ai columns and the seven brief-defined capability rows; make it readable without page-level horizontal overflow at 375px.
@@ -41,7 +41,7 @@
 - [X] T015 [US3] [C:3] **Allow branch preview hosts**: Update `vite.config.ts` so Vite preview accepts `.asyncode.dev` subdomains while preserving the existing static build configuration.
 - [X] T016 [US3] [C:4] **Update landing regression tests**: Update `tests/landing-page-ui.test.tsx` to assert the hero H1, How it works anchor, same-tab panel login, Capabilities/Comparison headings, Multi-LLM labels, section/item counts, one H1, landmarks, image alt text, livechat accessible name/tooltip, and responsive/accessibility-relevant behavior.
 - [X] T017 [US3] [C:3] **Verify static build and regression suite**: Run the existing Vitest suite and `vite build`, resolve feature-caused failures, and inspect Vite preview configuration against `*.asyncode.dev`; record verification outcomes for the feature review.
-- [ ] T018 [US3] [C:3] **Enforce Designer and Reviewer provider policy**: Verify the actual UI/UX Designer dispatch used local CLI provider `cli:opus-5-5` (or exact Opus 5.5 equivalent) and that the Reviewer came from a different family than every Developer; retain the two-loop cap; record auditable provider/run identifiers and loop count in `specs/244-asyncode-ai-landing-en-technical-refresh/plan.md`. Worktree-verifiable commit SHAs (`e7aec521`, `69f7ea3b`, `33333270`..`8734a3a9`, `d45cfe3c`..`4cea897b`), Reviewer agent ID (`Dyn-Reviewer-1`), Developer session (`fe8aa83d-2ee3-46ee-b1f2-fded8e19093f`), pre-pause loop count (`5`), and the operator's post-pause `kontynuuj` authorization are recorded in `plan.md`; external SFaaS `agent_run_logs` provider verification resides outside this isolated worktree.
+- [ ] T018 [US3] [C:3] **Verify Designer and Reviewer provider policy**: This gate remains unresolved. The plan records worktree-visible identifiers and five pre-pause loops; the loop count violates the two-loop cap, and the operator's `kontynuuj` continuation does not retroactively satisfy it. Actual Designer and Reviewer provider families remain unverified because raw SFaaS `agent_run_logs` evidence is outside this worktree. Do not mark complete without external provider evidence; do not describe the run as policy-compliant or approved.
 
 ## Phase 4: Polish and Cross-Cutting Review — User Stories 1–3
 
@@ -60,6 +60,7 @@
 - T008–T012 are section-level work and can run in parallel after the shared anchor contract is established.
 - T013–T016 can proceed alongside section authoring when the component contract is known; T017 depends on implementation tasks completing.
 - T018 is an execution policy gate before design/review delivery and is independent of frontend file edits.
+- Footer social destinations remain an acceptance gap until official profile URLs are verified; never infer or invent them from the brand name.
 - T019–T021 require the integrated page and are final cross-cutting review tasks.
 
 ## Parallel Opportunities
