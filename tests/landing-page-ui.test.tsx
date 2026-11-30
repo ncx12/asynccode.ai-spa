@@ -1066,8 +1066,12 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     expect(heroAfterBody).toContain('mix-blend-mode: var(--hero-dots-blend);');
     expect(heroAfterBody).toContain('opacity: 0.6;');
     expect(heroAfterBody).toContain('animation: heroDotsDrift var(--hero-dots-speed) linear infinite;');
-    expect(heroAfterBody).toContain('-webkit-mask-image: linear-gradient(180deg, transparent 0%, #000000 96px);');
-    expect(heroAfterBody).toContain('mask-image: linear-gradient(180deg, transparent 0%, #000000 96px);');
+    expect(heroAfterBody).toContain(
+      '-webkit-mask-image: linear-gradient(180deg, transparent 0%, #000000 96px, #000000 calc(100% - var(--section-blend-height)), transparent 100%);',
+    );
+    expect(heroAfterBody).toContain(
+      'mask-image: linear-gradient(180deg, transparent 0%, #000000 96px, #000000 calc(100% - var(--section-blend-height)), transparent 100%);',
+    );
 
     const heroDotsKeyframesMatch = sectionsCss.match(
       /@keyframes\s+heroDotsDrift\s*\{[\s\S]*?from\s*\{([\s\S]*?)\}[\s\S]*?to\s*\{([\s\S]*?)\}\s*\}/,
@@ -1288,6 +1292,25 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     expect(heroBlendAfterBody).toContain(
       'mask-image: linear-gradient(180deg, transparent 0%, #000000 100%);',
     );
+
+    // Fallback/reduced-motion Hero ::after dots fade out over --section-blend-height so they do not overlap the blend echo
+    const heroFallbackDotsMatch = sectionsCss.match(
+      /\.section-hero\.has-gradient::after\s*\{([\s\S]*?)\}/,
+    );
+    expect(heroFallbackDotsMatch).not.toBeNull();
+    expect(heroFallbackDotsMatch![1]).toContain(
+      '-webkit-mask-image: linear-gradient(180deg, transparent 0%, #000000 96px, #000000 calc(100% - var(--section-blend-height)), transparent 100%);',
+    );
+    expect(heroFallbackDotsMatch![1]).toContain(
+      'mask-image: linear-gradient(180deg, transparent 0%, #000000 96px, #000000 calc(100% - var(--section-blend-height)), transparent 100%);',
+    );
+
+    // #shift reveal avoids vertical translateY gap at the seam while keeping opacity fade
+    const shiftFadeOverrideMatch = sectionsCss.match(
+      /\.section-shift\.section-fade\.will-animate\s*\{([\s\S]*?)\}/,
+    );
+    expect(shiftFadeOverrideMatch).not.toBeNull();
+    expect(shiftFadeOverrideMatch![1]).toContain('transform: none;');
 
     // #shift top dot-echo band
     const shiftBeforeMatch = sectionsCss.match(/\.section-shift::before\s*\{([\s\S]*?)\}/);

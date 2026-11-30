@@ -25,13 +25,14 @@ Reguła `60-30-10` w `#shift`: 60% `--color-bg-soft` (tło), 30% powierzchnie ka
 ### 2.1 `#hero` (kontekst `isolation: isolate`, wszystko poniżej treści)
 
 ```
-z = -1 (kolejność DOM = kolejność malowania)
+z = -1 (kolejność drzewa DOM = kolejność malowania przy równym z-index)
  ├─ ::before                    noise + scrim + radial + conic (bez zmian)
- ├─ ::after                     statyczne kropki (bez zmian; ukryte gdy data-dot-field="active")
  ├─ canvas.hero-dot-field       pierwsze dziecko (bez zmian, kontrakt firstElementChild)
- └─ div.hero-section-blend      NOWE, dolny pas o wysokości --section-blend-height
-     ├─ background: linear-gradient(180deg, transparent 0%, var(--color-bg-soft) 100%)
-     └─ ::after                 NOWE (poprawka do planu, §3.2): echo kropek pojawiające się ku dołowi
+ ├─ div.hero-section-blend      NOWE, dolny pas o wysokości --section-blend-height
+ │   ├─ background: linear-gradient(180deg, transparent 0%, var(--color-bg-soft) 100%)
+ │   └─ ::after                 NOWE (poprawka do planu, §3.2): echo kropek pojawiające się ku dołowi
+ └─ ::after                     statyczne kropki fallbacku (ostatni węzeł #hero, malowany nad .hero-section-blend;
+                                ukryte gdy data-dot-field="active", maskowane u dołu na --section-blend-height)
 z = auto  .hero-grid (treść, CTA, hero-board-frame z z-index 1)
 ```
 
@@ -86,6 +87,7 @@ z = -1  ::before       pas kropek-echo, opacity startowa = opacity końcowa echa
 - Profil gęstości kropek wzdłuż osi Y: canvas Hero (100%) → przenikanie (canvas ↓, echo ↑) → **szew: echo 0.45 = start pasa Shift 0.45** → wygaszenie do 0 na dole pasa Shift. Nigdzie nie ma skoku ani pustego „dołka”.
 - Reguła zaczyna się od `.section-hero`, więc spełnia kontrakt gradientów z `tests/landing-page-ui.test.tsx`. Jedyny hex to `#000000` w masce, zgodny z paletą monochromatyczną.
 - Echo jest **statyczne** (bez `heroDotsDrift`), tak samo jak pas w `#shift`. Ruch należy wyłącznie do canvasu Hero i blobu.
+- Ponieważ `.section-hero.has-gradient::after` (statyczny fallback kropek dla `prefers-reduced-motion: reduce` oraz stanu sprzed aktywacji canvasu) jest w drzewie DOM ostatnim węzłem `#hero` na warstwie `z-index: -1` i maluje się **nad** `.hero-section-blend`, jego maska wygasza również dolny pas `var(--section-blend-height)` (`linear-gradient(180deg, transparent 0%, #000000 96px, #000000 calc(100% - var(--section-blend-height)), transparent 100%)`), tak aby do samego szwu dochodziło wyłącznie fazowo wyrównane echo z `.hero-section-blend::after`.
 
 ### 3.3 Motywy
 
@@ -158,7 +160,7 @@ Sekcje nie pobierają danych, więc stany mapujemy na warunki renderowania:
 
 | Stan | Warunek | Oczekiwany wygląd |
 |---|---|---|
-| **Loading / Pending** | Przed hydracją, przed aktywacją canvasu (`data-dot-field` ≠ `active`), `#shift` z `.section-fade.will-animate` przed `is-visible` | Hero pokazuje statyczny `::after` z kropkami, a overlay i echo działają tak samo (czysty CSS, bez zależności od JS). Pseudo-elementy `#shift` wjeżdżają razem z sekcją (wspólny `opacity`/`transform`), bez osobnego „mrugnięcia” blobu. |
+| **Loading / Pending** | Przed hydracją, przed aktywacją canvasu (`data-dot-field` ≠ `active`), `#shift` z `.section-fade.will-animate` przed `is-visible` | Hero pokazuje statyczny `::after` z kropkami (wygaszany u dołu maską `calc(100% - var(--section-blend-height))`), a overlay i echo działają tak samo (czysty CSS, bez zależności od JS). `.section-shift.section-fade.will-animate` ma `transform: none` (bez 24 px przerwy i przesunięcia fazy kropek na szwie), a pseudo-elementy `#shift` wjeżdżają razem z sekcją przez wspólny `opacity`, bez osobnego „mrugnięcia” blobu. |
 | **Empty / Fallback** | `prefers-reduced-motion: reduce` (canvas ma `display: none`, `heroDotsDrift` jest wyłączony) | Szew wygląda identycznie (statyczne kropki → overlay → echo → pas Shift). Blob jest **statyczny** (`animation: none`) i widoczny w pozycji klatki bazowej. |
 | **Error / Degradacja** | Brak `mask-image` / `-webkit-mask-image` | Echo w Hero i pas w `#shift` mają stałe 0.45 opacity na wysokości `--section-blend-height`: łagodny pas kropek bez twardej linii. Akceptowalne. |
 | | Brak `filter: blur` | Blob staje się ostrzejszym radialnym gradientem o niskiej alfie (≤ 0.28) i wciąż leży pod kartami. Akceptowalne. |
@@ -192,7 +194,7 @@ Sekcje nie pobierają danych, więc stany mapujemy na warunki renderowania:
 ## 8. Zgodność z Design Systemem i kontraktami
 
 - Wyłącznie istniejące tokeny (`--color-bg-soft`, `--hero-dots`, `--hero-dots-size`, `--hero-dots-blend`) plus nowe tokeny z `plan.md` §4.1. Kolor brandowy tylko jako `rgba` w `tokens.css`.
-- Reguły `.section-hero.has-gradient`, `::before`, `::after`, `heroDotsDrift` i blok parallax pozostają niezmienione.
+- Reguły `.section-hero.has-gradient`, `::before`, `heroDotsDrift` i blok parallax pozostają niezmienione; w `.section-hero.has-gradient::after` rozszerzona zostaje wyłącznie dolna maska wygaszająca (`calc(100% - var(--section-blend-height))` → `transparent 100%`).
 - `canvas.hero-dot-field` pozostaje `firstElementChild` `#hero`, a `div.hero-section-blend` jest drugim dzieckiem.
 - Brak `will-change`, `perspective` i `background-attachment` w nowych regułach.
 - Każda nowa reguła z `linear-gradient(` / `radial-gradient(` zaczyna się selektorem `.section-hero` lub `.section-shift` (rozszerzony kontrakt T005).

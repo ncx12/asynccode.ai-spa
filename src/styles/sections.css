@@ -483,8 +483,8 @@ html[data-theme='light'] .topbar-logo-mobile {
   mix-blend-mode: var(--hero-dots-blend);
   opacity: 0.6;
   animation: heroDotsDrift var(--hero-dots-speed) linear infinite;
-  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000000 96px);
-  mask-image: linear-gradient(180deg, transparent 0%, #000000 96px);
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000000 96px, #000000 calc(100% - var(--section-blend-height)), transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0%, #000000 96px, #000000 calc(100% - var(--section-blend-height)), transparent 100%);
 }
 
 @keyframes heroDotsDrift {
@@ -906,6 +906,10 @@ html[data-theme='light'] .topbar-logo-mobile {
   isolation: isolate;
   overflow: hidden;
   background-color: var(--color-bg-soft);
+}
+
+.section-shift.section-fade.will-animate {
+  transform: none;
 }
 
 .section-shift::before {
