@@ -1041,6 +1041,8 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     expect(heroBeforeBody).toContain('z-index: -1;');
     expect(heroBeforeBody).toContain('var(--hero-noise)');
     expect(heroBeforeBody).toContain('linear-gradient(');
+    expect(heroBeforeBody).toContain('var(--hero-scrim-start)');
+    expect(heroBeforeBody).toContain('var(--hero-scrim-mid)');
     expect(heroBeforeBody).toContain('radial-gradient(');
     expect(heroBeforeBody).toContain('var(--hero-bg-start)');
     expect(heroBeforeBody).toContain('conic-gradient(');
@@ -1060,7 +1062,7 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     expect(heroAfterBody).toContain('background-image: var(--hero-dots);');
     expect(heroAfterBody).toContain('background-size: var(--hero-dots-size);');
     expect(heroAfterBody).toContain('background-repeat: repeat;');
-    expect(heroAfterBody).toContain('mix-blend-mode: screen;');
+    expect(heroAfterBody).toContain('mix-blend-mode: var(--hero-dots-blend);');
     expect(heroAfterBody).toContain('opacity: 0.6;');
     expect(heroAfterBody).toContain('animation: heroDotsDrift var(--hero-dots-speed) linear infinite;');
     expect(heroAfterBody).toContain('-webkit-mask-image: linear-gradient(180deg, transparent 0%, #000000 96px);');
@@ -1174,7 +1176,25 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     const globalsCss = readFileSync(resolve(projectRoot, 'src/styles/globals.css'), 'utf-8');
     const sectionsCss = readFileSync(resolve(projectRoot, 'src/styles/sections.css'), 'utf-8');
 
-    expect(tokensCss).toContain(":root[data-theme='light']");
+    const lightRootMatch = tokensCss.match(/:root\[data-theme='light'\]\s*\{([\s\S]*?)\}/);
+    expect(lightRootMatch).not.toBeNull();
+    const lightRootBody = lightRootMatch![1]!;
+    expect(lightRootBody).toContain('--color-accent: #2f5bff;');
+    expect(lightRootBody).toContain('--color-accent-soft: #f1f5f9;');
+    expect(lightRootBody).toContain('--hero-scrim-start: rgba(255, 255, 255, 0.9);');
+    expect(lightRootBody).toContain('--hero-scrim-mid: rgba(255, 255, 255, 0.68);');
+    expect(lightRootBody).toContain('--hero-dots-blend: multiply;');
+    expect(tokensCss).toContain('--hero-dots-blend: screen;');
+
+    expect(sectionsCss).toMatch(
+      /html\[data-theme='light'\]\s+\.topbar-logo-desktop,\s*html\[data-theme='light'\]\s+\.topbar-logo-mobile\s*\{[\s\S]*?filter:\s*invert\(1\)\s+hue-rotate\(180deg\);[\s\S]*?\}/,
+    );
+    expect(sectionsCss).toMatch(
+      /html\[data-theme='light'\]\s+\.footer-logo\s*\{[\s\S]*?filter:\s*invert\(1\);[\s\S]*?\}/,
+    );
+    expect(sectionsCss).toMatch(/\.section-shift\s*\{[\s\S]*?background-color:\s*var\(--color-bg-soft\);/);
+    expect(sectionsCss).toMatch(/\.section-final-cta\s*\{[\s\S]*?background-color:\s*var\(--color-bg-soft\);/);
+
     expect(globalsCss).toMatch(/html\[data-theme='dark'\]\s*\{\s*color-scheme:\s*dark;\s*\}/);
     expect(globalsCss).toMatch(/html\[data-theme='light'\]\s*\{\s*color-scheme:\s*light;\s*\}/);
     expect(globalsCss).not.toMatch(/html\s*\{[^}]*color-scheme:\s*dark/);

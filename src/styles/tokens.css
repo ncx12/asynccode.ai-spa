@@ -20,8 +20,11 @@
   --hero-bg: #09090b;
   --hero-bg-start: rgba(47, 91, 255, 0.3);
   --hero-bg-end: rgba(91, 123, 255, 0.16);
+  --hero-scrim-start: rgba(9, 9, 11, 0.9);
+  --hero-scrim-mid: rgba(9, 9, 11, 0.68);
   --hero-noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.06'/%3E%3C/svg%3E");
   --hero-dots: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Ccircle cx='12' cy='12' r='1.25' fill='white' fill-opacity='0.2'/%3E%3C/svg%3E");
+  --hero-dots-blend: screen;
   --hero-dots-size: 24px;
   --hero-dots-speed: 28s;
   --hero-dots-speed-parallax: 56s;
@@ -106,6 +109,10 @@
   --color-fg-subtle: rgba(51, 65, 85, 0.78);
   --color-fg-inverse: #ffffff;
 
+  /* ── Akcent ── */
+  --color-accent: #2f5bff;
+  --color-accent-soft: #f1f5f9;
+
   /* ── Obramowania ── */
   --color-border: #e5e7eb;
   --color-border-hover: #cbd5e1;
@@ -114,7 +121,10 @@
   --hero-bg: #ffffff;
   --hero-bg-start: rgba(47, 91, 255, 0.14);
   --hero-bg-end: rgba(91, 123, 255, 0.08);
+  --hero-scrim-start: rgba(255, 255, 255, 0.9);
+  --hero-scrim-mid: rgba(255, 255, 255, 0.68);
   --hero-dots: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Ccircle cx='12' cy='12' r='1.25' fill='black' fill-opacity='0.12'/%3E%3C/svg%3E");
+  --hero-dots-blend: multiply;
 
   /* ── HeroDotField canvas tokens ── */
   --hero-dot-field-color: #000;

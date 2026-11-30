@@ -27,3 +27,10 @@ Wdrożyłem rozwiązanie dla zadania „Light Mode + przełącznik motywu w topb
    - Rozszerzono dozwoloną paletę tokenów w `tests/landing-page-ui.test.tsx` o kolory motywu jasnego z `src/styles/tokens.css` oraz dodano test integracyjny weryfikujący kolejność elementów w `.topbar-actions`, atrybuty dostępności (`aria-label`, `aria-pressed`, `aria-hidden`), przełączanie `data-theme` i persystencję `localStorage` (w tym odporność na wyjątki `Storage`), inicjalizację z `html[data-theme]` oraz kontrakt CSS `.theme-toggle`.
 
    - Zweryfikowano obecność skryptu pre-hydration w `<head>` dokumentu `index.html` w `tests/project-setup.test.ts` oraz potwierdzono przejście pełnego zestawu `tsc --noEmit`, `vitest run` i `vite build`.
+
+5. **Poprawki kontrastu WCAG AA/AAA i reaktywności kanwy po AI Code Review** (`src/components/HeroDotField.tsx`, `src/styles/tokens.css`, `src/styles/sections.css`, `tests/hero-dot-field.test.tsx`, `tests/landing-page-ui.test.tsx`)
+
+   - Dodano w `src/components/HeroDotField.tsx` obserwator `MutationObserver` na `document.documentElement` (`attributeFilter: ['data-theme']`) z czyszczeniem `.disconnect()` w `deactivate()`, natychmiast odświeżający tokeny `--hero-dot-field-color` i `--hero-dot-field-alpha` oraz przerysowujący kanwę po przełączeniu motywu.
+   - Zastąpiono zahardkodowany ciemny gradient scrim w `.section-hero.has-gradient::before` oraz `mix-blend-mode: screen` w `::after` tokenami `--hero-scrim-start`, `--hero-scrim-mid` i `--hero-dots-blend` (`rgba(255, 255, 255, 0.9)` / `0.68` i `multiply` w trybie jasnym).
+   - Dodano w `:root[data-theme='light']` nadpisania `--color-accent: #2f5bff` oraz `--color-accent-soft: #f1f5f9`, zapewniając czytelny obrys `:focus-visible` oraz wysoki kontrast `.usp-icon-box`.
+   - Dopasowano logotypy SVG w topbarze (`.topbar-logo-desktop`, `.topbar-logo-mobile`) oraz stopce (`.footer-logo`) do jasnego tła za pomocą filtrów CSS dla `html[data-theme='light']` oraz przepięto sekcje `#shift` i `#contact` na tokeny `var(--color-*)`.

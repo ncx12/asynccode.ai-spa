@@ -247,6 +247,11 @@
   width: auto;
 }
 
+html[data-theme='light'] .topbar-logo-desktop,
+html[data-theme='light'] .topbar-logo-mobile {
+  filter: invert(1) hue-rotate(180deg);
+}
+
 .topbar-nav {
   display: flex;
   align-items: center;
@@ -444,8 +449,8 @@
     var(--hero-noise),
     linear-gradient(
       90deg,
-      rgba(9, 9, 11, 0.9) 0%,
-      rgba(9, 9, 11, 0.68) 46%,
+      var(--hero-scrim-start) 0%,
+      var(--hero-scrim-mid) 46%,
       transparent 100%
     ),
     radial-gradient(
@@ -476,7 +481,7 @@
   background-image: var(--hero-dots);
   background-size: var(--hero-dots-size);
   background-repeat: repeat;
-  mix-blend-mode: screen;
+  mix-blend-mode: var(--hero-dots-blend);
   opacity: 0.6;
   animation: heroDotsDrift var(--hero-dots-speed) linear infinite;
   -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000000 96px);
@@ -872,8 +877,8 @@
 
 /* ── Section 2: The Shift (#shift) ─────────────────────────────────────── */
 .section-shift {
-  background-color: #09090b;
-  border-top: 1px solid #27272a;
+  background-color: var(--color-bg-soft);
+  border-top: 1px solid var(--color-border);
 }
 
 .shift-header {
@@ -882,7 +887,7 @@
 
 .shift-eyebrow {
   font-family: var(--font-mono);
-  color: rgba(228, 228, 231, 0.76);
+  color: var(--color-fg-subtle);
 }
 
 .shift-grid {
@@ -894,8 +899,8 @@
 .shift-card {
   min-width: 0;
   padding: var(--space-32);
-  background-color: #000000;
-  border: 1px solid #27272a;
+  background-color: var(--color-bg);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   display: flex;
   flex-direction: column;
@@ -903,8 +908,8 @@
 }
 
 .shift-card--async {
-  background-color: #18181b;
-  border-color: #71717a;
+  background-color: var(--color-bg-card);
+  border-color: var(--color-border-hover);
 }
 
 .shift-card-header {
@@ -913,7 +918,7 @@
   align-items: flex-start;
   gap: var(--space-12);
   padding-bottom: var(--space-20);
-  border-bottom: 1px solid #27272a;
+  border-bottom: 1px solid var(--color-border);
 }
 
 .shift-col-badge {
@@ -921,9 +926,9 @@
   align-items: center;
   padding: var(--space-4) var(--space-12);
   border-radius: var(--radius-pill);
-  border: 1px solid #27272a;
-  background-color: #18181b;
-  color: #e4e4e7;
+  border: 1px solid var(--color-border);
+  background-color: var(--color-bg-soft);
+  color: var(--color-fg-muted);
   font-family: var(--font-mono);
   font-size: var(--text-eyebrow);
   font-weight: 600;
@@ -932,9 +937,9 @@
 }
 
 .shift-col-badge--async {
-  background-color: #ffffff;
-  border-color: #ffffff;
-  color: #09090b;
+  background-color: var(--color-fg);
+  border-color: var(--color-fg);
+  color: var(--color-fg-inverse);
 }
 
 .shift-col-title {
@@ -942,13 +947,13 @@
   font-weight: 600;
   line-height: 1.35;
   letter-spacing: -0.01em;
-  color: #ffffff;
+  color: var(--color-fg);
   overflow-wrap: anywhere;
 }
 
 .shift-col-subtitle {
   font-weight: 400;
-  color: rgba(228, 228, 231, 0.78);
+  color: var(--color-fg-subtle);
 }
 
 .shift-list {
@@ -964,11 +969,11 @@
   min-width: 0;
   font-size: var(--text-body);
   line-height: var(--lh-body);
-  color: #e4e4e7;
+  color: var(--color-fg-muted);
 }
 
 .shift-card--async .shift-list-item {
-  color: #f4f4f5;
+  color: var(--color-fg);
 }
 
 .shift-marker {
@@ -976,9 +981,9 @@
   height: var(--space-24);
   margin-top: 2px;
   border-radius: var(--radius-pill);
-  border: 1px solid #27272a;
-  background-color: #18181b;
-  color: #e4e4e7;
+  border: 1px solid var(--color-border);
+  background-color: var(--color-bg-soft);
+  color: var(--color-fg-muted);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -986,9 +991,9 @@
 }
 
 .shift-marker--async {
-  border-color: #e4e4e7;
-  background-color: #ffffff;
-  color: #09090b;
+  border-color: var(--color-fg);
+  background-color: var(--color-fg);
+  color: var(--color-fg-inverse);
 }
 
 .shift-point-text {
@@ -1246,15 +1251,15 @@
 
 /* ── Section 9: Final CTA (#contact) ───────────────────────────────────── */
 .section-final-cta {
-  background-color: #09090b;
-  border-top: 1px solid #27272a;
+  background-color: var(--color-bg-soft);
+  border-top: 1px solid var(--color-border);
 }
 
 .final-cta-panel {
   padding: var(--space-48);
-  border: 1px solid #27272a;
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
-  background-color: #18181b;
+  background-color: var(--color-bg-card);
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -1262,7 +1267,7 @@
 
 .final-cta-eyebrow {
   font-family: var(--font-mono);
-  color: #e4e4e7;
+  color: var(--color-fg-muted);
 }
 
 .final-cta-heading {
@@ -1270,12 +1275,12 @@
 }
 
 .final-cta-body {
-  color: #e4e4e7;
+  color: var(--color-fg-muted);
   max-width: 58ch;
 }
 
 .final-cta-body strong {
-  color: #ffffff;
+  color: var(--color-fg);
   font-weight: 600;
 }
 
@@ -1330,6 +1335,10 @@
 .footer-logo {
   height: 24px;
   width: auto;
+}
+
+html[data-theme='light'] .footer-logo {
+  filter: invert(1);
 }
 
 .footer-tagline {
