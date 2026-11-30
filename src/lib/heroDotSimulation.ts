@@ -18,6 +18,23 @@ export const DEFAULT_WAVE = {
 
 export const WAVE_DEFAULTS = DEFAULT_WAVE;
 
+export interface WaveInteraction {
+  focusX: number;
+  focusY: number;
+  engagement: number;
+  steerX: number;
+  steerY: number;
+}
+
+export const WAVE_INTERACTION_DEFAULTS = Object.freeze({
+  lensRadiusPx: 140,
+  pullPx: 6,
+  amplitudeSwell: 0.25,
+  maxPhaseSlewRadPerSec: 6,
+  softeningPx: 12,
+  settleEpsilonRad: 1e-4,
+});
+
 export interface DotFieldConfig {
   width: number;
   height: number;
@@ -49,6 +66,10 @@ export interface DotField {
   waveOmega: number;
   waveDirX: number;
   waveDirY: number;
+  phase: Float32Array;
+  phaseSettled: boolean;
+  waveNumber: number;
+  phaseOffset: number;
 }
 
 export interface PulsePool {
@@ -69,6 +90,17 @@ const MAX_DT_SECONDS = 0.1;
 const TAU_MIN_SECONDS = 1.5;
 const TAU_MAX_SECONDS = 4;
 const TWO_PI = 2 * Math.PI;
+
+export function wrapPi(angle: number): number {
+  if (!Number.isFinite(angle)) {
+    return 0;
+  }
+  const wrapped = angle - TWO_PI * Math.round(angle / TWO_PI);
+  if (wrapped <= -Math.PI) {
+    return Math.PI;
+  }
+  return wrapped || 0;
+}
 
 function randomUnit(rng: () => number): number {
   return Math.min(1 - Number.EPSILON, Math.max(Number.EPSILON, rng()));
@@ -177,6 +209,7 @@ export function createDotField(config: DotFieldConfig, rng: () => number = Math.
     tau.fill(TAU_MIN_SECONDS);
     const normalCache = new Float32Array(count);
     const spatialPhase = new Float32Array(count);
+    const phase = new Float32Array(count);
 
     const originX = snap((safe.width - (columns - 1) * gap) / 2) || 0;
     const originY = snap((safe.height - (rows - 1) * gap) / 2) || 0;
@@ -218,6 +251,10 @@ export function createDotField(config: DotFieldConfig, rng: () => number = Math.
       waveOmega: safe.speedRadPerSec,
       waveDirX: dirX,
       waveDirY: dirY,
+      phase,
+      phaseSettled: true,
+      waveNumber,
+      phaseOffset,
     };
     applyWave(field);
     return field;
@@ -262,6 +299,10 @@ export function createDotField(config: DotFieldConfig, rng: () => number = Math.
     waveOmega: 0,
     waveDirX: 0,
     waveDirY: 0,
+    phase: new Float32Array(0),
+    phaseSettled: true,
+    waveNumber: 0,
+    phaseOffset: 0,
   };
 }
 
