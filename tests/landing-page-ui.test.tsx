@@ -205,9 +205,14 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     expect(archItems).toHaveLength(5);
     expect(archItems).toEqual([...HERO_ARCHITECTURE_ITEMS]);
 
-    // Brand logos with explicit dimensions and alt text (strictly monochrome variants)
+    // Brand logos with explicit dimensions and alt text (color in header, monochrome in footer)
+    const brandLink = header.querySelector<HTMLAnchorElement>('a.topbar-brand');
+    expect(brandLink).not.toBeNull();
+    expect(brandLink?.getAttribute('href')).toBe('#hero');
+    expect(brandLink?.getAttribute('aria-label')).toBe('asyncode.ai home');
+
     const desktopLogo = header.querySelector(
-      'img[src="/assets/brand/asyncode-logo-mono-white.svg"]',
+      'img.topbar-logo-desktop[src="/assets/brand/asyncode-logo-color.svg"]',
     );
     expect(desktopLogo).not.toBeNull();
     expect(desktopLogo?.getAttribute('alt')).toBe('asyncode.ai');
@@ -215,18 +220,22 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     expect(desktopLogo?.getAttribute('height')).toBe('28');
 
     const mobileLogo = header.querySelector(
-      'img[src="/assets/brand/asyncode-mark-mono-white.svg"]',
+      'img.topbar-logo-mobile[src="/assets/brand/asyncode-mark-color.svg"]',
     );
     expect(mobileLogo).not.toBeNull();
     expect(mobileLogo?.getAttribute('alt')).toBe('asyncode.ai');
     expect(mobileLogo?.getAttribute('width')).toBe('23');
     expect(mobileLogo?.getAttribute('height')).toBe('28');
 
+    expect(header.querySelectorAll('a.topbar-brand img')).toHaveLength(2);
+    expect(header.querySelector('img[src*="mono"]')).toBeNull();
+
     const footerLogo = footer.querySelector('img[src="/assets/brand/asyncode-logo-mono-white.svg"]');
     expect(footerLogo).not.toBeNull();
     expect(footerLogo?.getAttribute('alt')).toBe('asyncode.ai');
     expect(footerLogo?.getAttribute('width')).toBe('133');
     expect(footerLogo?.getAttribute('height')).toBe('24');
+    expect(footer.querySelector('img[src*="-color.svg"]')).toBeNull();
 
     // Hero & Showcase supplied board.png visuals with truthful brand-board captions & alt text
     const heroBoard = heroSection.querySelector<HTMLImageElement>(
@@ -758,7 +767,7 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     });
   });
 
-  it('supports scroll state, accessible mobile navigation, reduced motion, monochrome tokens, overflow rules, and *.asyncode.dev preview host', () => {
+  it('supports scroll state, accessible mobile navigation, reduced motion, scoped brand tokens, overflow rules, and *.asyncode.dev preview host', () => {
     const container = host!;
     const header = container.querySelector('header.topbar')!;
     expect(header.classList.contains('is-scrolled')).toBe(false);
@@ -801,6 +810,14 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     act(() => nav.querySelector<HTMLAnchorElement>('a[href="#pricing"]')?.click());
     expect(toggle.getAttribute('aria-expanded')).toBe('false');
     expect(toggle.getAttribute('aria-label')).toBe('Open menu');
+    expect(nav.classList.contains('is-open')).toBe(false);
+    expect(header.classList.contains('is-menu-open')).toBe(false);
+
+    // Clicking the brand logo link also closes an open mobile menu
+    act(() => toggle.click());
+    expect(nav.classList.contains('is-open')).toBe(true);
+    act(() => header.querySelector<HTMLAnchorElement>('a.topbar-brand')?.click());
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
     expect(nav.classList.contains('is-open')).toBe(false);
     expect(header.classList.contains('is-menu-open')).toBe(false);
 
@@ -855,13 +872,13 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     const reducedContainer = renderApp();
     expect(reducedContainer.querySelectorAll('.will-animate')).toHaveLength(0);
 
-    // Strict monochrome tokens, responsive breakpoints, overflow guardrails, and preview host config
+    // Scoped brand hex allowance (only tokens.css and *-color.svg; all other CSS & SVGs stay strictly monochrome)
     const tokensCss = readFileSync(resolve(projectRoot, 'src/styles/tokens.css'), 'utf-8');
     const globalsCss = readFileSync(resolve(projectRoot, 'src/styles/globals.css'), 'utf-8');
     const sectionsCss = readFileSync(resolve(projectRoot, 'src/styles/sections.css'), 'utf-8');
     const viteConfig = readFileSync(resolve(projectRoot, 'vite.config.ts'), 'utf-8');
 
-    const allowedHexPalette = new Set([
+    const monochromeHexPalette = new Set([
       '#000000',
       '#09090b',
       '#18181b',
@@ -871,28 +888,66 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
       '#f4f4f5',
       '#ffffff',
     ]);
-    const hexMatches = `${tokensCss}\n${globalsCss}\n${sectionsCss}`.match(/#[0-9a-fA-F]{3,8}\b/g) ?? [];
-    for (const hex of hexMatches) {
-      expect(allowedHexPalette.has(hex.toLowerCase()), `Disallowed color hex: ${hex}`).toBe(true);
+    const tokensHexPalette = new Set([...monochromeHexPalette, '#2f5bff', '#5b7bff']);
+    const colorLogoSvgHexPalette = new Set([
+      ...monochromeHexPalette,
+      '#2f5bff',
+      '#5b7bff',
+      '#8a90a0',
+    ]);
+
+    const tokensHexMatches = tokensCss.match(/#[0-9a-fA-F]{3,8}\b/g) ?? [];
+    for (const hex of tokensHexMatches) {
+      expect(
+        tokensHexPalette.has(hex.toLowerCase()),
+        `Disallowed color hex in tokens.css: ${hex}`,
+      ).toBe(true);
     }
 
-    // Verify all rendered and index.html-referenced SVG & PNG assets are strictly monochrome
+    for (const [cssFile, cssSource] of [
+      ['globals.css', globalsCss],
+      ['sections.css', sectionsCss],
+    ] as const) {
+      const hexMatches = cssSource.match(/#[0-9a-fA-F]{3,8}\b/g) ?? [];
+      for (const hex of hexMatches) {
+        expect(
+          monochromeHexPalette.has(hex.toLowerCase()),
+          `Disallowed non-monochrome hex in ${cssFile}: ${hex}`,
+        ).toBe(true);
+      }
+    }
+
+    // Verify rendered and index.html-referenced SVG assets: *-color.svg may use brand colors (no SVG effects), others stay monochrome
     const indexHtml = readFileSync(resolve(projectRoot, 'index.html'), 'utf-8');
     const referencedSvgPaths = new Set<string>(['/favicon.svg', '/assets/brand/asyncode-mark-mono-black.svg']);
     for (const img of Array.from(reducedContainer.querySelectorAll<HTMLImageElement>('img[src$=".svg"]'))) {
       referencedSvgPaths.add(img.getAttribute('src')!);
     }
     expect(indexHtml).toContain('/assets/brand/asyncode-mark-mono-black.svg');
+    expect(referencedSvgPaths.has('/assets/brand/asyncode-logo-color.svg')).toBe(true);
+    expect(referencedSvgPaths.has('/assets/brand/asyncode-mark-color.svg')).toBe(true);
+    expect(referencedSvgPaths.has('/assets/brand/asyncode-logo-mono-white.svg')).toBe(true);
+
     for (const svgHref of referencedSvgPaths) {
       const svgDiskPath = resolve(projectRoot, 'public', svgHref.replace(/^\//, ''));
       const svgRaw = readFileSync(svgDiskPath, 'utf-8');
       const svgHexes = svgRaw.match(/#[0-9a-fA-F]{3,8}\b/g) ?? [];
       expect(svgHexes.length).toBeGreaterThan(0);
+
+      const isColorHeaderLogo = svgHref.endsWith('-color.svg');
+      const allowedSvgPalette = isColorHeaderLogo ? colorLogoSvgHexPalette : monochromeHexPalette;
+
       for (const hex of svgHexes) {
         expect(
-          allowedHexPalette.has(hex.toLowerCase()),
+          allowedSvgPalette.has(hex.toLowerCase()),
           `Disallowed SVG color ${hex} in ${svgHref}`,
         ).toBe(true);
+      }
+
+      if (isColorHeaderLogo) {
+        expect(svgHexes.map((hex) => hex.toLowerCase())).toContain('#5b7bff');
+        expect(svgRaw.toLowerCase()).not.toContain('drop-shadow');
+        expect(svgRaw.toLowerCase()).not.toContain('<filter');
       }
     }
 
@@ -918,7 +973,14 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     expect(tokensCss).toContain('--color-bg-card: #18181b;');
     expect(tokensCss).toContain('--color-fg: #ffffff;');
     expect(tokensCss).toContain('--color-accent: #ffffff;');
-    expect(tokensCss.toLowerCase()).not.toContain('#2f5bff');
+    expect(tokensCss.toLowerCase()).toContain('--brand-primary: #2f5bff;');
+    expect(tokensCss.toLowerCase()).toContain('--brand-accent: #5b7bff;');
+    expect(tokensCss).toContain('--logo-shadow: drop-shadow(');
+    expect(tokensCss).toContain('--logo-shadow-scrolled: drop-shadow(');
+    expect(sectionsCss).toMatch(/\.topbar-brand\s*\{[\s\S]*?filter:\s*var\(--logo-shadow\)/);
+    expect(sectionsCss).toMatch(
+      /\.topbar\.is-scrolled\s+\.topbar-brand\s*\{[\s\S]*?filter:\s*var\(--logo-shadow-scrolled\)/,
+    );
     expect(sectionsCss.toLowerCase()).not.toContain('radial-gradient');
 
     expect(globalsCss).toContain(':focus-visible');

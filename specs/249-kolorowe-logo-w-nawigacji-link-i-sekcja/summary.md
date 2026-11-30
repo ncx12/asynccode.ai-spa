@@ -47,3 +47,11 @@ Wdrożyłem rozwiązanie dla zadania „Kolorowe logo w nawigacji, link i sekcja
    - Podmieniono w nagłówku `src/App.tsx` ścieżki obrazów logo na kolorowe warianty `/assets/brand/asyncode-logo-color.svg` (`155×28`, `.topbar-logo-desktop`) oraz `/assets/brand/asyncode-mark-color.svg` (`23×28`, `.topbar-logo-mobile`), zachowując niezmienione atrybuty dostępności (`alt="asyncode.ai"`, `aria-label="asyncode.ai home"`), wymiary oraz zachowanie zamykania menu mobilnego.
 
    - Zastosowano w `src/styles/sections.css` zmienne cienia `filter: var(--logo-shadow)` dla kontenera `.topbar-brand` oraz `filter: var(--logo-shadow-scrolled)` w stanie przewiniętym `.topbar.is-scrolled .topbar-brand`, zapewniając czytelność kolorowego logo na półprzezroczystym pasku nawigacji bez modyfikacji samych plików SVG.
+
+8. **Testy kolorowego logo, reguły strażnicze palety kolorów oraz budżet rozmiaru zasobów** (`tests/landing-page-ui.test.tsx`, `tests/project-setup.test.ts`, `specs/249-kolorowe-logo-w-nawigacji-link-i-sekcja/tasks.md`)
+
+   - Zaktualizowano asercje logo w `tests/landing-page-ui.test.tsx`, weryfikując wyświetlanie w nagłówku kolorowych zasobów `/assets/brand/asyncode-logo-color.svg` (`155×28`) i `/assets/brand/asyncode-mark-color.svg` (`23×28`), zachowanie etykiety `aria-label="asyncode.ai home"` i zamykania menu mobilnego po kliknięciu `.topbar-brand`, obecność zmiennych i reguł CSS `drop-shadow` (`--logo-shadow`, `--logo-shadow-scrolled`) oraz pozostawienie monochromatycznego logo `/assets/brand/asyncode-logo-mono-white.svg` w stopce.
+
+   - Zawężono strażnika palety barw heksadecymalnych w `tests/landing-page-ui.test.tsx`, dopuszczając kolory marki wyłącznie w `src/styles/tokens.css` (`#2f5bff`, `#5b7bff`) oraz w kolorowych wariantach logo `*-color.svg` (bez osadzonych filtrów SVG `<filter` / `drop-shadow`), przy utrzymaniu ścisłej palety monochromatycznej dla `src/styles/globals.css`, `src/styles/sections.css`, `public/favicon.svg` oraz monochromatycznych plików SVG.
+
+   - Rozszerzono `tests/project-setup.test.ts` o weryfikację obecności i poprawności plików `public/assets/brand/asyncode-logo-color.svg` i `public/assets/brand/asyncode-mark-color.svg` oraz potwierdzenie, że ich łączny rozmiar nie przekracza 50 KB.
