@@ -8,6 +8,7 @@ import LiveChatFab from './components/LiveChatFab';
 import MultiLlmCostControl from './components/MultiLlmCostControl';
 import Pricing from './components/Pricing';
 import ProductVisuals from './components/ProductVisuals';
+import ThemeToggle from './components/ThemeToggle';
 import TheShift from './components/TheShift';
 import UseCases from './components/UseCases';
 import USP from './components/USP';
@@ -152,6 +153,7 @@ export default function App() {
           </nav>
 
           <div className="topbar-actions">
+            <ThemeToggle />
             <a href="https://panel.asyncode.ai" className="topbar-login">
               Log in
             </a>

@@ -659,6 +659,72 @@ describe('HeroDotField – activation, lifecycle, and Canvas 2D drawing', () => 
     expect(mouseLeaveAdded).toBeGreaterThan(0);
     expect(mouseLeaveRemoved).toBe(mouseLeaveAdded);
   });
+
+  it('refreshes dot color and alpha via MutationObserver when html[data-theme] changes and disconnects on unmount', async () => {
+    installMatchMediaMock(true);
+    installIntersectionObserverMock(true);
+    installResizeObserverMock();
+    const rafCtrl = installRafMock();
+    const { ctx } = installCanvas2dStub();
+
+    document.documentElement.setAttribute('data-theme', 'dark');
+    const nativeGetComputedStyle = window.getComputedStyle.bind(window);
+    const getComputedStyleSpy = vi
+      .spyOn(window, 'getComputedStyle')
+      .mockImplementation((elt: Element) => {
+        const base = nativeGetComputedStyle(elt);
+        const theme = document.documentElement.getAttribute('data-theme');
+        return {
+          ...base,
+          getPropertyValue: (prop: string) => {
+            if (prop === '--hero-dot-field-color') {
+              return theme === 'light' ? '#000' : '#ffffff';
+            }
+            if (prop === '--hero-dot-field-alpha') {
+              return theme === 'light' ? '0.14' : '0.2';
+            }
+            return base.getPropertyValue(prop);
+          },
+        } as CSSStyleDeclaration;
+      });
+
+    renderHarness(false);
+
+    act(() => {
+      rafCtrl.flushNext(16);
+    });
+    expect(ctx.fillStyle).toBe('#ffffff');
+
+    // Mutating data-theme to 'light' updates canvas tokens without requiring ResizeObserver
+    ctx.fill.mockClear();
+    await act(async () => {
+      document.documentElement.setAttribute('data-theme', 'light');
+    });
+    expect(ctx.fill).toHaveBeenCalled();
+    expect(ctx.fillStyle).toBe('#000');
+    expect(ctx.globalAlpha).toBeCloseTo(0.14, 5);
+
+    // Mutating data-theme back to 'dark' restores dark tokens
+    await act(async () => {
+      document.documentElement.setAttribute('data-theme', 'dark');
+    });
+    expect(ctx.fillStyle).toBe('#ffffff');
+
+    // Unmount disconnects MutationObserver so further data-theme changes are ignored
+    act(() => {
+      root?.unmount();
+    });
+    root = null;
+
+    getComputedStyleSpy.mockClear();
+    ctx.fill.mockClear();
+    await act(async () => {
+      document.documentElement.setAttribute('data-theme', 'light');
+    });
+    expect(getComputedStyleSpy).not.toHaveBeenCalled();
+    expect(ctx.fill).not.toHaveBeenCalled();
+    document.documentElement.removeAttribute('data-theme');
+  });
 });
 
 describe('HeroDotField – deactivation and fallback scenarios', () => {

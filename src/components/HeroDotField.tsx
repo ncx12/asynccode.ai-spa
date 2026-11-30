@@ -150,6 +150,7 @@ export default function HeroDotField({ areaRef }: HeroDotFieldProps): React.Reac
 
     let ioObserver: IntersectionObserver | null = null;
     let resizeObserver: ResizeObserver | null = null;
+    let themeObserver: MutationObserver | null = null;
     let isActive = false;
 
     // ── rAF tick (zero object / array allocations) ────────────────────────
@@ -274,6 +275,15 @@ export default function HeroDotField({ areaRef }: HeroDotFieldProps): React.Reac
     }
 
     // ── Resize / sync ─────────────────────────────────────────────────────
+    function syncTokens(): ReturnType<typeof readCssTokens> {
+      const tokens = readCssTokens(safeCanvas);
+      dotColor = tokens.color;
+      dotAlpha = tokens.alpha;
+      dotRadius = tokens.radius;
+      driftConfig.period = tokens.driftPeriodS;
+      return tokens;
+    }
+
     function syncSize(): void {
       const rect = safeArea.getBoundingClientRect();
       cachedBoundsLeft = rect.left;
@@ -281,11 +291,7 @@ export default function HeroDotField({ areaRef }: HeroDotFieldProps): React.Reac
       cachedBoundsWidth = rect.width;
       cachedBoundsHeight = rect.height;
 
-      const tokens = readCssTokens(safeCanvas);
-      dotColor = tokens.color;
-      dotAlpha = tokens.alpha;
-      dotRadius = tokens.radius;
-      driftConfig.period = tokens.driftPeriodS;
+      const tokens = syncTokens();
 
       currentDpr = Math.min(window.devicePixelRatio || 1, MAX_DPR);
 
@@ -359,6 +365,19 @@ export default function HeroDotField({ areaRef }: HeroDotFieldProps): React.Reac
         resizeObserver.observe(safeArea);
       }
 
+      if (typeof MutationObserver === 'function') {
+        themeObserver = new MutationObserver(() => {
+          syncTokens();
+          if (intersecting && !document.hidden) {
+            draw(driftOut.x + smoothParaX, driftOut.y + smoothParaY);
+          }
+        });
+        themeObserver.observe(document.documentElement, {
+          attributes: true,
+          attributeFilter: ['data-theme'],
+        });
+      }
+
       document.addEventListener('visibilitychange', handleVisibilityChange);
       safeArea.addEventListener('mousemove', handleMouseMove, { passive: true });
       safeArea.addEventListener('mouseleave', handleMouseLeave);
@@ -372,6 +391,9 @@ export default function HeroDotField({ areaRef }: HeroDotFieldProps): React.Reac
 
       resizeObserver?.disconnect();
       resizeObserver = null;
+
+      themeObserver?.disconnect();
+      themeObserver = null;
 
       if (isActive) {
         document.removeEventListener('visibilitychange', handleVisibilityChange);

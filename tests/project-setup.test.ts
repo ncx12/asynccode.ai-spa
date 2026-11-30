@@ -41,6 +41,13 @@ describe('Project setup & static assets', () => {
     const entryScript = doc.querySelector('script[type="module"][src="/src/main.tsx"]');
     expect(entryScript).not.toBeNull();
 
+    const headScripts = Array.from(doc.head.querySelectorAll('script:not([type="module"])'));
+    expect(headScripts.length).toBeGreaterThan(0);
+    const themeScriptText = headScripts.map((s) => s.textContent ?? '').join('\n');
+    expect(themeScriptText).toContain("localStorage.getItem('ui.theme')");
+    expect(themeScriptText).toContain('(prefers-color-scheme: dark)');
+    expect(themeScriptText).toContain("document.documentElement.setAttribute('data-theme', theme)");
+
     const ogImage = doc.querySelector('meta[property="og:image"]');
     const twitterImage = doc.querySelector('meta[name="twitter:image"]');
     expect(ogImage?.getAttribute('content')).toBe(
