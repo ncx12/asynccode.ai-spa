@@ -11,7 +11,7 @@ Przed pierwszym uruchomieniem testów: `npm ci`.
 
 ## Phase 2: User Story 1 - Animowana siatka (P1, MVP)
 
-- [ ] T002 [US1] [C:3] **Warstwa i animacja**: W `src/styles/sections.css` po regule `.section-hero.has-gradient::before` dodać regułę `::after` i `@keyframes heroDotsDrift` według plan.md, bez komentarza bezpośrednio przed `::after`. Nie zmieniać `Hero.tsx`.
+- [X] T002 [US1] [C:3] **Warstwa i animacja**: W `src/styles/sections.css` po regule `.section-hero.has-gradient::before` dodać regułę `::after` i `@keyframes heroDotsDrift` według plan.md, bez komentarza bezpośrednio przed `::after`. Nie zmieniać `Hero.tsx`.
 
 ## Phase 3: User Story 2 - Dostępność i wydajność (P1)
 

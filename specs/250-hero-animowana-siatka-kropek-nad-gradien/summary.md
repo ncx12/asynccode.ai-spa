@@ -6,3 +6,7 @@ Wdrożyłem rozwiązanie dla zadania „Hero: animowana siatka kropek nad gradie
    - Dodano zmienną `--hero-dots` z osadzonym inline data-URL SVG (`24×24`, `<circle cx='12' cy='12' r='1.25' fill='white' fill-opacity='0.2'/>`), wykorzystującą słowo kluczowe `white` w celu zachowania higieny palety kolorów hex oraz braku dodatkowych żądań sieciowych.
    - Dodano zmienną `--hero-dots-size: 24px` określającą skalarny wymiar pojedynczego kafla siatki (zgodny z siatką `8px` i reużywany w kalkulacji klatek kluczowych animacji).
    - Dodano zmienną `--hero-dots-speed: 28s` definiującą czas pełnego cyklu powolnego dryfu siatki kropek (w wymaganym przedziale 25–30 s).
+
+2. **Warstwa pseudo-elementu `::after` i animacja dryfu siatki kropek** (`src/styles/sections.css`)
+   - Bezpośrednio po regule `.section-hero.has-gradient::before` (bez poprzedzającego komentarza CSS) dodano regułę `.section-hero.has-gradient::after` z pozycjonowaniem absolutnym (`inset: 0`, `z-index: -1`, `pointer-events: none`), powtarzanym tłem `var(--hero-dots)` o rozmiarze `var(--hero-dots-size)`, trybem mieszania `mix-blend-mode: screen`, kryciem `opacity: 0.6` oraz górną maską zanikania (`-webkit-mask-image` i `mask-image: linear-gradient(180deg, transparent 0%, #000000 96px)`).
+   - Dodano definicję `@keyframes heroDotsDrift` przesuwającą `background-position` liniowo po przekątnej od `0 0` do `calc(var(--hero-dots-size) * 4) calc(var(--hero-dots-size) * 4)` w pętli `var(--hero-dots-speed) linear infinite`, bez modyfikacji `src/components/Hero.tsx` ani struktury DOM.
