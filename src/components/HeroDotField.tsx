@@ -1,5 +1,6 @@
 import { type RefObject, useEffect, useRef } from 'react';
 import {
+  DEFAULT_WAVE,
   PARALLAX_PX_PER_DEG,
   PULSE_ALPHA_BOOST,
   PULSE_RADIUS_BOOST_PX,
@@ -11,6 +12,14 @@ import {
   stepDots,
   stepPulses,
 } from '../lib/heroDotSimulation';
+import {
+  type PointerKind,
+  createPointerFollower,
+  releasePointer,
+  resetPointerFollower,
+  setPointerTarget,
+  stepPointerFollower,
+} from '../lib/heroPointerFollower';
 import { HERO_TILT_MAX_DEG } from '../hooks/useHeroTilt';
 
 // ---------------------------------------------------------------------------
@@ -24,6 +33,7 @@ const WAVE_CONFIG = WAVE_DEFAULTS;
 const DRIFT_AMPLITUDE_PX = 8;
 const DEFAULT_DRIFT_PERIOD_S = 56;
 const PARALLAX_SMOOTH_MS = 180;
+const TOUCH_MOUSE_GUARD_MS = 800;
 const CAP_FPS = 60;
 const MIN_FRAME_MS = 1000 / CAP_FPS;
 const MAX_DPR = 2;
@@ -127,10 +137,19 @@ export default function HeroDotField({ areaRef }: HeroDotFieldProps): React.Reac
     let cachedBoundsTop = 0;
     let cachedBoundsWidth = 0;
     let cachedBoundsHeight = 0;
+    let boundsDirty = false;
 
     let pointerX = 0;
     let pointerY = 0;
     let hasPointer = false;
+    let pointerKind: PointerKind = 'mouse';
+    let lastTouchAt = -Infinity;
+
+    const baseThetaRad = (DEFAULT_WAVE.directionDeg * Math.PI) / 180;
+    const follower = createPointerFollower(
+      Math.cos(baseThetaRad) || 0,
+      -Math.sin(baseThetaRad) || 0,
+    );
 
     let smoothParaX = 0;
     let smoothParaY = 0;
@@ -155,6 +174,15 @@ export default function HeroDotField({ areaRef }: HeroDotFieldProps): React.Reac
     let themeObserver: MutationObserver | null = null;
     let isActive = false;
 
+    function refreshBounds(): void {
+      const rect = safeArea.getBoundingClientRect();
+      cachedBoundsLeft = rect.left;
+      cachedBoundsTop = rect.top;
+      cachedBoundsWidth = rect.width;
+      cachedBoundsHeight = rect.height;
+      boundsDirty = false;
+    }
+
     // ── rAF tick (zero object / array allocations) ────────────────────────
     function tick(ts: number): void {
       if (startTime === 0) {
@@ -172,11 +200,8 @@ export default function HeroDotField({ areaRef }: HeroDotFieldProps): React.Reac
       const dtSec = dtMs / 1000;
       lastTimestamp = ts;
 
-      if (field !== null) {
-        stepDots(field, dtSec);
-        if (!ENABLE_WAVE) {
-          stepPulses(pulsePool, dtSec, field.count, Math.random, PULSE_LAMBDA);
-        }
+      if (hasPointer && boundsDirty) {
+        refreshBounds();
       }
 
       // Parallax smoothing (~180 ms exponential)
@@ -197,6 +222,25 @@ export default function HeroDotField({ areaRef }: HeroDotFieldProps): React.Reac
       }
       smoothParaX += (targetParaX - smoothParaX) * paraAlpha;
       smoothParaY += (targetParaY - smoothParaY) * paraAlpha;
+
+      if (hasPointer && cachedBoundsWidth > 0 && cachedBoundsHeight > 0) {
+        setPointerTarget(
+          follower,
+          pointerX - cachedBoundsLeft - smoothParaX,
+          pointerY - cachedBoundsTop - smoothParaY,
+          pointerKind,
+        );
+      } else {
+        releasePointer(follower);
+      }
+      stepPointerFollower(follower, dtSec);
+
+      if (field !== null) {
+        stepDots(field, dtSec, undefined, ENABLE_WAVE ? follower : null);
+        if (!ENABLE_WAVE) {
+          stepPulses(pulsePool, dtSec, field.count, Math.random, PULSE_LAMBDA);
+        }
+      }
 
       // Global drift (writes into pre-allocated driftOut when wave is disabled)
       if (!ENABLE_WAVE) {
@@ -293,18 +337,14 @@ export default function HeroDotField({ areaRef }: HeroDotFieldProps): React.Reac
     }
 
     function syncSize(): void {
-      const rect = safeArea.getBoundingClientRect();
-      cachedBoundsLeft = rect.left;
-      cachedBoundsTop = rect.top;
-      cachedBoundsWidth = rect.width;
-      cachedBoundsHeight = rect.height;
+      refreshBounds();
 
       const tokens = syncTokens();
 
       currentDpr = Math.min(window.devicePixelRatio || 1, MAX_DPR);
 
-      const cssWidth = rect.width > 0 ? rect.width : 1200;
-      const cssHeight = rect.height > 0 ? rect.height : 640;
+      const cssWidth = cachedBoundsWidth > 0 ? cachedBoundsWidth : 1200;
+      const cssHeight = cachedBoundsHeight > 0 ? cachedBoundsHeight : 640;
 
       const newW = Math.round(cssWidth * currentDpr);
       const newH = Math.round(cssHeight * currentDpr);
@@ -329,14 +369,16 @@ export default function HeroDotField({ areaRef }: HeroDotFieldProps): React.Reac
           : { width: cssWidth, height: cssHeight, gap: tokens.gap },
       );
       field.wavePhase = prevWavePhase;
-      stepDots(field, 0);
+      stepDots(field, 0, undefined, follower);
       pulsePool = createPulsePool();
     }
 
-    // ── Pointer handling ──────────────────────────────────────────────────
+    // ── Pointer & scroll handling ─────────────────────────────────────────
     function handleMouseMove(event: MouseEvent): void {
+      if (event.timeStamp - lastTouchAt < TOUCH_MOUSE_GUARD_MS) return;
       pointerX = event.clientX;
       pointerY = event.clientY;
+      pointerKind = 'mouse';
       hasPointer = true;
     }
 
@@ -344,6 +386,10 @@ export default function HeroDotField({ areaRef }: HeroDotFieldProps): React.Reac
       pointerX = 0;
       pointerY = 0;
       hasPointer = false;
+    }
+
+    function handleScroll(): void {
+      boundsDirty = true;
     }
 
     function handleVisibilityChange(): void {
@@ -369,11 +415,7 @@ export default function HeroDotField({ areaRef }: HeroDotFieldProps): React.Reac
         if (nowIntersecting === intersecting) return;
         intersecting = nowIntersecting;
         if (intersecting) {
-          const rect = safeArea.getBoundingClientRect();
-          cachedBoundsLeft = rect.left;
-          cachedBoundsTop = rect.top;
-          cachedBoundsWidth = rect.width;
-          cachedBoundsHeight = rect.height;
+          refreshBounds();
           startLoop();
         } else {
           stopLoop();
@@ -404,6 +446,7 @@ export default function HeroDotField({ areaRef }: HeroDotFieldProps): React.Reac
       }
 
       document.addEventListener('visibilitychange', handleVisibilityChange);
+      window.addEventListener('scroll', handleScroll, { passive: true });
       safeArea.addEventListener('mousemove', handleMouseMove, { passive: true });
       safeArea.addEventListener('mouseleave', handleMouseLeave);
     }
@@ -422,6 +465,7 @@ export default function HeroDotField({ areaRef }: HeroDotFieldProps): React.Reac
 
       if (isActive) {
         document.removeEventListener('visibilitychange', handleVisibilityChange);
+        window.removeEventListener('scroll', handleScroll);
         safeArea.removeEventListener('mousemove', handleMouseMove);
         safeArea.removeEventListener('mouseleave', handleMouseLeave);
         isActive = false;
@@ -429,8 +473,12 @@ export default function HeroDotField({ areaRef }: HeroDotFieldProps): React.Reac
 
       intersecting = false;
       hasPointer = false;
+      pointerKind = 'mouse';
+      lastTouchAt = -Infinity;
+      boundsDirty = false;
       smoothParaX = 0;
       smoothParaY = 0;
+      resetPointerFollower(follower);
 
       safeCtx.setTransform(1, 0, 0, 1, 0, 0);
       safeCtx.clearRect(0, 0, safeCanvas.width, safeCanvas.height);
