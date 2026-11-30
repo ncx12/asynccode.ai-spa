@@ -15,7 +15,7 @@
 - [X] T003 [P] [US1] [C:4] **Rewrite English hero and architecture strip**: Update `src/components/Hero.tsx` with canonical eyebrow, H1, subheadline, both CTAs, all five mono architecture items, and supplied board image with accurate alt text; preserve eager image loading and intrinsic dimensions for the hero asset.
 - [X] T004 [P] [US1] [C:4] **Add The Shift section**: Create `src/components/TheShift.tsx` with the brief's synchronous-tool vs asynchronous-factory contrast and section anchor; do not introduce claims beyond the brief.
 - [X] T005 [P] [US1] [C:4] **Expand capability grid to eight cards**: Update `src/components/USP.tsx`, reusing `UspItem`, `UspIcon`, and existing icon conventions; cover the eight differentiators in FR-005 and set the section heading/anchor to Capabilities.
-- [ ] T006 [P] [US1] [C:4] **Rewrite four workflow steps**: Update `src/components/HowItWorks.tsx`, reusing `ProcessStep`, with the four English stage labels/descriptions and Architect → Designer → Developer → Reviewer role flow from the brief.
+- [X] T006 [P] [US1] [C:4] **Rewrite four workflow steps**: Update `src/components/HowItWorks.tsx`, reusing `ProcessStep`, with the four English stage labels/descriptions and Architect → Designer → Developer → Reviewer role flow from the brief.
 - [X] T007 [P] [US1] [C:5] **Add Multi-LLM cost-control section**: Create `src/components/MultiLlmCostControl.tsx` with the four exact mechanism labels and descriptions for vendor routing, 10-level complexity, tiered escalation/two-loop cap, and cacheable prefixes/CLI-first hybrid.
 
 ## Phase 2: Product Proof and Conversion — User Story 2 (Priority: P2)
