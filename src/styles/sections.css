@@ -1,0 +1,76 @@
+/* Layout sekcji landing page */
+.section {
+  width: 100%;
+  padding: 5rem 0 3rem 0;
+  position: relative;
+}
+
+.section-inner {
+  width: 100%;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 0 2.2rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.section-title {
+  font-size: var(--font-size-lg);
+  font-weight: 700;
+  margin-bottom: 1.5rem;
+  color: var(--color-fg);
+  letter-spacing: -0.01em;
+}
+
+.section-description {
+  font-size: var(--font-size-md);
+  color: var(--color-fg);
+  opacity: 0.84;
+  margin-bottom: 2.2rem;
+}
+
+/* Utility: spacing helpers */
+.mt-xl { margin-top: 4.5rem; }
+.mt-lg { margin-top: 2.5rem; }
+.mt-md { margin-top: 1.5rem; }
+.mt-sm { margin-top: 0.6rem; }
+
+/* Card stylowanie dla np. USP */
+.card-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.8rem 1.3rem;
+}
+.card-list li {
+  background: var(--color-accent);
+  color: var(--color-fg);
+  border-radius: var(--border-radius);
+  padding: 1.4rem 1.8rem;
+  font-size: var(--font-size-sm);
+  min-width: 210px;
+  box-shadow: 0 2px 8px 0 rgba(0,0,0,0.07);
+  font-weight: 500;
+  transition: background var(--transition-main), color var(--transition-main);
+}
+.card-list li:hover,
+.card-list li:focus {
+  background: var(--color-fg);
+  color: var(--color-inverse);
+}
+
+@media (max-width: 991px) {
+  .section-inner {
+    padding: 0 1.2rem;
+  }
+  .card-list {
+    flex-direction: column;
+    gap: 0.7rem;
+  }
+  .card-list li {
+    min-width: 0;
+  }
+}

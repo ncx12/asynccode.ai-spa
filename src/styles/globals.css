@@ -1,0 +1,64 @@
+/* RESET + base typografia + dostępność + scroll-behavior */
+:root {
+  scroll-behavior: smooth;
+}
+
+html, body, #root {
+  min-height: 100vh;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: var(--color-bg);
+  color: var(--color-fg);
+  font-family: var(--font-main);
+  font-size: var(--font-size-base);
+  letter-spacing: var(--letter-spacing);
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+  overscroll-behavior: none;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+img, svg {
+  display: block;
+  max-width: 100%;
+}
+
+button {
+  background: none;
+  border: none;
+  color: inherit;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+a {
+  color: var(--color-link);
+  text-decoration-thickness: 0.08em;
+  transition: color var(--transition-main);
+}
+
+a:hover, a:focus {
+  color: var(--color-fg);
+  text-decoration: underline;
+}
+
+.section-anchor {
+  scroll-margin-top: 70px;
+}
+
+/* Dostępność: prefers-reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+}
