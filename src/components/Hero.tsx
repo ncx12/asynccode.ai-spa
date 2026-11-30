@@ -1,34 +1,51 @@
+export const HERO_ARCHITECTURE_ITEMS: readonly string[] = [
+  'Architect → Designer → Developer → Reviewer',
+  'Multi-LLM: Claude · OpenAI · Gemini',
+  'Complexity-based cost optimization',
+  'Isolated git worktrees',
+  'Per-branch *.asyncode.dev previews',
+];
+
 export default function Hero() {
   return (
     <section id="hero" className="section-hero section-fade" aria-labelledby="hero-heading">
       <div className="container hero-grid">
         <div className="hero-copy">
-          <img
-            src="/assets/brand/asyncode-logo-white.svg"
-            alt="asyncode.ai"
-            width={200}
-            height={36}
-            className="hero-brand-logo"
-            decoding="async"
-          />
+          <span className="hero-eyebrow">AUTONOMOUS SPEC-TO-PR ORCHESTRATION</span>
           <h1 id="hero-heading" className="hero-title">
-            asyncode.ai – Twój asystent AI do generowania backlogów i wdrożeń.
+            Stop babysitting AI in your IDE.{' '}
+            <span className="hero-title-line">Delegate tickets. Ship reviewed PRs.</span>
           </h1>
           <p className="hero-lead">
-            Minimum formalności, pełna kontrola procesu. Od opisu potrzeb po gotowe zadania i kod pod nadzorem zespołu.
+            <strong>asyncode.ai</strong> is an asynchronous software factory for product and
+            engineering teams. Describe a feature in plain language—our multi-LLM pipeline routes
+            every step across <strong>Claude, OpenAI, and Gemini</strong> to balance quality and
+            cost, writes code in an isolated <code className="hero-inline-code">git worktree</code>,
+            runs visual &amp; cross-model code review, and delivers a merge-ready Pull Request with
+            a live preview.
           </p>
           <div className="hero-actions">
-            <a href="#usp" className="cta-btn">
-              Poznaj asyncode.ai ↓
+            <a href="#contact" className="cta-btn">
+              See it on your backlog
+            </a>
+            <a href="#how" className="cta-btn-secondary">
+              Explore the pipeline
             </a>
           </div>
+          <ul className="hero-arch-strip" aria-label="Platform architecture highlights">
+            {HERO_ARCHITECTURE_ITEMS.map((item) => (
+              <li key={item} className="hero-arch-item">
+                {item}
+              </li>
+            ))}
+          </ul>
         </div>
 
-        <div className="hero-visual">
+        <figure className="hero-visual">
           <div className="hero-board-frame">
             <img
               src="/assets/img/asyncode-logo-board.png"
-              alt="asyncode.ai — plansza identyfikacji wizualnej prezentująca warianty logo, ideę sygnetu i paletę barw"
+              alt="asyncode.ai brand identity board showing logo variations, mark concept, and color palette"
               width={1600}
               height={1530}
               className="hero-board-img"
@@ -36,7 +53,10 @@ export default function Hero() {
               decoding="async"
             />
           </div>
-        </div>
+          <figcaption className="hero-board-caption">
+            asyncode.ai brand identity board — wordmark variants, mark construction, and palette
+          </figcaption>
+        </figure>
       </div>
     </section>
   );
