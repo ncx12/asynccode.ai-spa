@@ -9,6 +9,7 @@ import { NAV_LINKS } from './constants/navigation';
 
 export default function App() {
   const [isScrolled, setIsScrolled] = useState(false);
+  const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -86,9 +87,24 @@ export default function App() {
             />
           </a>
 
-          <nav className="topbar-nav" aria-label="Główna nawigacja">
+          <button
+            className="topbar-menu-toggle"
+            type="button"
+            aria-expanded={isMobileNavOpen}
+            aria-controls="primary-navigation"
+            aria-label={isMobileNavOpen ? 'Zamknij menu' : 'Otwórz menu'}
+            onClick={() => setIsMobileNavOpen((isOpen) => !isOpen)}
+          >
+            <span aria-hidden="true">{isMobileNavOpen ? '×' : '☰'}</span>
+          </button>
+
+          <nav
+            id="primary-navigation"
+            className={`topbar-nav${isMobileNavOpen ? ' is-open' : ''}`}
+            aria-label="Główna nawigacja"
+          >
             {NAV_LINKS.map((link) => (
-              <a key={link.href} href={link.href} className="topbar-link">
+              <a key={link.href} href={link.href} className="topbar-link" onClick={() => setIsMobileNavOpen(false)}>
                 {link.label}
               </a>
             ))}

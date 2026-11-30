@@ -195,4 +195,25 @@ describe('Landing page asyncode.ai — zgodność z kontraktem UI/UX i poprawkam
     expect(globalsCss).toContain(':focus-visible');
     expect(globalsCss).toContain('prefers-reduced-motion: reduce');
   });
+
+  it('udostępnia nawigację mobilną przez dostępne menu rozwijane', () => {
+    const container = host!;
+    const toggle = container.querySelector<HTMLButtonElement>('.topbar-menu-toggle')!;
+    const nav = container.querySelector<HTMLElement>('#primary-navigation')!;
+
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    expect(toggle.getAttribute('aria-controls')).toBe('primary-navigation');
+    expect(nav.classList.contains('is-open')).toBe(false);
+
+    act(() => toggle.click());
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    expect(nav.classList.contains('is-open')).toBe(true);
+    expect(Array.from(nav.querySelectorAll('a')).map((link) => link.getAttribute('href'))).toEqual([
+      '#usp', '#how', '#visuals', '#contact',
+    ]);
+
+    act(() => nav.querySelector<HTMLAnchorElement>('a[href="#how"]')?.click());
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    expect(nav.classList.contains('is-open')).toBe(false);
+  });
 });

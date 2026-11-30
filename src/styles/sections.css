@@ -117,6 +117,25 @@
   gap: var(--space-32);
 }
 
+.topbar-menu-toggle {
+  display: none;
+  width: 44px;
+  height: 44px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-fg);
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.topbar-menu-toggle:hover {
+  background-color: var(--color-bg-card);
+  border-color: var(--color-border-hover);
+}
+
 .topbar-link {
   min-height: 44px;
   display: inline-flex;
@@ -517,8 +536,39 @@
 
 /* ── Responsywność: Tablet (< 1024px) i Mobile (< 640px) ──────────────── */
 @media (max-width: 1023px) {
+  .topbar-inner {
+    position: relative;
+  }
+
+  .topbar-menu-toggle {
+    display: inline-flex;
+    margin-left: auto;
+  }
+
   .topbar-nav {
     display: none;
+    position: absolute;
+    top: calc(100% - 1px);
+    left: var(--container-pad-x);
+    right: var(--container-pad-x);
+    z-index: 101;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    padding: var(--space-8);
+    background-color: var(--color-bg-topbar);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+
+  .topbar-nav.is-open {
+    display: flex;
+  }
+
+  .topbar-link {
+    padding: var(--space-12) var(--space-16);
   }
 
   .topbar-cta {
@@ -559,6 +609,11 @@
 
   .topbar-logo-mobile {
     display: block;
+  }
+
+  .topbar-nav {
+    left: var(--container-pad-x);
+    right: var(--container-pad-x);
   }
 
   .usp-grid,
