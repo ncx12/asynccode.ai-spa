@@ -798,6 +798,56 @@
   }
 }
 
+/* ── Section 8: Final CTA (#contact) ───────────────────────────────────── */
+.section-final-cta {
+  background-color: #09090b;
+  border-top: 1px solid #27272a;
+}
+
+.final-cta-panel {
+  padding: var(--space-48);
+  border: 1px solid #27272a;
+  border-radius: var(--radius-lg);
+  background-color: #18181b;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.final-cta-eyebrow {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono',
+    'Courier New', monospace;
+  color: #e4e4e7;
+}
+
+.final-cta-heading {
+  max-width: 24ch;
+}
+
+.final-cta-body {
+  color: #e4e4e7;
+  max-width: 58ch;
+}
+
+.final-cta-body strong {
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.final-cta-actions {
+  margin-top: var(--space-32);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-16);
+}
+
+@media (max-width: 639px) {
+  .final-cta-panel {
+    padding: var(--space-24);
+  }
+}
+
 /* ── Sekcja 5: Stopka (#contact) ───────────────────────────────────────── */
 .site-footer {
   background-color: var(--color-bg);
