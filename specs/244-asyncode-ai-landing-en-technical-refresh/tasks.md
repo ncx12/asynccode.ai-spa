@@ -28,7 +28,7 @@
 - [X] T009 [P] [US2] [C:5] **Build comparison matrix**: Create `src/components/Comparison.tsx` with IDE Copilots, Black-Box Cloud Agents, PR Review Bots and asyncode.ai columns and the seven brief-defined capability rows; make it readable without page-level horizontal overflow at 375px.
 - [X] T010 [P] [US2] [C:4] **Build audience use-case cards**: Create `src/components/UseCases.tsx` with the three audience cards and claims grounded in the brief.
 - [X] T011 [P] [US2] [C:3] **Add final conversion section**: Create `src/components/FinalCta.tsx` with the specified headline/body, `Book a live demo`, and `View sample workflow` or `Contact us`; use only a static anchor or mailto destination, with no backend form.
-- [X] T012 [P] [US2] [C:4] **Refactor footer copy and social links**: Update `src/components/Footer.tsx` and reuse `src/components/icons/LinkedIn.tsx`; add monochrome brand/tagline, shared navigation, required copyright, and accessible social links only for real destinations available to the project.
+- [X] T012 [P] [US2] [C:3] **Refactor footer content and navigation**: Update `src/components/Footer.tsx` with the monochrome brand/tagline, shared navigation, and required copyright. This task covers implemented footer content only; it does not satisfy the separate FR-011 social-link requirement while verified destinations are unavailable.
 
 ## Phase 3: Access, Responsiveness, and Delivery Guardrails — User Story 3 (Priority: P1)
 
@@ -50,7 +50,7 @@
 **Independent Test**: Review every section against the brief and confirm no unsupported copy, placeholders, dead links, broken anchors, regressions, or persistent overflow remain.
 
 - [X] T019 [US1] [C:3] **Audit all public copy against canonical brief**: Review `src/components/Hero.tsx`, `src/components/TheShift.tsx`, `src/components/USP.tsx`, `src/components/HowItWorks.tsx`, and `src/components/MultiLlmCostControl.tsx` against `docs/landing-page-brief.md`; remove unsupported metrics, social proof, claims, or placeholder text, including unsubstantiated percentage claims.
-- [X] T020 [US2] [C:3] **Audit links, assets, and full section order**: Review `src/App.tsx`, `src/constants/navigation.ts`, `src/components/ProductVisuals.tsx`, `src/components/Comparison.tsx`, `src/components/UseCases.tsx`, `src/components/FinalCta.tsx`, and `src/components/Footer.tsx`; confirm every anchor resolves, board alt text matches the asset, social destinations are real, and all ten numbered sections are represented.
+- [X] T020 [US2] [C:3] **Audit links, assets, and full section order**: Review `src/App.tsx`, `src/constants/navigation.ts`, `src/components/ProductVisuals.tsx`, `src/components/Comparison.tsx`, `src/components/UseCases.tsx`, `src/components/FinalCta.tsx`, and `src/components/Footer.tsx`; confirm every anchor resolves, board alt text matches the asset, no unverified social destination is rendered, and all ten numbered sections are represented. The required social-link content remains a separate external blocker under FR-011.
 - [X] T021 [US3] [C:4] **Run responsive and accessibility review**: Review rendered landing behavior at 375px, 768px, 1024px, and 1440px+; check keyboard navigation/focus, reduced motion, contrast, comparison readability, single H1, landmark structure, and no horizontal page overflow; correct issues in the owning component/style files.
 
 ## Dependencies & Execution Order
@@ -61,6 +61,7 @@
 - T013–T016 can proceed alongside section authoring when the component contract is known; T017 depends on implementation tasks completing.
 - T018 is an execution policy gate before design/review delivery and is independent of frontend file edits.
 - Footer social destinations (`FR-011`) remain an external acceptance blocker (`awaiting_user_input`) until official profile URLs are supplied by the product owner; never infer or invent them from the brand name. Checked 2026-11-30 across repository artifacts (`docs/landing-page-brief.md`, `index.html`, and `specs/242-landing-page-asyncode-ai-nowoczesny-onep/spec.md` where the legacy `linkedin.com/company/asyncode` URL was explicitly marked as an unconfirmed placeholder) and public web indices (`linkedin.com`, `github.com`, `x.com`, `asyncode.ai`): no verified official social profile exists, and `github.com/Asyncode` belongs to an unrelated organization (Asyncode Ltd., Ireland, `asyncode.com`), so `src/components/Footer.tsx` omits unverified social links until official `https://` URLs are provided.
+- **External acceptance blocker (FR-011 / R002)**: Add verified official social destinations and accessible links/icons to `src/components/Footer.tsx` only after the product owner supplies their canonical URLs. The 2026-11-30 repository and public-index audit found no verified official profiles; the brief's LinkedIn + GitHub/X requirement is therefore still unmet. Do not mark this blocker complete or infer URLs from the brand name.
 - T019–T021 require the integrated page and are final cross-cutting review tasks.
 
 ## Parallel Opportunities
