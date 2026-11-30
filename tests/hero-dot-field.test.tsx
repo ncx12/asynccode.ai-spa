@@ -609,6 +609,137 @@ describe('HeroDotField – activation, lifecycle, and Canvas 2D drawing', () => 
     expect(rafCtrl.pendingCount()).toBe(1);
   });
 
+  it('draws a single-pass coherent wave without invoking Math.random, reproduces deterministic initial coordinates across mounts, and applies smooth parallax without artifacts', () => {
+    installMatchMediaMock(true);
+    installIntersectionObserverMock(true);
+    const roCtrl = installResizeObserverMock();
+    const rafCtrl = installRafMock();
+    const { ctx } = installCanvas2dStub();
+
+    const randomSpy = vi.spyOn(Math, 'random');
+
+    const { section } = renderHarness(false);
+    mockSectionBounds(section, 600, 320);
+    act(() => {
+      roCtrl.triggerAll();
+    });
+
+    const expectedField = createDotField({
+      width: 600,
+      height: 320,
+      gap: 24,
+      mode: 'grid',
+      devicePixelRatio: 1,
+      dpr: 1,
+      ...WAVE_DEFAULTS,
+    });
+    expect(expectedField.count).toBeGreaterThan(0);
+
+    // Frame 1 (timestamp = 16ms -> startTime = 16ms, dt = 0)
+    ctx.fill.mockClear();
+    ctx.arc.mockClear();
+    act(() => {
+      rafCtrl.flushNext(16);
+    });
+    expect(ctx.fill).toHaveBeenCalledTimes(1);
+    expect(ctx.arc).toHaveBeenCalledTimes(expectedField.count);
+
+    const frame1Coords = ctx.arc.mock.calls.map((call) => ({
+      x: call[0] as number,
+      y: call[1] as number,
+    }));
+
+    // Frame 2 & 3: single fill per frame (no pulse passes), coordinates advance smoothly with wave
+    ctx.fill.mockClear();
+    ctx.arc.mockClear();
+    act(() => {
+      rafCtrl.flushNext(48);
+    });
+    expect(ctx.fill).toHaveBeenCalledTimes(1);
+    expect(ctx.arc).toHaveBeenCalledTimes(expectedField.count);
+
+    const frame2Coords = ctx.arc.mock.calls.map((call) => ({
+      x: call[0] as number,
+      y: call[1] as number,
+    }));
+    const changedDots = frame2Coords.filter(
+      (pt, i) => Math.hypot(pt.x - frame1Coords[i]!.x, pt.y - frame1Coords[i]!.y) > 1e-4,
+    ).length;
+    expect(changedDots).toBeGreaterThan(0);
+
+    // Zero calls to Math.random across mount and multiple frames
+    expect(randomSpy).not.toHaveBeenCalled();
+
+    // Verify closed-form match against stepDots(expectedField, 0.032)
+    stepDots(expectedField, 0.032);
+    for (let i = 0; i < expectedField.count; i += 1) {
+      expect(frame2Coords[i]!.x).toBeCloseTo(expectedField.baseX[i]! + expectedField.offsetX[i]!, 5);
+      expect(frame2Coords[i]!.y).toBeCloseTo(expectedField.baseY[i]! + expectedField.offsetY[i]!, 5);
+    }
+
+    // Re-mounting produces identical initial frame coordinates for the same bounds
+    const remount = renderHarness(false);
+    mockSectionBounds(remount.section, 600, 320);
+    act(() => {
+      roCtrl.triggerAll();
+    });
+    ctx.fill.mockClear();
+    ctx.arc.mockClear();
+    act(() => {
+      rafCtrl.flushNext(16);
+    });
+    const remountFrame1Coords = ctx.arc.mock.calls.map((call) => ({
+      x: call[0] as number,
+      y: call[1] as number,
+    }));
+    expect(remountFrame1Coords).toEqual(frame1Coords);
+
+    const centroidBefore = remountFrame1Coords.reduce(
+      (acc, pt) => ({ x: acc.x + pt.x / remountFrame1Coords.length, y: acc.y + pt.y / remountFrame1Coords.length }),
+      { x: 0, y: 0 },
+    );
+
+    // Move pointer to bottom-right edge of section (600, 320) and advance ~30 frames
+    act(() => {
+      remount.section.dispatchEvent(
+        new MouseEvent('mousemove', { bubbles: true, clientX: 600, clientY: 320 }),
+      );
+    });
+
+    for (let frame = 1; frame <= 30; frame += 1) {
+      ctx.fill.mockClear();
+      ctx.arc.mockClear();
+      act(() => {
+        rafCtrl.flushNext(16 + frame * 20);
+      });
+      expect(ctx.fill).toHaveBeenCalledTimes(1);
+      expect(ctx.arc).toHaveBeenCalledTimes(expectedField.count);
+    }
+
+    const postParallaxCoords = ctx.arc.mock.calls.map((call) => ({
+      x: call[0] as number,
+      y: call[1] as number,
+    }));
+    for (const pt of postParallaxCoords) {
+      expect(Number.isFinite(pt.x)).toBe(true);
+      expect(Number.isFinite(pt.y)).toBe(true);
+    }
+
+    const centroidAfter = postParallaxCoords.reduce(
+      (acc, pt) => ({ x: acc.x + pt.x / postParallaxCoords.length, y: acc.y + pt.y / postParallaxCoords.length }),
+      { x: 0, y: 0 },
+    );
+    const maxAxisParallax = HERO_TILT_MAX_DEG * PARALLAX_PX_PER_DEG;
+    const shiftX = centroidAfter.x - centroidBefore.x;
+    const shiftY = centroidAfter.y - centroidBefore.y;
+
+    expect(shiftX).toBeGreaterThan(0);
+    expect(shiftX).toBeLessThanOrEqual(maxAxisParallax + 2 * WAVE_DEFAULTS.amplitudePx);
+    expect(shiftY).toBeGreaterThan(0);
+    expect(shiftY).toBeLessThanOrEqual(maxAxisParallax + 2 * WAVE_DEFAULTS.amplitudePx);
+    expect(randomSpy).not.toHaveBeenCalled();
+  });
+
   it('cleans up event listeners, observers, data-dot-field attribute, and rAF on unmount in StrictMode', () => {
     const mqlCtrl = installMatchMediaMock(true);
     const ioCtrl = installIntersectionObserverMock(true);
@@ -777,12 +908,13 @@ describe('HeroDotField – deactivation and fallback scenarios', () => {
     installMatchMediaMock(false);
     const ioCtrl = installIntersectionObserverMock(true);
     const rafCtrl = installRafMock();
-    installCanvas2dStub();
+    const { ctx } = installCanvas2dStub();
 
     const { section } = renderHarness();
     expect(section.dataset['dotField']).toBeUndefined();
     expect(ioCtrl.instances).toHaveLength(0);
     expect(rafCtrl.requestSpy).not.toHaveBeenCalled();
+    expect(ctx.arc).not.toHaveBeenCalled();
   });
 
   it('pauses rAF when IntersectionObserver reports isIntersecting=false and resumes when re-entering viewport', () => {

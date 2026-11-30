@@ -25,7 +25,7 @@ Rozszerzane (bez nowych modułów): `src/lib/heroDotSimulation.ts`, `src/compone
 
 - [ ] T008 [P] [US3] [C:3] **Reduced motion i regresja UI** (`tests/hero-dot-field.test.tsx`, `tests/landing-page-ui.test.tsx`): potwierdź (dopisz asercje tylko jeśli brak) — przy MQ `false` (RMW) brak rAF, brak `data-dot-field`, brak wywołań `arc`; reguła CSS `(prefers-reduced-motion: reduce) .section-hero .hero-dot-field { display: none }` i statyczny `::after` z `animation: none` obecne; w `landing-page-ui` dokładnie jeden `canvas.hero-dot-field[aria-hidden="true"]` bez `style`. Bez nowych snapshotów (klasy/atrybuty bez zmian).
 
-- [ ] T009 [US3] [C:2] **Walidacja końcowa i wydajność** (cały projekt): `npx vitest run`, `npx tsc --noEmit`, `npx vite build` — zielone; w razie błędów poprawiaj kod produkcyjny, nie osłabiaj testów. Przegląd ręczny: brak literałów obiektów/tablic i `new` w `tick`/`draw`/`stepDots`/`applyWave`; ≤ 1 `Math.sin` na kropkę na klatkę; w DevTools Performance (desktop, 1920×1080, DPR 1 i 2) brak spadków poniżej ~60 FPS i brak migotania przy resize; wizualne potwierdzenie kierunku NE→SW i parametrów `DEFAULT_WAVE` (ewentualna korekta wyłącznie w `DEFAULT_WAVE`).
+- [X] T009 [US3] [C:2] **Walidacja końcowa i wydajność** (cały projekt): `npx vitest run`, `npx tsc --noEmit`, `npx vite build` — zielone; w razie błędów poprawiaj kod produkcyjny, nie osłabiaj testów. Przegląd ręczny: brak literałów obiektów/tablic i `new` w `tick`/`draw`/`stepDots`/`applyWave`; ≤ 1 `Math.sin` na kropkę na klatkę; w DevTools Performance (desktop, 1920×1080, DPR 1 i 2) brak spadków poniżej ~60 FPS i brak migotania przy resize; wizualne potwierdzenie kierunku NE→SW i parametrów `DEFAULT_WAVE` (ewentualna korekta wyłącznie w `DEFAULT_WAVE`).
 
 ## Zależności
 
