@@ -188,6 +188,10 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     const header = container.querySelector('header.topbar')!;
     const footer = container.querySelector('footer.site-footer')!;
 
+    expect(heroSection.classList.contains('section-hero')).toBe(true);
+    expect(heroSection.classList.contains('has-gradient')).toBe(true);
+    expect(container.querySelector('section#hero.section-hero.has-gradient')).not.toBeNull();
+
     expect(heroSection.querySelector('.hero-eyebrow')?.textContent?.trim()).toBe(
       'AUTONOMOUS SPEC-TO-PR ORCHESTRATION',
     );
@@ -975,13 +979,58 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     expect(tokensCss).toContain('--color-accent: #ffffff;');
     expect(tokensCss.toLowerCase()).toContain('--brand-primary: #2f5bff;');
     expect(tokensCss.toLowerCase()).toContain('--brand-accent: #5b7bff;');
+    expect(tokensCss.toLowerCase()).toContain('--hero-bg: #09090b;');
+    expect(tokensCss).toContain('--hero-bg-start: rgba(47, 91, 255, 0.3);');
+    expect(tokensCss).toContain('--hero-bg-end: rgba(91, 123, 255, 0.16);');
+    expect(tokensCss).toContain('--hero-noise: url("data:image/svg+xml,');
+    expect(tokensCss).toContain('feTurbulence');
     expect(tokensCss).toContain('--logo-shadow: drop-shadow(');
     expect(tokensCss).toContain('--logo-shadow-scrolled: drop-shadow(');
     expect(sectionsCss).toMatch(/\.topbar-brand\s*\{[\s\S]*?filter:\s*var\(--logo-shadow\)/);
     expect(sectionsCss).toMatch(
       /\.topbar\.is-scrolled\s+\.topbar-brand\s*\{[\s\S]*?filter:\s*var\(--logo-shadow-scrolled\)/,
     );
-    expect(sectionsCss.toLowerCase()).not.toContain('radial-gradient');
+
+    // Hero gradient rules: solid fallback, layered ::before (noise, scrim, radial, conic), top-edge mask, no animation, and gradients restricted to hero rules
+    const heroSolidRuleMatch = sectionsCss.match(/\.section-hero\.has-gradient\s*\{([\s\S]*?)\}/);
+    expect(heroSolidRuleMatch).not.toBeNull();
+    const heroSolidBody = heroSolidRuleMatch![1]!;
+    expect(heroSolidBody).toMatch(/background-color:\s*#09090b;[\s\S]*?background-color:\s*var\(--hero-bg\);/);
+    expect(heroSolidBody).toContain('isolation: isolate;');
+    expect(heroSolidBody).toContain('overflow: hidden;');
+    expect(heroSolidBody.toLowerCase()).not.toMatch(/\b(animation|transition|@keyframes)\b/);
+
+    const heroBeforeRuleMatch = sectionsCss.match(/\.section-hero\.has-gradient::before\s*\{([\s\S]*?)\}/);
+    expect(heroBeforeRuleMatch).not.toBeNull();
+    const heroBeforeBody = heroBeforeRuleMatch![1]!;
+    expect(heroBeforeBody).toContain('pointer-events: none;');
+    expect(heroBeforeBody).toContain('z-index: -1;');
+    expect(heroBeforeBody).toContain('var(--hero-noise)');
+    expect(heroBeforeBody).toContain('linear-gradient(');
+    expect(heroBeforeBody).toContain('radial-gradient(');
+    expect(heroBeforeBody).toContain('var(--hero-bg-start)');
+    expect(heroBeforeBody).toContain('conic-gradient(');
+    expect(heroBeforeBody).toContain('var(--hero-bg-end)');
+    expect(heroBeforeBody).toContain('-webkit-mask-image: linear-gradient(');
+    expect(heroBeforeBody).toContain('mask-image: linear-gradient(');
+    expect(heroBeforeBody.toLowerCase()).not.toMatch(/\b(animation|transition|@keyframes)\b/);
+
+    expect(sectionsCss).toMatch(/\.hero-visual\s*\{[\s\S]*?position:\s*relative;[\s\S]*?z-index:\s*1;/);
+    expect(sectionsCss).toMatch(/\.hero-board-frame\s*\{[\s\S]*?box-shadow:\s*var\(--shadow-visual\);/);
+
+    // Gradients must only appear inside .section-hero rules across CSS files
+    expect(globalsCss.toLowerCase()).not.toMatch(/\b(linear|radial|conic)-gradient\s*\(/);
+    const cssBlocksWithGradients = Array.from(
+      sectionsCss.matchAll(/([^{}]+)\{([^{}]*?(?:linear|radial|conic)-gradient\s*\([^{}]*?)\}/gi),
+    );
+    expect(cssBlocksWithGradients.length).toBeGreaterThan(0);
+    for (const match of cssBlocksWithGradients) {
+      const selector = match[1]?.trim() ?? '';
+      expect(
+        selector.startsWith('.section-hero'),
+        `Gradient found outside .section-hero rules in selector: ${selector}`,
+      ).toBe(true);
+    }
 
     expect(globalsCss).toContain(':focus-visible');
     expect(globalsCss).toContain('overflow-x: clip;');

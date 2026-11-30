@@ -26,7 +26,7 @@
 ## Phase 4: User Story 3 - Hero background (P3)
 
 - [X] T010 [US3] [C:4] **Gradient background**: Add `has-gradient` to the section in `src/components/Hero.tsx`; in `src/styles/sections.css` add the fallback color, `::before` layers, top-edge mask and `.hero-visual` stacking and frame per plan.md. No animation.
-- [ ] T011 [US3] [C:3] **Hero tests**: In `tests/landing-page-ui.test.tsx` assert `.section-hero.has-gradient`, the solid fallback and gradient layers in CSS, no animation in those rules, gradients limited to hero rules (replacing the `radial-gradient` ban); existing hero content assertions stay unchanged.
+- [X] T011 [US3] [C:3] **Hero tests**: In `tests/landing-page-ui.test.tsx` assert `.section-hero.has-gradient`, the solid fallback and gradient layers in CSS, no animation in those rules, gradients limited to hero rules (replacing the `radial-gradient` ban); existing hero content assertions stay unchanged.
 
 ## Phase 5: Polish
 
