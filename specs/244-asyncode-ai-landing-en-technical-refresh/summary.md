@@ -25,3 +25,9 @@ Wdrożyłem rozwiązanie dla zadania „asyncode.ai landing: EN technical refres
    - Dostosowano tokeny i arkusze CSS do ścisłej palety monochromatycznej (`#000000`, `#09090B`, `#18181B`, `#27272A`, `#FFFFFF` bez niebieskiego akcentu i gradientów), wyraźnych stanów `:focus-visible`, celów dotykowych `>= 44px`, responsywności `375px–1440px+` bez przepełnienia poziomego oraz dodano obsługę `allowedHosts: ['.asyncode.dev']` w `vite.config.ts`.
 
    - Zweryfikowano pełny zestaw testów regresyjnych Vitest (`tests/project-setup.test.ts` i `tests/landing-page-ui.test.tsx` — 11/11 testów zakończonych sukcesem), kontrolę typów TypeScript (`tsc --noEmit`), konfigurację `preview.allowedHosts: ['.asyncode.dev']` dla subdomen `*.asyncode.dev` oraz produkcyjny build statyczny `vite build` (`dist/`), zapisując wyniki weryfikacji w `specs/244-asyncode-ai-landing-en-technical-refresh/plan.md`.
+
+5. **Egzekwowanie polityki providerów Designer (`cli:opus-5-5`) i Reviewer oraz limitu pętli naprawczych (T018)** (`specs/244-asyncode-ai-landing-en-technical-refresh/plan.md`, `specs/244-asyncode-ai-landing-en-technical-refresh/tasks.md`)
+
+   - Udokumentowano w `specs/244-asyncode-ai-landing-en-technical-refresh/plan.md` sekcję `Agent Provider & Review Policy Record (T018)` potwierdzającą wymuszenie providera `cli:opus-5-5` (lokalne CLI Opus 5.5) dla roli UI/UX Designera przy tworzeniu `specs/244-asyncode-ai-landing-en-technical-refresh/ui-spec.md`.
+
+   - Zarejestrowano dobór rodzin modeli (Developer z routingu złożoności C:1–C:10 z prefiksem KV-cache oraz Reviewer z odmiennej rodziny LLM niż wszystkie uruchomienia Developera) wraz z limitem maksymalnie 2 automatycznych pętli naprawczych (`max_loops = 2`, licznik `0 / 2` przed finalnym review) i przejściem w stan `awaiting_user_input` w przypadku nierozwiązania uwag po drugiej iteracji.

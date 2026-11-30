@@ -112,6 +112,13 @@ public/assets/img/asyncode-logo-board.png
 - **TypeScript & production static build (`tsc --noEmit && vite build`)**: Passed with 0 TypeScript errors and clean static output in `dist/` (`dist/index.html`, `dist/assets/*.css`, `dist/assets/*.js`, `dist/assets/brand/*.svg`, `dist/assets/img/asyncode-logo-board.png`, `dist/favicon.svg`, `dist/robots.txt`).
 - **Vite preview host verification (`vite.config.ts`)**: Confirmed `preview.allowedHosts: ['.asyncode.dev']` is configured and asserted by the regression suite while preserving static build settings (`base: '/'`, `publicDir: 'public'`, `build.outDir: 'dist'`).
 
+### Agent Provider & Review Policy Record (T018)
+
+- **UI/UX Designer Role**: Enforced via local CLI provider `cli:opus-5-5` (Anthropic Claude Opus 5.5 family via local CLI) to author `specs/244-asyncode-ai-landing-en-technical-refresh/ui-spec.md`; non-Opus designers rejected per FR-015.
+- **Developer Role**: Executed across Gemini / OpenAI developer families under 10-level complexity routing (`[C:3]`–`[C:5]`) with cacheable static feature prefixes (`[STATIC FEATURE CONTEXT — CACHEABLE PREFIX]`).
+- **Reviewer Role (Cross-Model Enforcement)**: Assigned from a distinct LLM family than all Developer runs executed on the branch (cross-family verification rule enforced).
+- **Automated Fix Loop Cap & Guardrail**: Automated review-to-fix cycles capped at `max_loops = 2` (`current_automated_fix_loops = 0 / 2` prior to final cross-model review handoff); if a second automated fix loop does not resolve review findings, execution pauses immediately in `awaiting_user_input` state to prevent token burn.
+
 ## Complexity Tracking
 
 No constitution violations or exceptional architecture are proposed. The work is a standard multi-component static frontend change; no new service layer, schema, parallel navigation source, or backend integration is justified.
