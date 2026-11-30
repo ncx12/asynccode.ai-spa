@@ -3,7 +3,7 @@ import { resolve } from 'node:path';
 import { act, StrictMode, useRef } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import HeroDotField from '../src/components/HeroDotField';
+import HeroDotField, { HERO_DOT_FIELD_MEDIA_QUERY } from '../src/components/HeroDotField';
 import {
   HERO_TILT_MAX_DEG,
   HERO_TILT_MEDIA_QUERY,
@@ -90,14 +90,17 @@ function restoreProperty({ target, key, descriptor }: GlobalPropertySnapshot): v
   }
 }
 
-function installMatchMediaMock(initialMatches: boolean): MatchMediaController {
+function installMatchMediaMock(
+  initialMatches: boolean,
+  matchingQueries: readonly string[] = [HERO_DOT_FIELD_MEDIA_QUERY, HERO_TILT_MEDIA_QUERY],
+): MatchMediaController {
   let matches = initialMatches;
-  const changeListeners = new Set<(event: MediaQueryListEvent) => void>();
+  const changeListeners = new Map<(event: MediaQueryListEvent) => void, string>();
 
   const mockFn = vi.fn((query: string): MediaQueryList => {
     const mql: MediaQueryList = {
       get matches() {
-        return matches && query === HERO_TILT_MEDIA_QUERY;
+        return matches && matchingQueries.includes(query);
       },
       media: query,
       onchange: null,
@@ -105,7 +108,7 @@ function installMatchMediaMock(initialMatches: boolean): MatchMediaController {
       removeListener: vi.fn(),
       addEventListener: vi.fn((type: string, listener: EventListenerOrEventListenerObject) => {
         if (type === 'change' && typeof listener === 'function') {
-          changeListeners.add(listener as (event: MediaQueryListEvent) => void);
+          changeListeners.set(listener as (event: MediaQueryListEvent) => void, query);
         }
       }),
       removeEventListener: vi.fn((type: string, listener: EventListenerOrEventListenerObject) => {
@@ -129,11 +132,11 @@ function installMatchMediaMock(initialMatches: boolean): MatchMediaController {
     getChangeListenerCount: () => changeListeners.size,
     setMatches: (nextMatches: boolean) => {
       matches = nextMatches;
-      const event = {
-        matches: nextMatches,
-        media: HERO_TILT_MEDIA_QUERY,
-      } as MediaQueryListEvent;
-      for (const listener of Array.from(changeListeners)) {
+      for (const [listener, query] of Array.from(changeListeners.entries())) {
+        const event = {
+          matches: nextMatches && matchingQueries.includes(query),
+          media: query,
+        } as MediaQueryListEvent;
         listener(event);
       }
     },
@@ -903,19 +906,64 @@ describe('HeroDotField – deactivation and fallback scenarios', () => {
     expect(rafCtrl.requestSpy).not.toHaveBeenCalled();
   });
 
-  it('does not activate when prefers-reduced-motion or mobile viewport makes HERO_TILT_MEDIA_QUERY false', () => {
-    installMatchMediaMock(false);
+  it('does not activate when prefers-reduced-motion makes HERO_DOT_FIELD_MEDIA_QUERY false (no IO, rAF, arc, or touch/scroll listeners)', () => {
+    const mqlCtrl = installMatchMediaMock(false);
     const ioCtrl = installIntersectionObserverMock(true);
     const rafCtrl = installRafMock();
     const { ctx } = installCanvas2dStub();
 
+    const windowAddSpy = vi.spyOn(window, 'addEventListener');
+    const eventTargetAddSpy = vi.spyOn(EventTarget.prototype, 'addEventListener');
+
     const { section } = renderHarness();
+    expect(mqlCtrl.mockFn).toHaveBeenCalledWith(HERO_DOT_FIELD_MEDIA_QUERY);
     expect(section.dataset['dotField']).toBeUndefined();
     expect(ioCtrl.instances).toHaveLength(0);
     expect(rafCtrl.requestSpy).not.toHaveBeenCalled();
     expect(ctx.beginPath).not.toHaveBeenCalled();
     expect(ctx.arc).not.toHaveBeenCalled();
     expect(ctx.fill).not.toHaveBeenCalled();
+
+    const scrollListeners = windowAddSpy.mock.calls.filter(([name]) => name === 'scroll');
+    expect(scrollListeners).toHaveLength(0);
+
+    const sectionListeners = eventTargetAddSpy.mock.calls.filter(
+      ([name], idx) =>
+        (eventTargetAddSpy.mock.instances[idx] as unknown) === section &&
+        (name === 'touchstart' ||
+          name === 'touchmove' ||
+          name === 'touchend' ||
+          name === 'touchcancel' ||
+          name === 'mousemove' ||
+          name === 'mouseleave'),
+    );
+    expect(sectionListeners).toHaveLength(0);
+  });
+
+  it('activates data-dot-field="active" and draws on mobile viewports when HERO_TILT_MEDIA_QUERY is false but HERO_DOT_FIELD_MEDIA_QUERY is true (FR-4)', () => {
+    installMatchMediaMock(true, [HERO_DOT_FIELD_MEDIA_QUERY]);
+    const ioCtrl = installIntersectionObserverMock(true);
+    installResizeObserverMock();
+    const rafCtrl = installRafMock();
+    const { ctx } = installCanvas2dStub();
+
+    const { section } = renderHarness();
+    mockSectionBounds(section, 390, 844);
+
+    expect(window.matchMedia(HERO_TILT_MEDIA_QUERY).matches).toBe(false);
+    expect(window.matchMedia(HERO_DOT_FIELD_MEDIA_QUERY).matches).toBe(true);
+    expect(section.dataset['dotField']).toBe('active');
+    expect(ioCtrl.instances.length).toBeGreaterThan(0);
+    expect(rafCtrl.pendingCount()).toBe(1);
+
+    act(() => {
+      rafCtrl.flushNext(32);
+    });
+
+    expect(ctx.clearRect).toHaveBeenCalled();
+    expect(ctx.beginPath).toHaveBeenCalled();
+    expect(ctx.arc).toHaveBeenCalled();
+    expect(ctx.fill).toHaveBeenCalled();
   });
 
   it('pauses rAF when IntersectionObserver reports isIntersecting=false and resumes when re-entering viewport', () => {

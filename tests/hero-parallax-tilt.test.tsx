@@ -4,6 +4,7 @@ import { act, StrictMode, createRef } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import Hero from '../src/components/Hero';
+import { HERO_DOT_FIELD_MEDIA_QUERY } from '../src/components/HeroDotField';
 import {
   HERO_TILT_MAX_DEG,
   HERO_TILT_MEDIA_QUERY,
@@ -72,14 +73,17 @@ function restoreProperty({ target, key, descriptor }: GlobalPropertySnapshot): v
   }
 }
 
-function installMatchMediaMock(initialMatches: boolean): MatchMediaController {
+function installMatchMediaMock(
+  initialMatches: boolean,
+  matchingQueries: readonly string[] = [HERO_DOT_FIELD_MEDIA_QUERY, HERO_TILT_MEDIA_QUERY],
+): MatchMediaController {
   let matches = initialMatches;
-  const changeListeners = new Set<(event: MediaQueryListEvent) => void>();
+  const changeListeners = new Map<(event: MediaQueryListEvent) => void, string>();
 
   const mockFn = vi.fn((query: string): MediaQueryList => {
     const mql: MediaQueryList = {
       get matches() {
-        return matches && query === HERO_TILT_MEDIA_QUERY;
+        return matches && matchingQueries.includes(query);
       },
       media: query,
       onchange: null,
@@ -87,7 +91,7 @@ function installMatchMediaMock(initialMatches: boolean): MatchMediaController {
       removeListener: vi.fn(),
       addEventListener: vi.fn((type: string, listener: EventListenerOrEventListenerObject) => {
         if (type === 'change' && typeof listener === 'function') {
-          changeListeners.add(listener as (event: MediaQueryListEvent) => void);
+          changeListeners.set(listener as (event: MediaQueryListEvent) => void, query);
         }
       }),
       removeEventListener: vi.fn((type: string, listener: EventListenerOrEventListenerObject) => {
@@ -111,11 +115,11 @@ function installMatchMediaMock(initialMatches: boolean): MatchMediaController {
     getChangeListenerCount: () => changeListeners.size,
     setMatches: (nextMatches: boolean) => {
       matches = nextMatches;
-      const event = {
-        matches: nextMatches,
-        media: HERO_TILT_MEDIA_QUERY,
-      } as MediaQueryListEvent;
-      for (const listener of Array.from(changeListeners)) {
+      for (const [listener, query] of Array.from(changeListeners.entries())) {
+        const event = {
+          matches: nextMatches && matchingQueries.includes(query),
+          media: query,
+        } as MediaQueryListEvent;
         listener(event);
       }
     },
