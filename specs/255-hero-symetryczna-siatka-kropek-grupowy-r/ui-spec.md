@@ -1,135 +1,138 @@
-# Kontrakt UI/UX: Hero — symetryczna siatka kropek + grupowy ruch falowy
+# Kontrakt UI/UX: Hero — symetryczna siatka kropek + grupowy ruch falowy (traveling wave)
 
 **Gałąź funkcjonalna**: `255-hero-symetryczna-siatka-kropek-grupowy-r`
 **Rola**: UI/UX Designer (`design_ui`)
 **Status**: Kontrakt dla etapu implementacji i `visual_ui_review`
-**Powiązane artefakty**: [spec.md](./spec.md), [plan.md](./plan.md), [tasks.md](./tasks.md), [ui-spec.md dla #251](../251-hero-paralaksa-i-subtelne-3d-dla-siatki/ui-spec.md), [ui-spec.md dla #252](../252-hero-asynchroniczna-mikrodynamika-kropek/ui-spec.md)
+**Powiązane artefakty**: [spec.md](./spec.md), [plan.md](./plan.md), [tasks.md](./tasks.md), [ui-spec.md dla #250](../250-hero-animowana-siatka-kropek-nad-gradien/ui-spec.md), [ui-spec.md dla #251](../251-hero-paralaksa-i-subtelne-3d-dla-siatki/ui-spec.md), [ui-spec.md dla #252](../252-hero-asynchroniczna-mikrodynamika-kropek/ui-spec.md)
+
+---
 
 ## 1. Intencja wizualna
 
-Obecne tło Hero (#252) komunikuje „asynchroniczność” szumem: losowy jitter siatki, niezależny mikroruch każdej kropki, losowe impulsy jasności i globalny dryf. Daje to wrażenie niepokoju zamiast precyzji. Nowy kierunek to **porządek + koherentny przepływ**:
+Zastępujemy „szum” (losowy jitter startowy, mikroruch OU, impulsy pojedynczych kropek, globalny dryf) **jednym, czytelnym gestem**: idealnie regularna siatka, przez którą przepływa powolna, ukośna fala zagęszczeń. Komunikat marki „asynchroniczność” ma być odczytany jako *uporządkowany przepływ pracy*, a nie chaos — spokojnie, precyzyjnie, premium.
 
-- **Porządek** — idealnie regularna, wycentrowana siatka, identyczna przy każdym wejściu na stronę.
-- **Przepływ** — jedna, powolna fala biegnąca ukośnie **z prawego-górnego rogu ku lewemu-dolnemu (NE→SW)**, widoczna jako przesuwające się pasma lekkiego zagęszczenia i rozrzedzenia siatki.
-- **Charakter** — prosty, nowoczesny, „premium”: tło ma oddychać, nie migotać. Ruch ma być odczytany w ciągu 1–2 sekund obserwacji, a następnie zejść na dalszy plan za nagłówkiem i CTA.
+Zasada nadrzędna: **tło pozostaje tłem**. Fala ma być zauważalna dopiero po ~1–2 s patrzenia na pustą przestrzeń Hero; nie może konkurować z nagłówkiem, CTA `See it on your backlog` ani planszą marki.
 
-Fala jest **jedyną** dynamiką pola w trybie `ENABLE_WAVE = true`. Impulsy jasności, mikroruch OU i globalny dryf są w tym trybie wyłączone — nie mogą się nakładać na falę.
+## 2. Design System — co reużywamy (zero obcych stylów)
 
-## 2. Zakres i system wizualny (Design System First)
+| Element | Źródło | Decyzja |
+| --- | --- | --- |
+| Kolor kropek | `--hero-dot-field-color` (`#ffffff` dark / `#000` light) — `src/styles/tokens.css` | Bez zmian. Fala **nie** zmienia koloru. |
+| Krycie | `--hero-dot-field-alpha` (`0.2` dark / `0.14` light) | Bez zmian. Fala **nie** moduluje alfy (zachowuje jeden batch `fill()`). |
+| Promień | `--hero-dot-field-radius` (`1.25`) | Bez zmian. Fala **nie** moduluje promienia. |
+| Rozstaw | `--hero-dot-field-gap` → `--hero-dots-size` (`24px`) | Bez zmian tokenu; w trybie `grid` przyciągany do siatki pikseli urządzenia (`round(gap·dpr)/dpr`). |
+| Maska górna | `mask-image: linear-gradient(180deg, transparent 0%, #000 96px)` na `.hero-dot-field` — `src/styles/sections.css` | Bez zmian — fala „wynurza się” spod górnej krawędzi. |
+| Reguły RMW / fallback | `.section-hero .hero-dot-field { display:none }` przy `reduce`; `::after` ze statycznym `--hero-dots` | Bez zmian CSS. |
+| Paralaksa | `HERO_TILT_MAX_DEG = 3`, `PARALLAX_PX_PER_DEG = 1.5`, wygładzanie ~180 ms | Bez zmian (`src/hooks/useHeroTilt.ts` nietknięty). |
 
-Zmiany wizualne dotyczą wyłącznie geometrii i ruchu kropek w `canvas.hero-dot-field`. Bez zmian pozostają:
+**Zakazy**: brak nowych custom properties, kolorów, gradientów, `will-change`, inline `style`, zależności npm, widocznych kontrolek (przełącznik fali tylko jako stała `ENABLE_WAVE` w kodzie).
 
-- tokeny `src/styles/tokens.css`: `--hero-dot-field-color`, `--hero-dot-field-alpha`, `--hero-dot-field-radius`, `--hero-dot-field-gap` (= `--hero-dots-size`, 24px) — zarówno w Dark, jak i Light Mode;
-- style `src/styles/sections.css`: pozycjonowanie canvasu, maska górna 96px, wygaszanie `::after` przy `data-dot-field="active"`, reguły reduced motion;
-- struktura, copy, CTA (`See it on your backlog` jako jedyny Primary CTA, `Explore the pipeline` jako Secondary), board marki i tilt z `src/hooks/useHeroTilt.ts`.
-
-Nie dodawać nowych kolorów, gradientów, poświat, cieni, nowych custom properties, kontrolek ani legend. Parametry fali to stałe w kodzie (`WAVE_DEFAULTS`), nie tokeny CSS.
-
-Warstwy sekcji — bez zmian względem #252:
+## 3. Kompozycja warstw (bez zmian struktury DOM)
 
 ```text
-section#hero.section-hero.has-gradient (isolation: isolate)
-├── ::before                 gradient i szum; bez zmian
-├── canvas.hero-dot-field    siatka + fala + paralaksa; dekoracyjny overlay (aria-hidden)
-├── ::after                  statyczny / dryfujący fallback CSS; wygaszony, gdy canvas aktywny
-└── .container.hero-grid     tekst, CTA, board; bez zmian
+section#hero.section-hero.has-gradient (isolation: isolate; overflow: hidden)
+├── ::before                 gradient + szum; bez zmian
+├── canvas.hero-dot-field    siatka `grid` + fala; aria-hidden, pointer-events:none
+├── ::after                  fallback CSS (opacity 0 gdy data-dot-field="active")
+└── .container.hero-grid     copy, CTA, board marki; bez zmian
 ```
 
-## 3. Geometria siatki
+Brak zmian klas, atrybutów i kolejności — `tests/landing-page-ui.test.tsx` nie wymaga nowego snapshotu (jeden `canvas.hero-dot-field[aria-hidden="true"]`, brak `style`).
 
-| Właściwość | Wymaganie wizualne |
-| --- | --- |
-| Rozstaw | Stały w obu osiach, równy tokenowi `--hero-dot-field-gap` (24px), przyciągnięty do pikseli urządzenia (`round(gap·dpr)/dpr`). Kropki mają w buforze identyczne odległości — brak moiré i „pływającej” ostrości przy DPR 1, 1.5 i 2. |
-| Wygląd kropki | Bez zmian: promień 1.25px, kolor i alfa z tokenów motywu (Dark: biały 0.2, Light: czarny 0.14). Wszystkie kropki mają tę samą jasność i rozmiar — fala nie moduluje alfy ani promienia. |
-| Centrowanie | Środek siatki = środek sekcji Hero (tolerancja ≤ 0.5/dpr px). Układ jest lustrzanie symetryczny względem osi pionowej i poziomej sekcji: lewy i prawy margines kropek są równe, podobnie górny i dolny. |
-| Pokrycie krawędzi | Siatka wychodzi poza sekcję o ≥ 1.5 komórki z każdej strony, aby przy maks. amplitudzie (10px) i maks. paralaksie (4.5px) na żadnej krawędzi nie pojawił się pusty pas. Nadmiar jest przycinany przez `overflow: hidden` sekcji. |
-| Determinizm | Ten sam viewport, gap i DPR → identyczny układ przy każdym mountcie i odświeżeniu. Brak losowego przesunięcia pojedynczych kropek. |
-| Limit gęstości | Gdy liczba kropek przekroczyłaby 4000, rośnie rozstaw (jak dotychczas), a siatka pozostaje wycentrowana i regularna. Nigdy nie zagęszczać ani nie obcinać asymetrycznie. |
+## 4. Geometria siatki (US1)
 
-## 4. Ruch: fala biegnąca
+1. **Siatka kwadratowa**, stały rozstaw `gap` (domyślnie 24 CSS px), bez przesunięcia co drugiego wiersza (nie heksagonalna) — zgodnie z istniejącym kaflem `--hero-dots`, więc fallback i canvas mają ten sam „rytm”.
+2. **Centrowanie względem sekcji**: środek siatki = środek bounds `#hero` (tolerancja ≤ `0.5/dpr` px). Siatka jest lustrzanie symetryczna względem osi pionowej i poziomej przez środek sekcji → kolumna/wiersz kropek wypada symetrycznie po obu stronach, a lewy i prawy margines wizualny są identyczne na każdej szerokości.
+3. **Zapas krawędzi**: `ceil(size/gap) + 3` kolumn/wierszy (≥ 1 pełna komórka poza obrysem z każdej strony). Pokrywa maks. amplitudę fali (10 px) + maks. paralaksę (4,5 px) = 14,5 px < 24 px → **nigdy nie widać pustego pasa przy krawędzi** ani „wjeżdżających” kropek.
+4. **Ostrość / DPR**: rozstaw i początek siatki przyciągnięte do `1/dpr` → identyczne odległości w pikselach urządzenia przy DPR 1 / 1,5 / 2; brak moiré i „pływającego” antyaliasingu w spoczynku.
+5. **Determinizm**: identyczny układ przy każdym mountcie i przeładowaniu dla tych samych wymiarów/DPR; zero losowości.
+6. **Duże ekrany**: limit `MAX_DOTS = 4000` może zwiększyć rozstaw (np. 2560×1440 → ~32 px). Akceptowalne — siatka pozostaje regularna i wycentrowana; gęstość nie rośnie ponad obecny poziom.
 
-### 4.1. Model wizualny
+| Viewport (CSS px) | Kolumny × wiersze (gap 24, wys. sekcji ≈ viewport) | Kropek |
+| --- | --- | --- |
+| 1440×900 | 63 × 41 | ≈ 2 580 |
+| 1920×1080 | 83 × 48 | ≈ 3 980 (< 4000) |
 
-Fala jest **podłużna**: każda kropka oscyluje wzdłuż osi kierunku fali (nie prostopadle), a faza zależy od jej położenia. Efekt widoczny dla użytkownika to szerokie, miękkie pasma zagęszczenia siatki, ułożone ukośnie i przesuwające się płynnie ku lewemu-dolnemu narożnikowi. Siatka nie zmienia jasności — kierunek jest czytelny wyłącznie dzięki ruchowi i lokalnej gęstości.
+## 5. Ruch: fala biegnąca (US2)
 
-### 4.2. Parametry domyślne (do potwierdzenia w review)
+### 5.1 Charakter
 
-| Parametr | Wartość domyślna | Zakres akceptowalny wizualnie | Uzasadnienie |
+- **Fala podłużna** (przemieszczenie kropki równoległe do kierunku propagacji). Wizualnie: przez siatkę przesuwają się delikatne, ukośne **pasma zagęszczenia i rozrzedzenia**; każda kropka kołysze się wyłącznie po krótkim odcinku wzdłuż osi 35°. Wybrana zamiast poprzecznej, bo przy amplitudzie 8 px daje czytelniejszy kierunek i nie tworzy efektu „falującej tkaniny”.
+- **Kierunek propagacji: NE → SW** (z prawego-górnego do lewego-dolnego rogu ekranu). Pasma (fronty) są prostopadłe do osi 35° — biegną ukośnie, „spływając” w stronę treści Hero po lewej.
+- **Koherencja**: wszystkie kropki na tym samym froncie poruszają się identycznie; brak jakiejkolwiek per-kropkowej losowości, impulsów, dryfu globalnego.
+- **Brak zmian jasności/rozmiaru** — fala wyrażana wyłącznie pozycją.
+
+### 5.2 Parametry domyślne (`DEFAULT_WAVE`) i uzasadnienie
+
+| Parametr | Wartość | Clamp | Efekt wizualny |
 | --- | --- | --- | --- |
-| `amplitudePx` | **8** | 6–10, twardo ≤ 10 i ≤ 0.45·gap | Przemieszczenie kropki ≤ ⅓ rozstawu: siatka pozostaje rozpoznawalna, kropki się nie mijają. |
-| `wavelengthPx` | **280** | 220–320 | ~11–12 komórek na długość fali; na 1440px widoczne ~5 pasm — wystarczająco, by odczytać kierunek, bez efektu „falującej tkaniny”. |
-| `speedRadPerSec` | **1.5** | 1.2–1.8 | Okres ≈ 4.2s, prędkość grzbietu ≈ 67px/s, szczytowa prędkość kropki ≈ 12px/s — spokojny, „oddychający” rytm. |
-| `directionDeg` | **35** | 25–45 | Wektor falowy ku NE, grzbiety biegną ku SW. Ukos łagodniejszy niż 45° harmonizuje z poziomym układem treści Hero. |
-| `phaseOffset` | **0** | dowolny | Brak wpływu wizualnego poza przesunięciem startu. |
+| `amplitudePx` | **8** | [0, 10] | Maks. wychylenie 8 px = 1/3 rozstawu → kropki nigdy się nie mijają ani nie nakładają (A < gap/2). Modulacja lokalnej gęstości `A·k ≈ ±18%` — zauważalna, ale subtelna. |
+| `wavelengthPx` | **280** | [160, 480] | ≈ 11,7 komórki między grzbietami; na 1440 px szerokości widać ~4–5 pasm po przekątnej — wystarczająco dużo, by odczytać kierunek, za mało, by tworzyć „prążki”. |
+| `speedRadPerSec` | **1.5** | [0, 3] | Okres oscylacji kropki ≈ 4,2 s; prędkość frontu `ω/k ≈ 67 px/s`; maks. prędkość pojedynczej kropki `A·ω = 12 px/s` — tempo „oddechu”, bez nerwowości. |
+| `directionDeg` | **35** | mod 360 | Ukos NE→SW, łagodniejszy niż 45°; nie pokrywa się z osiami siatki (unika efektu „przesuwających się kolumn”). |
+| `phaseOffset` | **0** | skończony | Neutralny. |
 
-**Niezmiennik czytelności**: iloczyn `amplitudePx · 2π / wavelengthPx` ≤ 0.25 (dla wartości domyślnych ≈ 0.18). Gwarantuje to, że lokalne zagęszczenie siatki mieści się w ±25% rozstawu — pasma są wyczuwalne, ale siatka nigdy nie wygląda na zdeformowaną ani nie tworzy zlewających się par kropek. Kombinacje przekraczające ten próg (np. 10px / 160px) są wizualnie odrzucane, nawet jeśli mieszczą się w technicznych clampach.
+**Granice bezpieczeństwa** (nie przekraczać w strojeniu w review): `A·k < 0,5` (dla clampów maks. 10·2π/160 ≈ 0,39 → brak „zawijania” siatki), `A ≤ gap/2 − 2` px, prędkość frontu ≤ 120 px/s. Strojenie wyłącznie przez `DEFAULT_WAVE` w `src/lib/heroDotSimulation.ts`.
 
-> **Uwaga dla implementacji**: `spec.md` i `tasks.md` różnią się nazewnictwem (`devicePixelRatio`/`wavePhase` vs `dpr`/`waveTime`/`phaseSin`/`phaseCos`) i zakresami clampów (amplituda ≤ 10 vs ≤ min(12, 0.45·gap); wavelength [160, 480] vs [120, 640]; DPR [1, 2] vs [1, 4]). Wybór nazw należy do implementacji, ale clamp amplitudy musi łącznie spełniać **≤ 10px i ≤ 0.45·gap**, a DPR używany do snappingu musi być tym samym (≤ 2) co skala bufora w `syncSize()`.
+### 5.3 Ciągłość
 
-### 4.3. Jakość ruchu
+- **Start**: pierwsza klatka rysowana z offsetami dla fazy 0 — brak skoku, brak „rozjeżdżania się” siatki po aktywacji.
+- **Resize / zmiana DPR**: faza fali przenoszona do nowego pola → fala płynie dalej bez cofnięcia ani szarpnięcia; siatka natychmiast re-centrowana (dopuszczalny jednorazowy przeskok pozycji bazowych ≤ gap/2 — jest to korekta centrowania, nie migotanie).
+- **Zmiana motywu (light/dark)**: przerysowanie tym samym offsetem; fala nie resetuje się.
+- **Powrót z ukrytej karty / poza viewportem**: pauza rAF jak dotąd; `dt ≤ 0,1 s` → fala wznawia się płynnie, bez „przewinięcia”.
 
-- **Koherencja**: kropki o tej samej fazie przestrzennej poruszają się identycznie; żadna kropka nie odstaje od fali.
-- **Ciągłość**: brak skoku na pierwszej klatce (offsety policzone dla t = 0 przed pierwszym rysowaniem), brak skoku po powrocie z karty w tle lub ponownym wejściu Hero w viewport (dt ograniczone do 0.1s), brak resetu fazy po zmianie motywu.
-- **Resize / zmiana DPR**: siatka jest ponownie wycentrowana, a faza fali zachowana — fala płynie dalej bez cofnięcia. Przestawienie pozycji kropek przy samym resize jest akceptowalne (akcja inicjowana przez użytkownika), ale bez białego/pustego błysku canvasu.
-- **Zakazane**: migotanie alfy, strobowanie, nierówny krok klatek, „pływanie” całej kompozycji jako bloku (to rola paralaksy, nie fali), jakikolwiek losowy element.
+## 6. Paralaksa + fala (kompozycja ruchów)
 
-## 5. Paralaksa i współdziałanie z tiltem
+- Pozycja rysowania kropki: `base + offsetFali + paralaksa`, gdzie paralaksa to **jeden wspólny wektor** dla całej siatki (≤ 4,5 px, wygładzony ~180 ms, w kierunku kursora — zgodnie z #251).
+- Kursor **nie** wpływa na fazę, kierunek ani amplitudę fali. Użytkownik ma widzieć dwie niezależne warstwy ruchu: stałą falę + subtelne „przechylenie” całego pola.
+- `mouseleave`: paralaksa wraca płynnie do 0; fala płynie bez zmian.
+- Paralaksa pola nie dubluje tiltu mockupu 3D (oba używają `HERO_TILT_MAX_DEG`, pole wyłącznie translacją).
 
-- Paralaksa jest **globalnym offsetem rysowania** dodawanym do lokalnych pozycji fali: wszystkie kropki przesuwają się o ten sam wektor, maks. ±4.5px na oś (`HERO_TILT_MAX_DEG · PARALLAX_PX_PER_DEG`), z wygładzaniem ~180ms i miękkim powrotem do zera po opuszczeniu sekcji.
-- Kursor nie zmienia fazy, kierunku ani amplitudy fali. Użytkownik poruszający myszą widzi siatkę lekko „podążającą” za kursorem, przy czym pasma fali biegną dalej niezakłócone.
-- Tilt boardu (`--hero-tilt-x/y`, ±3°) pozostaje bez zmian; pole kropek nie dubluje ani nie wzmacnia obrotu boardu.
-- Brak artefaktów: brak rozdwojenia kropek, smużenia ani szarpnięć przy szybkim ruchu kursora i przy wejściu/wyjściu kursora z sekcji.
-
-## 6. Kontrakt czterech stanów
-
-Efekt jest dekoracją, nie danymi — stany interpretujemy jako stany warstwy tła.
+## 7. Kontrakt czterech stanów
 
 | Stan | Oczekiwane zachowanie |
 | --- | --- |
-| **Loading / pierwsze malowanie** | Treść Hero i fallback CSS `::after` są widoczne od razu; canvas nie rezerwuje miejsca i nie wywołuje CLS ani żądań sieciowych. Po inicjalizacji canvas rysuje siatkę już w pozycji fali dla t = 0 i dopiero wtedy wygasza `::after` — bez klatki z podwójną siatką i bez klatki z pustym tłem. |
-| **Empty / reduced motion** | Przy `prefers-reduced-motion: reduce` canvas nie jest aktywowany (`display: none`, brak rAF, brak fali i brak paralaksy pola). Widoczny jest statyczny, regularny wzór CSS `::after` (`animation: none`, `opacity: 0.4`). Zgodnie z polityką #252 **nie** pozostawiamy paralaksy w tym trybie. Brak komunikatu pustego stanu. |
-| **Error / fallback** | Brak Canvas 2D, `matchMedia` lub `IntersectionObserver` → canvas nieaktywny, fallback `::after` działa jak dotąd (dryf CSS na desktopie). Treść i CTA w pełni interaktywne; awaria nie może ukryć tła ani zmienić layoutu. |
-| **Populated / overflow** | Desktop ≥ 1024px z precyzyjnym wskaźnikiem: pełna siatka, fala i paralaksa. Duże viewporty (np. 2560×1440, 3840×2160) — siatka wycentrowana, rozstaw rośnie przez limit 4000 punktów, krawędzie pokryte; fala ma tę samą prędkość w px/s niezależnie od rozdzielczości. Poza viewportem lub w karcie w tle — animacja wstrzymana. |
+| **Loading / pierwsze malowanie** | Treść Hero i fallback CSS `::after` widoczne natychmiast; canvas bez rezerwacji przestrzeni (`position:absolute; inset:0`), zero CLS, zero żądań sieciowych. Po aktywacji `data-dot-field="active"` wygasza `::after`, a canvas rysuje od razu kompletną, wycentrowaną siatkę w fazie 0 — bez podwójnego wzoru i bez rozbłysku. Dopuszczalna różnica fazy wzoru fallback vs canvas (fallback nie jest centrowany) — przy alfie 0.2 niezauważalna. |
+| **Empty / reduced motion** | `prefers-reduced-motion: reduce` → canvas nie jest aktywowany (MQ `HERO_TILT_MEDIA_QUERY`) i ma `display:none`; widoczna jest **statyczna, regularna siatka** CSS `::after` (`animation:none`, `opacity:0.4`). Brak fali, brak paralaksy pola, brak rAF. Żadnego komunikatu — efekt jest dekoracją. Zmiana preferencji w trakcie sesji → natychmiastowa dezaktywacja i czyszczenie canvasu. |
+| **Error / fallback** | Brak Canvas 2D, `matchMedia`, `IntersectionObserver` lub niespełnione MQ (mobile, tablet, coarse pointer, < 1024 px) → canvas nieaktywny, działa dotychczasowy fallback `::after`. Treść i CTA w pełni interaktywne; layout identyczny; brak błędów w konsoli. |
+| **Populated / overflow** | Desktop: pełna siatka + fala NE→SW + paralaksa. Bardzo duże ekrany: limit `MAX_DOTS` zwiększa rozstaw zamiast zagęszczać. Wąskie/niskie sekcje: siatka nadal wycentrowana, krawędzie zawsze wypełnione (zapas ≥ 1 komórka). Długi czas działania: faza zawijana modulo 2π — brak dryfu precyzji, brak degradacji po godzinach. |
 
-## 7. Responsywność
+## 8. Responsywność
 
 | Viewport | Zachowanie |
 | --- | --- |
-| **1440×900** (referencja) | Canvas aktywny: siatka 24px wycentrowana, widoczne ~5 ukośnych pasm fali. Podstawowy widok do oceny kierunku i intensywności. |
-| **1024–1366px** | Canvas aktywny; centrowanie i symetria marginesów zachowane; liczba widocznych pasm proporcjonalnie mniejsza (~4). |
-| **≥ 1920px** | Canvas aktywny; brak pustych pasów przy krawędziach; ewentualnie większy rozstaw przez limit gęstości. |
-| **768px, 390×844, 375px**, urządzenia dotykowe | Canvas nieaktywny (media query `HERO_TILT_MEDIA_QUERY`). Widoczny dotychczasowy fallback CSS — bez zmian w tej funkcji. Brak poziomego scrolla, brak wpływu na układ CTA. |
+| **Desktop `1440×900`** (fine pointer, no-preference) | Canvas aktywny: symetryczna siatka, fala, paralaksa. Kropki nie przenikają nad treść (z-index −1), nie przechwytują kursora. |
+| **Mobile `390×844`** | Canvas nieaktywny (MQ), widoczny fallback `::after` — bez zmian względem obecnej produkcji. Brak dodatkowego kosztu CPU/baterii. |
+| Tablet / `< 1024px` / touch | Jak mobile. |
 
-Obserwacja (poza zakresem): kafel fallbacku CSS jest zakotwiczony w lewym-górnym rogu, a jego dryf biegnie ku SE, więc nie jest wycentrowany ani zgodny z kierunkiem fali. Ponieważ oba tryby nigdy nie są widoczne jednocześnie, nie blokuje to odbioru; ewentualne ujednolicenie fallbacku to kandydat na osobny FR.
+## 9. Dostępność (A11y)
 
-## 8. Dostępność i czytelność
+- `canvas` pozostaje `aria-hidden="true"`, bez fokusu, bez roli, `pointer-events:none` — nie zmienia kolejności tabulacji ani czytników ekranu.
+- Kontrast tekstu Hero nie może się pogorszyć: fala nie zmienia alfy/koloru/promienia; maksymalne „zagęszczenie” to przesunięcie kropek, nie ich rozjaśnienie.
+- Ruch respektuje `prefers-reduced-motion` (WCAG 2.3.3); fala jest wolna (≤ 0,25 Hz oscylacji kropki), bez błysków (WCAG 2.3.1 — brak zmian luminancji).
+- Pauza animacji poza viewportem i przy ukrytej karcie (istniejące IO/visibility).
 
-- Canvas: `aria-hidden="true"`, `pointer-events: none`, brak fokusu i brak obsługi klawiatury — bez zmian.
-- Reduced motion ma pierwszeństwo nad viewportem i wskaźnikiem; zmiana preferencji w trakcie sesji natychmiast dezaktywuje canvas i czyści bufor.
-- Kontrast tekstu Hero nie może się pogorszyć: fala nie zmienia alfy ani promienia, więc jasność tła jest stała w czasie. Siatka nie może przyciągać wzroku bardziej niż nagłówek lub Primary CTA.
-- Ruch jest wolny (okres ≈ 4s, prędkość kropki ≤ ~15px/s), łagodny i nie stanowi zagrożenia dla osób wrażliwych na ruch (brak błysków, brak szybkiego przesuwu dużych płaszczyzn).
-- Brak nowego copy — nie dodawać etykiet, tooltipów ani tekstów alternatywnych dla dekoracji.
+## 10. Wydajność i brak migotania (kryteria wizualne)
 
-## 9. Wydajność i stabilność obrazu
+- ≤ 1 `Math.sin` na kropkę na klatkę; brak alokacji w `tick` / `draw` / `stepDots`; jeden `beginPath` + jeden `fill` na klatkę (pula impulsów pusta).
+- Cap 60 FPS; w DevTools Performance (1920×1080, DPR 1 i 2) brak spadków poniżej ~60 FPS i brak long tasks z pętli canvasu.
+- Brak migotania w spoczynku (snapping DPR), przy resize (ciągłość fazy) i przy zmianie motywu.
 
-- Cel 60 FPS na desktopie przy liczbie kropek nie większej niż obecnie (± 1 kolumna/wiersz zapasu, limit 4000).
-- Jedno `beginPath` + jedno `fill` na klatkę dla całej siatki; ≤ 1 wywołanie trygonometryczne na kropkę (faza przestrzenna prekomputowana); zero alokacji w `tick`/`draw`/`stepDots`.
-- DPR bufora ≤ 2; snapping rozstawu i początku siatki do pikseli urządzenia eliminuje migotanie i nierówną ostrość.
-- Feature flag `ENABLE_WAVE` (stała w kodzie, bez UI): `false` przywraca dokładnie dotychczasowe zachowanie #252 — do porównania A/B w review.
+## 11. Mikro-copy
 
-## 10. Kryteria odbioru wizualnego (`visual_ui_review`)
+Brak nowych tekstów. Nie dodawać etykiet, legend, tooltipów ani przełącznika animacji w UI. Copy Hero, CTA i podpisy — bez zmian.
 
-Kontrakt jest spełniony, gdy:
+## 12. Checklista `visual_ui_review`
 
-1. W 1440×900 kropki tworzą idealnie regularną siatkę; marginesy lewy/prawy oraz górny/dolny są równe (z uwzględnieniem maski górnej 96px).
-2. Po przeładowaniu strony układ siatki jest identyczny.
-3. W ciągu ~2s obserwacji można jednoznacznie wskazać kierunek ruchu: ukośnie z prawego-górnego ku lewemu-dolnemu narożnikowi.
-4. Ruch jest jednolity i płynny — brak kropek poruszających się niezależnie, brak pulsów jasności, brak globalnego „pływania” kompozycji.
-5. Siatka pozostaje czytelna w każdej fazie fali: kropki nie zlewają się w pary, nie pojawiają się puste pasy przy krawędziach.
-6. Ruch kursora daje subtelny, jednolity offset całej siatki (≤ 4.5px) bez przerywania fali; tilt boardu działa jak dotąd.
-7. Przełączenie motywu (Dark ↔ Light) natychmiast zmienia kolor/alfę kropek bez resetu fali i bez błysku.
-8. Reduced motion: brak canvasu i ruchu, widoczny statyczny wzór CSS; 390×844: fallback bez zmian, brak poziomego scrolla.
-9. Brak migotania przy DPR 1 i 2; brak skoku po powrocie z karty w tle i po resize okna.
-10. Hierarchia Hero bez zmian: nagłówek i `See it on your backlog` pozostają najsilniejszymi akcentami; tło jest wyraźnie wtórne.
-
-Raport `visual_ui_review` kończy się sekcjami `#### Podsumowanie`, `#### Punkty`, `#### Szczegółowa analiza` oraz linią `VERDICT: APPROVED` lub `VERDICT: CHANGES_REQUESTED`. Pomiar FPS, alokacji, liczby rAF/IO i Lighthouse należy do QA implementacji, nie do oceny wizualnej.
+1. **Symetria**: na `1440×900` lewy i prawy margines od krawędzi sekcji do najbliższej kolumny kropek są równe (±1 px); analogicznie góra/dół (pod maską). Powtórzyć na 1280×720 i 1920×1080 oraz przy zoomie przeglądarki 150% (DPR 1,5).
+2. **Regularność**: brak losowego przesunięcia którejkolwiek kropki w stanie początkowym; identyczny układ po przeładowaniu.
+3. **Kierunek fali**: obserwator bez podpowiedzi wskazuje kierunek przepływu jako „z prawego-górnego w lewy-dolny” w ≤ 3 s obserwacji.
+4. **Koherencja**: brak pojedynczych „mrugających” lub pulsujących kropek; ruch wyłącznie pasmami.
+5. **Subtelność**: fala nie odciąga wzroku od nagłówka i Primary CTA; brak wrażenia „falującej tkaniny” lub choroby lokomocyjnej.
+6. **Paralaksa**: przesunięcie kursora z lewego-górnego do prawego-dolnego rogu Hero daje płynny, jednolity offset pola ≤ 4,5 px; fala nie zwalnia, nie zmienia kierunku i nie szarpie.
+7. **Krawędzie**: przy maks. paralaksie i amplitudzie żadna krawędź sekcji nie pokazuje pustego pasa.
+8. **Motywy**: Dark (białe, 0.2) i Light (czarne, 0.14) — fala identyczna, kontrast tekstu bez zmian.
+9. **Reduced motion**: emulacja `prefers-reduced-motion: reduce` → statyczna regularna siatka, zero ruchu.
+10. **Mobile `390×844`**: wygląd identyczny jak przed zmianą (fallback CSS), brak poziomego scrolla, brak nakładania na treść.
+11. **Resize**: przeciąganie okna — siatka re-centruje się, fala płynie dalej bez migotania i bez „restartu”.
+12. **Flaga**: `ENABLE_WAVE = false` przywraca poprzednie zachowanie (do porównania A/B w review).
