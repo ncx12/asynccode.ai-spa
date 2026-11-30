@@ -5,9 +5,7 @@ export default function LiveChatFab() {
       className="livechat-fab"
       aria-label="Livechat — wkrótce dostępny"
       aria-disabled="true"
-      title="Livechat wkrótce"
       data-tooltip="Livechat wkrótce"
-      tabIndex={0}
     >
       <svg
         width={24}

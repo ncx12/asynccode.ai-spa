@@ -100,8 +100,8 @@ export default function App() {
             </a>
           </nav>
 
-          <a href="#usp" className="topbar-cta">
-            Dowiedz się więcej ↗
+          <a href="#contact" className="topbar-cta">
+            Kontakt
           </a>
         </div>
       </header>

@@ -74,7 +74,7 @@ export default function USP() {
     <section id="usp" className="section-usp section-pad section-fade" aria-labelledby="usp-heading">
       <div className="container">
         <header className="section-header">
-          <span className="section-eyebrow">USP</span>
+          <span className="section-eyebrow">Dlaczego asyncode.ai</span>
           <h2 id="usp-heading" className="section-heading">
             Mocne strony asyncode.ai
           </h2>
