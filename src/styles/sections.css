@@ -298,14 +298,25 @@
   white-space: nowrap;
 }
 
-.topbar-cta:hover,
-.topbar-login:hover {
-  background-color: var(--color-bg-card);
-  border-color: var(--color-border-hover);
+.topbar-cta {
+  color: var(--color-fg-inverse);
+  background-color: var(--color-fg);
+  border-color: var(--color-fg);
+}
+
+.topbar-cta:hover {
+  background-color: transparent;
   color: var(--color-fg);
+  border-color: var(--color-fg);
 }
 
 .topbar-login {
+  color: var(--color-fg);
+}
+
+.topbar-login:hover {
+  background-color: var(--color-bg-card);
+  border-color: var(--color-border-hover);
   color: var(--color-fg);
 }
 

@@ -1,12 +1,12 @@
-interface ComparisonRow {
-  capability: string;
-  ide: string;
-  agents: string;
-  reviewBots: string;
-  asyncode: string;
+export interface ComparisonRow {
+  readonly capability: string;
+  readonly ide: string;
+  readonly agents: string;
+  readonly reviewBots: string;
+  readonly asyncode: string;
 }
 
-const COMPARISON_ROWS: ComparisonRow[] = [
+const COMPARISON_ROWS: readonly ComparisonRow[] = [
   {
     capability: 'Asynchronous background execution',
     ide: 'No (IDE-bound)',
@@ -70,7 +70,7 @@ export default function Comparison() {
     <section id="comparison" className="section-comparison section-pad section-fade" aria-labelledby="comparison-heading">
       <div className="container">
         <header className="section-header">
-          <span className="section-eyebrow">How we compare</span>
+          <span className="section-eyebrow">HOW WE COMPARE</span>
           <h2 id="comparison-heading" className="section-heading">
             Why teams choose an async factory over single-agent tools.
           </h2>

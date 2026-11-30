@@ -116,11 +116,11 @@ export default function App() {
           </nav>
 
           <div className="topbar-actions">
-            <a href="#contact" className="topbar-cta">
-              Book a live demo
-            </a>
             <a href="https://panel.asyncode.ai" className="topbar-login">
               Log in
+            </a>
+            <a href="#contact" className="topbar-cta">
+              Book a live demo
             </a>
           </div>
         </div>

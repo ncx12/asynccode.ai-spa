@@ -154,11 +154,16 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     expect(loginLink?.getAttribute('target')).toBeNull();
     expect(loginLink?.getAttribute('rel')).toBeNull();
 
-    // Primary topbar CTA
+    // Primary topbar CTA and desktop action order (secondary Log in before primary CTA)
     const topbarCta = container.querySelector<HTMLAnchorElement>('a.topbar-cta');
     expect(topbarCta).not.toBeNull();
     expect(topbarCta?.textContent?.trim()).toBe('Book a live demo');
     expect(topbarCta?.getAttribute('href')).toBe('#contact');
+
+    const topbarActionLabels = Array.from(
+      container.querySelectorAll('.topbar-actions a'),
+    ).map((a) => a.textContent?.trim());
+    expect(topbarActionLabels).toEqual(['Log in', 'Book a live demo']);
   });
 
   it('renders Hero copy, CTAs, 5 architecture strip items, and truthful board.png alt text in Hero and Showcase', () => {
@@ -301,6 +306,9 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
 
     // Section 6: Comparison table (4 tool columns + 7 capability rows + accessible table headers)
     const comparisonSection = container.querySelector('section#comparison')!;
+    expect(comparisonSection.querySelector('.section-eyebrow')?.textContent?.trim()).toBe(
+      'HOW WE COMPARE',
+    );
     expect(comparisonSection.querySelector('h2')?.textContent?.trim()).toBe(
       'Why teams choose an async factory over single-agent tools.',
     );
