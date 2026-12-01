@@ -424,10 +424,12 @@ describe('HowItWorks section structure and copy (#281 T010)', () => {
       expect(spec).toContain(file);
     }
 
-    // 03: parallel git worktree log with typecheck and tests
+    // 03: parallel git worktree log with typecheck and test results, ending in a summary
     expect(implement).toContain('git worktree add');
-    expect(implement).toContain('npm run typecheck');
-    expect(implement).toContain('npm test');
+    expect(implement).toContain('typecheck … passed');
+    expect(implement).toContain('unit + integration tests … passed');
+    expect(implement).toContain('resolved');
+    expect(implement).toContain('Worktrees ready for review');
 
     // 04: Reviewer verdict from another LLM family, preview URL and merge action
     expect(merge).toContain('APPROVED');
@@ -458,6 +460,19 @@ describe('HowItWorks section structure and copy (#281 T010)', () => {
 });
 
 describe('HowItWorks click and keyboard activation (#281 T010)', () => {
+  it('makes each artifact body keyboard-scrollable in tabs mode, with an accessible name', () => {
+    arrange();
+    const container = mountHowItWorks();
+    const bodies = Array.from(container.querySelectorAll<HTMLElement>('.how-window-body'));
+
+    expect(bodies).toHaveLength(4);
+    for (const body of bodies) {
+      expect(body.tabIndex).toBe(0);
+      expect(body.getAttribute('role')).toBe('region');
+      expect(body.getAttribute('aria-label')).toMatch(/contents$/);
+    }
+  });
+
   it('switches the active stage on click, updating aria-selected, data-active, roving tabIndex and role chips', () => {
     arrange();
     const container = mountHowItWorks();
