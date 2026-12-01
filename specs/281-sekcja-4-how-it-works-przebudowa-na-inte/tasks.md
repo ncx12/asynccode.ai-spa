@@ -23,7 +23,7 @@ Wejście: `spec.md`, `plan.md` w tym katalogu. Przed startem `npm ci`. `[P]` = m
 - [X] T010 [P] [US2] [C:4] **Testy nowej sekcji**: `tests/how-it-works.test.tsx`: 4 etapy i artefakty; przełączanie klikiem i klawiaturą (`aria-selected`, `aria-controls`, `data-active`, fokus); aktywacja przez mock obserwatora; `computeStageProgress`; fallback bez `IntersectionObserver` i osobno bez `matchMedia`; tryb mobile i zmiana progu; reduced motion (wg plan.md „Blast radius i testy”); kontrakt CSS (sticky, `overflow: clip`, brak `.how-grid`); cleanup po unmount.
 - [X] T011 [P] [US1] [C:3] **Regresja landing**: Zaktualizować asercje sekcji 4 w `tests/landing-page-ui.test.tsx` (`.how-stage-title`, `.how-step-num`), nie osłabiając kontroli gradientów, hexów, `form` i `[style]`.
 - [X] T012 [P] [US1] [C:2] **Notatka w briefie**: W `docs/landing-page-brief.md`, Section 4, dopisać krótki opis prezentacji (stepper + panel, lista na mobile/fallback, reduced motion); copy bez zmian.
-- [ ] T013 [US1] [C:2] **Bramka jakości**: `npm run typecheck`, `npm test`, `npm run build` przechodzą (brak skryptu `lint` w repo). Zależy od T001–T012.
+- [X] T013 [US1] [C:2] **Bramka jakości**: `npm run typecheck`, `npm test`, `npm run build` przechodzą (brak skryptu `lint` w repo). Zależy od T001–T012.
 
 ## Zależności
 T001 → T003 → T004 → T007 → T008 → T009 → T010 → T013. Równolegle: T001+T002; T005+T006; T010+T011+T012.

@@ -2,17 +2,10 @@ Wdrożyłem rozwiązanie dla zadania „Sekcja 4 (How it works): przebudowa na i
 
 ### Co zostało naprawione i dodane
 
-1. **Parallaksa tła sekcji `#how`** (`src/components/HowItWorks.tsx`, `src/styles/sections.css`)
+1. **Bramka jakości (T013)** (`specs/281-sekcja-4-how-it-works-przebudowa-na-inte/tasks.md`)
 
-   - Dodano warstwę tła `.how-backdrop` (`aria-hidden="true"`) w `src/components/HowItWorks.tsx` oraz podpięto `useScrollParallax(sectionRef, backdropRef, HOW_GRID_SCROLL_PARALLAX_PX)`.
+   - Zweryfikowano kompilację TypeScript (`npm run typecheck`) — brak błędów.
 
-   - Dodano reguły stylowania `.section-how .how-backdrop` w `src/styles/sections.css` wykorzystujące tokeny `--hero-dots`, `--hero-dots-size` i `--scroll-parallax-y` bez gradientów i nowych wartości hex.
+   - Uruchomiono pełny zestaw testów (`npm test` / `vitest run`) — wszystkie 12 plików testowych (164 testy) przeszły pomyślnie.
 
-2. **Aktualizacja testów regresji landing page** (`tests/landing-page-ui.test.tsx`)
-
-   - Zaktualizowano selektor tytułów etapów sekcji 4 (`#how`) z `.how-card-title` na `.how-stage-title`, zachowując asercje numeracji `.how-step-num` oraz pozostałe kontrole regresyjne (gradienty, kolory hex, `form`, `[style]`).
-   - Zweryfikowano przejście wszystkich 9 testów w `tests/landing-page-ui.test.tsx`.
-
-3. **Notatka prezentacyjna w briefie** (`docs/landing-page-brief.md`)
-
-   - W sekcji `Section 4: How It Works (4-Step Process)` dopisano krótki opis prezentacji: dwukolumnowy stepper + sticky panel artefaktów na desktopie (`≥1024px`), pionowa lista z inline panelami na mobile (`<1024px`) i w trybie fallback bez `IntersectionObserver`/`matchMedia`, oraz wyłączenie animacji przy `prefers-reduced-motion: reduce`; copy etapów pozostało bez zmian.
+   - Zweryfikowano produkcyjny build (`npm run build` / `tsc --noEmit && vite build`) — zakończony sukcesem (67 modułów).
