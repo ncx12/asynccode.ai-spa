@@ -1051,7 +1051,7 @@ describe('Section 2 (#shift) scroll parallax — useScrollParallax & TheShift in
       );
       expect(auditBackdropRule).toBeDefined();
       expect(auditBackdropRule!.declarations).toContain(
-        'transform: translate3d(0, var(--scroll-parallax-y, 0px), 0);',
+        'transform: translate3d(0, calc(var(--scroll-parallax-y, 0px) * -1), 0);',
       );
       expect(AUDIT_GRID_SCROLL_PARALLAX_PX).toBe(96);
       expect(AUDIT_GRID_SCROLL_PARALLAX_PX).toBeLessThanOrEqual(128);

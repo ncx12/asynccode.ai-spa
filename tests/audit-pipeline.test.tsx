@@ -688,8 +688,9 @@ describe('Section 3 (#capabilities) grid backdrop parallax — USP & CSS contrac
       'mask-image: radial-gradient(ellipse 70% 60% at 50% 55%, #000000 35%, transparent 80%);',
     );
     expect(backdropBody).toContain(
-      'transform: translate3d(0, var(--scroll-parallax-y, 0px), 0);',
+      'transform: translate3d(0, calc(var(--scroll-parallax-y, 0px) * -1), 0);',
     );
+    expect(backdropBody).toContain('* -1');
     expect(backdropBody).not.toContain('--parallax-x');
     expect(backdropBody).not.toContain('--parallax-y');
 

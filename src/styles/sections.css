@@ -1554,7 +1554,7 @@ html[data-theme='light'] .topbar-logo-mobile {
   background-position: center top;
   -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 55%, #000000 35%, transparent 80%);
   mask-image: radial-gradient(ellipse 70% 60% at 50% 55%, #000000 35%, transparent 80%);
-  transform: translate3d(0, var(--scroll-parallax-y, 0px), 0);
+  transform: translate3d(0, calc(var(--scroll-parallax-y, 0px) * -1), 0);
 }
 
 .section-audit::after {
