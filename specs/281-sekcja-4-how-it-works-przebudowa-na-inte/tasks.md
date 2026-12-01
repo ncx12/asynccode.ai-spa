@@ -11,7 +11,7 @@ Wejście: `spec.md`, `plan.md` w tym katalogu. Przed startem `npm ci`. `[P]` = m
 - [X] T004 [US1] [C:4] **Statyczna lista i cienki kontener**: `src/components/how-it-works/HowStageList.tsx`; przebudować `src/components/HowItWorks.tsx` (nagłówek bez zmian, `id="how"`, `section-fade`, `aria-labelledby`, na tym etapie zawsze lista). Reużyć `StrokeIcon`. Zależy od T003.
 
 ## Faza 3: US2 — stepper i aktywacja
-- [ ] T005 [P] [US2] [C:4] **Hook trybu układu**: `src/components/how-it-works/useHowLayoutMode.ts` wg plan.md (fallback bez `matchMedia`/`IntersectionObserver`, reakcja na zmianę progu 1024px, cleanup).
+- [X] T005 [P] [US2] [C:4] **Hook trybu układu**: `src/components/how-it-works/useHowLayoutMode.ts` wg plan.md (fallback bez `matchMedia`/`IntersectionObserver`, reakcja na zmianę progu 1024px, cleanup).
 - [ ] T006 [P] [US2] [C:6] **Hook scrolla**: `src/components/how-it-works/useStageScroll.ts` — obserwator z pasem centralnym, `computeStageProgress`, rAF, `--how-progress`, cleanup (plan.md „useStageScroll”).
 - [ ] T007 [US2] [C:6] **Stepper tablist i panel**: `src/components/how-it-works/HowStepper.tsx` (+ ewentualnie `HowTimeline.tsx`): ARIA, roving tabIndex, strzałki/Home/End, fokus bez odskoków, 4 panele z `data-active`, linia postępu; podpiąć w `src/components/HowItWorks.tsx` przez `useHowLayoutMode`. Zależy od T004–T006.
 
