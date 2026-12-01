@@ -13,3 +13,11 @@ Wdrożyłem rozwiązanie dla zadania „Redesign sekcji 3 (audytowalny pipeline)
    - Dodano sekcję komentarza `/* ── Sekcja 3: audit rail ── */` w `:root` (motyw ciemny) oraz `:root[data-theme='light']` (motyw jasny) z 8 zmiennymi CSS: `--audit-grid-line`, `--audit-glow`, `--audit-rail`, `--audit-node-bg`, `--audit-node-ring`, `--audit-node-halo`, `--audit-node-icon` oraz `--audit-pulse`.
 
    - Zastosowano wyłącznie wartości `rgba(...)` oraz dozwolone kolory hex z palety projektu (`#09090b`, `#ffffff`, `#2f5bff`) zgodnie z tabelą w `spec.md` §5.3.
+
+3. **Komponenty prezentacyjne audit rail** (`src/components/audit-pipeline/AuditArtifactChip.tsx`, `src/components/audit-pipeline/AuditStep.tsx`, `src/components/audit-pipeline/AuditRail.tsx`)
+
+   - Utworzono `AuditArtifactChip` renderujący element `<li class="audit-artifact">` z semantycznym znacznikiem `<code>` dla `kind === 'code'` oraz `<span>` dla `kind === 'text'`.
+
+   - Utworzono `AuditStep` realizujący strukturę DOM węzła kontrolnego: `.audit-node` z reużytym komponentem `StrokeIcon` (`size={32}`), dekoracyjny numer kroku `.audit-step-num` (`aria-hidden="true"`) wyliczany dynamicznie z indeksu (`String(index + 1).padStart(2, '0')`), nagłówek `h3.audit-step-title`, opis `p.audit-step-desc` oraz warunkowo renderowaną listę `ul.audit-artifacts` z `aria-label="Artifacts"`.
+
+   - Utworzono `AuditRail` renderujący uporządkowaną listę `<ol>` (z obsługą pustej tablicy kroków przez zwrot `null`) oraz wyeksportowano czystą funkcję pomocniczą `getAuditRailClassName(count)` zwracającą `'audit-rail audit-rail--steps-N'` dla liczby kroków z przedziału 3–5 oraz `'audit-rail'` poza tym zakresem — bez hard-coded copy i bez atrybutów `style`.
