@@ -37,3 +37,9 @@ Wdrożyłem rozwiązanie dla zadania „Paralaksa (efekt głębi) dla zblurowane
    - Dodano progresywną obsługę `deviceorientation` na `window` wyłącznie dla `(pointer: coarse)` (`COARSE_POINTER_MEDIA_QUERY`, w tym reakcję na dynamiczną zmianę zapytania mediów) bez wywoływania `DeviceOrientationEvent.requestPermission()`: odrzucanie odczytów `beta`/`gamma` równych `null` lub niefinitywnych, kalibrację punktu bazowego z pierwszego odczytu, zawijanie delt kątowych do `[-180, 180]`, mapowanie osi według `window.screen.orientation?.angle ?? 0` (`0°`, `90°`, `180°`, `270°` z ponowną kalibracją przy zmianie kąta), klamrowanie zakresu `±15°` (`TILT_RANGE_DEG = 15`) do `±4.5` px, pierwszeństwo aktywnego dotyku nad nachyleniem oraz reset kalibracji po wyjściu sekcji z viewportu lub odmontowaniu.
 
    - Wprowadzono pętlę `requestAnimationFrame` uruchamianą wyłącznie na żądanie (odczyt `getBoundingClientRect` tylko w klatce dla wejścia wskaźnikowego, pierwsza klatka po bezczynności z `dt = 1000/60` ms, limit `dt <= 100` ms, wykładnicze wygładzanie do `±4.5` px, zatrzymanie pętli przy różnicy `< 0.05` px na obu osiach oraz usunięcie właściwości CSS dla celu `(0, 0)` i przy sprzątaniu).
+
+5. **Podpięcie hooka paralaksy w sekcji 2 (`#shift`)** (`src/components/TheShift.tsx`)
+
+   - Dodano referencje `sectionRef` (`useRef<HTMLElement>(null)`) na kontener obszaru wejścia `section#shift` oraz `gridRef` (`useRef<HTMLDivElement>(null)`) na element docelowy `div.shift-grid` przenoszący zmienne CSS `--parallax-x` i `--parallax-y` do pseudo-elementu plamy światła.
+
+   - Wywołano `usePointerParallax(sectionRef, gridRef)` w komponencie `TheShift`, zachowując w 100% dotychczasowy markup DOM, klasy CSS, atrybuty dostępności (`aria-labelledby`) oraz treść kart.
