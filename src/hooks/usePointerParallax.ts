@@ -47,10 +47,13 @@ function getScreenOrientationAngle(): ScreenOrientationAngle {
 export function usePointerParallax(
   areaRef: RefObject<HTMLElement>,
   targetRef: RefObject<HTMLElement>,
+  maxOffsetPx: number = PARALLAX_MAX_OFFSET_PX,
 ): void {
   useEffect(() => {
     const area = areaRef.current;
     const target = targetRef.current;
+    const effectiveMaxOffsetPx =
+      Number.isFinite(maxOffsetPx) && maxOffsetPx > 0 ? maxOffsetPx : 0;
 
     if (
       !area ||
@@ -121,8 +124,10 @@ export function usePointerParallax(
         if (bounds.width > 0 && bounds.height > 0) {
           const nx = normalizePointerAxis(pointerX, bounds.left, bounds.width);
           const ny = normalizePointerAxis(pointerY, bounds.top, bounds.height);
-          targetX = nx * PARALLAX_MAX_OFFSET_PX;
-          targetY = ny * PARALLAX_MAX_OFFSET_PX;
+          const nextTargetX = nx * effectiveMaxOffsetPx;
+          const nextTargetY = ny * effectiveMaxOffsetPx;
+          targetX = nextTargetX === 0 ? 0 : nextTargetX;
+          targetY = nextTargetY === 0 ? 0 : nextTargetY;
         } else {
           targetX = 0;
           targetY = 0;
@@ -317,8 +322,8 @@ export function usePointerParallax(
 
       const nx = clampUnit(tiltXDeg / TILT_RANGE_DEG);
       const ny = clampUnit(tiltYDeg / TILT_RANGE_DEG);
-      const nextTargetX = nx * PARALLAX_MAX_OFFSET_PX;
-      const nextTargetY = ny * PARALLAX_MAX_OFFSET_PX;
+      const nextTargetX = nx * effectiveMaxOffsetPx;
+      const nextTargetY = ny * effectiveMaxOffsetPx;
 
       pointerDirty = false;
       targetX = nextTargetX === 0 ? 0 : nextTargetX;
@@ -447,5 +452,5 @@ export function usePointerParallax(
       observer = null;
       resetSectionState();
     };
-  }, [areaRef, targetRef]);
+  }, [areaRef, targetRef, maxOffsetPx]);
 }

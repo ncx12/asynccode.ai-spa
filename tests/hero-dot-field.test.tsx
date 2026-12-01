@@ -1297,9 +1297,25 @@ describe('HeroDotField – CSS and DOM contract assertions', () => {
     expect(dotFieldRule!.declarations).toContain('z-index: -1;');
     expect(dotFieldRule!.declarations).toContain('pointer-events: none;');
     expect(dotFieldRule!.declarations).toContain(
-      'mask-image: linear-gradient(180deg, transparent 0%, #000000 96px);',
+      'mask-image: linear-gradient(180deg, transparent 0%, #000000 96px, #000000 calc(100% - var(--section-blend-height)), transparent 100%);',
     );
     expect(dotFieldRule!.declarations).not.toContain('will-change');
+
+    const activeBlendAfterRule = rules.find(
+      (r) =>
+        r.mediaQuery === null &&
+        r.selector === ".section-hero[data-dot-field='active'] .hero-section-blend::after",
+    );
+    expect(activeBlendAfterRule).toBeDefined();
+    expect(activeBlendAfterRule!.declarations).toContain('display: none;');
+
+    const shiftBeforeRule = rules.find(
+      (r) => r.mediaQuery === null && r.selector === '.section-shift::before',
+    );
+    expect(shiftBeforeRule).toBeDefined();
+    expect(shiftBeforeRule!.declarations).toContain(
+      'mask-image: linear-gradient(180deg, transparent 0%, #000000 50%, transparent 100%);',
+    );
 
     const reducedMotionDotFieldRule = rules.find(
       (r) =>

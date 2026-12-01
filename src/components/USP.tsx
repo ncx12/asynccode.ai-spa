@@ -1,13 +1,23 @@
+import { useRef } from 'react';
 import { AUDIT_PIPELINE_STEPS } from '../constants/auditPipeline';
+import { usePointerParallax } from '../hooks/usePointerParallax';
+import { AUDIT_GRID_PARALLAX_MAX_OFFSET_PX } from '../lib/parallax';
 import AuditRail from './audit-pipeline/AuditRail';
 
 export default function USP() {
+  const sectionRef = useRef<HTMLElement>(null);
+  const gridRef = useRef<HTMLDivElement>(null);
+
+  usePointerParallax(sectionRef, gridRef, AUDIT_GRID_PARALLAX_MAX_OFFSET_PX);
+
   return (
     <section
+      ref={sectionRef}
       id="capabilities"
       className="section-audit section-pad section-fade"
       aria-labelledby="capabilities-heading"
     >
+      <div ref={gridRef} className="audit-grid-backdrop" aria-hidden="true" />
       <div className="container">
         <header className="section-header">
           <span className="section-eyebrow">BUILT FOR REAL CODEBASES</span>

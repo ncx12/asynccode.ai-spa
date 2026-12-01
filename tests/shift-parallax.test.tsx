@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { act, StrictMode, createRef } from 'react';
+import { act, StrictMode, createRef, useRef } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import TheShift from '../src/components/TheShift';
@@ -11,6 +11,7 @@ import {
   usePointerParallax,
 } from '../src/hooks/usePointerParallax';
 import {
+  AUDIT_GRID_PARALLAX_MAX_OFFSET_PX,
   PARALLAX_MAX_OFFSET_PX,
   PARALLAX_SMOOTH_MS,
   TOUCH_MOUSE_GUARD_MS,
@@ -1162,6 +1163,72 @@ describe('Section 2 (#shift) glow parallax — usePointerParallax & TheShift int
     expect(sectionRemoveSpy).toHaveBeenCalledWith('touchcancel', expect.any(Function));
     expect(docRemoveSpy).toHaveBeenCalledWith('visibilitychange', expect.any(Function));
     expect(winRemoveSpy).toHaveBeenCalledWith('deviceorientation', expect.any(Function));
+  });
+
+  it('preserves the default ±48 px amplitude when maxOffsetPx is omitted and scales pointer & tilt offsets when a custom maxOffsetPx is passed', () => {
+    expect(PARALLAX_MAX_OFFSET_PX).toBe(48);
+    expect(AUDIT_GRID_PARALLAX_MAX_OFFSET_PX).toBe(16);
+
+    installMatchMediaMock([POINTER_PARALLAX_MEDIA_QUERY, COARSE_POINTER_MEDIA_QUERY]);
+    const observerCtrl = installIntersectionObserverMock();
+    const rafCtrl = installRafMock();
+    setScreenOrientationAngle(0);
+
+    // 1. Omitted 3rd parameter in TheShift still resolves to exact ±48 px on pointer and tilt
+    const { section, grid } = renderTheShift(false);
+    mockSectionBounds(section, { left: 100, top: 200, width: 800, height: 400 });
+
+    act(() => {
+      observerCtrl.setLatestIntersecting(true);
+      dispatchMouseMove(section, 900, 200); // (+1, -1) -> (+48, -48)
+      rafCtrl.flushUntilSettled(100, 16, 120);
+    });
+    expect(readParallaxOffsets(grid)).toEqual({ x: 48, y: -48 });
+
+    act(() => {
+      dispatchMouseLeave(section);
+      rafCtrl.flushUntilSettled(2000, 16, 120);
+      dispatchDeviceOrientation(30, 0); // calibrate baseline
+      dispatchDeviceOrientation(15, 15); // Δβ = -15° -> y = -48, Δγ = +15° -> x = +48
+      rafCtrl.flushUntilSettled(4000, 16, 120);
+    });
+    expect(readParallaxOffsets(grid)).toEqual({ x: 48, y: -48 });
+
+    // 2. Explicit custom maxOffsetPx updates effect and scales pointer & tilt amplitudes accordingly
+    function CustomOffsetHarness({ maxOffsetPx }: { readonly maxOffsetPx?: number }) {
+      const areaRef = useRef<HTMLDivElement>(null);
+      const targetRef = useRef<HTMLDivElement>(null);
+      usePointerParallax(areaRef, targetRef, maxOffsetPx);
+      return (
+        <div ref={areaRef} data-testid="custom-area">
+          <div ref={targetRef} data-testid="custom-target" />
+        </div>
+      );
+    }
+
+    act(() => {
+      root?.render(<CustomOffsetHarness maxOffsetPx={AUDIT_GRID_PARALLAX_MAX_OFFSET_PX} />);
+    });
+    const customArea = host!.querySelector<HTMLDivElement>('[data-testid="custom-area"]')!;
+    const customTarget = host!.querySelector<HTMLDivElement>('[data-testid="custom-target"]')!;
+    mockSectionBounds(customArea, { left: 0, top: 0, width: 400, height: 200 });
+
+    act(() => {
+      observerCtrl.setLatestIntersecting(true);
+      dispatchMouseMove(customArea, 400, 0); // (+1, -1) -> (+16, -16)
+      rafCtrl.flushUntilSettled(6000, 16, 120);
+    });
+    expect(readParallaxOffsets(customTarget)).toEqual({ x: 16, y: -16 });
+
+    act(() => {
+      root?.render(<CustomOffsetHarness />);
+    });
+    act(() => {
+      observerCtrl.setLatestIntersecting(true);
+      dispatchMouseMove(customArea, 400, 200); // (+1, +1) -> (+48, +48)
+      rafCtrl.flushUntilSettled(8000, 16, 120);
+    });
+    expect(readParallaxOffsets(customTarget)).toEqual({ x: 48, y: 48 });
   });
 
   describe('CSS contract for .section-shift .shift-grid::before translate composition', () => {

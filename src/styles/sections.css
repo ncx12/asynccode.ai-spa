@@ -467,8 +467,8 @@ html[data-theme='light'] .topbar-logo-mobile {
     );
   background-repeat: repeat, no-repeat, no-repeat, no-repeat;
   background-size: 120px 120px, 100% 100%, 100% 100%, 100% 100%;
-  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000000 96px);
-  mask-image: linear-gradient(180deg, transparent 0%, #000000 96px);
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000000 96px, #000000 calc(100% - var(--section-blend-height)), transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0%, #000000 96px, #000000 calc(100% - var(--section-blend-height)), transparent 100%);
 }
 
 .section-hero.has-gradient::after {
@@ -528,8 +528,8 @@ html[data-theme='light'] .topbar-logo-mobile {
   height: 100%;
   z-index: -1;
   pointer-events: none;
-  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000000 96px);
-  mask-image: linear-gradient(180deg, transparent 0%, #000000 96px);
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000000 96px, #000000 calc(100% - var(--section-blend-height)), transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0%, #000000 96px, #000000 calc(100% - var(--section-blend-height)), transparent 100%);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -562,6 +562,10 @@ html[data-theme='light'] .topbar-logo-mobile {
   opacity: var(--section-blend-dots-opacity);
   -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000000 100%);
   mask-image: linear-gradient(180deg, transparent 0%, #000000 100%);
+}
+
+.section-hero[data-dot-field='active'] .hero-section-blend::after {
+  display: none;
 }
 
 .hero-grid {
@@ -707,10 +711,9 @@ html[data-theme='light'] .topbar-logo-mobile {
   border-bottom: 1px solid var(--color-border);
 }
 
-.section-audit::before {
-  content: '';
+.section-audit .audit-grid-backdrop {
   position: absolute;
-  inset: 0;
+  inset: calc(-1 * var(--space-32));
   z-index: -1;
   pointer-events: none;
   background-image:
@@ -720,6 +723,7 @@ html[data-theme='light'] .topbar-logo-mobile {
   background-position: center top;
   -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 55%, #000000 35%, transparent 80%);
   mask-image: radial-gradient(ellipse 70% 60% at 50% 55%, #000000 35%, transparent 80%);
+  transform: translate3d(var(--parallax-x, 0px), var(--parallax-y, 0px), 0);
 }
 
 .section-audit::after {
@@ -1175,8 +1179,8 @@ html[data-theme='light'] .topbar-logo-mobile {
   background-repeat: repeat;
   mix-blend-mode: var(--hero-dots-blend);
   opacity: var(--section-blend-dots-opacity);
-  -webkit-mask-image: linear-gradient(180deg, #000000 0%, transparent 100%);
-  mask-image: linear-gradient(180deg, #000000 0%, transparent 100%);
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000000 50%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0%, #000000 50%, transparent 100%);
 }
 
 .shift-header {
