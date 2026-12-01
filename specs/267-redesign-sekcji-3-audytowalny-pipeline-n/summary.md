@@ -21,3 +21,11 @@ Wdrożyłem rozwiązanie dla zadania „Redesign sekcji 3 (audytowalny pipeline)
    - Utworzono `AuditStep` realizujący strukturę DOM węzła kontrolnego: `.audit-node` z reużytym komponentem `StrokeIcon` (`size={32}`), dekoracyjny numer kroku `.audit-step-num` (`aria-hidden="true"`) wyliczany dynamicznie z indeksu (`String(index + 1).padStart(2, '0')`), nagłówek `h3.audit-step-title`, opis `p.audit-step-desc` oraz warunkowo renderowaną listę `ul.audit-artifacts` z `aria-label="Artifacts"`.
 
    - Utworzono `AuditRail` renderujący uporządkowaną listę `<ol>` (z obsługą pustej tablicy kroków przez zwrot `null`) oraz wyeksportowano czystą funkcję pomocniczą `getAuditRailClassName(count)` zwracającą `'audit-rail audit-rail--steps-N'` dla liczby kroków z przedziału 3–5 oraz `'audit-rail'` poza tym zakresem — bez hard-coded copy i bez atrybutów `style`.
+
+4. **Kontener sekcji 3 (`USP.tsx`)** (`src/components/USP.tsx`)
+
+   - Usunięto przestarzałą tablicę kafli `USP_ITEMS`, interfejs `UspItem` oraz nieużywane re-eksporty `UspIcon` i `UspIconProps`.
+
+   - Zachowano domyślny eksport `USP`, identyfikator `section#capabilities`, atrybut dostępności `aria-labelledby="capabilities-heading"` oraz klasy `section-pad section-fade` (bez modyfikacji `src/App.tsx`), podmieniając klasę motywu `section-usp` na `section-audit`.
+
+   - Pozostawiono dotychczasowy eyebrow i nagłówek `h2`, zaktualizowano `p.section-lead` na nowy tekst ze `spec.md` §4 oraz osadzono pod nagłówkiem komponent `<AuditRail steps={AUDIT_PIPELINE_STEPS} />`.
