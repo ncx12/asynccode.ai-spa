@@ -2706,7 +2706,7 @@ html[data-theme='light'] .topbar-logo-mobile {
   }
 }
 
-/* ── Section 5: Product Showcase (#showcase) ───────────────────────────── */
+/* ── Section 5: Controlled Telemetry (#telemetry) ────────────────────────── */
 .section-visuals {
   background: var(--color-bg-soft);
   border-top: 1px solid var(--color-border);
@@ -2739,9 +2739,9 @@ html[data-theme='light'] .topbar-logo-mobile {
 }
 
 .showcase-callouts {
-  margin-top: var(--space-32);
+  margin-top: var(--space-24);
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-16);
 }
 
@@ -4000,6 +4000,327 @@ html[data-theme='light'] .footer-logo {
 
 @media (prefers-reduced-motion: no-preference) {
   .speckit-card {
+    transition: background-color var(--transition-fast);
+  }
+}
+
+/* ── #review ── */
+.section-review {
+  border-top: 1px solid var(--color-border);
+}
+
+.review-eyebrow {
+  color: var(--color-accent-brand);
+}
+
+.review-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-16);
+  align-items: start;
+}
+
+.review-audit-col {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  min-width: 0;
+}
+
+.review-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  min-width: 0;
+  padding: var(--space-24);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-bg-card);
+}
+
+.review-subhead {
+  font-size: var(--text-h3);
+  font-weight: 600;
+  line-height: var(--lh-subhead);
+  color: var(--color-fg);
+  overflow-wrap: anywhere;
+}
+
+.review-loop {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  padding-inline-start: var(--space-16);
+  border-inline-start: 1px solid var(--color-border);
+}
+
+.review-loop-step {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-12);
+  min-width: 0;
+}
+
+.review-step-num {
+  flex-shrink: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-accent-brand);
+}
+
+.review-step-text {
+  min-width: 0;
+  font-size: var(--text-small);
+  line-height: var(--lh-body);
+  color: var(--color-fg-muted);
+  overflow-wrap: anywhere;
+}
+
+.review-step-text strong {
+  color: var(--color-fg);
+  font-weight: 600;
+}
+
+.review-step-text code,
+.preview-envs-desc code,
+.telemetry-metric-title code,
+.showcase-callout-desc code {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--color-fg);
+  overflow-wrap: anywhere;
+}
+
+.review-verdict {
+  margin-top: var(--space-8);
+  padding: var(--space-12) var(--space-16);
+  border-inline-start: 2px solid var(--color-accent-brand);
+  background-color: var(--color-bg-soft);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.review-verdict-title {
+  font-size: var(--text-small);
+  font-weight: 600;
+  color: var(--color-fg);
+}
+
+.review-verdict-desc {
+  font-size: var(--text-small);
+  line-height: var(--lh-body);
+  color: var(--color-fg-muted);
+  overflow-wrap: anywhere;
+}
+
+.audit-checklist {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-12);
+}
+
+.audit-checklist-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  min-width: 0;
+  font-size: var(--text-small);
+  line-height: var(--lh-body);
+  color: var(--color-fg);
+  overflow-wrap: anywhere;
+}
+
+.audit-check-icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  color: var(--color-accent-success);
+}
+
+.db-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+  min-width: 0;
+}
+
+.db-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--space-4) var(--space-12);
+  border: 1px solid var(--color-accent-info);
+  border-radius: var(--radius-pill);
+  background-color: var(--color-accent-info-soft);
+  color: var(--color-accent-info);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.preview-envs-desc {
+  font-size: var(--text-small);
+  line-height: var(--lh-body);
+  color: var(--color-fg-muted);
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 768px) {
+  .audit-checklist {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .review-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-24);
+    align-items: stretch;
+  }
+
+  .review-audit-col {
+    gap: var(--space-24);
+  }
+}
+
+/* ── #telemetry ── */
+.telemetry-eyebrow {
+  color: var(--color-accent-brand);
+}
+
+.telemetry-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-16);
+}
+
+.telemetry-metric {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  min-width: 0;
+  padding: var(--space-24);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-bg-card);
+}
+
+.telemetry-metric-title {
+  font-size: var(--text-h3);
+  font-weight: 600;
+  line-height: var(--lh-subhead);
+  color: var(--color-fg);
+  overflow-wrap: anywhere;
+}
+
+.telemetry-metric-desc {
+  font-size: var(--text-small);
+  line-height: var(--lh-body);
+  color: var(--color-fg-muted);
+  overflow-wrap: anywhere;
+}
+
+.telemetry-breakdowns {
+  margin-top: var(--space-24);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-12);
+  min-width: 0;
+}
+
+.telemetry-breakdown-label {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-fg-subtle);
+}
+
+.telemetry-breakdown-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+  min-width: 0;
+}
+
+.telemetry-breakdown-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--space-4) var(--space-12);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background-color: var(--color-bg-card);
+  color: var(--color-fg-muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.telemetry-roadmap {
+  margin-top: var(--space-24);
+  padding: var(--space-24);
+  border: 1px dashed var(--color-border-hover);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-bg-card);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  min-width: 0;
+}
+
+.telemetry-roadmap-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-12);
+  min-width: 0;
+}
+
+.telemetry-roadmap-title {
+  font-size: var(--text-h3);
+  font-weight: 600;
+  line-height: var(--lh-subhead);
+  color: var(--color-fg);
+  overflow-wrap: anywhere;
+}
+
+.telemetry-roadmap-desc {
+  font-size: var(--text-small);
+  line-height: var(--lh-body);
+  color: var(--color-fg-muted);
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 767px) {
+  .showcase-callouts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (min-width: 768px) {
+  .telemetry-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .telemetry-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-24);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .review-card,
+  .telemetry-metric {
     transition: background-color var(--transition-fast);
   }
 }

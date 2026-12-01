@@ -74,7 +74,7 @@ All paths are worktree-relative. Do the tasks sequentially in one worktree. T003
     - Full Spec mentions "Plan Gate";
     - 3 mode items, the Code Graph H3, no `h4–h6`.
 
-- [ ] T005 [US3] [US4] [C:5] **Review & Audit section `#review` + Controlled Telemetry `#telemetry`**:
+- [X] T005 [US3] [US4] [C:5] **Review & Audit section `#review` + Controlled Telemetry `#telemetry`**:
   - Create `src/components/ReviewAudit.tsx` per FR-015–FR-017:
     - section shell with eyebrow `CROSS-MODEL REVIEW & VISUAL AUDIT` and the spec H2;
     - `.review-loop` `<ol>` with 4 steps (step numbers `01–04` in accent) including `<code>awaiting_user_input</code>`;

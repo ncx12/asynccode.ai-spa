@@ -8,6 +8,7 @@ import LiveChatFab from './components/LiveChatFab';
 import MultiLlmCostControl from './components/MultiLlmCostControl';
 import Pricing from './components/Pricing';
 import ProductVisuals from './components/ProductVisuals';
+import ReviewAudit from './components/ReviewAudit';
 import ThemeToggle from './components/ThemeToggle';
 import TheShift from './components/TheShift';
 import TieredSpecKit from './components/TieredSpecKit';
@@ -172,6 +173,7 @@ export default function App() {
         <HowItWorks />
         <TieredSpecKit />
         <MultiLlmCostControl />
+        <ReviewAudit />
         <ProductVisuals />
         <Comparison />
         <UseCases />

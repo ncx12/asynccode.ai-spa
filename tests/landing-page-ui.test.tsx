@@ -183,10 +183,9 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     expect(topbarActionLabels).toEqual(['Log in', 'Book a live demo']);
   });
 
-  it('renders Hero copy, CTAs, 5 architecture strip items, and truthful board.png alt text in Hero and Showcase', () => {
+  it('renders Hero copy, CTAs, 5 architecture strip items, and truthful board.png alt text in Hero', () => {
     const container = host!;
     const heroSection = container.querySelector('section#hero')!;
-    const showcaseSection = container.querySelector('section#showcase')!;
     const header = container.querySelector('header.topbar')!;
     const footer = container.querySelector('footer.site-footer')!;
 
@@ -268,19 +267,6 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     expect(heroBoard?.alt.toLowerCase()).not.toContain('mockup');
     expect(heroSection.querySelector('.hero-board-caption')?.textContent?.replace(/\s+/g, ' ').trim()).toBe(
       'Supplied asyncode.ai brand identity board — wordmark variants, icon scaling, mark construction, and palette swatches',
-    );
-
-    const showcaseBoard = showcaseSection.querySelector<HTMLImageElement>(
-      'img[src="/assets/img/board.png"]',
-    );
-    expect(showcaseBoard).not.toBeNull();
-    expect(showcaseBoard?.getAttribute('width')).toBe('1600');
-    expect(showcaseBoard?.getAttribute('height')).toBe('1530');
-    expect(showcaseBoard?.getAttribute('loading')).toBe('lazy');
-    expect(showcaseBoard?.alt.toLowerCase()).toContain('brand identity board');
-    expect(showcaseBoard?.alt.toLowerCase()).not.toContain('mockup');
-    expect(showcaseSection.querySelector('.visuals-caption')?.textContent).toContain(
-      'Supplied asyncode.ai brand identity board',
     );
   });
 
@@ -371,18 +357,16 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
       expect(allowedPercentages).toContain(percentage);
     }
 
-    // Section 5: Product Showcase (4 telemetry callouts + credibility note)
-    const showcaseSection = container.querySelector('section#showcase')!;
+    // Controlled Telemetry (2 telemetry callouts + credibility note)
+    const telemetrySection = container.querySelector('section#telemetry')!;
     const calloutTitles = Array.from(
-      showcaseSection.querySelectorAll('.showcase-callout-title'),
+      telemetrySection.querySelectorAll('.showcase-callout-title'),
     ).map((el) => el.textContent?.trim());
     expect(calloutTitles).toEqual([
       'Lifecycle Timeline',
-      'Live Agent Stream',
-      'Cross-Model Verdict',
       'Token & Cost Ledger',
     ]);
-    expect(showcaseSection.querySelector('.showcase-credibility')?.textContent).toContain(
+    expect(telemetrySection.querySelector('.showcase-credibility')?.textContent).toContain(
       'Asyncode builds Asyncode.',
     );
 
