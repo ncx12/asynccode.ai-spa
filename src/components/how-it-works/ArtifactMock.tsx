@@ -27,50 +27,60 @@ function isLogCommand(line: string): boolean {
 
 function TicketMock({ artifact }: { readonly artifact: HowTicketArtifact }) {
   return (
-    <dl className="how-ticket">
-      <div className="how-mock-block">
-        <dt className="how-mock-label">Title</dt>
-        <dd className="how-mock-value">{artifact.ticketTitle}</dd>
-      </div>
-      <div className="how-mock-block">
-        <dt className="how-mock-label">Description</dt>
-        <dd className="how-mock-value">{artifact.ticketBody}</dd>
-      </div>
-      <div className="how-mock-block">
-        <dt className="how-mock-label">Attachment</dt>
-        <dd className="how-mock-value how-mock-attachment">
-          <StrokeIcon size={16}>{ATTACHMENT_ICON}</StrokeIcon>
-          <code>{artifact.attachment}</code>
-        </dd>
-      </div>
-      {artifact.guardrails.map((guardrail) => (
-        <div className="how-mock-block" key={guardrail.label}>
-          <dt className="how-mock-label">{guardrail.label}</dt>
-          <dd className="how-mock-value">{guardrail.value}</dd>
+    <div className="how-ticket-wrap">
+      <dl className="how-ticket">
+        <div className="how-mock-block">
+          <dt className="how-mock-label">Title</dt>
+          <dd className="how-mock-value">{artifact.ticketTitle}</dd>
         </div>
-      ))}
-      <div className="how-mock-block">
-        <dt className="how-mock-label">Status</dt>
-        <dd className="how-mock-value">{artifact.status}</dd>
-      </div>
-    </dl>
+        <div className="how-mock-block">
+          <dt className="how-mock-label">Description</dt>
+          <dd className="how-mock-value">{artifact.ticketBody}</dd>
+        </div>
+        <div className="how-mock-block">
+          <dt className="how-mock-label">Attachment</dt>
+          <dd className="how-mock-value how-mock-attachment">
+            <StrokeIcon size={16}>{ATTACHMENT_ICON}</StrokeIcon>
+            <code>{artifact.attachment}</code>
+          </dd>
+        </div>
+      </dl>
+      <p className="how-ticket-divider">Guardrails</p>
+      <dl className="how-ticket">
+        {artifact.guardrails.map((guardrail) => (
+          <div className="how-mock-block" key={guardrail.label}>
+            <dt className="how-mock-label">
+              {guardrail.code ? <code>{guardrail.label}</code> : guardrail.label}
+            </dt>
+            <dd className="how-mock-value">{guardrail.value}</dd>
+          </div>
+        ))}
+        <div className="how-mock-block">
+          <dt className="how-mock-label">Status</dt>
+          <dd className="how-mock-value">{artifact.status}</dd>
+        </div>
+      </dl>
+    </div>
   );
 }
 
 function DocsMock({ artifact }: { readonly artifact: HowDocsArtifact }) {
   return (
-    <div className="how-docs-grid">
-      {artifact.documents.map((document) => (
-        <div className="how-mock-block" key={document.file}>
-          <code>{document.file}</code>
-          <ul className="how-mock-lines">
-            {document.lines.map((line) => (
-              <li key={line}>{line}</li>
-            ))}
-          </ul>
-        </div>
-      ))}
-    </div>
+    <>
+      <div className="how-docs-grid">
+        {artifact.documents.map((document) => (
+          <div className="how-mock-block" key={document.file}>
+            <code>{document.file}</code>
+            <ul className="how-mock-lines">
+              {document.lines.map((line) => (
+                <li key={line}>{line}</li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+      <p className="how-mock-footnote">{artifact.footnote}</p>
+    </>
   );
 }
 
@@ -115,6 +125,7 @@ function VerdictMock({ artifact }: { readonly artifact: HowVerdictArtifact }) {
         {artifact.mergeLabel}
         <span className="visually-hidden"> (illustration, not an active button)</span>
       </span>
+      <p className="how-mock-footnote">{artifact.footnote}</p>
     </div>
   );
 }

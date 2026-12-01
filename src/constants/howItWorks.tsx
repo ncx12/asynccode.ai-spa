@@ -11,6 +11,7 @@ export type HowStageNumber = '01' | '02' | '03' | '04';
 export interface HowTicketGuardrail {
   readonly label: string;
   readonly value: string;
+  readonly code?: boolean;
 }
 
 export interface HowTicketArtifact {
@@ -30,6 +31,7 @@ export interface HowDocExcerpt {
 export interface HowDocsArtifact {
   readonly kind: 'docs';
   readonly documents: readonly HowDocExcerpt[];
+  readonly footnote: string;
 }
 
 export interface HowLogArtifact {
@@ -44,6 +46,7 @@ export interface HowVerdictArtifact {
   readonly checks: readonly string[];
   readonly previewUrl: string;
   readonly mergeLabel: string;
+  readonly footnote: string;
 }
 
 export type HowArtifact = HowTicketArtifact | HowDocsArtifact | HowLogArtifact | HowVerdictArtifact;
@@ -69,22 +72,21 @@ export const HOW_STAGES: readonly HowStage[] = [
     roles: [],
     icon: (
       <>
-        <path d="M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9l-4 3v-3H6a2 2 0 0 1-2-2z" />
-        <path d="M8 9h8" />
-        <path d="M8 12h5" />
+        <path d="M22 2 11 13" />
+        <path d="M22 2 15 22l-4-9-9-4z" />
       </>
     ),
-    windowTitle: 'ticket.md',
+    windowTitle: 'new-ticket',
     artifact: {
       kind: 'ticket',
       ticketTitle: 'Add CSV export to the invoices list',
       ticketBody:
-        'Finance needs the filtered invoices list as a CSV file, with the current sort order kept and the export button disabled while the file is being prepared.',
+        'Users need to download the filtered invoices as a CSV file. See the screenshot for button placement.',
       attachment: 'screenshot.png',
       guardrails: [
-        { label: 'minModel', value: 'set per project' },
-        { label: 'maxModel', value: 'set per project' },
-        { label: 'Budget guardrail', value: 'set per ticket' },
+        { label: 'minModel', value: 'Lowest tier allowed for this ticket', code: true },
+        { label: 'maxModel', value: 'Highest tier allowed for this ticket', code: true },
+        { label: 'Budget', value: 'Budget guardrail: set per ticket' },
       ],
       status: 'Ready to delegate',
     },
@@ -110,42 +112,32 @@ export const HOW_STAGES: readonly HowStage[] = [
         <path d="M9 17h4" />
       </>
     ),
-    windowTitle: 'specs/invoice-csv-export/',
+    windowTitle: 'spec artifacts',
     artifact: {
       kind: 'docs',
       documents: [
         {
           file: 'spec.md',
-          lines: [
-            '## Requirements',
-            '- FR-001 Export the filtered invoices list as CSV',
-            '- FR-002 Keep the current sort order in the file',
-          ],
+          lines: ['## Goal', 'Export filtered invoices as CSV', '## Acceptance criteria'],
         },
         {
           file: 'plan.md',
-          lines: [
-            '## Files',
-            '- src/services/invoiceExport.ts (new)',
-            '- src/components/InvoiceList.tsx',
-          ],
+          lines: ['## Affected modules', 'Reuse the existing invoice filters', '## Test strategy'],
         },
         {
           file: 'tasks.md',
           lines: [
-            '- [ ] T001 Add the export service',
-            '- [ ] T002 Wire the export button to the list',
+            '- [ ] Add export endpoint',
+            '- [ ] Add export button',
+            '- [ ] Cover with tests',
           ],
         },
         {
           file: 'ui-spec.md',
-          lines: [
-            '## Export button',
-            '- Disabled while the file is being prepared',
-            '- Reachable by keyboard, visible focus ring',
-          ],
+          lines: ['## States', 'Loading · Empty · Error', 'Button next to filters'],
         },
       ],
+      footnote: 'Large multi-module requests can split into an Epic.',
     },
   },
   {
@@ -162,24 +154,23 @@ export const HOW_STAGES: readonly HowStage[] = [
     roles: ['Developer'],
     icon: (
       <>
-        <circle cx={6} cy={5} r={2} />
-        <circle cx={6} cy={19} r={2} />
-        <circle cx={18} cy={12} r={2} />
-        <path d="M6 7v10" />
-        <path d="M8 19h4a4 4 0 0 0 4-4v-1" />
+        <path d="M6 3v12" />
+        <circle cx={18} cy={6} r={3} />
+        <circle cx={6} cy={18} r={3} />
+        <path d="M18 9a9 9 0 0 1-9 9" />
       </>
     ),
-    windowTitle: 'terminal — git worktree',
+    windowTitle: 'parallel worktrees',
     artifact: {
       kind: 'log',
       lines: [
-        '$ git worktree add ../wt-t001 -b feat/invoice-csv-t001',
-        '$ git worktree add ../wt-t002 -b feat/invoice-csv-t002',
-        '[t001] typecheck … passed',
-        '[t002] typecheck … passed',
-        '[t001] unit + integration tests … passed',
-        '[t002] unit + integration tests … passed',
-        '[merge] conflict in src/components/InvoiceList.tsx … resolved',
+        '$ git worktree add ../wt-api -b ticket/csv-export-api',
+        '$ git worktree add ../wt-ui -b ticket/csv-export-ui',
+        '[api] typecheck … passed',
+        '[ui]  typecheck … passed',
+        '[api] unit + integration tests … passed',
+        '[ui]  unit tests … passed',
+        '[merge] Git conflict detected … resolved',
         '✓ Worktrees ready for review',
       ],
     },
@@ -199,14 +190,15 @@ export const HOW_STAGES: readonly HowStage[] = [
     roles: ['Designer', 'Reviewer'],
     icon: (
       <>
-        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-        <path d="m9 12 2 2 4-4" />
+        <circle cx={6} cy={6} r={3} />
+        <circle cx={18} cy={18} r={3} />
+        <path d="M6 21V9a9 9 0 0 0 9 9" />
       </>
     ),
-    windowTitle: 'review — pull request',
+    windowTitle: 'review & merge',
     artifact: {
       kind: 'verdict',
-      reviewer: 'Reviewer from a different LLM family than the Developer',
+      reviewer: 'Independent Reviewer · from a different LLM family',
       verdict: 'APPROVED',
       checks: [
         'Visual UI audit on a live ephemeral environment',
@@ -215,6 +207,7 @@ export const HOW_STAGES: readonly HowStage[] = [
       ],
       previewUrl: 'https://<project>--<branch>.asyncode.dev',
       mergeLabel: 'Merge Pull Request',
+      footnote: 'Or let auto-merge close the loop.',
     },
   },
 ];

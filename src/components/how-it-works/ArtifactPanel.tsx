@@ -4,15 +4,9 @@ import ArtifactMock from './ArtifactMock';
 export interface ArtifactPanelProps {
   readonly windowTitle: string;
   readonly artifact: HowArtifact;
-  /** Sticky tabs layout: the body scrolls internally, so it must be reachable by keyboard. */
-  readonly scrollable?: boolean;
 }
 
-export default function ArtifactPanel({
-  windowTitle,
-  artifact,
-  scrollable = false,
-}: ArtifactPanelProps) {
+export default function ArtifactPanel({ windowTitle, artifact }: ArtifactPanelProps) {
   return (
     <div className="how-window">
       <div className="how-window-bar">
@@ -24,12 +18,7 @@ export default function ArtifactPanel({
         <span className="how-window-title">{windowTitle}</span>
         <span className="how-window-note">Illustrative example</span>
       </div>
-      <div
-        className="how-window-body"
-        role={scrollable ? 'region' : undefined}
-        aria-label={scrollable ? `${windowTitle} contents` : undefined}
-        tabIndex={scrollable ? 0 : undefined}
-      >
+      <div className="how-window-body">
         <ArtifactMock artifact={artifact} />
       </div>
     </div>

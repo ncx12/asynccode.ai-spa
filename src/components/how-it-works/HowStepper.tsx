@@ -169,11 +169,7 @@ export default function HowStepper() {
                 data-active={isActive ? 'true' : 'false'}
                 className="how-panel"
               >
-                <ArtifactPanel
-                  windowTitle={stage.windowTitle}
-                  artifact={stage.artifact}
-                  scrollable
-                />
+                <ArtifactPanel windowTitle={stage.windowTitle} artifact={stage.artifact} />
               </div>
             );
           })}

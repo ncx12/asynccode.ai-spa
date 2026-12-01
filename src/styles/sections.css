@@ -1033,6 +1033,8 @@ html[data-theme='light'] .topbar-logo-mobile {
 }
 
 .how-layout {
+  --how-panel-h: min(560px, calc(100vh - var(--topbar-h) - var(--space-48)));
+  --how-tail: max(0px, calc(var(--how-panel-h) + var(--topbar-h) + var(--space-24) - 70vh));
   display: grid;
   grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
   column-gap: var(--space-48);
@@ -1043,12 +1045,13 @@ html[data-theme='light'] .topbar-logo-mobile {
   position: relative;
   isolation: isolate;
   min-width: 0;
+  padding-bottom: var(--how-tail);
 }
 
 .how-track {
   position: absolute;
   top: 0;
-  bottom: 0;
+  bottom: var(--how-tail);
   left: 19px;
   z-index: 1;
   width: 2px;
@@ -1176,7 +1179,7 @@ html[data-theme='light'] .topbar-logo-mobile {
   display: flex;
   flex-direction: column;
   gap: var(--space-16);
-  height: min(560px, calc(100vh - var(--topbar-h) - var(--space-48)));
+  height: var(--how-panel-h);
   min-width: 0;
 }
 
@@ -1194,7 +1197,13 @@ html[data-theme='light'] .topbar-logo-mobile {
   flex-direction: column;
   min-height: 0;
   min-width: 0;
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
+  background-color: var(--color-bg-card);
+  box-shadow: var(--shadow-card);
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
@@ -1284,8 +1293,18 @@ html[data-theme='light'] .topbar-logo-mobile {
 }
 
 .how-panel .how-window {
-  flex: 1;
-  min-height: 0;
+  flex: 1 0 auto;
+  border: 0;
+  border-radius: 0;
+  background-color: transparent;
+  box-shadow: none;
+  overflow: visible;
+}
+
+.how-panel .how-window-bar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
 }
 
 .how-window-bar {
@@ -1341,17 +1360,6 @@ html[data-theme='light'] .topbar-logo-mobile {
   padding: var(--space-20);
 }
 
-.how-panel .how-window-body {
-  flex: 1;
-  min-height: 0;
-  overflow: auto;
-}
-
-.how-panel .how-window-body:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: -2px;
-}
-
 .how-mock-block {
   min-width: 0;
   padding: var(--space-12);
@@ -1381,6 +1389,32 @@ html[data-theme='light'] .topbar-logo-mobile {
   line-height: 1.5;
   color: var(--color-fg);
   overflow-wrap: anywhere;
+}
+
+.how-ticket-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  min-width: 0;
+}
+
+.how-ticket-divider {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  margin: var(--space-4) 0 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  line-height: 1.4;
+  color: var(--color-fg-subtle);
+}
+
+.how-ticket-divider::before,
+.how-ticket-divider::after {
+  content: '';
+  flex: 1 1 auto;
+  height: 1px;
+  background-color: var(--color-border);
 }
 
 .how-ticket {
@@ -1538,6 +1572,14 @@ html[data-theme='light'] .topbar-logo-mobile {
   font-size: var(--text-xs);
   overflow-wrap: anywhere;
   word-break: break-word;
+}
+
+.how-mock-footnote {
+  margin: 0;
+  font-size: var(--text-xs);
+  line-height: 1.5;
+  color: var(--color-fg-subtle);
+  overflow-wrap: anywhere;
 }
 
 .how-mock-merge {
@@ -2712,6 +2754,10 @@ html[data-theme='light'] .footer-logo {
 }
 
 @media (forced-colors: active) {
+  .how-backdrop {
+    display: none;
+  }
+
   .how-track-fill,
   .how-tab[aria-selected='true'] .how-node,
   .how-role[data-active='true'] {

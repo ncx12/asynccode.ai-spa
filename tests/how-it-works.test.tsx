@@ -413,29 +413,34 @@ describe('HowItWorks section structure and copy (#281 T010)', () => {
     const [delegate, spec, implement, merge] = panels.map((panel) => panel.textContent ?? '');
 
     // 01: ticket form with screenshot attachment and model/budget guardrails
-    expect(panels[0]!.querySelector('.how-window-title')?.textContent).toBe('ticket.md');
+    expect(panels[0]!.querySelector('.how-window-title')?.textContent).toBe('new-ticket');
     expect(delegate).toContain('screenshot.png');
     expect(delegate).toContain('minModel');
     expect(delegate).toContain('maxModel');
-    expect(delegate).toContain('Budget guardrail');
+    expect(delegate).toContain('Budget guardrail: set per ticket');
 
-    // 02: spec, plan, tasks and UI contract excerpts
+    // 02: spec, plan, tasks and UI contract excerpts + Epic footnote
+    expect(panels[1]!.querySelector('.how-window-title')?.textContent).toBe('spec artifacts');
     for (const file of ['spec.md', 'plan.md', 'tasks.md', 'ui-spec.md']) {
       expect(spec).toContain(file);
     }
+    expect(spec).toContain('Large multi-module requests can split into an Epic.');
 
     // 03: parallel git worktree log with typecheck and test results, ending in a summary
+    expect(panels[2]!.querySelector('.how-window-title')?.textContent).toBe('parallel worktrees');
     expect(implement).toContain('git worktree add');
     expect(implement).toContain('typecheck … passed');
     expect(implement).toContain('unit + integration tests … passed');
     expect(implement).toContain('resolved');
     expect(implement).toContain('Worktrees ready for review');
 
-    // 04: Reviewer verdict from another LLM family, preview URL and merge action
+    // 04: Reviewer verdict from another LLM family, preview URL, merge action and auto-merge footnote
+    expect(panels[3]!.querySelector('.how-window-title')?.textContent).toBe('review & merge');
     expect(merge).toContain('APPROVED');
-    expect(merge).toContain('Reviewer from a different LLM family than the Developer');
+    expect(merge).toContain('Independent Reviewer · from a different LLM family');
     expect(merge).toContain('.asyncode.dev');
     expect(merge).toContain('Merge Pull Request');
+    expect(merge).toContain('Or let auto-merge close the loop.');
   });
 
   it('marks the Architect → Designer → Developer → Reviewer role chip per active stage', () => {
@@ -460,16 +465,22 @@ describe('HowItWorks section structure and copy (#281 T010)', () => {
 });
 
 describe('HowItWorks click and keyboard activation (#281 T010)', () => {
-  it('makes each artifact body keyboard-scrollable in tabs mode, with an accessible name', () => {
+  it('exposes exactly one Tab stop on the active tabpanel without extra nested focus stops', () => {
     arrange();
     const container = mountHowItWorks();
+    const panels = getPanels(container);
     const bodies = Array.from(container.querySelectorAll<HTMLElement>('.how-window-body'));
 
+    expect(panels.map((panel) => panel.tabIndex)).toEqual([0, -1, -1, -1]);
     expect(bodies).toHaveLength(4);
+    for (const panel of panels) {
+      expect(
+        panel.querySelectorAll('[tabindex], button, a, input, select, textarea'),
+      ).toHaveLength(0);
+    }
     for (const body of bodies) {
-      expect(body.tabIndex).toBe(0);
-      expect(body.getAttribute('role')).toBe('region');
-      expect(body.getAttribute('aria-label')).toMatch(/contents$/);
+      expect(body.hasAttribute('tabindex')).toBe(false);
+      expect(body.getAttribute('role')).toBeNull();
     }
   });
 
@@ -807,16 +818,34 @@ describe('HowItWorks reduced motion (#281 T010)', () => {
 });
 
 describe('Section 4 CSS contract (#281 T010)', () => {
-  it('uses a sticky artifact panel inside an overflow: clip section and no legacy grid selectors', () => {
+  it('uses a sticky artifact panel with stage-04 tail clearance, tabpanel scrolling, forced-colors backdrop hiding, and no legacy grid selectors', () => {
     const css = readSectionsCss();
 
     const sectionRule = /(?:^|\n)\.section-how\s*\{([^}]*)\}/.exec(css)?.[1] ?? '';
     expect(sectionRule).toContain('overflow: clip;');
     expect(sectionRule).not.toContain('overflow: hidden');
 
+    const layoutRule = /\.how-layout\s*\{([^}]*)\}/.exec(css)?.[1] ?? '';
+    expect(layoutRule).toContain('--how-panel-h:');
+    expect(layoutRule).toContain('--how-tail:');
+
+    const stepperRule = /\.how-stepper\s*\{([^}]*)\}/.exec(css)?.[1] ?? '';
+    expect(stepperRule).toContain('padding-bottom: var(--how-tail);');
+
+    const trackRule = /\.how-track\s*\{([^}]*)\}/.exec(css)?.[1] ?? '';
+    expect(trackRule).toContain('bottom: var(--how-tail);');
+
     const panelColumnRule = /\.how-panel-column\s*\{([^}]*)\}/.exec(css)?.[1] ?? '';
     expect(panelColumnRule).toContain('position: sticky;');
     expect(panelColumnRule).toContain('align-self: start;');
+    expect(panelColumnRule).toContain('height: var(--how-panel-h);');
+
+    const panelRule = /(?:^|\n)\.how-panel\s*\{([^}]*)\}/.exec(css)?.[1] ?? '';
+    expect(panelRule).toContain('overflow-y: auto;');
+
+    const { inside: forcedColorsBlocks } = splitMediaBlocks(css, '@media (forced-colors: active)');
+    const forcedColorsCss = forcedColorsBlocks.join('\n');
+    expect(forcedColorsCss).toMatch(/\.how-backdrop\s*\{\s*display:\s*none;\s*\}/);
 
     expect(css).not.toMatch(/\.how-grid\b/);
     expect(css).not.toMatch(/\.how-card\b/);
