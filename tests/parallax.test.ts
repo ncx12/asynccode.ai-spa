@@ -5,6 +5,7 @@ import {
   AUDIT_GRID_SCROLL_PARALLAX_PX,
   HERO_DOTS_PARALLAX_MAX_OFFSET_PX,
   HERO_TILT_MAX_DEG,
+  HOW_GRID_SCROLL_PARALLAX_PX,
   normalizePointerAxis,
   PARALLAX_ENGAGE_RAMP_MS,
   PARALLAX_SMOOTH_MS,
@@ -21,6 +22,8 @@ describe('parallax helpers', () => {
     expect(SHIFT_GLOW_SCROLL_PARALLAX_PX).toBe(32);
     expect(AUDIT_GRID_SCROLL_PARALLAX_PX).toBe(16);
     expect(AUDIT_GRID_SCROLL_PARALLAX_PX).toBeLessThanOrEqual(32);
+    expect(HOW_GRID_SCROLL_PARALLAX_PX).toBe(16);
+    expect(HOW_GRID_SCROLL_PARALLAX_PX).toBeLessThanOrEqual(32);
     expect('PARALLAX_MAX_OFFSET_PX' in parallaxModule).toBe(false);
     expect('AUDIT_GRID_PARALLAX_MAX_OFFSET_PX' in parallaxModule).toBe(false);
     expect(PARALLAX_PX_PER_DEG).toBe(HERO_DOTS_PARALLAX_MAX_OFFSET_PX / HERO_TILT_MAX_DEG);
