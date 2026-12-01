@@ -12,7 +12,7 @@ Wejście: `spec.md`, `plan.md` w tym katalogu. Przed startem `npm ci`. `[P]` = m
 
 ## Faza 3: US2 — stepper i aktywacja
 - [ ] T005 [P] [US2] [C:4] **Hook trybu układu**: `src/components/how-it-works/useHowLayoutMode.ts` wg plan.md (fallback bez `matchMedia`/`IntersectionObserver`, reakcja na zmianę progu 1024px, cleanup).
-- [ ] T006 [P] [US2] [C:6] **Hook scrolla**: `src/components/how-it-works/useStageScroll.ts` — obserwator z pasem centralnym, `computeStageProgress`, rAF, `--how-progress`, cleanup (plan.md „useStageScroll”).
+- [X] T006 [P] [US2] [C:6] **Hook scrolla**: `src/components/how-it-works/useStageScroll.ts` — obserwator z pasem centralnym, `computeStageProgress`, rAF, `--how-progress`, cleanup (plan.md „useStageScroll”).
 - [ ] T007 [US2] [C:6] **Stepper tablist i panel**: `src/components/how-it-works/HowStepper.tsx` (+ ewentualnie `HowTimeline.tsx`): ARIA, roving tabIndex, strzałki/Home/End, fokus bez odskoków, 4 panele z `data-active`, linia postępu; podpiąć w `src/components/HowItWorks.tsx` przez `useHowLayoutMode`. Zależy od T004–T006.
 
 ## Faza 4: US3 — wygląd i ruch
