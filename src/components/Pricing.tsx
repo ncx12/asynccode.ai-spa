@@ -2,6 +2,32 @@ import StrokeIcon from './icons/StrokeIcon';
 
 export type PricingPlanId = 'starter' | 'pro' | 'enterprise';
 export type PricingCtaVariant = 'primary' | 'secondary';
+export type PricingModelId = 'platform-fee' | 'byok' | 'managed-ai';
+
+export interface PricingModelItem {
+  readonly id: PricingModelId;
+  readonly title: string;
+  readonly description: string;
+}
+
+export const PRICING_MODEL: readonly PricingModelItem[] = [
+  {
+    id: 'platform-fee',
+    title: 'Platform Fee',
+    description: 'The orchestration platform: pipeline, reviews, previews, and telemetry.',
+  },
+  {
+    id: 'byok',
+    title: 'BYOK',
+    description:
+      'Bring your own provider keys or local CLI subscriptions; AI usage is billed by your provider.',
+  },
+  {
+    id: 'managed-ai',
+    title: 'Managed AI',
+    description: 'AI usage provisioned and billed through asyncode.ai.',
+  },
+];
 
 export interface PricingCta {
   readonly label: string;
@@ -29,7 +55,7 @@ export const PRICING_PLANS: readonly PricingPlan[] = [
       'Spec, plan and task artifacts before code',
       'Isolated git worktree per feature',
       'Pull Requests ready for your review',
-      'Token and cost telemetry per step',
+      'Cost, token and KV-Cache telemetry per step',
     ],
     price: 'Price TBA',
     ctas: [
@@ -55,7 +81,7 @@ export const PRICING_PLANS: readonly PricingPlan[] = [
       'Parallel tickets across isolated worktrees',
       'Cross-model Code Review with fix loops',
       'Visual UI audit and per-branch previews',
-      'Complexity-based multi-LLM routing',
+      'Tiered SpecKit with minModel–maxModel routing',
       'Code Graph and blast-radius awareness',
     ],
     price: 'Price TBA',
@@ -105,9 +131,19 @@ export default function Pricing() {
             Plans for every stage of your backlog.
           </h2>
           <p className="section-lead">
-            Start with one repository, scale to a whole portfolio. Final pricing will be announced.
+            Every plan combines a Platform Fee with your choice of AI billing. Final pricing will
+            be announced.
           </p>
         </header>
+
+        <ul className="pricing-model" aria-label="Pricing model">
+          {PRICING_MODEL.map((item) => (
+            <li key={item.id} className="pricing-model-card">
+              <h3 className="pricing-model-title">{item.title}</h3>
+              <p className="pricing-model-desc">{item.description}</p>
+            </li>
+          ))}
+        </ul>
 
         <ul className="pricing-grid">
           {PRICING_PLANS.map((plan) => {

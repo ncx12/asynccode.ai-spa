@@ -4,6 +4,7 @@ import Comparison from './components/Comparison';
 import FinalCta from './components/FinalCta';
 import Hero from './components/Hero';
 import HowItWorks from './components/HowItWorks';
+import LiveAgentStream from './components/LiveAgentStream';
 import LiveChatFab from './components/LiveChatFab';
 import MultiLlmCostControl from './components/MultiLlmCostControl';
 import Pricing from './components/Pricing';
@@ -175,6 +176,7 @@ export default function App() {
         <MultiLlmCostControl />
         <ReviewAudit />
         <ProductVisuals />
+        <LiveAgentStream />
         <Comparison />
         <UseCases />
         <Pricing />

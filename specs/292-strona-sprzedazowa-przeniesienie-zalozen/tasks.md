@@ -96,7 +96,7 @@ All paths are worktree-relative. Do the tasks sequentially in one worktree. T003
     - `#review`: 4 loop steps, `awaiting_user_input`, "different LLM family", 4 audit items, 4 DB chips, `*.asyncode.dev`;
     - `#telemetry`: 6 metrics, 4 breakdown chips, text contains "78–94%", Time Points card contains `.roadmap-badge` with text "Roadmap", no `img` of `board.png` inside `#telemetry`.
 
-- [ ] T006 [US5] [US6] [C:4] **Live Agent Stream `#live-stream` + Pricing model (Platform Fee + BYOK / Managed AI)**:
+- [X] T006 [US5] [US6] [C:4] **Live Agent Stream `#live-stream` + Pricing model (Platform Fee + BYOK / Managed AI)**:
   - Create `src/components/LiveAgentStream.tsx` per FR-021–FR-022:
     - section shell with eyebrow `LIVE AGENT STREAM` and the spec H2;
     - 3 `.stream-points`;

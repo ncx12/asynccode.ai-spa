@@ -1,6 +1,8 @@
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import LiveAgentStream from '../src/components/LiveAgentStream';
+import Pricing from '../src/components/Pricing';
 import ProductVisuals from '../src/components/ProductVisuals';
 import ReviewAudit from '../src/components/ReviewAudit';
 import TieredSpecKit from '../src/components/TieredSpecKit';
@@ -255,5 +257,116 @@ describe('#telemetry', () => {
     expect(describedById).toBeTruthy();
     const statusEl = describedById ? container.querySelector(`#${describedById}`) : null;
     expect(statusEl?.textContent?.trim()).toBe('Planned feature, not yet available.');
+  });
+});
+
+describe('#live-stream', () => {
+  let container: HTMLDivElement;
+  let root: Root;
+
+  beforeEach(() => {
+    container = document.createElement('div');
+    document.body.appendChild(container);
+    root = createRoot(container);
+    act(() => {
+      root.render(<LiveAgentStream />);
+    });
+  });
+
+  afterEach(() => {
+    act(() => {
+      root.unmount();
+    });
+    container.remove();
+  });
+
+  it('renders the section shell, eyebrow, and H2 without h4-h6 or inline styles', () => {
+    const section = container.querySelector('section#live-stream');
+    expect(section).not.toBeNull();
+    expect(section?.getAttribute('aria-labelledby')).toBe('live-stream-heading');
+    expect(section?.classList.contains('section-live-stream')).toBe(true);
+    expect(section?.classList.contains('section-pad')).toBe(true);
+    expect(section?.classList.contains('section-fade')).toBe(true);
+
+    expect(section?.querySelector('.section-eyebrow')?.textContent).toBe('LIVE AGENT STREAM');
+    expect(section?.querySelector('h2#live-stream-heading')?.textContent).toBe(
+      'Watch agents work—and step in mid-flight.',
+    );
+
+    expect(section?.querySelectorAll('h4, h5, h6').length).toBe(0);
+    expect(section?.querySelectorAll('[style]').length).toBe(0);
+  });
+
+  it('renders 3 stream feature points including awaiting_user_input', () => {
+    const points = Array.from(container.querySelectorAll('.stream-points > li'));
+    expect(points).toHaveLength(3);
+
+    const codeTokens = Array.from(container.querySelectorAll('.stream-points code')).map(
+      (code) => code.textContent,
+    );
+    expect(codeTokens).toContain('awaiting_user_input');
+  });
+
+  it('renders an illustrative stream figure with 5-6 log entries, You → Developer guidance, and no interactive controls', () => {
+    const figure = container.querySelector('figure.how-window.stream-window');
+    expect(figure).not.toBeNull();
+    expect(figure?.querySelector('figcaption')?.textContent?.trim()).toBe('Illustrative stream');
+
+    const logItems = Array.from(figure?.querySelectorAll('ol.stream-log > li') ?? []);
+    expect(logItems.length).toBeGreaterThanOrEqual(5);
+    expect(logItems.length).toBeLessThanOrEqual(6);
+
+    logItems.forEach((item) => {
+      const roleEl = item.querySelector('.stream-role[data-role]');
+      expect(roleEl).not.toBeNull();
+    });
+
+    const guidanceLine = logItems.find((item) =>
+      (item.textContent ?? '').includes('You → Developer: reuse the existing validator'),
+    );
+    expect(guidanceLine).toBeDefined();
+
+    expect(figure?.querySelectorAll('a, button, form, input').length).toBe(0);
+  });
+});
+
+describe('#pricing', () => {
+  let container: HTMLDivElement;
+  let root: Root;
+
+  beforeEach(() => {
+    container = document.createElement('div');
+    document.body.appendChild(container);
+    root = createRoot(container);
+    act(() => {
+      root.render(<Pricing />);
+    });
+  });
+
+  afterEach(() => {
+    act(() => {
+      root.unmount();
+    });
+    container.remove();
+  });
+
+  it('renders the 3 pricing model items (Platform Fee, BYOK, Managed AI) above the plan grid with no currency amounts', () => {
+    const modelList = container.querySelector('ul.pricing-model[aria-label="Pricing model"]');
+    expect(modelList).not.toBeNull();
+
+    const modelTitles = Array.from(modelList?.querySelectorAll('h3') ?? []).map((h) =>
+      h.textContent?.trim(),
+    );
+    expect(modelTitles).toEqual(['Platform Fee', 'BYOK', 'Managed AI']);
+
+    const leadText = container.querySelector('.section-lead')?.textContent ?? '';
+    expect(leadText).toContain('Platform Fee');
+
+    const sectionText = container.textContent ?? '';
+    expect(sectionText).toContain('Cost, token and KV-Cache telemetry per step');
+    expect(sectionText).toContain('Tiered SpecKit with minModel–maxModel routing');
+    expect(sectionText).not.toMatch(/[$€£]\s?\d/);
+    expect(container.querySelectorAll('h4, h5, h6').length).toBe(0);
+    expect(container.querySelectorAll('[style]').length).toBe(0);
   });
 });
