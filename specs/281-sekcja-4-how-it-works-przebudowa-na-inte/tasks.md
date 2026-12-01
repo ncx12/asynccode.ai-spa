@@ -3,7 +3,7 @@
 Wejście: `spec.md`, `plan.md` w tym katalogu. Przed startem `npm ci`. `[P]` = można równolegle (różne pliki, brak zależności w obrębie fazy).
 
 ## Faza 1: Fundament
-- [ ] T001 [P] [US1] [C:4] **Dane etapów i mocków**: Utworzyć `src/constants/howItWorks.tsx` z typami i 4 etapami wg plan.md „Dane” oraz FR-002, FR-006, FR-008 (copy tytułów/opisów przeniesione bez zmian z `src/components/HowItWorks.tsx`). Weryfikacja: `npm run typecheck`.
+- [X] T001 [P] [US1] [C:4] **Dane etapów i mocków**: Utworzyć `src/constants/howItWorks.tsx` z typami i 4 etapami wg plan.md „Dane” oraz FR-002, FR-006, FR-008 (copy tytułów/opisów przeniesione bez zmian z `src/components/HowItWorks.tsx`). Weryfikacja: `npm run typecheck`.
 - [ ] T002 [P] [US3] [C:2] **Stała parallaksy**: W `src/lib/parallax.ts` dodać `HOW_GRID_SCROLL_PARALLAX_PX = 16` (≤32) z komentarzem; asercja w `tests/parallax.test.ts`.
 
 ## Faza 2: US1 — treść i statyczna lista (MVP)
