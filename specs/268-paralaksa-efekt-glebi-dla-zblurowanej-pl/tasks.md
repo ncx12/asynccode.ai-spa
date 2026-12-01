@@ -12,7 +12,7 @@
 
 ## Faza 2: Hook i integracja
 
-- [ ] T005 [US1] [US2] [C:6] **Hook paralaksy dla myszy i dotyku**: Utwórz `src/hooks/usePointerParallax.ts` z bramkowaniem (reduced motion, IntersectionObserver, visibilitychange), wejściami mysz/dotyk, pętlą rAF na żądanie i pełnym sprzątaniem wg `plan.md` §2.2.
+- [X] T005 [US1] [US2] [C:6] **Hook paralaksy dla myszy i dotyku**: Utwórz `src/hooks/usePointerParallax.ts` z bramkowaniem (reduced motion, IntersectionObserver, visibilitychange), wejściami mysz/dotyk, pętlą rAF na żądanie i pełnym sprzątaniem wg `plan.md` §2.2.
 - [ ] T006 [US2] [C:6] **Obsługa nachylenia urządzenia**: W `src/hooks/usePointerParallax.ts` dodaj `deviceorientation` dla `(pointer: coarse)` z kalibracją, mapowaniem kąta ekranu, priorytetem dotyku i odrzucaniem `null`, bez `requestPermission` (`plan.md` §2.2).
 - [ ] T007 [US1] [C:2] **Podpięcie hooka w sekcji 2**: W `src/components/TheShift.tsx` dodaj refy na `section#shift` i `div.shift-grid` oraz wywołaj `usePointerParallax`, bez zmian markupu i treści.
 - [ ] T008 [P] [US1] [C:2] **Reguła CSS translate dla plamy**: W `src/styles/sections.css` dodaj po istniejącej regule plamy blok z `plan.md` §2.4; nie edytuj istniejących reguł i tokenów.

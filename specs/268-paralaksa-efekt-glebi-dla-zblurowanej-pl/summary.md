@@ -25,3 +25,13 @@ Wdrożyłem rozwiązanie dla zadania „Paralaksa (efekt głębi) dla zblurowane
    - W `src/components/HeroDotField.tsx` zastąpiono lokalne stałe (`PARALLAX_SMOOTH_MS`, `TOUCH_MOUSE_GUARD_MS`) oraz bezpośredni import `HERO_TILT_MAX_DEG` z `src/hooks/useHeroTilt.ts` importami z `src/lib/parallax.ts`, a w bezalokacyjnej pętli `tick` użyto `parallaxSmoothingAlpha(dtMs)` i `normalizePointerAxis` bez zmiany zachowania, kolejności mnożenia i eksportów.
 
    - W `src/hooks/useHeroTilt.ts` zaimportowano i wyeksportowano ponownie `HERO_TILT_MAX_DEG` z `src/lib/parallax.ts` oraz zastąpiono inline'ową normalizację współrzędnych wskaźnika wywołaniami `normalizePointerAxis`, zachowując dotychczasowy guard na zerowe wymiary (`bounds.width <= 0 || bounds.height <= 0`), znaki osi i niezmienione publiczne API hooka.
+
+4. **Hook paralaksy dla myszy i dotyku** (`src/hooks/usePointerParallax.ts`)
+
+   - Utworzono hook `usePointerParallax(areaRef, targetRef)` aktualizujący bezpośrednio właściwości CSS `--parallax-x` oraz `--parallax-y` na elemencie docelowym bez wywoływania `setState` i re-renderów Reacta.
+
+   - Zaimplementowano pełne bramkowanie cyklu życia: bezpieczne wyjście przy braku refów, `matchMedia` lub `IntersectionObserver`, dynamiczną reakcję na `(prefers-reduced-motion: no-preference)`, podpinanie listenerów wyłącznie dla widocznej sekcji przez `IntersectionObserver` oraz wstrzymywanie i wznawianie pętli przy `visibilitychange`.
+
+   - Dodano pasywną obsługę zdarzeń myszy (`mousemove`, `mouseleave`) oraz pierwszego punktu dotyku (`touchstart`, `touchmove`, `touchend`, `touchcancel` z `{ passive: true }`) wraz z 800-milisekundowym strażnikiem ignorującym emulowane zdarzenia myszy po dotyku (`TOUCH_MOUSE_GUARD_MS`).
+
+   - Wprowadzono pętlę `requestAnimationFrame` uruchamianą wyłącznie na żądanie (odczyt `getBoundingClientRect` tylko w klatce dla wejścia wskaźnikowego, pierwsza klatka po bezczynności z `dt = 1000/60` ms, limit `dt <= 100` ms, wykładnicze wygładzanie do `±4.5` px, zatrzymanie pętli przy różnicy `< 0.05` px na obu osiach oraz usunięcie właściwości CSS dla celu `(0, 0)` i przy sprzątaniu).
