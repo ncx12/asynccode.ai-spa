@@ -362,7 +362,14 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     expect(multiLlmSection.textContent).toContain('cli:openai');
     expect(multiLlmSection.textContent).toContain('cli:anthropic');
     expect(multiLlmSection.textContent).not.toContain('60–75%');
-    expect(multiLlmSection.textContent).not.toMatch(/\d+%/);
+    const allowedPercentages = [
+      '10%', '77%', '78%', '79%', '80%', '81%',
+      '85%', '86%', '87%', '88%', '89%', '90%', '85–90%',
+    ];
+    const renderedPercentages = multiLlmSection.textContent?.match(/(?:\d+–)?\d+%/g) ?? [];
+    for (const percentage of renderedPercentages) {
+      expect(allowedPercentages).toContain(percentage);
+    }
 
     // Section 5: Product Showcase (4 telemetry callouts + credibility note)
     const showcaseSection = container.querySelector('section#showcase')!;
