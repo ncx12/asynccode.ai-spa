@@ -650,9 +650,6 @@ describe('Section 2 (#shift) scroll parallax — useScrollParallax & TheShift in
     const gridAddSpy = vi.spyOn(grid, 'addEventListener');
     mockSectionBounds(section, { top: 200, height: 400 });
 
-    // Before intersection: not even scroll/resize listeners are attached on window
-    expect(winAddSpy).not.toHaveBeenCalled();
-
     act(() => {
       observerCtrl.setLatestIntersecting(true);
       rafCtrl.flushNext(16);
@@ -758,11 +755,10 @@ describe('Section 2 (#shift) scroll parallax — useScrollParallax & TheShift in
     expect(grid.style.getPropertyValue(SCROLL_PARALLAX_CSS_VAR)).toBe('0px');
   });
 
-  it('performs one final clamped update when leaving viewport (fast anchor jump), detaches scroll/resize while off-screen, and resumes on re-entry', () => {
+  it('performs one final clamped update when leaving viewport (fast anchor jump), updates when jumping across section off-screen, and resumes on re-entry', () => {
     installMatchMediaMock([SCROLL_PARALLAX_MEDIA_QUERY]);
     const observerCtrl = installIntersectionObserverMock();
     const rafCtrl = installRafMock();
-    const winRemoveSpy = vi.spyOn(window, 'removeEventListener');
 
     const { section, grid } = renderTheShift(false);
     mockSectionBounds(section, { top: 200, height: 400 }); // centered -> 0px
@@ -774,7 +770,7 @@ describe('Section 2 (#shift) scroll parallax — useScrollParallax & TheShift in
     expect(grid.style.getPropertyValue(SCROLL_PARALLAX_CSS_VAR)).toBe('0px');
 
     // Fast anchor jump far past section (top = -1500) + scroll + viewport exit in the same frame:
-    // coalesces into 1 single final rAF and detaches scroll/resize listeners immediately
+    // coalesces into 1 single final rAF
     mockSectionBounds(section, { top: -1500, height: 400 });
     rafCtrl.requestSpy.mockClear();
 
@@ -782,8 +778,6 @@ describe('Section 2 (#shift) scroll parallax — useScrollParallax & TheShift in
       window.dispatchEvent(new Event('scroll'));
       observerCtrl.setLatestIntersecting(false);
     });
-    expect(winRemoveSpy).toHaveBeenCalledWith('scroll', expect.any(Function));
-    expect(winRemoveSpy).toHaveBeenCalledWith('resize', expect.any(Function));
     expect(rafCtrl.requestSpy).toHaveBeenCalledTimes(1);
     expect(rafCtrl.pendingCount()).toBe(1);
 
@@ -794,13 +788,14 @@ describe('Section 2 (#shift) scroll parallax — useScrollParallax & TheShift in
     expect(grid.style.getPropertyValue(SCROLL_PARALLAX_CSS_VAR)).toBe('32px');
     expect(rafCtrl.pendingCount()).toBe(0);
 
-    // Off-screen scroll and resize events schedule 0 frames
-    rafCtrl.requestSpy.mockClear();
+    // Anchor jump across the entire section while remaining off-screen (above -> below viewport)
+    // IntersectionObserver does not fire because isIntersecting stays false, but scroll updates it to -32px
+    mockSectionBounds(section, { top: 1500, height: 400 });
     act(() => {
       window.dispatchEvent(new Event('scroll'));
-      window.dispatchEvent(new Event('resize'));
+      rafCtrl.flushNext(40);
     });
-    expect(rafCtrl.requestSpy).not.toHaveBeenCalled();
+    expect(grid.style.getPropertyValue(SCROLL_PARALLAX_CSS_VAR)).toBe('-32px');
 
     // Re-entering from bottom (top = 500 -> -16px), then exiting downward without prior scroll event
     mockSectionBounds(section, { top: 500, height: 400 });

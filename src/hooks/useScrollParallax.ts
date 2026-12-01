@@ -151,16 +151,11 @@ export function useScrollParallax(
         }
 
         isIntersecting = nowIntersecting;
-        if (nowIntersecting) {
-          attachWindowListeners();
-          scheduleUpdate();
-        } else {
-          detachWindowListeners();
-          scheduleUpdate();
-        }
+        scheduleUpdate();
       });
 
       observer.observe(section);
+      attachWindowListeners();
     };
 
     if (typeof motionQuery.addEventListener === 'function') {
