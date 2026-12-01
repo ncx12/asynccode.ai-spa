@@ -146,7 +146,46 @@ Agents implementing the landing page should use the copy below as the canonical 
 - **Heading (H2):**
   > Right model for every role. Built to cut AI spend—not burn it.
 - **Subheading:**
-  > Running a single frontier model on every prompt wastes 60–75% of your token budget and creates blind spots. **asyncode.ai** orchestrates multiple LLM families across every stage of delivery.
+  > Running a single frontier model on every prompt drains your token budget and creates blind spots. **asyncode.ai** orchestrates multiple LLM families across every stage of delivery.
+- **Interactive AI Cost & Routing Control Plane:**
+  - **Stage `00 · Before the pipeline starts` — Intake AI Assistant:**
+    1. **Clarify requirements:** turn vague requests into explicit scope before planning starts.
+    2. **Detect gaps:** surface missing edge cases and contradictions in the ticket early.
+    3. **Ask key questions:** resolve ambiguities up front rather than mid-implementation.
+    - *Thesis:* Rework is eliminated before the first implementation token is spent.
+    - *Illustrative Q/A mock:*
+      - **Intake:** "Should CSV export respect active table filters and include deleted rows?"
+      - **You:** "Respect active filters; exclude deleted rows. Max 10k rows."
+      - `Complexity Tier assigned: 5/10`
+  - **Complexity Tier Selector (1–10) & Spec Tracks:**
+    - **Fast Track (Tiers 1–3):** `tasks.md` (inline task list, no full spec).
+    - **Lite (Tiers 4–6):** `spec.md`, `tasks.md`.
+    - **Full Spec (Tiers 7–10):** `spec.md`, `plan.md`, `tasks.md`, `ui-spec.md`.
+  - **Model Routing per Role:**
+    | Role | Tier 1–3 | Tier 4–6 | Tier 7–8 | Tier 9–10 |
+    | :--- | :--- | :--- | :--- | :--- |
+    | **Intake** | Lightweight | Lightweight | Lightweight | Lightweight |
+    | **Architect** | Skipped | Mid-tier | Flagship | Flagship |
+    | **Designer** | Skipped | Mid-tier *(UI scope only)* | Mid-tier | Flagship |
+    | **Developer** | Lightweight | Mid-tier | Mid-tier | Flagship |
+    | **Reviewer** | Mid-tier | Flagship | Flagship | Flagship |
+    - *Reviewer note:* Different LLM family than Developer; first-pass fixes on Lightweight, cap 2 loops → `awaiting_user_input`.
+  - **KV Cache Efficiency:**
+    - Typical range: **85–90%** (`85%` at Tier 1 up to `90%` at Tier 10), cutting input token cost by **≈ −77% to −81% vs. uncached** (illustrative estimate assuming cached read ≈ 10% of base input price).
+  - **Full Agents Report (`full-agents-report.md`, illustrative example):**
+    1. `Complexity tier`: `N/10 · scored by Intake`
+    2. `Spec track`: active track name + artifact tokens
+    3. `Model routing`: active role model-class summary
+    4. `KV cache hit rate`: `85–90%` (tier-aligned)
+    5. `Fix-loop cap`: `2 → awaiting_user_input`
+    6. `Cost ledger`: input / cached / output tokens and USD per role and step
+    7. `Decision cue`:
+       - Fast Track (1–3): *"Ship fast: low risk, minimal spec overhead."*
+       - Lite (4–6): *"Balanced: a compact spec prevents rework at moderate cost."*
+       - Full Spec (7–8): *"Invest in the spec: rework costs more than tokens."*
+       - Full Spec (9–10): *"Invest in the spec: rework costs more than tokens. Epic split evaluated for multi-module scope."*
+    - Supports informed product and cost decisions at the end of every run.
+  - **Presentation:** On desktop (`≥1024px`), two-column interactive control plane with a native `1–10` Complexity Tier slider (`input[type="range"]`); on mobile (`<1024px`), single-column layout; `prefers-reduced-motion: reduce` disables transitions for immediate updates.
 - **4 Compact Mechanism Blocks (monochrome grid with mono labels):**
   1. **`NO VENDOR LOCK-IN` — Best-of-Breed Multi-LLM Routing**  
      Combine **Anthropic Claude**, **OpenAI GPT / o-series**, and **Google Gemini** in one workflow. Pair one family for implementation with a different family for independent Code Review, and configure `minModel`–`maxModel` guardrails per project or ticket.
