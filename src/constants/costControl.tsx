@@ -1,0 +1,253 @@
+import type { ReactNode } from 'react';
+import { HOW_ROLES, type HowRole } from './howItWorks';
+
+export type ComplexityTier = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
+
+export const COMPLEXITY_TIER_MIN: ComplexityTier = 1;
+export const COMPLEXITY_TIER_MAX: ComplexityTier = 10;
+export const COMPLEXITY_TIER_DEFAULT: ComplexityTier = 5;
+
+export const COMPLEXITY_TIERS: readonly ComplexityTier[] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+
+export type SpecTrackId = 'fast-track' | 'lite' | 'full-spec';
+
+export interface SpecTrack {
+  readonly id: SpecTrackId;
+  readonly label: 'Fast Track' | 'Lite' | 'Full Spec';
+  readonly tierRange: readonly [ComplexityTier, ComplexityTier];
+  readonly artifacts: readonly string[];
+  readonly summary: string;
+}
+
+export const SPEC_TRACKS: readonly SpecTrack[] = [
+  {
+    id: 'fast-track',
+    label: 'Fast Track',
+    tierRange: [1, 3],
+    artifacts: ['tasks.md'],
+    summary: 'inline task list',
+  },
+  {
+    id: 'lite',
+    label: 'Lite',
+    tierRange: [4, 6],
+    artifacts: ['spec.md', 'tasks.md'],
+    summary: '',
+  },
+  {
+    id: 'full-spec',
+    label: 'Full Spec',
+    tierRange: [7, 10],
+    artifacts: ['spec.md', 'plan.md', 'tasks.md', 'ui-spec.md'],
+    summary: '',
+  },
+];
+
+export type CostRole = 'Intake' | HowRole;
+
+export const COST_ROLES: readonly CostRole[] = ['Intake', ...HOW_ROLES];
+
+export type ModelClass = 'Lightweight' | 'Mid-tier' | 'Flagship' | 'Skipped';
+
+export interface RoleRoute {
+  readonly role: CostRole;
+  readonly modelClass: ModelClass;
+  readonly note?: string;
+}
+
+export const KV_CACHE_MIN_PCT = 85;
+export const KV_CACHE_MAX_PCT = 90;
+export const CACHED_INPUT_PRICE_RATIO = 0.1;
+
+export interface TierProfile {
+  readonly tier: ComplexityTier;
+  readonly track: SpecTrack;
+  readonly routes: readonly RoleRoute[];
+  readonly kvCachePct: number;
+  readonly inputSavingsPct: number;
+  readonly decisionCues: readonly string[];
+}
+
+type RoleRoutingRule = readonly [
+  maxTierInclusive: ComplexityTier,
+  modelClass: ModelClass,
+  note?: string,
+];
+
+const ROLE_ROUTING_TABLE: Readonly<Record<CostRole, readonly RoleRoutingRule[]>> = {
+  Intake: [[10, 'Lightweight']],
+  Architect: [
+    [3, 'Skipped'],
+    [6, 'Mid-tier'],
+    [10, 'Flagship'],
+  ],
+  Designer: [
+    [3, 'Skipped'],
+    [6, 'Mid-tier', 'UI scope only'],
+    [8, 'Mid-tier'],
+    [10, 'Flagship'],
+  ],
+  Developer: [
+    [3, 'Lightweight'],
+    [8, 'Mid-tier'],
+    [10, 'Flagship'],
+  ],
+  Reviewer: [
+    [3, 'Mid-tier'],
+    [10, 'Flagship'],
+  ],
+};
+
+const DECISION_CUES_BY_TRACK: Readonly<Record<SpecTrackId, string>> = {
+  'fast-track': 'Ship fast: low risk, minimal spec overhead.',
+  lite: 'Balanced: a compact spec prevents rework at moderate cost.',
+  'full-spec': 'Invest in the spec: rework costs more than tokens.',
+};
+
+const EPIC_SPLIT_DECISION_CUE = 'Epic split evaluated for multi-module scope.';
+
+export function clampTier(value: number): ComplexityTier {
+  if (Number.isNaN(value)) {
+    return COMPLEXITY_TIER_DEFAULT;
+  }
+
+  const rounded = Math.round(value);
+  const clamped = Math.min(COMPLEXITY_TIER_MAX, Math.max(COMPLEXITY_TIER_MIN, rounded));
+  return clamped as ComplexityTier;
+}
+
+export function resolveSpecTrack(tier: ComplexityTier): SpecTrack {
+  const normalized = clampTier(tier);
+  return (
+    SPEC_TRACKS.find(
+      (track) => normalized >= track.tierRange[0] && normalized <= track.tierRange[1],
+    ) ?? SPEC_TRACKS[1]
+  );
+}
+
+export function resolveRoleRoutes(tier: ComplexityTier): readonly RoleRoute[] {
+  const normalized = clampTier(tier);
+
+  return COST_ROLES.map((role) => {
+    const rules = ROLE_ROUTING_TABLE[role];
+    const matched = rules.find(([maxTier]) => normalized <= maxTier) ?? rules[rules.length - 1];
+    const [, modelClass, note] = matched;
+    return note ? { role, modelClass, note } : { role, modelClass };
+  });
+}
+
+export function resolveKvCachePct(tier: ComplexityTier): number {
+  const normalized = clampTier(tier);
+  const ratio =
+    (normalized - COMPLEXITY_TIER_MIN) / (COMPLEXITY_TIER_MAX - COMPLEXITY_TIER_MIN);
+  return KV_CACHE_MIN_PCT + Math.round(ratio * (KV_CACHE_MAX_PCT - KV_CACHE_MIN_PCT));
+}
+
+export function resolveInputSavingsPct(kvPct: number): number {
+  return Math.round(kvPct * (1 - CACHED_INPUT_PRICE_RATIO));
+}
+
+export function resolveTierProfile(tier: ComplexityTier): TierProfile {
+  const normalized = clampTier(tier);
+  const track = resolveSpecTrack(normalized);
+  const routes = resolveRoleRoutes(normalized);
+  const kvCachePct = resolveKvCachePct(normalized);
+  const inputSavingsPct = resolveInputSavingsPct(kvCachePct);
+  const decisionCues =
+    normalized >= 9
+      ? [DECISION_CUES_BY_TRACK[track.id], EPIC_SPLIT_DECISION_CUE]
+      : [DECISION_CUES_BY_TRACK[track.id]];
+
+  return {
+    tier: normalized,
+    track,
+    routes,
+    kvCachePct,
+    inputSavingsPct,
+    decisionCues,
+  };
+}
+
+export interface IntakeStep {
+  readonly title: string;
+  readonly description: string;
+}
+
+export const INTAKE_STEPS: readonly IntakeStep[] = [
+  {
+    title: 'Clarify requirements',
+    description: 'Turns a plain-language request into explicit scope and acceptance criteria.',
+  },
+  {
+    title: 'Detect gaps',
+    description: 'Flags missing details and contradictions in the ticket.',
+  },
+  {
+    title: 'Ask key questions',
+    description: 'Asks them before the pipeline starts, not mid-implementation.',
+  },
+];
+
+export interface IntakeExchange {
+  readonly assistantLabel: string;
+  readonly assistantMessage: string;
+  readonly userLabel: string;
+  readonly userMessage: string;
+}
+
+export const INTAKE_EXCHANGE: IntakeExchange = {
+  assistantLabel: 'Intake',
+  assistantMessage:
+    'Should the CSV export include only the filtered invoices, or the full list?',
+  userLabel: 'You',
+  userMessage: 'Only the filtered view, with the same column order as the table.',
+};
+
+export interface CostControlMechanism {
+  readonly label: string;
+  readonly title: string;
+  readonly description: ReactNode;
+}
+
+export const COST_CONTROL_MECHANISMS: readonly CostControlMechanism[] = [
+  {
+    label: 'NO VENDOR LOCK-IN',
+    title: 'Best-of-Breed Multi-LLM Routing',
+    description: (
+      <>
+        Combine Anthropic Claude, OpenAI GPT / o-series, and Google Gemini in one workflow. Pair one
+        family for implementation with a different family for independent Code Review, and configure{' '}
+        <code>minModel</code>–<code>maxModel</code> guardrails per project or ticket.
+      </>
+    ),
+  },
+  {
+    label: '10-LEVEL COMPLEXITY SCALE',
+    title: 'Pay for Intelligence Only When Needed',
+    description:
+      'Every ticket and subtask is scored on a 1–10 complexity scale. Lightweight models handle Q&A, triage, sanity checks, and straightforward edits; flagship models activate only when architectural difficulty justifies the cost.',
+  },
+  {
+    label: 'TIERED ESCALATION & LOOP CAPS',
+    title: 'Zero Runaway Token Burn',
+    description: (
+      <>
+        First-pass review fixes run on a fast, low-cost model; only unresolved issues escalate to a
+        top-tier model. After two failed fix loops, the task pauses cleanly for human guidance (
+        <code>awaiting_user_input</code>) instead of burning tokens endlessly.
+      </>
+    ),
+  },
+  {
+    label: 'KV-CACHE + CLI-FIRST HYBRID',
+    title: 'Maximum Input Efficiency',
+    description: (
+      <>
+        Cacheable static repository prefixes maximize prompt KV-cache reuse across multi-step runs,
+        while optional per-project local CLI providers (<code>cli:openai</code>,{' '}
+        <code>cli:anthropic</code>) run first before seamlessly falling back to HTTP APIs—with exact
+        gross &amp; net cost visibility on every PR.
+      </>
+    ),
+  },
+];
