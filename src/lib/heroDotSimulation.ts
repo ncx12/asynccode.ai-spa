@@ -1,7 +1,9 @@
+import { HERO_TILT_MAX_DEG, PARALLAX_MAX_OFFSET_PX } from './parallax';
+
 export const MAX_DOTS = 4000;
 export const MICRO_MOTION_MAX_PX = 6;
 export const PULSE_POOL_SIZE = 8;
-export const PARALLAX_PX_PER_DEG = 1.5;
+export const PARALLAX_PX_PER_DEG = PARALLAX_MAX_OFFSET_PX / HERO_TILT_MAX_DEG;
 export const PULSE_ALPHA_BOOST = 0.4;
 export const PULSE_RADIUS_BOOST_PX = 0.5;
 export const WAVE_MAX_AMPLITUDE_PX = 10;
@@ -43,6 +45,7 @@ export interface DotFieldConfig {
   jitter?: number;
   mode?: DotFieldMode;
   devicePixelRatio?: number;
+  overscanPx?: number;
   amplitudePx?: number;
   wavelengthPx?: number;
   speedRadPerSec?: number;
@@ -273,6 +276,7 @@ export function clampConfig(config: DotFieldConfig): Required<DotFieldConfig> {
   const devicePixelRatio = Number.isFinite(config.devicePixelRatio)
     ? Math.max(1, Math.min(2, config.devicePixelRatio!))
     : 1;
+  const overscanPx = Number.isFinite(config.overscanPx) ? Math.max(0, config.overscanPx!) : 0;
   const amplitudePx = Number.isFinite(config.amplitudePx)
     ? Math.max(0, Math.min(WAVE_MAX_AMPLITUDE_PX, config.amplitudePx!))
     : DEFAULT_WAVE.amplitudePx;
@@ -294,6 +298,7 @@ export function clampConfig(config: DotFieldConfig): Required<DotFieldConfig> {
     jitter,
     mode,
     devicePixelRatio,
+    overscanPx,
     amplitudePx,
     wavelengthPx,
     speedRadPerSec,
@@ -313,16 +318,23 @@ function computeGridLayout(
   width: number,
   height: number,
   initialGap: number,
-  marginCells: number,
+  minMarginCells: number,
   snap?: (value: number) => number,
+  overscanPx = 0,
 ): GridLayout {
   let gap = snap ? snap(initialGap) : initialGap;
+  let marginCells =
+    overscanPx > 0 ? Math.max(minMarginCells, 1 + 2 * Math.ceil(overscanPx / gap)) : minMarginCells;
   let columns = Math.ceil(width / gap) + marginCells;
   let rows = Math.ceil(height / gap) + marginCells;
-  while (columns * rows > MAX_DOTS && width > 0 && height > 0) {
+  while (columns * rows > MAX_DOTS && ((width > 0 && height > 0) || marginCells > minMarginCells)) {
     const ratio = Math.sqrt((columns * rows) / MAX_DOTS);
     const nextGap = Math.max(gap + 1, Math.ceil(gap * ratio));
     gap = snap ? snap(nextGap) : nextGap;
+    marginCells =
+      overscanPx > 0
+        ? Math.max(minMarginCells, 1 + 2 * Math.ceil(overscanPx / gap))
+        : minMarginCells;
     columns = Math.ceil(width / gap) + marginCells;
     rows = Math.ceil(height / gap) + marginCells;
   }
@@ -523,7 +535,14 @@ export function createDotField(config: DotFieldConfig, rng: () => number = Math.
   if (safe.mode === 'grid') {
     const dpr = safe.devicePixelRatio;
     const snap = (value: number): number => Math.round(value * dpr) / dpr;
-    const { gap, columns, rows, count } = computeGridLayout(safe.width, safe.height, safe.gap, 3, snap);
+    const { gap, columns, rows, count } = computeGridLayout(
+      safe.width,
+      safe.height,
+      safe.gap,
+      3,
+      snap,
+      safe.overscanPx,
+    );
 
     const baseX = new Float32Array(count);
     const baseY = new Float32Array(count);

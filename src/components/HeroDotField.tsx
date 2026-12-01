@@ -27,7 +27,11 @@ import {
   type HeroOrientationReading,
   useHeroTiltController,
 } from '../hooks/useHeroTilt';
-import { TOUCH_MOUSE_GUARD_MS, parallaxSmoothingAlpha } from '../lib/parallax';
+import {
+  PARALLAX_MAX_OFFSET_PX,
+  TOUCH_MOUSE_GUARD_MS,
+  parallaxSmoothingAlpha,
+} from '../lib/parallax';
 
 // ---------------------------------------------------------------------------
 // Constants
@@ -579,6 +583,7 @@ export default function HeroDotField({
               gap: tokens.gap,
               devicePixelRatio: currentDpr,
               mode: 'grid',
+              overscanPx: PARALLAX_MAX_OFFSET_PX + WAVE_CONFIG.amplitudePx,
               ...WAVE_CONFIG,
             }
           : { width: cssWidth, height: cssHeight, gap: tokens.gap },

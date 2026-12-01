@@ -584,8 +584,11 @@ afterEach(() => {
 });
 
 describe('Section 2 (#shift) glow parallax — usePointerParallax & TheShift integration (FR #268)', () => {
-  it('converges smoothly without an initial jump, clamps strictly to ±4.5 px per axis, stops rAF on arrival, and leaves other section elements untouched', () => {
-    expect(PARALLAX_MAX_OFFSET_PX).toBe(4.5);
+  const maxOffset = PARALLAX_MAX_OFFSET_PX;
+  const halfOffset = PARALLAX_MAX_OFFSET_PX / 2;
+
+  it('converges smoothly without an initial jump, clamps strictly to ±PARALLAX_MAX_OFFSET_PX per axis, stops rAF on arrival, and leaves other section elements untouched', () => {
+    expect(PARALLAX_MAX_OFFSET_PX).toBeGreaterThan(0);
     expect(PARALLAX_SMOOTH_MS).toBe(180);
 
     installMatchMediaMock([POINTER_PARALLAX_MEDIA_QUERY]);
@@ -608,22 +611,22 @@ describe('Section 2 (#shift) glow parallax — usePointerParallax & TheShift int
     boundsSpy.mockClear();
     act(() => {
       dispatchMouseMove(section, 250, 260);
-      dispatchMouseMove(section, 900, 600); // bottom-right corner -> (+4.5, +4.5)
+      dispatchMouseMove(section, 900, 600); // bottom-right corner -> (+maxOffset, +maxOffset)
     });
     expect(boundsSpy).not.toHaveBeenCalled();
     expect(rafCtrl.requestSpy).toHaveBeenCalledTimes(1);
     expect(rafCtrl.pendingCount()).toBe(1);
 
-    // First frame after idle uses dt = 1000/60 ms (no instantaneous jump to 4.5 px)
+    // First frame after idle uses dt = 1000/60 ms (no instantaneous jump to maxOffset)
     act(() => {
       rafCtrl.flushNext(1000);
     });
     expect(boundsSpy).toHaveBeenCalledTimes(1);
 
-    const expectedFirstFrameOffset = 4.5 * parallaxSmoothingAlpha(1000 / 60);
+    const expectedFirstFrameOffset = maxOffset * parallaxSmoothingAlpha(1000 / 60);
     const firstFrame = readParallaxOffsets(grid);
     expect(firstFrame.x).toBeGreaterThan(0);
-    expect(firstFrame.x).toBeLessThan(1);
+    expect(firstFrame.x).toBeLessThan(maxOffset * 0.2);
     expect(firstFrame.x).toBeCloseTo(expectedFirstFrameOffset, 6);
     expect(firstFrame.y).toBeCloseTo(expectedFirstFrameOffset, 6);
     expect(rafCtrl.pendingCount()).toBe(1);
@@ -633,39 +636,39 @@ describe('Section 2 (#shift) glow parallax — usePointerParallax & TheShift int
       rafCtrl.flushNext(2000);
     });
     const expectedSecondOffset =
-      expectedFirstFrameOffset + (4.5 - expectedFirstFrameOffset) * parallaxSmoothingAlpha(100);
+      expectedFirstFrameOffset + (maxOffset - expectedFirstFrameOffset) * parallaxSmoothingAlpha(100);
     const secondFrame = readParallaxOffsets(grid);
     expect(secondFrame.x).toBeCloseTo(expectedSecondOffset, 6);
     expect(secondFrame.y).toBeCloseTo(expectedSecondOffset, 6);
 
-    // Flush remaining frames until settled: snaps to exact target (4.5, 4.5) and stops rAF loop
+    // Flush remaining frames until settled: snaps to exact target (maxOffset, maxOffset) and stops rAF loop
     let settledFrames = 0;
     act(() => {
       settledFrames = rafCtrl.flushUntilSettled(2016, 16, 120);
     });
     expect(settledFrames).toBeGreaterThan(5);
     expect(rafCtrl.pendingCount()).toBe(0);
-    expect(grid.style.getPropertyValue('--parallax-x')).toBe('4.5px');
-    expect(grid.style.getPropertyValue('--parallax-y')).toBe('4.5px');
+    expect(grid.style.getPropertyValue('--parallax-x')).toBe(`${maxOffset}px`);
+    expect(grid.style.getPropertyValue('--parallax-y')).toBe(`${maxOffset}px`);
 
-    // Far beyond top-left corner (-3000, -2500) -> clamped strictly to (-4.5, -4.5)
+    // Far beyond top-left corner (-3000, -2500) -> clamped strictly to (-maxOffset, -maxOffset)
     act(() => {
       dispatchMouseMove(section, -3000, -2500);
       rafCtrl.flushUntilSettled(5000, 16, 120);
     });
     expect(rafCtrl.pendingCount()).toBe(0);
     const clampedTopLeft = readParallaxOffsets(grid);
-    expect(clampedTopLeft).toEqual({ x: -4.5, y: -4.5 });
+    expect(clampedTopLeft).toEqual({ x: -maxOffset, y: -maxOffset });
     expect(Math.abs(clampedTopLeft.x)).toBeLessThanOrEqual(PARALLAX_MAX_OFFSET_PX);
     expect(Math.abs(clampedTopLeft.y)).toBeLessThanOrEqual(PARALLAX_MAX_OFFSET_PX);
 
-    // Far beyond top-right corner (5000, -1000) -> clamped strictly to (+4.5, -4.5)
+    // Far beyond top-right corner (5000, -1000) -> clamped strictly to (+maxOffset, -maxOffset)
     act(() => {
       dispatchMouseMove(section, 5000, -1000);
       rafCtrl.flushUntilSettled(8000, 16, 120);
     });
     expect(rafCtrl.pendingCount()).toBe(0);
-    expect(readParallaxOffsets(grid)).toEqual({ x: 4.5, y: -4.5 });
+    expect(readParallaxOffsets(grid)).toEqual({ x: maxOffset, y: -maxOffset });
 
     // No other section elements receive inline styles or mutations
     expect(section.getAttribute('style')).toBeNull();
@@ -688,7 +691,7 @@ describe('Section 2 (#shift) glow parallax — usePointerParallax & TheShift int
       dispatchMouseMove(section, 900, 600);
       rafCtrl.flushUntilSettled(100, 16, 120);
     });
-    expect(readParallaxOffsets(grid)).toEqual({ x: 4.5, y: 4.5 });
+    expect(readParallaxOffsets(grid)).toEqual({ x: maxOffset, y: maxOffset });
     expect(rafCtrl.pendingCount()).toBe(0);
 
     // Leaving section starts smooth exponential decay toward 0 rather than snapping instantly
@@ -702,8 +705,8 @@ describe('Section 2 (#shift) glow parallax — usePointerParallax & TheShift int
     });
     const decaying = readParallaxOffsets(grid);
     expect(decaying.x).toBeGreaterThan(0);
-    expect(decaying.x).toBeLessThan(4.5);
-    expect(decaying.y).toBeCloseTo(4.5 * (1 - parallaxSmoothingAlpha(1000 / 60)), 6);
+    expect(decaying.x).toBeLessThan(maxOffset);
+    expect(decaying.y).toBeCloseTo(maxOffset * (1 - parallaxSmoothingAlpha(1000 / 60)), 6);
     expect(rafCtrl.pendingCount()).toBe(1);
 
     // Once |0 - current| < 0.05 on both axes, loop stops and removes CSS custom properties
@@ -769,7 +772,7 @@ describe('Section 2 (#shift) glow parallax — usePointerParallax & TheShift int
       });
     }
 
-    // Touch start & move (uses first touch point) -> bottom-right (900, 600) => (+4.5, +4.5)
+    // Touch start & move (uses first touch point) -> bottom-right (900, 600) => (+maxOffset, +maxOffset)
     act(() => {
       dispatchTouch(
         section,
@@ -791,7 +794,7 @@ describe('Section 2 (#shift) glow parallax — usePointerParallax & TheShift int
       );
       rafCtrl.flushUntilSettled(1032, 16, 120);
     });
-    expect(readParallaxOffsets(grid)).toEqual({ x: 4.5, y: 4.5 });
+    expect(readParallaxOffsets(grid)).toEqual({ x: maxOffset, y: maxOffset });
 
     // While touching, mousemove and mouseleave are ignored regardless of timestamp
     act(() => {
@@ -799,14 +802,14 @@ describe('Section 2 (#shift) glow parallax — usePointerParallax & TheShift int
       dispatchMouseLeave(section, 2500);
     });
     expect(rafCtrl.pendingCount()).toBe(0);
-    expect(readParallaxOffsets(grid)).toEqual({ x: 4.5, y: 4.5 });
+    expect(readParallaxOffsets(grid)).toEqual({ x: maxOffset, y: maxOffset });
 
-    // Partial touchend with one finger still on screen tracks the remaining finger (100, 200 => -4.5, -4.5)
+    // Partial touchend with one finger still on screen tracks the remaining finger (100, 200 => -maxOffset, -maxOffset)
     act(() => {
       dispatchTouch(section, 'touchend', [{ clientX: 100, clientY: 200 }], 1100);
       rafCtrl.flushUntilSettled(1116, 16, 120);
     });
-    expect(readParallaxOffsets(grid)).toEqual({ x: -4.5, y: -4.5 });
+    expect(readParallaxOffsets(grid)).toEqual({ x: -maxOffset, y: -maxOffset });
 
     // Final touchend at t = 1200 releases target smoothly back to (0, 0)
     act(() => {
@@ -829,7 +832,7 @@ describe('Section 2 (#shift) glow parallax — usePointerParallax & TheShift int
       dispatchMouseMove(section, 900, 600, 2000);
       rafCtrl.flushUntilSettled(2016, 16, 120);
     });
-    expect(readParallaxOffsets(grid)).toEqual({ x: 4.5, y: 4.5 });
+    expect(readParallaxOffsets(grid)).toEqual({ x: maxOffset, y: maxOffset });
 
     // touchcancel also releases active touch and returns smoothly to 0
     act(() => {
@@ -901,7 +904,7 @@ describe('Section 2 (#shift) glow parallax — usePointerParallax & TheShift int
     expect(rafCtrl.pendingCount()).toBe(0);
     expect(grid.style.getPropertyValue('--parallax-x')).toBe('');
 
-    // Portrait 0°: +15° gamma -> +4.5 px X, -7.5° beta -> -2.25 px Y; beyond 15° clamps to ±4.5 px
+    // Portrait 0°: +15° gamma -> +maxOffset X, -7.5° beta -> -halfOffset Y; beyond 15° clamps to ±maxOffset
     act(() => {
       dispatchDeviceOrientation(32.5, 5); // Δβ = -7.5°, Δγ = +15°
       rafCtrl.flushUntilSettled(100, 16, 120);
@@ -909,8 +912,8 @@ describe('Section 2 (#shift) glow parallax — usePointerParallax & TheShift int
     expect(boundsSpy).not.toHaveBeenCalled(); // tilt never calls getBoundingClientRect
     expect(rafCtrl.pendingCount()).toBe(0); // loop stops even while device stays tilted
     const portraitTilt = readParallaxOffsets(grid);
-    expect(portraitTilt.x).toBeCloseTo(4.5, 5);
-    expect(portraitTilt.y).toBeCloseTo(-2.25, 5);
+    expect(portraitTilt.x).toBeCloseTo(maxOffset, 5);
+    expect(portraitTilt.y).toBeCloseTo(-halfOffset, 5);
 
     // Repeated identical sensor reading after settling does not restart the rAF loop
     const callsAfterSettle = rafCtrl.requestSpy.mock.calls.length;
@@ -920,12 +923,12 @@ describe('Section 2 (#shift) glow parallax — usePointerParallax & TheShift int
     expect(rafCtrl.requestSpy).toHaveBeenCalledTimes(callsAfterSettle);
     expect(rafCtrl.pendingCount()).toBe(0);
 
-    // Extreme tilt (+60°, -45°) clamps strictly to ±4.5 px
+    // Extreme tilt (+60°, -45°) clamps strictly to ±maxOffset
     act(() => {
       dispatchDeviceOrientation(100, -55);
       rafCtrl.flushUntilSettled(2000, 16, 120);
     });
-    expect(readParallaxOffsets(grid)).toEqual({ x: -4.5, y: 4.5 });
+    expect(readParallaxOffsets(grid)).toEqual({ x: -maxOffset, y: maxOffset });
 
     // Screen rotation to 90° recalibrates baseline on first reading at the new angle,
     // then maps x = Δβ, y = -Δγ
@@ -938,33 +941,33 @@ describe('Section 2 (#shift) glow parallax — usePointerParallax & TheShift int
     expect(grid.style.getPropertyValue('--parallax-y')).toBe('');
 
     act(() => {
-      dispatchDeviceOrientation(35, 25); // Δβ = +15° -> x = +4.5, Δγ = +15° -> y = -4.5
+      dispatchDeviceOrientation(35, 25); // Δβ = +15° -> x = +maxOffset, Δγ = +15° -> y = -maxOffset
       rafCtrl.flushUntilSettled(6000, 16, 120);
     });
-    expect(readParallaxOffsets(grid)).toEqual({ x: 4.5, y: -4.5 });
+    expect(readParallaxOffsets(grid)).toEqual({ x: maxOffset, y: -maxOffset });
 
     // Active touch overrides tilt; subsequent orientation readings while touching are ignored
     act(() => {
-      dispatchTouch(section, 'touchstart', [{ clientX: 100, clientY: 600 }], 7000); // (-4.5, +4.5)
+      dispatchTouch(section, 'touchstart', [{ clientX: 100, clientY: 600 }], 7000); // (-maxOffset, +maxOffset)
       dispatchDeviceOrientation(20, 10); // ignored during touch
       rafCtrl.flushUntilSettled(7016, 16, 120);
     });
-    expect(readParallaxOffsets(grid)).toEqual({ x: -4.5, y: 4.5 });
+    expect(readParallaxOffsets(grid)).toEqual({ x: -maxOffset, y: maxOffset });
 
     // After releasing finger, next sensor reading smoothly takes over target without jump
     act(() => {
       dispatchTouch(section, 'touchend', [], 7500);
-      dispatchDeviceOrientation(5, 25); // Δβ = -15° -> x = -4.5, Δγ = +15° -> y = -4.5
+      dispatchDeviceOrientation(5, 25); // Δβ = -15° -> x = -maxOffset, Δγ = +15° -> y = -maxOffset
       rafCtrl.flushNext(7516);
     });
     const transitionStep = readParallaxOffsets(grid);
-    expect(transitionStep.y).toBeGreaterThan(-4.5);
-    expect(transitionStep.y).toBeLessThan(4.5);
+    expect(transitionStep.y).toBeGreaterThan(-maxOffset);
+    expect(transitionStep.y).toBeLessThan(maxOffset);
 
     act(() => {
       rafCtrl.flushUntilSettled(7532, 16, 120);
     });
-    expect(readParallaxOffsets(grid)).toEqual({ x: -4.5, y: -4.5 });
+    expect(readParallaxOffsets(grid)).toEqual({ x: -maxOffset, y: -maxOffset });
     expect(requestPermissionSpy).not.toHaveBeenCalled();
   });
 

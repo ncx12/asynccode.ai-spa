@@ -28,6 +28,13 @@ import {
   WAVE_INTERACTION_DEFAULTS,
 } from '../src/lib/heroDotSimulation';
 import { POINTER_FOLLOWER_DEFAULTS } from '../src/lib/heroPointerFollower';
+import {
+  PARALLAX_MAX_OFFSET_PX,
+  PARALLAX_SMOOTH_MS,
+  parallaxSmoothingAlpha,
+} from '../src/lib/parallax';
+
+const HERO_GRID_OVERSCAN_PX = PARALLAX_MAX_OFFSET_PX + WAVE_DEFAULTS.amplitudePx;
 
 let createDotFieldOverride:
   | ((
@@ -779,6 +786,7 @@ describe('HeroDotField – activation, lifecycle, and Canvas 2D drawing', () => 
       gap: 24,
       mode: 'grid',
       devicePixelRatio: 1,
+      overscanPx: HERO_GRID_OVERSCAN_PX,
       ...WAVE_DEFAULTS,
     });
     expect(expectedField.count).toBeGreaterThan(0);
@@ -1366,6 +1374,7 @@ describe('HeroDotField – pointer & touch attraction', () => {
       gap: 24,
       mode: 'grid',
       devicePixelRatio: 1,
+      overscanPx: HERO_GRID_OVERSCAN_PX,
       ...WAVE_DEFAULTS,
     });
     const indices: number[] = [];
@@ -1472,7 +1481,11 @@ describe('HeroDotField – pointer & touch attraction', () => {
 
     const engageTimestamps = Array.from({ length: 30 }, (_, i) => 16 + (i + 1) * 20);
     const releaseStartTs = engageTimestamps[engageTimestamps.length - 1]!;
-    const releaseFrames = Math.ceil((10 * POINTER_FOLLOWER_DEFAULTS.releaseTauMs) / 50);
+    const releaseDurationMs = Math.max(
+      10 * POINTER_FOLLOWER_DEFAULTS.releaseTauMs,
+      PARALLAX_SMOOTH_MS * Math.log(Math.max(1, PARALLAX_MAX_OFFSET_PX) / 0.005),
+    );
+    const releaseFrames = Math.ceil(releaseDurationMs / 50);
     const releaseTimestamps = Array.from(
       { length: releaseFrames },
       (_, i) => releaseStartTs + (i + 1) * 50,
@@ -1567,7 +1580,11 @@ describe('HeroDotField – pointer & touch attraction', () => {
 
     const engageTimestamps = Array.from({ length: 30 }, (_, i) => 16 + (i + 1) * 20);
     const releaseStartTs = engageTimestamps[engageTimestamps.length - 1]!;
-    const releaseFrames = Math.ceil((10 * POINTER_FOLLOWER_DEFAULTS.releaseTauMs) / 50);
+    const releaseDurationMs = Math.max(
+      10 * POINTER_FOLLOWER_DEFAULTS.releaseTauMs,
+      PARALLAX_SMOOTH_MS * Math.log(Math.max(1, PARALLAX_MAX_OFFSET_PX) / 0.005),
+    );
+    const releaseFrames = Math.ceil(releaseDurationMs / 50);
     const releaseTimestamps = Array.from(
       { length: releaseFrames },
       (_, i) => releaseStartTs + (i + 1) * 50,
@@ -2086,6 +2103,7 @@ describe('HeroDotField – pointer & touch attraction', () => {
         gap: 24,
         mode: 'grid',
         devicePixelRatio: 2,
+        overscanPx: HERO_GRID_OVERSCAN_PX,
         ...WAVE_DEFAULTS,
       });
       const afterResizeCoords = flushFramesVerified(
@@ -2100,6 +2118,7 @@ describe('HeroDotField – pointer & touch attraction', () => {
         gap: 24,
         mode: 'grid',
         devicePixelRatio: 2,
+        overscanPx: HERO_GRID_OVERSCAN_PX,
         ...WAVE_DEFAULTS,
       });
 
@@ -2143,6 +2162,7 @@ describe('HeroDotField – pointer & touch attraction', () => {
           gap: 24,
           mode: 'grid',
           devicePixelRatio: 1,
+          overscanPx: HERO_GRID_OVERSCAN_PX,
           ...WAVE_DEFAULTS,
         }).count;
 
@@ -2200,7 +2220,9 @@ describe('HeroDotField – pointer & touch attraction', () => {
         tsNow += frameMs;
         const afterDprJumpCoords = flushFramesVerified(rafCtrl, ctx, [tsNow], prodCount);
 
-        // Max 16.67 ms dot step (<= 2.92 px) + parallax smoothing step (<= 0.5 px) stays <= 3.5 px (no 17.64 px jump)
+        // Max 16.67 ms dot step (<= 2.92 px) + parallax smoothing step stays bounded (no 17.64 px reset jump)
+        const maxDotStepPx = (175 * frameMs) / 1000;
+        const maxParaStepPx = (600 / 960) * PARALLAX_MAX_OFFSET_PX * parallaxSmoothingAlpha(frameMs);
         let maxCanvasStep = 0;
         for (let i = 0; i < prodCount; i += 1) {
           const step = Math.hypot(
@@ -2209,7 +2231,7 @@ describe('HeroDotField – pointer & touch attraction', () => {
           );
           if (step > maxCanvasStep) maxCanvasStep = step;
         }
-        expect(maxCanvasStep).toBeLessThanOrEqual(3.5);
+        expect(maxCanvasStep).toBeLessThanOrEqual(maxDotStepPx + maxParaStepPx + 0.6);
       }
     } finally {
       restoreProperty(dprSnap);
@@ -2432,8 +2454,12 @@ describe('HeroDotField – pointer & touch attraction', () => {
     flushFramesVerified(rafCtrl, ctx, [16], fieldCount);
     act(() => dispatchOrientation(30, -30, 100));
     const tiltedBeforeScroll = flushFramesVerified(rafCtrl, ctx, preScrollStamps, fieldCount);
-    expect(tiltedBeforeScroll[0]!.x - refBeforeScroll[0]!.x).toBeGreaterThan(3.5);
-    expect(tiltedBeforeScroll[0]!.y - refBeforeScroll[0]!.y).toBeLessThan(-3.5);
+    expect(tiltedBeforeScroll[0]!.x - refBeforeScroll[0]!.x).toBeGreaterThan(
+      PARALLAX_MAX_OFFSET_PX * 0.75,
+    );
+    expect(tiltedBeforeScroll[0]!.y - refBeforeScroll[0]!.y).toBeLessThan(
+      -PARALLAX_MAX_OFFSET_PX * 0.75,
+    );
 
     act(() => {
       dispatchScroll(320);
@@ -2629,6 +2655,7 @@ describe('HeroDotField – original color restoration, darker troughs & LUT snap
       gap: 24,
       mode: 'grid',
       devicePixelRatio: 1,
+      overscanPx: HERO_GRID_OVERSCAN_PX,
       ...WAVE_DEFAULTS,
     });
 
@@ -3118,7 +3145,10 @@ describe('HeroDotField – 2D parallax integration, enableParallax prop & mobile
 
     const liveMount = renderHarness(false);
     mockSectionBounds(liveMount.section, 400, 300);
+    ctx.arc.mockClear();
     act(() => { roCtrl.triggerAll(); rafCtrl.flushNext(16); });
+    const liveBaseAt16 = readArcCoords(ctx);
+    expect(liveBaseAt16).toEqual(baseAt16);
 
     ctx.arc.mockClear();
     act(() => { dispatchOrientation(30, -15, 100); rafCtrl.flushNext(16); });
