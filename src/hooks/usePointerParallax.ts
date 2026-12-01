@@ -7,11 +7,42 @@ import {
 } from '../lib/parallax';
 
 export const POINTER_PARALLAX_MEDIA_QUERY = '(prefers-reduced-motion: no-preference)';
+export const COARSE_POINTER_MEDIA_QUERY = '(pointer: coarse)';
+export const TILT_RANGE_DEG = 15;
 
 const PARALLAX_STOP_EPSILON_PX = 0.05;
 const PARALLAX_INITIAL_DT_MS = 1000 / 60;
 const PARALLAX_MAX_DT_MS = 100;
 const PASSIVE_LISTENER_OPTIONS: AddEventListenerOptions = { passive: true };
+
+type ScreenOrientationAngle = 0 | 90 | 180 | 270;
+
+function clampUnit(value: number): number {
+  const clamped = Math.max(-1, Math.min(1, value));
+  return clamped === 0 ? 0 : clamped;
+}
+
+function wrapAngleDeltaDeg(delta: number): number {
+  let wrapped = delta % 360;
+  if (wrapped > 180) {
+    wrapped -= 360;
+  } else if (wrapped < -180) {
+    wrapped += 360;
+  }
+  return wrapped === 0 ? 0 : wrapped;
+}
+
+function getScreenOrientationAngle(): ScreenOrientationAngle {
+  const rawAngle = window.screen?.orientation?.angle;
+  if (typeof rawAngle !== 'number' || !Number.isFinite(rawAngle)) {
+    return 0;
+  }
+  const normalized = ((rawAngle % 360) + 360) % 360;
+  if (normalized === 90 || normalized === 180 || normalized === 270) {
+    return normalized;
+  }
+  return 0;
+}
 
 export function usePointerParallax(
   areaRef: RefObject<HTMLElement>,
@@ -31,6 +62,7 @@ export function usePointerParallax(
     }
 
     const motionQuery = window.matchMedia(POINTER_PARALLAX_MEDIA_QUERY);
+    const coarseQuery = window.matchMedia(COARSE_POINTER_MEDIA_QUERY);
     let observer: IntersectionObserver | null = null;
     let frameId: number | null = null;
     let lastTimestamp: number | null = null;
@@ -46,6 +78,11 @@ export function usePointerParallax(
     let pointerDirty = false;
     let isTouching = false;
     let lastTouchAt = -Infinity;
+
+    let isTiltListenerAttached = false;
+    let baseBeta: number | null = null;
+    let baseGamma: number | null = null;
+    let calibratedAngle: ScreenOrientationAngle | null = null;
 
     const clearStyleProperties = (): void => {
       target.style.removeProperty('--parallax-x');
@@ -222,6 +259,89 @@ export function usePointerParallax(
       releasePointerTarget();
     };
 
+    const resetTiltCalibration = (): void => {
+      baseBeta = null;
+      baseGamma = null;
+      calibratedAngle = null;
+    };
+
+    const handleDeviceOrientation = (event: DeviceOrientationEvent): void => {
+      if (isTouching) {
+        return;
+      }
+
+      const { beta, gamma } = event;
+      if (
+        beta === null ||
+        gamma === null ||
+        typeof beta !== 'number' ||
+        typeof gamma !== 'number' ||
+        !Number.isFinite(beta) ||
+        !Number.isFinite(gamma)
+      ) {
+        return;
+      }
+
+      const angle = getScreenOrientationAngle();
+      if (baseBeta === null || baseGamma === null || calibratedAngle !== angle) {
+        baseBeta = beta;
+        baseGamma = gamma;
+        calibratedAngle = angle;
+      }
+
+      const deltaBeta = wrapAngleDeltaDeg(beta - baseBeta);
+      const deltaGamma = wrapAngleDeltaDeg(gamma - baseGamma);
+
+      let tiltXDeg: number;
+      let tiltYDeg: number;
+
+      switch (angle) {
+        case 90:
+          tiltXDeg = deltaBeta;
+          tiltYDeg = -deltaGamma;
+          break;
+        case 180:
+          tiltXDeg = -deltaGamma;
+          tiltYDeg = -deltaBeta;
+          break;
+        case 270:
+          tiltXDeg = -deltaBeta;
+          tiltYDeg = deltaGamma;
+          break;
+        case 0:
+        default:
+          tiltXDeg = deltaGamma;
+          tiltYDeg = deltaBeta;
+          break;
+      }
+
+      const nx = clampUnit(tiltXDeg / TILT_RANGE_DEG);
+      const ny = clampUnit(tiltYDeg / TILT_RANGE_DEG);
+      const nextTargetX = nx * PARALLAX_MAX_OFFSET_PX;
+      const nextTargetY = ny * PARALLAX_MAX_OFFSET_PX;
+
+      pointerDirty = false;
+      targetX = nextTargetX === 0 ? 0 : nextTargetX;
+      targetY = nextTargetY === 0 ? 0 : nextTargetY;
+      scheduleFrame();
+    };
+
+    const attachTiltListenerIfCoarse = (): void => {
+      if (!isIntersecting || !motionQuery.matches || !coarseQuery.matches || isTiltListenerAttached) {
+        return;
+      }
+      window.addEventListener('deviceorientation', handleDeviceOrientation, PASSIVE_LISTENER_OPTIONS);
+      isTiltListenerAttached = true;
+    };
+
+    const detachTiltListener = (): void => {
+      if (isTiltListenerAttached) {
+        window.removeEventListener('deviceorientation', handleDeviceOrientation);
+        isTiltListenerAttached = false;
+      }
+      resetTiltCalibration();
+    };
+
     const handleVisibilityChange = (): void => {
       if (document.hidden) {
         cancelLoop();
@@ -238,6 +358,7 @@ export function usePointerParallax(
       area.addEventListener('touchend', handleTouchEnd, PASSIVE_LISTENER_OPTIONS);
       area.addEventListener('touchcancel', handleTouchCancel, PASSIVE_LISTENER_OPTIONS);
       document.addEventListener('visibilitychange', handleVisibilityChange);
+      attachTiltListenerIfCoarse();
     };
 
     const detachSectionListeners = (): void => {
@@ -248,12 +369,15 @@ export function usePointerParallax(
       area.removeEventListener('touchend', handleTouchEnd);
       area.removeEventListener('touchcancel', handleTouchCancel);
       document.removeEventListener('visibilitychange', handleVisibilityChange);
+      detachTiltListener();
     };
 
     const resetSectionState = (): void => {
       if (isIntersecting) {
         detachSectionListeners();
         isIntersecting = false;
+      } else {
+        detachTiltListener();
       }
       cancelLoop();
       clearStyleProperties();
@@ -266,6 +390,22 @@ export function usePointerParallax(
       pointerDirty = false;
       isTouching = false;
       lastTouchAt = -Infinity;
+    };
+
+    const handleCoarsePointerChange = (): void => {
+      if (!isIntersecting || !motionQuery.matches) {
+        detachTiltListener();
+        return;
+      }
+      if (coarseQuery.matches) {
+        attachTiltListenerIfCoarse();
+        return;
+      }
+      const wasTiltAttached = isTiltListenerAttached;
+      detachTiltListener();
+      if (wasTiltAttached && !isTouching && !pointerDirty) {
+        releasePointerTarget();
+      }
     };
 
     const syncMotionState = (): void => {
@@ -297,10 +437,12 @@ export function usePointerParallax(
     };
 
     motionQuery.addEventListener('change', syncMotionState);
+    coarseQuery.addEventListener('change', handleCoarsePointerChange);
     syncMotionState();
 
     return () => {
       motionQuery.removeEventListener('change', syncMotionState);
+      coarseQuery.removeEventListener('change', handleCoarsePointerChange);
       observer?.disconnect();
       observer = null;
       resetSectionState();
