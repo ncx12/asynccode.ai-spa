@@ -49,3 +49,11 @@ Wdrożyłem rozwiązanie dla zadania „Redesign sekcji 3 (audytowalny pipeline)
    - Pokryto testami funkcję pomocniczą `getAuditRailClassName` dla wartości `2`, `3`, `4`, `5` i `6` (oraz przypadków brzegowych `0`, `-1`, `3.5`).
 
    - Zweryfikowano renderowanie komponentu `AuditRail` dla 4 domyślnych kroków, dla 3-elementowego wycinka oraz dla stanów brzegowych (pusta tablica kroków, krok bez artefaktów, 6 kroków bez modyfikatora): liczbę `li.audit-step`, dynamiczne numery `01..0N` z `aria-hidden="true"`, zgodność nagłówków `h3` i opisów, semantyczne chipy `<code>` dla `kind === 'code'` i `<span>` dla `kind === 'text'`, wymiary ikon SVG `32×32` z `aria-hidden="true"`, brak jakichkolwiek atrybutów `style` w DOM oraz poprawne klasy modyfikatorów na elemencie `<ol>`.
+
+7. **Testy regresji UI strony docelowej** (`tests/landing-page-ui.test.tsx`)
+
+   - Zaktualizowano asercje DOM dla sekcji 3 (`section#capabilities.section-audit`): weryfikacja 4 punktów kontrolnych `li.audit-step` wewnątrz `ol.audit-rail.audit-rail--steps-4`, 4 ikon węzłów `.audit-node svg` o wymiarach `32×32` z `aria-hidden="true"`, nowego tekstu `.section-lead` oraz całkowitego braku przestarzałych klas `.usp-card`, `.usp-grid` i `.usp-icon-box` w DOM.
+
+   - Zaktualizowano kontrakt semantycznych tokenów `<code>` w sekcji 3 do zestawu `['spec.md', 'plan.md', 'tasks.md', 'APPROVED', '*.asyncode.dev']` przy zachowaniu istniejących asercji tokenów w sekcjach `#how` oraz `#multi-llm`.
+
+   - Dodano kontrakty CSS i tokenów motywu: potwierdzenie braku selektorów `.usp-` w `src/styles/sections.css`, obecności animacji `@keyframes auditPulse` i reguły wygaszania `.audit-step::before` w bloku `@media (prefers-reduced-motion: reduce)`, zawężenia gradientów wyłącznie do `.section-hero` i `.section-audit` oraz zdefiniowania wszystkich 8 tokenów `--audit-*` zarówno w `:root`, jak i w `:root[data-theme='light']` w `src/styles/tokens.css`.
