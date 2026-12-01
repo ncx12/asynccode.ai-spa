@@ -711,10 +711,9 @@ html[data-theme='light'] .topbar-logo-mobile {
   border-bottom: 1px solid var(--color-border);
 }
 
-.section-audit::before {
-  content: '';
+.section-audit .audit-grid-backdrop {
   position: absolute;
-  inset: 0;
+  inset: calc(-1 * var(--space-32));
   z-index: -1;
   pointer-events: none;
   background-image:
@@ -724,6 +723,7 @@ html[data-theme='light'] .topbar-logo-mobile {
   background-position: center top;
   -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 55%, #000000 35%, transparent 80%);
   mask-image: radial-gradient(ellipse 70% 60% at 50% 55%, #000000 35%, transparent 80%);
+  transform: translate3d(var(--parallax-x, 0px), var(--parallax-y, 0px), 0);
 }
 
 .section-audit::after {
