@@ -10,11 +10,15 @@ export const COMPLEXITY_TIER_DEFAULT: ComplexityTier = 5;
 export const COMPLEXITY_TIERS: readonly ComplexityTier[] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 
 export type SpecTrackId = 'fast-track' | 'lite' | 'full-spec';
+export type SpecTrackLabel = 'Fast-Track' | 'Spec Lite' | 'Full Spec';
+export type SpecTrackFileScope = '1–4 files' | '2–8 files' | '9+ files';
 
 export interface SpecTrack {
   readonly id: SpecTrackId;
-  readonly label: 'Fast Track' | 'Lite' | 'Full Spec';
+  readonly label: SpecTrackLabel;
   readonly tierRange: readonly [ComplexityTier, ComplexityTier];
+  readonly fileScope: SpecTrackFileScope;
+  readonly scopeExamples: string;
   readonly artifacts: readonly string[];
   readonly summary: string;
 }
@@ -22,24 +26,30 @@ export interface SpecTrack {
 export const SPEC_TRACKS: readonly SpecTrack[] = [
   {
     id: 'fast-track',
-    label: 'Fast Track',
-    tierRange: [1, 3],
-    artifacts: ['tasks.md'],
-    summary: 'inline task list',
+    label: 'Fast-Track',
+    tierRange: [1, 4],
+    fileScope: '1–4 files',
+    scopeExamples: 'Constants, copy and feature flags; simple bugfixes.',
+    artifacts: ['spec.md', 'plan.md', 'tasks.md'],
+    summary: 'concise spec & plan · single T001 · no ui-spec unless a Designer is pinned',
   },
   {
     id: 'lite',
-    label: 'Lite',
-    tierRange: [4, 6],
+    label: 'Spec Lite',
+    tierRange: [5, 8],
+    fileScope: '2–8 files',
+    scopeExamples: 'Targeted logic bugfixes; smaller API or UI extensions.',
     artifacts: ['spec.md', 'tasks.md'],
-    summary: '',
+    summary: 'delta-spec · 1–3 sequential subtasks in one worktree',
   },
   {
     id: 'full-spec',
     label: 'Full Spec',
-    tierRange: [7, 10],
+    tierRange: [9, 10],
+    fileScope: '9+ files',
+    scopeExamples: 'New modules, DB migrations, RBAC, multi-module refactors and Epics.',
     artifacts: ['spec.md', 'plan.md', 'tasks.md', 'ui-spec.md'],
-    summary: '',
+    summary: 'Plan Gate · Epic split for multi-module scope',
   },
 ];
 
@@ -55,8 +65,8 @@ export interface RoleRoute {
   readonly note?: string;
 }
 
-export const KV_CACHE_MIN_PCT = 85;
-export const KV_CACHE_MAX_PCT = 90;
+export const KV_CACHE_MIN_PCT = 78;
+export const KV_CACHE_MAX_PCT = 94;
 export const CACHED_INPUT_PRICE_RATIO = 0.1;
 
 export interface TierProfile {
@@ -225,7 +235,7 @@ export const COST_CONTROL_MECHANISMS: readonly CostControlMechanism[] = [
     label: '10-LEVEL COMPLEXITY SCALE',
     title: 'Pay for Intelligence Only When Needed',
     description:
-      'Every ticket and subtask is scored on a 1–10 complexity scale. Lightweight models handle Q&A, triage, sanity checks, and straightforward edits; flagship models activate only when architectural difficulty justifies the cost.',
+      'Every ticket and subtask is scored on a 1–10 complexity scale. Tiers 1–4 run Fast-Track, 5–8 Spec Lite, 9–10 Full Spec. Lightweight models handle Q&A, triage, sanity checks, and straightforward edits; flagship models activate only when architectural difficulty justifies the cost.',
   },
   {
     label: 'TIERED ESCALATION & LOOP CAPS',

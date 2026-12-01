@@ -10,6 +10,7 @@ import {
 import AgentsReportPreview from './cost-control/AgentsReportPreview';
 import IntakeAssistantCard from './cost-control/IntakeAssistantCard';
 import KvCacheMeter from './cost-control/KvCacheMeter';
+import ModelRangeCard from './cost-control/ModelRangeCard';
 import RoleRoutingList from './cost-control/RoleRoutingList';
 import TierControl from './cost-control/TierControl';
 
@@ -69,6 +70,7 @@ export default function MultiLlmCostControl() {
               />
             </div>
             <AgentsReportPreview profile={profile} />
+            <ModelRangeCard />
           </div>
         </div>
 

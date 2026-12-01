@@ -6,6 +6,56 @@ export interface ShowcaseCallout {
   readonly description: ReactNode;
 }
 
+interface TelemetryMetric {
+  readonly id: string;
+  readonly label: ReactNode;
+  readonly detail: string;
+}
+
+const TELEMETRY_METRICS: readonly TelemetryMetric[] = [
+  {
+    id: 'gross-net-cost',
+    label: 'Gross & net cost',
+    detail: 'Spend tracked before and after prompt-cache savings on every ticket.',
+  },
+  {
+    id: 'tokens-kv-cache',
+    label: 'Tokens & KV-Cache hit ratio',
+    detail: 'Input, cached, and output token accounting — typically 78–94% KV-Cache hit ratio.',
+  },
+  {
+    id: 'success-rate',
+    label: 'Success rate',
+    detail: 'First-pass and post-review completion outcomes across runs.',
+  },
+  {
+    id: 'fix-review-rounds',
+    label: (
+      <>
+        <code>fix_review_issues</code> rounds
+      </>
+    ),
+    detail: 'Automated self-healing iterations executed before merge or escalation.',
+  },
+  {
+    id: 'median-p95-duration',
+    label: 'Median & P95 duration',
+    detail: 'Typical and tail execution times across the full Spec-to-PR pipeline.',
+  },
+  {
+    id: 'lifecycle-timeline',
+    label: 'Lifecycle timeline',
+    detail: 'Stage-by-stage trace of transitions, providers, and verification outcomes.',
+  },
+];
+
+const TELEMETRY_BREAKDOWNS: readonly string[] = [
+  'per role',
+  'per stage',
+  'per model',
+  'per agent',
+];
+
 const SHOWCASE_CALLOUTS: readonly ShowcaseCallout[] = [
   {
     id: 'lifecycle-timeline',
@@ -18,18 +68,6 @@ const SHOWCASE_CALLOUTS: readonly ShowcaseCallout[] = [
     ),
   },
   {
-    id: 'live-agent-stream',
-    title: 'Live Agent Stream',
-    description:
-      'Watch reasoning, tool calls, and test runs in real time—or steer a running task mid-flight.',
-  },
-  {
-    id: 'cross-model-verdict',
-    title: 'Cross-Model Verdict',
-    description:
-      'Inspect structured review findings, severity levels, and verification status before merging.',
-  },
-  {
     id: 'token-cost-ledger',
     title: 'Token & Cost Ledger',
     description:
@@ -40,39 +78,41 @@ const SHOWCASE_CALLOUTS: readonly ShowcaseCallout[] = [
 export default function ProductVisuals() {
   return (
     <section
-      id="showcase"
+      id="telemetry"
       className="section-visuals section-pad section-fade"
-      aria-labelledby="showcase-heading"
+      aria-labelledby="telemetry-heading"
     >
       <div className="container">
         <header className="section-header">
-          <span className="section-eyebrow">FULL VISIBILITY</span>
-          <h2 id="showcase-heading" className="section-heading">
+          <span className="section-eyebrow telemetry-eyebrow">CONTROLLED TELEMETRY</span>
+          <h2 id="telemetry-heading" className="section-heading">
             Every decision, diff, and cent accounted for.
           </h2>
           <p className="section-lead">
-            Inspect full task telemetry, cross-model verdicts, and exact token accounting from
-            initial specification to merge.
+            Inspect cost, cache efficiency, review iterations, and stage durations across every
+            ticket from initial specification to merge.
           </p>
         </header>
 
-        <figure className="visuals-figure">
-          <div className="visuals-frame">
-            <img
-              src="/assets/img/board.png"
-              alt="Supplied asyncode.ai brand identity board displaying primary and dark-surface wordmarks, favicon scaling from 72px to 16px, mark geometry, palette swatches, and alternative mark concepts"
-              loading="lazy"
-              decoding="async"
-              width={1600}
-              height={1530}
-              className="visuals-img"
-            />
-          </div>
-          <figcaption className="visuals-caption">
-            Supplied asyncode.ai brand identity board (product telemetry capabilities detailed in
-            the four callouts below)
-          </figcaption>
-        </figure>
+        <ul className="telemetry-grid" aria-label="Tracked telemetry metrics">
+          {TELEMETRY_METRICS.map((metric) => (
+            <li key={metric.id} className="telemetry-metric">
+              <h3 className="telemetry-metric-title">{metric.label}</h3>
+              <p className="telemetry-metric-desc">{metric.detail}</p>
+            </li>
+          ))}
+        </ul>
+
+        <div className="telemetry-breakdowns">
+          <span className="telemetry-breakdown-label">Breakdowns</span>
+          <ul className="telemetry-breakdown-list" aria-label="Telemetry breakdown dimensions">
+            {TELEMETRY_BREAKDOWNS.map((dimension) => (
+              <li key={dimension} className="telemetry-breakdown-chip">
+                {dimension}
+              </li>
+            ))}
+          </ul>
+        </div>
 
         <ul className="showcase-callouts" aria-label="Product telemetry capabilities">
           {SHOWCASE_CALLOUTS.map((callout) => (
@@ -82,6 +122,20 @@ export default function ProductVisuals() {
             </li>
           ))}
         </ul>
+
+        <article className="telemetry-roadmap" aria-describedby="time-points-status">
+          <div className="telemetry-roadmap-head">
+            <h3 className="telemetry-roadmap-title">Time Points</h3>
+            <span className="roadmap-badge">Roadmap</span>
+          </div>
+          <p className="telemetry-roadmap-desc">
+            Compare telemetry before and after a settings change — e.g. a new model range or spec
+            mode.
+          </p>
+          <span id="time-points-status" className="visually-hidden">
+            Planned feature, not yet available.
+          </span>
+        </article>
 
         <p className="showcase-credibility">
           <em>Asyncode builds Asyncode.</em> Built and battle-tested daily on production

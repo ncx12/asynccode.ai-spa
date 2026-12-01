@@ -4,12 +4,15 @@ import Comparison from './components/Comparison';
 import FinalCta from './components/FinalCta';
 import Hero from './components/Hero';
 import HowItWorks from './components/HowItWorks';
+import LiveAgentStream from './components/LiveAgentStream';
 import LiveChatFab from './components/LiveChatFab';
 import MultiLlmCostControl from './components/MultiLlmCostControl';
 import Pricing from './components/Pricing';
 import ProductVisuals from './components/ProductVisuals';
+import ReviewAudit from './components/ReviewAudit';
 import ThemeToggle from './components/ThemeToggle';
 import TheShift from './components/TheShift';
+import TieredSpecKit from './components/TieredSpecKit';
 import UseCases from './components/UseCases';
 import USP from './components/USP';
 import { NAV_LINKS } from './constants/navigation';
@@ -169,8 +172,11 @@ export default function App() {
         <TheShift />
         <USP />
         <HowItWorks />
+        <TieredSpecKit />
         <MultiLlmCostControl />
+        <ReviewAudit />
         <ProductVisuals />
+        <LiveAgentStream />
         <Comparison />
         <UseCases />
         <Pricing />

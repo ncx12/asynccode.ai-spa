@@ -78,8 +78,11 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
       'shift',
       'capabilities',
       'how',
+      'speckit',
       'multi-llm',
-      'showcase',
+      'review',
+      'telemetry',
+      'live-stream',
       'comparison',
       'use-cases',
       'pricing',
@@ -105,7 +108,7 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     // Zero inline style attributes
     expect(container.querySelectorAll('[style]')).toHaveLength(0);
 
-    // Single H1 and 9 H2 section headings in document order
+    // Single H1 and 12 H2 section headings in document order
     const h1s = Array.from(container.querySelectorAll('h1'));
     const h2s = Array.from(container.querySelectorAll('h2'));
     expect(h1s).toHaveLength(1);
@@ -116,8 +119,11 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
       'IDE copilots speed up typing. They still bottleneck on one human per terminal.',
       'Not a black-box coder. An auditable engineering pipeline.',
       'From plain-language ticket to reviewed Pull Request in four stages.',
+      'Process sized to the change—not one heavyweight ritual for every ticket.',
       'Right model for every role. Built to cut AI spend—not burn it.',
+      'A second model hunts defects. A real browser checks the UI.',
       'Every decision, diff, and cent accounted for.',
+      'Watch agents work—and step in mid-flight.',
       'Why teams choose an async factory over single-agent tools.',
       'Designed for teams shipping across real production backlogs.',
       'Plans for every stage of your backlog.',
@@ -130,10 +136,12 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
 
     const expectedNav = [
       { href: '#how', label: 'How it works' },
-      { href: '#capabilities', label: 'Capabilities' },
-      { href: '#pricing', label: 'Pricing' },
+      { href: '#speckit', label: 'SpecKit' },
+      { href: '#review', label: 'Review' },
+      { href: '#telemetry', label: 'Telemetry' },
+      { href: '#live-stream', label: 'Live stream' },
       { href: '#comparison', label: 'Comparison' },
-      { href: '#use-cases', label: 'Use cases' },
+      { href: '#pricing', label: 'Pricing' },
     ];
     expect(NAV_LINKS).toEqual(expectedNav);
 
@@ -154,13 +162,13 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     expect(howNavLink?.textContent?.trim()).toBe('How it works');
     expect(container.querySelector('section#how')).not.toBeNull();
 
-    // "Pricing" anchor appears immediately after "Capabilities" and resolves to exactly one <section id="pricing">
+    // "Pricing" anchor appears immediately after "Comparison" and resolves to exactly one <section id="pricing">
     const pricingNavLink = container.querySelector<HTMLAnchorElement>(
       '.topbar-nav a[href="#pricing"]',
     );
     expect(pricingNavLink).not.toBeNull();
     expect(pricingNavLink?.textContent?.trim()).toBe('Pricing');
-    expect(pricingNavLink?.previousElementSibling?.getAttribute('href')).toBe('#capabilities');
+    expect(pricingNavLink?.previousElementSibling?.getAttribute('href')).toBe('#comparison');
     expect(container.querySelectorAll('section#pricing')).toHaveLength(1);
 
     // Persistent login link to https://panel.asyncode.ai opening in the same tab
@@ -183,10 +191,9 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     expect(topbarActionLabels).toEqual(['Log in', 'Book a live demo']);
   });
 
-  it('renders Hero copy, CTAs, 5 architecture strip items, and truthful board.png alt text in Hero and Showcase', () => {
+  it('renders Hero copy, CTAs, 5 architecture strip items, and truthful board.png alt text in Hero', () => {
     const container = host!;
     const heroSection = container.querySelector('section#hero')!;
-    const showcaseSection = container.querySelector('section#showcase')!;
     const header = container.querySelector('header.topbar')!;
     const footer = container.querySelector('footer.site-footer')!;
 
@@ -202,7 +209,7 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     expect(heroDotFieldCanvases[0]?.getAttribute('style')).toBeNull();
 
     expect(heroSection.querySelector('.hero-eyebrow')?.textContent?.trim()).toBe(
-      'AUTONOMOUS SPEC-TO-PR ORCHESTRATION',
+      'CONTROLLED, AUDITABLE SPEC-TO-PR FACTORY',
     );
     expect(heroSection.querySelector('h1#hero-heading')?.textContent).toContain(
       'Stop babysitting AI in your IDE.',
@@ -268,19 +275,6 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     expect(heroBoard?.alt.toLowerCase()).not.toContain('mockup');
     expect(heroSection.querySelector('.hero-board-caption')?.textContent?.replace(/\s+/g, ' ').trim()).toBe(
       'Supplied asyncode.ai brand identity board — wordmark variants, icon scaling, mark construction, and palette swatches',
-    );
-
-    const showcaseBoard = showcaseSection.querySelector<HTMLImageElement>(
-      'img[src="/assets/img/board.png"]',
-    );
-    expect(showcaseBoard).not.toBeNull();
-    expect(showcaseBoard?.getAttribute('width')).toBe('1600');
-    expect(showcaseBoard?.getAttribute('height')).toBe('1530');
-    expect(showcaseBoard?.getAttribute('loading')).toBe('lazy');
-    expect(showcaseBoard?.alt.toLowerCase()).toContain('brand identity board');
-    expect(showcaseBoard?.alt.toLowerCase()).not.toContain('mockup');
-    expect(showcaseSection.querySelector('.visuals-caption')?.textContent).toContain(
-      'Supplied asyncode.ai brand identity board',
     );
   });
 
@@ -363,26 +357,26 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     expect(multiLlmSection.textContent).toContain('cli:anthropic');
     expect(multiLlmSection.textContent).not.toContain('60–75%');
     const allowedPercentages = [
-      '10%', '77%', '78%', '79%', '80%', '81%',
-      '85%', '86%', '87%', '88%', '89%', '90%', '85–90%',
+      '10%', '70%', '72%', '74%', '75%', '77%',
+      '78%', '79%', '80%', '81%', '82%', '83%', '84%', '85%',
+      '86%', '87%', '88%', '89%', '90%', '91%', '92%', '93%', '94%',
+      '78–94%',
     ];
     const renderedPercentages = multiLlmSection.textContent?.match(/(?:\d+–)?\d+%/g) ?? [];
     for (const percentage of renderedPercentages) {
       expect(allowedPercentages).toContain(percentage);
     }
 
-    // Section 5: Product Showcase (4 telemetry callouts + credibility note)
-    const showcaseSection = container.querySelector('section#showcase')!;
+    // Controlled Telemetry (2 telemetry callouts + credibility note)
+    const telemetrySection = container.querySelector('section#telemetry')!;
     const calloutTitles = Array.from(
-      showcaseSection.querySelectorAll('.showcase-callout-title'),
+      telemetrySection.querySelectorAll('.showcase-callout-title'),
     ).map((el) => el.textContent?.trim());
     expect(calloutTitles).toEqual([
       'Lifecycle Timeline',
-      'Live Agent Stream',
-      'Cross-Model Verdict',
       'Token & Cost Ledger',
     ]);
-    expect(showcaseSection.querySelector('.showcase-credibility')?.textContent).toContain(
+    expect(telemetrySection.querySelector('.showcase-credibility')?.textContent).toContain(
       'Asyncode builds Asyncode.',
     );
 
@@ -436,14 +430,14 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
         'No',
         'Limited',
         'No',
-        'Yes (multi-DB + *.asyncode.dev)',
+        'Yes (MySQL/PostgreSQL/SQLite/MongoDB + private *.asyncode.dev previews)',
       ],
       [
         'Complexity-based Multi-LLM cost routing',
         'Manual switch',
         'Fixed / opaque',
         'Fixed',
-        '10-level routing (Claude/OpenAI/Gemini)',
+        'Tiered SpecKit + minModel–maxModel routing (Claude/OpenAI/Gemini)',
       ],
       [
         'Cost optimization (KV-Cache + loop caps + CLI-first)',
@@ -577,7 +571,7 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     expect(pricingHeading).not.toBeNull();
     expect(pricingHeading?.textContent?.trim()).toBe('Plans for every stage of your backlog.');
     expect(pricingSection.querySelector('.section-lead')?.textContent?.trim()).toBe(
-      'Start with one repository, scale to a whole portfolio. Final pricing will be announced.',
+      'Every plan combines a Platform Fee with your choice of AI billing. Final pricing will be announced.',
     );
 
     // 3 plans in canonical order: Starter, Pro, Enterprise
@@ -595,7 +589,7 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
           'Spec, plan and task artifacts before code',
           'Isolated git worktree per feature',
           'Pull Requests ready for your review',
-          'Token and cost telemetry per step',
+          'Cost, token and KV-Cache telemetry per step',
         ],
         price: 'Price TBA',
         ctas: [
@@ -620,7 +614,7 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
           'Parallel tickets across isolated worktrees',
           'Cross-model Code Review with fix loops',
           'Visual UI audit and per-branch previews',
-          'Complexity-based multi-LLM routing',
+          'Tiered SpecKit with minModel–maxModel routing',
           'Code Graph and blast-radius awareness',
         ],
         price: 'Price TBA',
@@ -838,10 +832,12 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     expect(header.classList.contains('is-menu-open')).toBe(true);
     expect(Array.from(nav.querySelectorAll('a')).map((link) => link.getAttribute('href'))).toEqual([
       '#how',
-      '#capabilities',
-      '#pricing',
+      '#speckit',
+      '#review',
+      '#telemetry',
+      '#live-stream',
       '#comparison',
-      '#use-cases',
+      '#pricing',
     ]);
 
     act(() => nav.querySelector<HTMLAnchorElement>('a[href="#pricing"]')?.click());
@@ -861,7 +857,7 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     // Pressing Escape closes the open mobile menu and restores focus to the toggle button
     act(() => {
       toggle.click();
-      nav.querySelector<HTMLAnchorElement>('a[href="#capabilities"]')?.focus();
+      nav.querySelector<HTMLAnchorElement>('a[href="#speckit"]')?.focus();
     });
     expect(nav.classList.contains('is-open')).toBe(true);
     act(() => {
@@ -928,14 +924,21 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     const tokensHexPalette = new Set([
       ...monochromeHexPalette,
       '#000',
+      '#0369a1',
       '#0f172a',
+      '#15803d',
       '#2f5bff',
       '#334155',
+      '#38bdf8',
+      '#4ade80',
       '#5b7bff',
+      '#8ea2ff',
+      '#b45309',
       '#cbd5e1',
       '#e5e7eb',
       '#f1f5f9',
       '#f8fafc',
+      '#fbbf24',
     ]);
     const colorLogoSvgHexPalette = new Set([
       ...monochromeHexPalette,
