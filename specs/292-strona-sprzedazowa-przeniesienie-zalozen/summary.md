@@ -1,0 +1,21 @@
+Wdrożyłem rozwiązanie dla zadania „Strona sprzedażowa: przeniesienie założeń systemu Asyncode (Tiered SpecKit, telemetria, Cross-Model Review) i tiery zgodne z dokumentem”:
+
+### Co zostało naprawione i dodane
+
+1. **Dane tierów SpecKit i zakresu KV-Cache (T001)** (`src/constants/costControl.tsx`)
+
+   - Dodano typy `SpecTrackLabel` (`Fast-Track`, `Spec Lite`, `Full Spec`) oraz `SpecTrackFileScope` (`1–4 files`, `2–8 files`, `9+ files`) i rozszerzono interfejs `SpecTrack` o pola `fileScope` oraz `scopeExamples`.
+   - Zaktualizowano `SPEC_TRACKS` zgodnie z FR-010: Fast-Track (tiery 1–4, 1–4 pliki, artefakty `spec.md`, `plan.md`, `tasks.md`), Spec Lite (tiery 5–8, 2–8 plików, `spec.md`, `tasks.md`), Full Spec (tiery 9–10, 9+ plików, `spec.md`, `plan.md`, `tasks.md`, `ui-spec.md`) wraz ze zaktualizowanymi opisami i podsumowaniami.
+   - Zmieniono stałe `KV_CACHE_MIN_PCT` / `KV_CACHE_MAX_PCT` z `85–90%` na `78–94%`, zachowując istniejącą formułę liniową i tabelę routingu `ROLE_ROUTING_TABLE` bez zmian.
+   - Uzupełniono opis mechanizmu `10-LEVEL COMPLEXITY SCALE` o mapowanie tierów 1–4 / 5–8 / 9–10 na tryby Fast-Track / Spec Lite / Full Spec.
+
+2. **Suwak złożoności, adnotacja ilustracyjna i style KV-Cache (T001)** (`src/components/cost-control/TierControl.tsx`, `src/styles/sections.css`)
+
+   - Zaktualizowano etykiety pasm `.cost-band` do formatu `<label> · <fileScope>`, wiersze `.cost-track` o zakres `Tiers a–b · <fileScope>` oraz atrybut `aria-valuetext` na `Tier N of 10 — <label> (<fileScope>)`.
+   - Dodano adnotację `.cost-annotation` bezpośrednio pod pasmami suwaka z informacją o ilustracyjnym charakterze demo i doborze trybu przez klasyfikator, eskalacji Architekta oraz ręcznym nadpisaniu.
+   - Zastąpiono reguły `.cost-kv-fill[data-kv]` 17 regułami dla wartości `78–94`, przesunięto `.cost-kv-band` na `inset-inline-start: 78%; inline-size: 16%` oraz dostosowano responsywne zawijanie `.cost-bands` i `.cost-track-range` na ekranach mobilnych (`<= 639px`).
+
+3. **Dokumentacja briefu i testy jednostkowe (T001)** (`docs/landing-page-brief.md`, `tests/multi-llm-cost-control.test.tsx`)
+
+   - Zaktualizowano sekcję 4B briefu o nowe tiery, zakresy plików, przedział KV-Cache `78–94%` oraz oszczędności `≈ −70% to −85%` (usunięto wszystkie wystąpienia `85–90%`).
+   - Zaktualizowano testy w `tests/multi-llm-cost-control.test.tsx` (16/16 testów przechodzi): granice tierów, krzywa KV `78–94%`, podsumowania, `aria-valuetext`, adnotacja oraz reguły CSS dla 17 wartości `data-kv` i przesunięcia pasma; asercje tabeli routingu pozostały niezmienione.

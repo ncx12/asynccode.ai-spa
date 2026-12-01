@@ -159,9 +159,9 @@ Agents implementing the landing page should use the copy below as the canonical 
       - **You:** "Only the filtered view, with the same column order as the table."
       - `Complexity Tier assigned: {N}/10` (current tier)
   - **Complexity Tier Selector (1–10) & Spec Tracks:**
-    - **Fast Track (Tiers 1–3):** `tasks.md` (inline task list, no full spec).
-    - **Lite (Tiers 4–6):** `spec.md`, `tasks.md`.
-    - **Full Spec (Tiers 7–10):** `spec.md`, `plan.md`, `tasks.md`, `ui-spec.md`.
+    - **Fast-Track (Tiers 1–4, 1–4 files):** `spec.md`, `plan.md`, `tasks.md` (concise spec & plan · single T001 · no ui-spec unless a Designer is pinned).
+    - **Spec Lite (Tiers 5–8, 2–8 files):** `spec.md`, `tasks.md` (delta-spec · 1–3 sequential subtasks in one worktree).
+    - **Full Spec (Tiers 9–10, 9+ files):** `spec.md`, `plan.md`, `tasks.md`, `ui-spec.md` (Plan Gate · Epic split for multi-module scope).
   - **Model Routing per Role:**
     | Role | Tier 1–3 | Tier 4–6 | Tier 7–8 | Tier 9–10 |
     | :--- | :--- | :--- | :--- | :--- |
@@ -172,18 +172,17 @@ Agents implementing the landing page should use the copy below as the canonical 
     | **Reviewer** | Mid-tier | Flagship | Flagship | Flagship |
     - *Reviewer note:* Different LLM family than Developer; first-pass fixes on Lightweight, cap 2 loops → `awaiting_user_input`.
   - **KV Cache Efficiency:**
-    - Typical range: **85–90%** (`85%` at Tier 1 up to `90%` at Tier 10), cutting input token cost by **≈ −77% to −81% vs. uncached** (illustrative estimate assuming cached read ≈ 10% of base input price).
+    - Typical range: **78–94%** (`78%` at Tier 1 up to `94%` at Tier 10), cutting input token cost by **≈ −70% to −85% vs. uncached** (illustrative estimate assuming cached read ≈ 10% of base input price).
   - **Full Agents Report (`full-agents-report.md`, illustrative example):**
     1. `Complexity tier`: `N/10 · scored by Intake`
     2. `Spec track`: active track name + artifact tokens
     3. `Model routing`: active role model-class summary
-    4. `KV cache hit rate`: `85–90%` (tier-aligned)
+    4. `KV cache hit rate`: `78–94%` (tier-aligned)
     5. `Fix-loop cap`: `2 → awaiting_user_input`
     6. `Cost ledger`: input / cached / output tokens and USD per role and step
     7. `Decision cue`:
-       - Fast Track (1–3): *"Ship fast: low risk, minimal spec overhead."*
-       - Lite (4–6): *"Balanced: a compact spec prevents rework at moderate cost."*
-       - Full Spec (7–8): *"Invest in the spec: rework costs more than tokens."*
+       - Fast-Track (1–4): *"Ship fast: low risk, minimal spec overhead."*
+       - Spec Lite (5–8): *"Balanced: a compact spec prevents rework at moderate cost."*
        - Full Spec (9–10): *"Invest in the spec: rework costs more than tokens. Epic split evaluated for multi-module scope."*
     - Supports informed product and cost decisions at the end of every run.
   - **Presentation:** On desktop (`≥1024px`), two-column interactive control plane with a native `1–10` Complexity Tier slider (`input[type="range"]`); on mobile (`<1024px`), single-column layout; `prefers-reduced-motion: reduce` disables transitions for immediate updates.
@@ -191,7 +190,7 @@ Agents implementing the landing page should use the copy below as the canonical 
   1. **`NO VENDOR LOCK-IN` — Best-of-Breed Multi-LLM Routing**  
      Combine **Anthropic Claude**, **OpenAI GPT / o-series**, and **Google Gemini** in one workflow. Pair one family for implementation with a different family for independent Code Review, and configure `minModel`–`maxModel` guardrails per project or ticket.
   2. **`10-LEVEL COMPLEXITY SCALE` — Pay for Intelligence Only When Needed**  
-     Every ticket and subtask is scored on a 1–10 complexity scale. Lightweight models handle Q&A, triage, sanity checks, and straightforward edits; flagship models activate only when architectural difficulty justifies the cost.
+     Every ticket and subtask is scored on a 1–10 complexity scale. Tiers 1–4 run Fast-Track, 5–8 Spec Lite, 9–10 Full Spec. Lightweight models handle Q&A, triage, sanity checks, and straightforward edits; flagship models activate only when architectural difficulty justifies the cost.
   3. **`TIERED ESCALATION & LOOP CAPS` — Zero Runaway Token Burn**  
      First-pass review fixes run on a fast, low-cost model; only unresolved issues escalate to a top-tier model. After two failed fix loops, the task pauses cleanly for human guidance (`awaiting_user_input`) instead of burning tokens endlessly.
   4. **`KV-CACHE + CLI-FIRST HYBRID` — Maximum Input Efficiency**  

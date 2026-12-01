@@ -46,7 +46,7 @@ export default function TierControl({
         max={COMPLEXITY_TIER_MAX}
         step={1}
         value={tier}
-        aria-valuetext={`Tier ${tier} of ${COMPLEXITY_TIER_MAX} — ${track.label}`}
+        aria-valuetext={`Tier ${tier} of ${COMPLEXITY_TIER_MAX} — ${track.label} (${track.fileScope})`}
         aria-describedby={descriptionId}
         onChange={(event) => onTierChange(clampTier(event.currentTarget.valueAsNumber))}
       />
@@ -64,10 +64,14 @@ export default function TierControl({
             className="cost-band"
             data-active={specTrack.id === track.id ? 'true' : 'false'}
           >
-            {specTrack.label}
+            {specTrack.label} · {specTrack.fileScope}
           </span>
         ))}
       </div>
+      <p className="cost-annotation">
+        Illustrative demo. In production, a fast classifier picks the mode from the scope of
+        changes; the Architect can escalate and you can force a mode manually.
+      </p>
       {summary ? (
         <output className="cost-summary" htmlFor={rangeId} aria-live="polite">
           {summary}
@@ -89,7 +93,7 @@ export default function TierControl({
                 {isActive ? <span className="visually-hidden"> (active)</span> : null}
               </span>
               <span className="cost-track-range">
-                {specTrack.tierRange[0]}–{specTrack.tierRange[1]}
+                Tiers {specTrack.tierRange[0]}–{specTrack.tierRange[1]} · {specTrack.fileScope}
               </span>
               <div className="cost-track-artifacts">
                 {specTrack.artifacts.map((artifact) => (

@@ -4,7 +4,7 @@ All paths are worktree-relative. Do the tasks sequentially in one worktree. T003
 
 ## Phase 1 — Core data & cost-control section
 
-- [ ] T001 [US1] [C:5] **Document-aligned tiers + KV 78–94% in cost control**:
+- [X] T001 [US1] [C:5] **Document-aligned tiers + KV 78–94% in cost control**:
   - **`src/constants/costControl.tsx`**:
     - Add `SpecTrackLabel` / `SpecTrackFileScope` types and extend `SpecTrack` with `fileScope` and `scopeExamples`.
     - Set `SPEC_TRACKS` exactly per spec FR-010: Fast-Track `[1,4]`, Spec Lite `[5,8]`, Full Spec `[9,10]`, with their artifacts and summaries.

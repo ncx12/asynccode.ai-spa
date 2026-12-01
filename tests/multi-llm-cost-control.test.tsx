@@ -37,8 +37,8 @@ describe('costControl pure tier functions and constants', () => {
     expect(COMPLEXITY_TIER_DEFAULT).toBe(5);
     expect(COMPLEXITY_TIERS).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
     expect(COST_ROLES).toEqual(['Intake', 'Architect', 'Designer', 'Developer', 'Reviewer']);
-    expect(KV_CACHE_MIN_PCT).toBe(85);
-    expect(KV_CACHE_MAX_PCT).toBe(90);
+    expect(KV_CACHE_MIN_PCT).toBe(78);
+    expect(KV_CACHE_MAX_PCT).toBe(94);
     expect(CACHED_INPUT_PRICE_RATIO).toBe(0.1);
 
     expect(SPEC_TRACKS.map((track) => track.id)).toEqual(['fast-track', 'lite', 'full-spec']);
@@ -76,21 +76,23 @@ describe('costControl pure tier functions and constants', () => {
   });
 
   describe('resolveSpecTrack', () => {
-    it('maps tiers 1–3 to Fast Track, 4–6 to Lite, and 7–10 to Full Spec at all boundaries', () => {
+    it('maps tiers 1–4 to Fast-Track, 5–8 to Spec Lite, and 9–10 to Full Spec at all boundaries', () => {
       expect(resolveSpecTrack(1).id).toBe('fast-track');
-      expect(resolveSpecTrack(3).id).toBe('fast-track');
-      expect(resolveSpecTrack(3).label).toBe('Fast Track');
-      expect(resolveSpecTrack(3).artifacts).toEqual(['tasks.md']);
+      expect(resolveSpecTrack(4).id).toBe('fast-track');
+      expect(resolveSpecTrack(4).label).toBe('Fast-Track');
+      expect(resolveSpecTrack(4).fileScope).toBe('1–4 files');
+      expect(resolveSpecTrack(4).artifacts).toEqual(['spec.md', 'plan.md', 'tasks.md']);
 
-      expect(resolveSpecTrack(4).id).toBe('lite');
       expect(resolveSpecTrack(5).id).toBe('lite');
-      expect(resolveSpecTrack(6).id).toBe('lite');
-      expect(resolveSpecTrack(6).label).toBe('Lite');
-      expect(resolveSpecTrack(6).artifacts).toEqual(['spec.md', 'tasks.md']);
+      expect(resolveSpecTrack(8).id).toBe('lite');
+      expect(resolveSpecTrack(8).label).toBe('Spec Lite');
+      expect(resolveSpecTrack(8).fileScope).toBe('2–8 files');
+      expect(resolveSpecTrack(8).artifacts).toEqual(['spec.md', 'tasks.md']);
 
-      expect(resolveSpecTrack(7).id).toBe('full-spec');
+      expect(resolveSpecTrack(9).id).toBe('full-spec');
       expect(resolveSpecTrack(10).id).toBe('full-spec');
       expect(resolveSpecTrack(10).label).toBe('Full Spec');
+      expect(resolveSpecTrack(10).fileScope).toBe('9+ files');
       expect(resolveSpecTrack(10).artifacts).toEqual([
         'spec.md',
         'plan.md',
@@ -101,8 +103,8 @@ describe('costControl pure tier functions and constants', () => {
   });
 
   describe('resolveKvCachePct & resolveInputSavingsPct', () => {
-    it('returns the expected monotonic 85–90% curve across tiers 1–10', () => {
-      const expectedKv = [85, 86, 86, 87, 87, 88, 88, 89, 89, 90];
+    it('returns the expected monotonic 78–94% curve across tiers 1–10', () => {
+      const expectedKv = [78, 80, 82, 83, 85, 87, 89, 90, 92, 94];
       const actualKv = COMPLEXITY_TIERS.map((tier) => resolveKvCachePct(tier));
 
       expect(actualKv).toEqual(expectedKv);
@@ -117,16 +119,15 @@ describe('costControl pure tier functions and constants', () => {
     });
 
     it('computes illustrative input token savings assuming cached read ≈ 10% of base price', () => {
-      expect(resolveInputSavingsPct(resolveKvCachePct(1))).toBe(77);
-      expect(resolveInputSavingsPct(resolveKvCachePct(5))).toBe(78);
-      expect(resolveInputSavingsPct(resolveKvCachePct(10))).toBe(81);
+      expect(resolveInputSavingsPct(resolveKvCachePct(1))).toBe(70);
+      expect(resolveInputSavingsPct(resolveKvCachePct(5))).toBe(77);
+      expect(resolveInputSavingsPct(resolveKvCachePct(10))).toBe(85);
 
+      expect(resolveInputSavingsPct(78)).toBe(70);
+      expect(resolveInputSavingsPct(80)).toBe(72);
       expect(resolveInputSavingsPct(85)).toBe(77);
-      expect(resolveInputSavingsPct(86)).toBe(77);
-      expect(resolveInputSavingsPct(87)).toBe(78);
-      expect(resolveInputSavingsPct(88)).toBe(79);
-      expect(resolveInputSavingsPct(89)).toBe(80);
       expect(resolveInputSavingsPct(90)).toBe(81);
+      expect(resolveInputSavingsPct(94)).toBe(85);
     });
   });
 
@@ -181,26 +182,26 @@ describe('costControl pure tier functions and constants', () => {
       const fast = resolveTierProfile(2);
       expect(fast.tier).toBe(2);
       expect(fast.track.id).toBe('fast-track');
-      expect(fast.kvCachePct).toBe(86);
-      expect(fast.inputSavingsPct).toBe(77);
+      expect(fast.kvCachePct).toBe(80);
+      expect(fast.inputSavingsPct).toBe(72);
       expect(fast.decisionCues).toEqual(['Ship fast: low risk, minimal spec overhead.']);
 
       const lite = resolveTierProfile(5);
       expect(lite.tier).toBe(5);
       expect(lite.track.id).toBe('lite');
-      expect(lite.kvCachePct).toBe(87);
-      expect(lite.inputSavingsPct).toBe(78);
+      expect(lite.kvCachePct).toBe(85);
+      expect(lite.inputSavingsPct).toBe(77);
       expect(lite.decisionCues).toEqual([
         'Balanced: a compact spec prevents rework at moderate cost.',
       ]);
 
-      const full78 = resolveTierProfile(8);
-      expect(full78.tier).toBe(8);
-      expect(full78.track.id).toBe('full-spec');
-      expect(full78.kvCachePct).toBe(89);
-      expect(full78.inputSavingsPct).toBe(80);
-      expect(full78.decisionCues).toEqual([
-        'Invest in the spec: rework costs more than tokens.',
+      const liteHigh = resolveTierProfile(8);
+      expect(liteHigh.tier).toBe(8);
+      expect(liteHigh.track.id).toBe('lite');
+      expect(liteHigh.kvCachePct).toBe(90);
+      expect(liteHigh.inputSavingsPct).toBe(81);
+      expect(liteHigh.decisionCues).toEqual([
+        'Balanced: a compact spec prevents rework at moderate cost.',
       ]);
 
       for (const tier of [9, 10] as const) {
@@ -292,7 +293,7 @@ describe('MultiLlmCostControl interactive control plane', () => {
     document.body.innerHTML = '';
   });
 
-  it('renders default tier 5 (Lite) with preserved heading, range controls, and 4 mechanism cards', () => {
+  it('renders default tier 5 (Spec Lite) with preserved heading, range controls, annotation, and 4 mechanism cards', () => {
     const section = renderSection();
 
     expect(section.className).toBe('section-multi-llm section-pad section-fade');
@@ -314,7 +315,11 @@ describe('MultiLlmCostControl interactive control plane', () => {
     expect(input?.max).toBe('10');
     expect(input?.step).toBe('1');
     expect(input?.value).toBe('5');
-    expect(input?.getAttribute('aria-valuetext')).toBe('Tier 5 of 10 — Lite');
+    expect(input?.getAttribute('aria-valuetext')).toBe('Tier 5 of 10 — Spec Lite (2–8 files)');
+
+    expect(section.querySelector('.cost-annotation')?.textContent).toBe(
+      'Illustrative demo. In production, a fast classifier picks the mode from the scope of changes; the Architect can escalate and you can force a mode manually.',
+    );
 
     const label = section.querySelector<HTMLLabelElement>('label');
     expect(label?.textContent).toBe('Complexity Tier');
@@ -359,19 +364,19 @@ describe('MultiLlmCostControl interactive control plane', () => {
     const cases = [
       {
         tier: 1 as ComplexityTier,
-        summary: 'Tier 1: Fast Track · KV cache 85% · Architect skipped',
+        summary: 'Tier 1: Fast-Track · KV cache 78% · Architect skipped',
       },
       {
         tier: 4 as ComplexityTier,
-        summary: 'Tier 4: Lite · KV cache 87% · Architect on Mid-tier',
+        summary: 'Tier 4: Fast-Track · KV cache 83% · Architect on Mid-tier',
       },
       {
         tier: 7 as ComplexityTier,
-        summary: 'Tier 7: Full Spec · KV cache 88% · Architect on Flagship',
+        summary: 'Tier 7: Spec Lite · KV cache 89% · Architect on Flagship',
       },
       {
         tier: 10 as ComplexityTier,
-        summary: 'Tier 10: Full Spec · KV cache 90% · Architect on Flagship',
+        summary: 'Tier 10: Full Spec · KV cache 94% · Architect on Flagship',
       },
     ];
 
@@ -384,7 +389,7 @@ describe('MultiLlmCostControl interactive control plane', () => {
       expect(plane.dataset.track).toBe(expected.track.id);
       expect(input.value).toBe(String(expected.tier));
       expect(input.getAttribute('aria-valuetext')).toBe(
-        `Tier ${expected.tier} of 10 — ${expected.track.label}`,
+        `Tier ${expected.tier} of 10 — ${expected.track.label} (${expected.track.fileScope})`,
       );
 
       expect(section.querySelector('.cost-intake-result')?.textContent).toBe(
@@ -401,12 +406,15 @@ describe('MultiLlmCostControl interactive control plane', () => {
         section.querySelectorAll('.cost-band[data-active="true"]'),
         (el) => el.textContent,
       );
-      expect(activeBands).toEqual([expected.track.label]);
+      expect(activeBands).toEqual([`${expected.track.label} · ${expected.track.fileScope}`]);
 
       const activeTracks = section.querySelectorAll('.cost-track[data-active="true"]');
       expect(activeTracks).toHaveLength(1);
       expect(activeTracks[0]?.querySelector('.cost-track-name')?.textContent).toBe(
         `${expected.track.label} (active)`,
+      );
+      expect(activeTracks[0]?.querySelector('.cost-track-range')?.textContent).toBe(
+        `Tiers ${expected.track.tierRange[0]}–${expected.track.tierRange[1]} · ${expected.track.fileScope}`,
       );
       expect(activeTracks[0]?.querySelector('.visually-hidden')?.textContent).toBe(' (active)');
 
@@ -475,7 +483,7 @@ describe('MultiLlmCostControl interactive control plane', () => {
     expect(output.classList.contains('cost-summary')).toBe(true);
     expect(output.getAttribute('aria-live')).toBe('polite');
     expect(output.getAttribute('for')).toBe(input.id);
-    expect(output.textContent).toBe('Tier 5: Lite · KV cache 87% · Architect on Mid-tier');
+    expect(output.textContent).toBe('Tier 5: Spec Lite · KV cache 85% · Architect on Mid-tier');
   });
 });
 
@@ -581,16 +589,21 @@ describe('MultiLlmCostControl CSS contract (T007)', () => {
     }
   });
 
-  it('defines all 6 data-kv fill width rules (85–90%) without inline styles', () => {
+  it('defines all 17 data-kv fill width rules (78–94%) and band offset without inline styles', () => {
     const rules = parseCssRules(readSectionsCss());
 
-    for (const kv of [85, 86, 87, 88, 89, 90] as const) {
+    for (let kv = 78; kv <= 94; kv += 1) {
       const rule = rules.find((entry) =>
         entry.selector.includes(`.cost-kv-fill[data-kv='${kv}']`),
       );
       expect(rule, `Missing CSS rule for .cost-kv-fill[data-kv='${kv}']`).toBeDefined();
       expect(rule?.body).toMatch(new RegExp(`inline-size:\\s*${kv}%`));
     }
+
+    const bandRule = rules.find((entry) => entry.selector === '.cost-kv-band');
+    expect(bandRule).toBeDefined();
+    expect(bandRule?.body).toMatch(/inset-inline-start:\s*78%/);
+    expect(bandRule?.body).toMatch(/inline-size:\s*16%/);
   });
 
   it('uses tokens only in .cost-* rules with no gradients, no raw hexes, and no brand tokens', () => {
