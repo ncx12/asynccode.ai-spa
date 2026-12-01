@@ -27,6 +27,7 @@ import {
   type HeroOrientationReading,
   useHeroTiltController,
 } from '../hooks/useHeroTilt';
+import { TOUCH_MOUSE_GUARD_MS, parallaxSmoothingAlpha } from '../lib/parallax';
 
 // ---------------------------------------------------------------------------
 // Constants
@@ -40,8 +41,6 @@ const ENABLE_WAVE = true;
 const WAVE_CONFIG = WAVE_DEFAULTS;
 const DRIFT_AMPLITUDE_PX = 8;
 const DEFAULT_DRIFT_PERIOD_S = 56;
-const PARALLAX_SMOOTH_MS = 180;
-const TOUCH_MOUSE_GUARD_MS = 800;
 const CAP_FPS = 60;
 const MIN_FRAME_MS = 1000 / CAP_FPS;
 const FRAME_TOLERANCE_MS = 1;
@@ -350,7 +349,7 @@ export default function HeroDotField({
         smoothParaX = 0;
         smoothParaY = 0;
       } else {
-        const paraAlpha = dtMs > 0 ? 1 - Math.exp(-dtMs / PARALLAX_SMOOTH_MS) : 1;
+        const paraAlpha = parallaxSmoothingAlpha(dtMs);
         let targetParaX = 0;
         let targetParaY = 0;
         if (hasPointer && cachedBoundsWidth > 0 && cachedBoundsHeight > 0) {

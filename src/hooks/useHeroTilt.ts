@@ -1,8 +1,9 @@
 import { useEffect, useRef, type RefObject } from 'react';
+import { HERO_TILT_MAX_DEG, normalizePointerAxis } from '../lib/parallax';
 
 export const HERO_TILT_MEDIA_QUERY =
   '(min-width: 1024px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)';
-export const HERO_TILT_MAX_DEG = 3;
+export { HERO_TILT_MAX_DEG };
 export const HERO_DEVICE_TILT_MAX_DEG = 30;
 export const HERO_MOBILE_SCROLL_COOLDOWN_MS = 180;
 
@@ -72,8 +73,8 @@ export function computeHeroCursorTilt(
     return false;
   }
 
-  const nx = clampUnit(((clientX - left) / width) * 2 - 1);
-  const ny = clampUnit(((clientY - top) / height) * 2 - 1);
+  const nx = normalizePointerAxis(clientX, left, width);
+  const ny = normalizePointerAxis(clientY, top, height);
   out.tiltXDeg = normalizeZero(nx * HERO_TILT_MAX_DEG);
   out.tiltYDeg = normalizeZero(ny * HERO_TILT_MAX_DEG);
   return true;
