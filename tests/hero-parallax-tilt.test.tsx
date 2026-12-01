@@ -1237,5 +1237,98 @@ describe('Hero parallax & subtle 3D tilt (FR #251)', () => {
         localRoot.unmount();
       });
     });
+
+    it('matches deterministic 2D parallax snapshots (PARALLAX_PX_PER_DEG) for mouse positions and deviceorientation readings', () => {
+      const getContextSnapshot = snapshotProperty(HTMLCanvasElement.prototype, 'getContext');
+      try {
+        const arcSpy = vi.fn();
+        const canvas2dStub = {
+          setTransform: vi.fn(),
+          clearRect: vi.fn(),
+          beginPath: vi.fn(),
+          moveTo: vi.fn(),
+          arc: arcSpy,
+          fill: vi.fn(),
+          fillStyle: '#ffffff',
+          globalAlpha: 1,
+        };
+        Object.defineProperty(HTMLCanvasElement.prototype, 'getContext', {
+          configurable: true,
+          writable: true,
+          value: vi.fn((id: string) =>
+            id === '2d' ? (canvas2dStub as unknown as CanvasRenderingContext2D) : null,
+          ),
+        });
+
+        installMatchMediaMock(true);
+        const observerCtrl = installIntersectionObserverMock();
+        const rafCtrl = installRafMock();
+        const { section } = renderHero(false);
+        mockHeroBounds(section, { left: 100, top: 200, width: 800, height: 400 });
+
+        act(() => {
+          for (const instance of observerCtrl.instances) instance.trigger(true);
+          rafCtrl.flushNext(16);
+        });
+        const baseline = arcSpy.mock.calls.map((c) => ({ x: c[0] as number, y: c[1] as number }));
+
+        const measureShift = (trigger: () => void) => {
+          arcSpy.mockClear();
+          act(() => {
+            trigger();
+            const pending = rafCtrl.pendingCount();
+            for (let s = 0; s < pending; s += 1) rafCtrl.flushNext(16);
+          });
+          const pts = arcSpy.mock.calls.map((c) => ({ x: c[0] as number, y: c[1] as number }));
+          const dx = pts[0]!.x - baseline[0]!.x;
+          const dy = pts[0]!.y - baseline[0]!.y;
+          for (let i = 1; i < pts.length; i += 1) {
+            expect(pts[i]!.x - baseline[i]!.x).toBeCloseTo(dx, 5);
+            expect(pts[i]!.y - baseline[i]!.y).toBeCloseTo(dy, 5);
+          }
+          return `${(dx === 0 ? 0 : dx).toFixed(2)}, ${(dy === 0 ? 0 : dy).toFixed(2)}`;
+        };
+
+        const dispatchOrientation = (gamma: number | null, beta: number | null, ts = 500) => {
+          const evt = new Event('deviceorientation');
+          Object.defineProperty(evt, 'gamma', { configurable: true, value: gamma });
+          Object.defineProperty(evt, 'beta', { configurable: true, value: beta });
+          Object.defineProperty(evt, 'timeStamp', { configurable: true, value: ts });
+          window.dispatchEvent(evt);
+        };
+
+        const snapshot = {
+          mouseCenter: measureShift(() => dispatchMouseMove(section, 500, 400)),
+          mouseBottomRight: measureShift(() => dispatchMouseMove(section, 900, 600)),
+          mouseTopLeft: measureShift(() => dispatchMouseMove(section, 100, 200)),
+          mouseTopRightQuarter: measureShift(() => dispatchMouseMove(section, 700, 300)),
+          mouseOutsideClamped: measureShift(() => dispatchMouseMove(section, 2500, -500)),
+          afterMouseLeave: measureShift(() => dispatchMouseLeave(section)),
+          orientationNullIgnored: measureShift(() => dispatchOrientation(null, null, 510)),
+          orientationQuarter: measureShift(() => dispatchOrientation(15, -15, 520)),
+          orientationFull30: measureShift(() => dispatchOrientation(30, 30, 530)),
+          orientationClampedBeyond30: measureShift(() => dispatchOrientation(-75, 60, 540)),
+          orientationNaNIgnored: measureShift(() => dispatchOrientation(Number.NaN, 10, 550)),
+        };
+
+        expect(snapshot).toMatchInlineSnapshot(`
+          {
+            "afterMouseLeave": "0.00, 0.00",
+            "mouseBottomRight": "4.50, 4.50",
+            "mouseCenter": "0.00, 0.00",
+            "mouseOutsideClamped": "4.50, -4.50",
+            "mouseTopLeft": "-4.50, -4.50",
+            "mouseTopRightQuarter": "2.25, -2.25",
+            "orientationClampedBeyond30": "-4.50, 4.50",
+            "orientationFull30": "4.50, 4.50",
+            "orientationNaNIgnored": "-4.50, 4.50",
+            "orientationNullIgnored": "0.00, 0.00",
+            "orientationQuarter": "2.25, -2.25",
+          }
+        `);
+      } finally {
+        restoreProperty(getContextSnapshot);
+      }
+    });
   });
 });
