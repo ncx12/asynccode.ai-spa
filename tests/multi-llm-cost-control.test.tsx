@@ -1,5 +1,8 @@
+import { act } from 'react';
+import { createRoot, type Root } from 'react-dom/client';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import MultiLlmCostControl from '../src/components/MultiLlmCostControl';
 import IntakeAssistantCard from '../src/components/cost-control/IntakeAssistantCard';
 import {
   CACHED_INPUT_PRICE_RATIO,
@@ -233,5 +236,242 @@ describe('IntakeAssistantCard', () => {
     );
     expect(card.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true');
     expect(card.querySelector('form, button, a, input, [style], [aria-live]')).toBeNull();
+  });
+});
+
+describe('MultiLlmCostControl interactive control plane', () => {
+  let host: HTMLDivElement | null = null;
+  let root: Root | null = null;
+
+  beforeEach(() => {
+    (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+  });
+
+  function renderSection(): HTMLElement {
+    host = document.createElement('div');
+    document.body.innerHTML = '';
+    document.body.appendChild(host);
+    root = createRoot(host);
+    act(() => {
+      root?.render(<MultiLlmCostControl />);
+    });
+
+    const section = host.querySelector<HTMLElement>('section#multi-llm');
+    if (!section) {
+      throw new Error('Expected section#multi-llm to render');
+    }
+    return section;
+  }
+
+  function setRangeTier(input: HTMLInputElement, value: number) {
+    const valueSetter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set;
+    if (!valueSetter) {
+      throw new Error('Native HTMLInputElement value setter is unavailable');
+    }
+
+    act(() => {
+      valueSetter.call(input, String(value));
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+  }
+
+  afterEach(() => {
+    if (root) {
+      act(() => {
+        root?.unmount();
+      });
+      root = null;
+    }
+    if (host) {
+      host.remove();
+      host = null;
+    }
+    document.body.innerHTML = '';
+  });
+
+  it('renders default tier 5 (Lite) with preserved heading, range controls, and 4 mechanism cards', () => {
+    const section = renderSection();
+
+    expect(section.className).toBe('section-multi-llm section-pad section-fade');
+    expect(section.getAttribute('aria-labelledby')).toBe('multi-llm-heading');
+    expect(section.querySelector('.section-eyebrow')?.textContent).toBe('MULTI-LLM & COST CONTROL');
+    expect(section.querySelector('#multi-llm-heading')?.textContent).toBe(
+      'Right model for every role. Built to cut AI spend—not burn it.',
+    );
+    expect(section.querySelector('.section-lead')?.textContent).not.toContain('60–75%');
+
+    const plane = section.querySelector<HTMLElement>('.cost-plane');
+    expect(plane?.dataset.tier).toBe('5');
+    expect(plane?.dataset.track).toBe('lite');
+
+    const input = section.querySelector<HTMLInputElement>('input.cost-range');
+    expect(input).not.toBeNull();
+    expect(input?.type).toBe('range');
+    expect(input?.min).toBe('1');
+    expect(input?.max).toBe('10');
+    expect(input?.step).toBe('1');
+    expect(input?.value).toBe('5');
+    expect(input?.getAttribute('aria-valuetext')).toBe('Tier 5 of 10 — Lite');
+
+    const label = section.querySelector<HTMLLabelElement>('label');
+    expect(label?.textContent).toBe('Complexity Tier');
+    expect(label?.htmlFor).toBe(input?.id);
+
+    const describedById = input?.getAttribute('aria-describedby');
+    expect(describedById).toBeTruthy();
+    expect(document.getElementById(describedById!)?.textContent).toContain(
+      'Move the slider to see how the pipeline adapts.',
+    );
+
+    const mechanisms = Array.from(
+      section.querySelectorAll('.multi-llm-card .multi-llm-label'),
+      (el) => el.textContent,
+    );
+    expect(mechanisms).toEqual([
+      'NO VENDOR LOCK-IN',
+      '10-LEVEL COMPLEXITY SCALE',
+      'TIERED ESCALATION & LOOP CAPS',
+      'KV-CACHE + CLI-FIRST HYBRID',
+    ]);
+
+    const codeTokens = Array.from(section.querySelectorAll('.multi-llm-grid code'), (el) => el.textContent);
+    expect(codeTokens).toEqual(
+      expect.arrayContaining([
+        'minModel',
+        'maxModel',
+        'awaiting_user_input',
+        'cli:openai',
+        'cli:anthropic',
+      ]),
+    );
+
+    expect(section.querySelector('form, button, a, [style], h4, h5, h6')).toBeNull();
+  });
+
+  it('updates all linked indicators consistently when changing tier to 1, 4, 7, and 10', () => {
+    const section = renderSection();
+    const plane = section.querySelector<HTMLElement>('.cost-plane')!;
+    const input = section.querySelector<HTMLInputElement>('input.cost-range')!;
+
+    const cases = [
+      {
+        tier: 1 as ComplexityTier,
+        summary: 'Tier 1: Fast Track · KV cache 85% · Architect skipped',
+      },
+      {
+        tier: 4 as ComplexityTier,
+        summary: 'Tier 4: Lite · KV cache 87% · Architect on Mid-tier',
+      },
+      {
+        tier: 7 as ComplexityTier,
+        summary: 'Tier 7: Full Spec · KV cache 88% · Architect on Flagship',
+      },
+      {
+        tier: 10 as ComplexityTier,
+        summary: 'Tier 10: Full Spec · KV cache 90% · Architect on Flagship',
+      },
+    ];
+
+    for (const testCase of cases) {
+      setRangeTier(input, testCase.tier);
+
+      const expected = resolveTierProfile(testCase.tier);
+
+      expect(plane.dataset.tier).toBe(String(expected.tier));
+      expect(plane.dataset.track).toBe(expected.track.id);
+      expect(input.value).toBe(String(expected.tier));
+      expect(input.getAttribute('aria-valuetext')).toBe(
+        `Tier ${expected.tier} of 10 — ${expected.track.label}`,
+      );
+
+      expect(section.querySelector('.cost-intake-result')?.textContent).toBe(
+        `Complexity Tier assigned: ${expected.tier}/10`,
+      );
+
+      const activeTicks = Array.from(
+        section.querySelectorAll('.cost-ticks span[data-active="true"]'),
+        (el) => el.textContent,
+      );
+      expect(activeTicks).toEqual([String(expected.tier)]);
+
+      const activeBands = Array.from(
+        section.querySelectorAll('.cost-band[data-active="true"]'),
+        (el) => el.textContent,
+      );
+      expect(activeBands).toEqual([expected.track.label]);
+
+      const activeTracks = section.querySelectorAll('.cost-track[data-active="true"]');
+      expect(activeTracks).toHaveLength(1);
+      expect(activeTracks[0]?.querySelector('.cost-track-name')?.textContent).toBe(
+        `${expected.track.label} (active)`,
+      );
+      expect(activeTracks[0]?.querySelector('.visually-hidden')?.textContent).toBe(' (active)');
+
+      const renderedRoutes = Array.from(section.querySelectorAll<HTMLElement>('.cost-route')).map(
+        (row) => ({
+          role: row.dataset.role,
+          modelClass: row.dataset.modelClass,
+        }),
+      );
+      expect(renderedRoutes).toEqual(
+        expected.routes.map(({ role, modelClass }) => ({ role, modelClass })),
+      );
+
+      expect(section.querySelector('.cost-kv-value')?.textContent).toBe(
+        `KV cache hit rate: ${expected.kvCachePct}%`,
+      );
+      expect(section.querySelector<HTMLElement>('.cost-kv-fill')?.dataset.kv).toBe(
+        String(expected.kvCachePct),
+      );
+      expect(section.querySelector('.cost-kv-impact')?.textContent).toBe(
+        `≈ −${expected.inputSavingsPct}% input token cost vs. uncached`,
+      );
+
+      const reportRows = Array.from(
+        section.querySelectorAll('.how-window .cost-report .cost-report-row'),
+      ).map((row) => ({
+        term: row.querySelector('dt')?.textContent,
+        value: row.querySelector('dd')?.textContent,
+      }));
+      expect(reportRows).toHaveLength(7);
+      expect(reportRows[0]).toEqual({
+        term: 'Complexity tier',
+        value: `${expected.tier}/10 · scored by Intake`,
+      });
+      expect(reportRows[1]?.term).toBe('Spec track');
+      expect(reportRows[1]?.value).toContain(expected.track.label);
+      for (const artifact of expected.track.artifacts) {
+        expect(reportRows[1]?.value).toContain(artifact);
+      }
+      expect(reportRows[3]).toEqual({
+        term: 'KV cache hit rate',
+        value: `${expected.kvCachePct}%`,
+      });
+      expect(reportRows[4]).toEqual({
+        term: 'Fix-loop cap',
+        value: '2 → awaiting_user_input',
+      });
+      expect(reportRows[6]?.term).toBe('Decision cue');
+      for (const cue of expected.decisionCues) {
+        expect(reportRows[6]?.value).toContain(cue);
+      }
+
+      const summary = section.querySelector<HTMLOutputElement>('output.cost-summary');
+      expect(summary?.textContent).toBe(testCase.summary);
+    }
+  });
+
+  it('exposes a single aria-live="polite" output linked to the range input', () => {
+    const section = renderSection();
+    const input = section.querySelector<HTMLInputElement>('input.cost-range')!;
+    const liveRegions = section.querySelectorAll('[aria-live]');
+
+    expect(liveRegions).toHaveLength(1);
+    const output = liveRegions[0] as HTMLOutputElement;
+    expect(output.tagName).toBe('OUTPUT');
+    expect(output.classList.contains('cost-summary')).toBe(true);
+    expect(output.getAttribute('aria-live')).toBe('polite');
+    expect(output.getAttribute('for')).toBe(input.id);
+    expect(output.textContent).toBe('Tier 5: Lite · KV cache 87% · Architect on Mid-tier');
   });
 });
