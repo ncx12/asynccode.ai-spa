@@ -38,8 +38,10 @@ Wdrożyłem rozwiązanie dla zadania „Paralaksa (efekt głębi) dla zblurowane
 
    - Wprowadzono pętlę `requestAnimationFrame` uruchamianą wyłącznie na żądanie (odczyt `getBoundingClientRect` tylko w klatce dla wejścia wskaźnikowego, pierwsza klatka po bezczynności z `dt = 1000/60` ms, limit `dt <= 100` ms, wykładnicze wygładzanie do `±4.5` px, zatrzymanie pętli przy różnicy `< 0.05` px na obu osiach oraz usunięcie właściwości CSS dla celu `(0, 0)` i przy sprzątaniu).
 
-5. **Podpięcie hooka paralaksy w sekcji 2 (`#shift`)** (`src/components/TheShift.tsx`)
+5. **Podpięcie hooka paralaksy i reguły CSS `translate` w sekcji 2 (`#shift`)** (`src/components/TheShift.tsx`, `src/styles/sections.css`)
 
    - Dodano referencje `sectionRef` (`useRef<HTMLElement>(null)`) na kontener obszaru wejścia `section#shift` oraz `gridRef` (`useRef<HTMLDivElement>(null)`) na element docelowy `div.shift-grid` przenoszący zmienne CSS `--parallax-x` i `--parallax-y` do pseudo-elementu plamy światła.
 
    - Wywołano `usePointerParallax(sectionRef, gridRef)` w komponencie `TheShift`, zachowując w 100% dotychczasowy markup DOM, klasy CSS, atrybuty dostępności (`aria-labelledby`) oraz treść kart.
+
+   - W `src/styles/sections.css` dodano po bloku `@media (prefers-reduced-motion: reduce)` plamy niezależną regułę `@media (prefers-reduced-motion: no-preference)` ustawiającą dla `.section-shift .shift-grid::before` właściwość `translate: var(--parallax-x, 0px) var(--parallax-y, 0px)`, która składa się z animacją `shiftGlowDrift` (`transform`) bez modyfikowania istniejących reguł, tokenów `--shift-glow-*`, `transition`, `will-change` ani `perspective`.
