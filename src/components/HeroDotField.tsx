@@ -305,6 +305,7 @@ export default function HeroDotField({
     let resizeObserver: ResizeObserver | null = null;
     let themeObserver: MutationObserver | null = null;
     let desktopTiltMq: MediaQueryList | null = null;
+    let hasOrientationListener = false;
     let isActive = false;
 
     function refreshBounds(): void {
@@ -344,10 +345,14 @@ export default function HeroDotField({
         refreshBounds();
       }
 
-      // 2D Parallax via canonical useHeroTiltController & PARALLAX_PX_PER_DEG
-      let targetParaX = 0;
-      let targetParaY = 0;
-      if (enableParallax) {
+      // 2D Parallax via canonical useHeroTiltController & PARALLAX_PX_PER_DEG (~180 ms exponential smoothing)
+      if (!enableParallax) {
+        smoothParaX = 0;
+        smoothParaY = 0;
+      } else {
+        const paraAlpha = dtMs > 0 ? 1 - Math.exp(-dtMs / PARALLAX_SMOOTH_MS) : 1;
+        let targetParaX = 0;
+        let targetParaY = 0;
         if (hasPointer && cachedBoundsWidth > 0 && cachedBoundsHeight > 0) {
           if (
             tiltCtrl.updateFromCursor(
@@ -367,13 +372,8 @@ export default function HeroDotField({
           targetParaX = tiltCtrl.tiltXDeg * PARALLAX_PX_PER_DEG;
           targetParaY = tiltCtrl.tiltYDeg * PARALLAX_PX_PER_DEG;
         }
-
-        const paraAlpha = dtMs > 0 ? 1 - Math.exp(-dtMs / PARALLAX_SMOOTH_MS) : 1;
         smoothParaX += (targetParaX - smoothParaX) * paraAlpha;
         smoothParaY += (targetParaY - smoothParaY) * paraAlpha;
-      } else {
-        smoothParaX = 0;
-        smoothParaY = 0;
       }
 
       if (hasPointer && cachedBoundsWidth > 0 && cachedBoundsHeight > 0) {
@@ -667,9 +667,9 @@ export default function HeroDotField({
     }
 
     function handleDeviceOrientation(event: Event): void {
-      if (!enableParallax || !intersecting || document.hidden) return;
+      if (!enableParallax || hasPointer || !intersecting || document.hidden) return;
       tiltCtrl.updateFromOrientation(
-        event as unknown as HeroOrientationReading,
+        event as Event & HeroOrientationReading,
         resolveEventNowMs(event),
       );
     }
@@ -708,6 +708,7 @@ export default function HeroDotField({
       }
       isActive = true;
       desktopTiltMq = window.matchMedia(HERO_TILT_MEDIA_QUERY);
+      tiltCtrl.reset();
 
       safeArea.dataset['dotField'] = 'active';
       syncSize();
@@ -758,6 +759,7 @@ export default function HeroDotField({
       window.addEventListener('scroll', handleScroll, { passive: true });
       if (enableParallax) {
         window.addEventListener('deviceorientation', handleDeviceOrientation, { passive: true });
+        hasOrientationListener = true;
       }
       safeArea.addEventListener('mousemove', handleMouseMove, { passive: true });
       safeArea.addEventListener('mouseleave', handleMouseLeave);
@@ -784,8 +786,9 @@ export default function HeroDotField({
       if (isActive) {
         document.removeEventListener('visibilitychange', handleVisibilityChange);
         window.removeEventListener('scroll', handleScroll);
-        if (enableParallax) {
+        if (hasOrientationListener) {
           window.removeEventListener('deviceorientation', handleDeviceOrientation);
+          hasOrientationListener = false;
         }
         safeArea.removeEventListener('mousemove', handleMouseMove);
         safeArea.removeEventListener('mouseleave', handleMouseLeave);
