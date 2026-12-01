@@ -11,3 +11,11 @@ Wdrożyłem rozwiązanie dla zadania „Paralaksa (efekt głębi) dla zblurowane
    - Dodano funkcję `normalizePointerAxis(client, start, size)` normalizującą współrzędną wskaźnika do przedziału `[-1, 1]` z klamrowaniem oraz bezpiecznym zwrotem `0` dla zdegenerowanych (`size <= 0`) lub niefinitywnych wartości wejściowych.
 
    - Dodano funkcję `parallaxSmoothingAlpha(dtMs)` wyliczającą współczynnik wykładniczego wygładzania ruchu (`1 - Math.exp(-dtMs / PARALLAX_SMOOTH_MS)` dla dodatnich, skończonych `dtMs` oraz `1` w pozostałych przypadkach), zachowującą dokładną semantykę `HeroDotField`.
+
+2. **Testy jednostkowe helperów paralaksy** (`tests/parallax.test.ts`)
+
+   - Dodano testy weryfikujące zgodność eksportowanych stałych z parametrami `HeroDotField` (`HERO_TILT_MAX_DEG = 3`, `PARALLAX_MAX_OFFSET_PX = 4.5`, `PARALLAX_SMOOTH_MS = 180`, `TOUCH_MOUSE_GUARD_MS = 800`).
+
+   - Pokryto testami `normalizePointerAxis` dla liniowego mapowania współrzędnych w granicach obszaru (w tym dla ujemnego początku), klamrowania poza granicami do `[-1, 1]` oraz przypadków brzegowych (zerowy lub ujemny rozmiar, `NaN`, `±Infinity`, brak `-0`).
+
+   - Pokryto testami `parallaxSmoothingAlpha` dla `dt <= 0` oraz wartości niefinitywnych (zwrot `1`) i dla `dt > 0` (zgodność ze wzorem wykładniczym `1 - Math.exp(-dt / 180)`, monotoniczność oraz niezależność od klatkażu przy składaniu kroków czasowych).

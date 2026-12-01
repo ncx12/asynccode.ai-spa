@@ -6,7 +6,7 @@
 ## Faza 1: Wspólne helpery (fundament)
 
 - [X] T001 [US3] [C:3] **Wydzielenie helperów paralaksy**: Utwórz `src/lib/parallax.ts` ze stałymi i czystymi funkcjami z `plan.md` §2.1; `PARALLAX_PX_PER_DEG` importuj z `src/lib/heroDotSimulation.ts`.
-- [ ] T002 [P] [US3] [C:3] **Testy jednostkowe helperów**: W `tests/parallax.test.ts` sprawdź stałe (4,5 px, 180, 800), klamrowanie i zerowy rozmiar w `normalizePointerAxis` oraz `parallaxSmoothingAlpha` dla `dt = 0` i `dt > 0`.
+- [X] T002 [P] [US3] [C:3] **Testy jednostkowe helperów**: W `tests/parallax.test.ts` sprawdź stałe (4,5 px, 180, 800), klamrowanie i zerowy rozmiar w `normalizePointerAxis` oraz `parallaxSmoothingAlpha` dla `dt = 0` i `dt > 0`.
 - [ ] T003 [P] [US3] [C:4] **Refaktor HeroDotField na wspólne helpery**: W `src/components/HeroDotField.tsx` zastąp lokalne stałe, normalizację i wzór wygładzania importami z `src/lib/parallax.ts`, bez zmiany zachowania, kolejności mnożenia i eksportów.
 - [ ] T004 [P] [US3] [C:3] **Refaktor useHeroTilt na wspólne helpery**: W `src/hooks/useHeroTilt.ts` użyj `normalizePointerAxis` (zachowaj obecny guard na zerowe wymiary) oraz importuj i re-eksportuj `HERO_TILT_MAX_DEG`; API hooka bez zmian.
 
