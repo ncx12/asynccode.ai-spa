@@ -41,3 +41,11 @@ Wdrożyłem rozwiązanie dla zadania „Redesign sekcji 3 (audytowalny pipeline)
    - Zaimplementowano animację przepływu impulsu `@keyframes auditPulse` (oraz pionowy wariant `@keyframes auditPulseY` na mobile) aktywną wyłącznie w `@media (prefers-reduced-motion: no-preference)` z opóźnieniami sekwencyjnymi `:nth-child(1..5)`, wstrzymywaniem poza widokiem dla `.section-fade.will-animate:not(.is-visible)` oraz całkowitym wyłączeniem `.audit-step::before` w bloku `@media (prefers-reduced-motion: reduce)`.
 
    - Usunięto wszystkie odniesienia do `.usp-*` z `src/styles/sections.css`, w tym regułę `.usp-grid` z `@media (max-width: 1199px)` oraz selektory `.usp-grid` z `@media (max-width: 1023px)` i `@media (max-width: 639px)`, bez naruszania współdzielonych selektorów `.how-grid`, `.multi-llm-grid` i `.showcase-callouts`.
+
+6. **Testy jednostkowe modułu audytowalnego pipeline'u** (`tests/audit-pipeline.test.tsx`)
+
+   - Dodano zestaw testów jednostkowych opartych na `createRoot` + `act` w środowisku `jsdom` weryfikujący inwarianty danych `AUDIT_PIPELINE_STEPS`: liczbę kroków w przedziale `[3, 5]`, unikalne identyfikatory `id` w formacie kebab-case, limity długości tekstów (tytuł ≤ 7 słów, opis ≤ 26 słów) oraz obecność co najmniej jednego niepustego artefaktu na każdy krok.
+
+   - Pokryto testami funkcję pomocniczą `getAuditRailClassName` dla wartości `2`, `3`, `4`, `5` i `6` (oraz przypadków brzegowych `0`, `-1`, `3.5`).
+
+   - Zweryfikowano renderowanie komponentu `AuditRail` dla 4 domyślnych kroków, dla 3-elementowego wycinka oraz dla stanów brzegowych (pusta tablica kroków, krok bez artefaktów, 6 kroków bez modyfikatora): liczbę `li.audit-step`, dynamiczne numery `01..0N` z `aria-hidden="true"`, zgodność nagłówków `h3` i opisów, semantyczne chipy `<code>` dla `kind === 'code'` i `<span>` dla `kind === 'text'`, wymiary ikon SVG `32×32` z `aria-hidden="true"`, brak jakichkolwiek atrybutów `style` w DOM oraz poprawne klasy modyfikatorów na elemencie `<ol>`.
