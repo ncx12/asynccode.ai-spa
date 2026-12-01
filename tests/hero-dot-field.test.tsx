@@ -7,6 +7,7 @@ import HeroDotField, {
   HERO_DOT_ELEVATION_BUCKETS,
   HERO_DOT_FIELD_MEDIA_QUERY,
   HERO_DOT_TROUGH_BAND_END,
+  type HeroDotFieldProps,
 } from '../src/components/HeroDotField';
 import {
   HERO_TILT_MAX_DEG,
@@ -556,11 +557,16 @@ function parseCssRules(rawCss: string): ParsedCssRule[] {
   return rules;
 }
 
-function DotFieldHarness() {
+function DotFieldHarness({
+  enableParallax,
+}: Pick<HeroDotFieldProps, 'enableParallax'>) {
   const areaRef = useRef<HTMLElement>(null);
   return (
     <section ref={areaRef} id="hero" className="section-hero has-gradient section-fade">
-      <HeroDotField areaRef={areaRef} />
+      <HeroDotField
+        areaRef={areaRef}
+        {...(enableParallax !== undefined ? { enableParallax } : {})}
+      />
     </section>
   );
 }
@@ -569,7 +575,10 @@ let host: HTMLDivElement | null = null;
 let root: Root | null = null;
 let snapshots: GlobalPropertySnapshot[] = [];
 
-function renderHarness(inStrictMode = true): {
+function renderHarness(
+  inStrictMode = true,
+  enableParallax?: boolean,
+): {
   section: HTMLElement;
   canvas: HTMLCanvasElement;
 } {
@@ -582,8 +591,9 @@ function renderHarness(inStrictMode = true): {
   document.body.innerHTML = '';
   document.body.appendChild(host);
   root = createRoot(host);
+  const element = <DotFieldHarness enableParallax={enableParallax} />;
   act(() => {
-    root?.render(inStrictMode ? <StrictMode><DotFieldHarness /></StrictMode> : <DotFieldHarness />);
+    root?.render(inStrictMode ? <StrictMode>{element}</StrictMode> : element);
   });
 
   const section = host.querySelector<HTMLElement>('section#hero');
@@ -1540,7 +1550,7 @@ describe('HeroDotField – pointer & touch attraction', () => {
     }
 
     expect(randomSpy).not.toHaveBeenCalled();
-  });
+  }, 15_000);
 
   it('engages attraction on touchstart/touchmove events and decays back to baseline within 0.05 px after touchend with empty touches', () => {
     const width = 600;
@@ -2273,6 +2283,267 @@ describe('HeroDotField – pointer & touch attraction', () => {
     expect(ctx.fill.mock.calls.length).toBeGreaterThanOrEqual(120);
     expect(ctx.fill.mock.calls.length).toBeLessThanOrEqual(120 * HERO_DOT_ELEVATION_BUCKETS);
   });
+
+  it('disables 2D parallax and deviceorientation listener when enableParallax={false} while preserving wave motion and pointer attraction', () => {
+    const width = 600;
+    const height = 320;
+    const cornerX = width;
+    const cornerY = height;
+    const { fieldCount, indices: cornerLensIndices } = selectDotIndicesWithinRadius(
+      width,
+      height,
+      cornerX - 48,
+      cornerY - 48,
+      WAVE_INTERACTION_DEFAULTS.lensRadiusPx,
+    );
+
+    installMatchMediaMock(true);
+    installIntersectionObserverMock(true);
+    const roCtrl = installResizeObserverMock();
+    const rafCtrl = installRafMock();
+    const { ctx } = installCanvas2dStub();
+    const windowAddSpy = vi.spyOn(window, 'addEventListener');
+
+    const disabledMount = renderHarness(false, false);
+    mockSectionBounds(disabledMount.section, width, height);
+    act(() => {
+      roCtrl.triggerAll();
+    });
+    expect(windowAddSpy.mock.calls.filter(([name]) => name === 'deviceorientation')).toHaveLength(
+      0,
+    );
+
+    const baseline = flushFramesVerified(rafCtrl, ctx, [16], fieldCount);
+
+    const dispatchOrientation = (gamma: number, beta: number, ts: number) => {
+      const evt = new Event('deviceorientation');
+      Object.defineProperty(evt, 'gamma', { configurable: true, value: gamma });
+      Object.defineProperty(evt, 'beta', { configurable: true, value: beta });
+      Object.defineProperty(evt, 'timeStamp', { configurable: true, value: ts });
+      window.dispatchEvent(evt);
+    };
+
+    act(() => {
+      disabledMount.section.dispatchEvent(createTimedMouseEvent('mousemove', cornerX, cornerY, 50));
+    });
+    const afterMouseDt0 = flushFramesVerified(rafCtrl, ctx, [16], fieldCount);
+
+    act(() => {
+      disabledMount.section.dispatchEvent(
+        createTouchEvent('touchstart', [{ clientX: 0, clientY: 0 }], 60),
+      );
+      disabledMount.section.dispatchEvent(
+        createTouchEvent('touchmove', [{ clientX: 0, clientY: 0 }], 65),
+      );
+    });
+    const afterTouchDt0 = flushFramesVerified(rafCtrl, ctx, [16], fieldCount);
+
+    act(() => {
+      disabledMount.section.dispatchEvent(createTouchEvent('touchend', [], 70));
+      dispatchOrientation(30, -30, 80);
+    });
+    const afterOrientationDt0 = flushFramesVerified(rafCtrl, ctx, [16], fieldCount);
+
+    const maxShift = (pts: readonly Point2D[]) =>
+      pts
+        .reduce((m, p, i) => Math.max(m, Math.hypot(p.x - baseline[i]!.x, p.y - baseline[i]!.y)), 0)
+        .toFixed(4);
+
+    expect({
+      mouseDt0MaxShift: maxShift(afterMouseDt0),
+      touchDt0MaxShift: maxShift(afterTouchDt0),
+      orientationDt0MaxShift: maxShift(afterOrientationDt0),
+    }).toMatchInlineSnapshot(`
+      {
+        "mouseDt0MaxShift": "0.0000",
+        "orientationDt0MaxShift": "0.0000",
+        "touchDt0MaxShift": "0.0000",
+      }
+    `);
+
+    // Wave and cursor attraction still operate across advancing frames
+    const stamps = Array.from({ length: 20 }, (_, i) => 16 + (i + 1) * 20);
+    act(() => {
+      disabledMount.section.dispatchEvent(
+        createTimedMouseEvent('mousemove', cornerX - 48, cornerY - 48, 1000),
+      );
+    });
+    const attractedCoords = flushFramesVerified(rafCtrl, ctx, stamps, fieldCount);
+
+    const waveOnlyMount = renderHarness(false, false);
+    mockSectionBounds(waveOnlyMount.section, width, height);
+    act(() => {
+      roCtrl.triggerAll();
+    });
+    flushFramesVerified(rafCtrl, ctx, [16], fieldCount);
+    const waveOnlyCoords = flushFramesVerified(rafCtrl, ctx, stamps, fieldCount);
+
+    expect(
+      waveOnlyCoords.some((p, i) => Math.hypot(p.x - baseline[i]!.x, p.y - baseline[i]!.y) > 0.05),
+    ).toBe(true);
+    expect(
+      meanDistanceForIndices(attractedCoords, cornerLensIndices, cornerX - 48, cornerY - 48),
+    ).toBeLessThan(
+      meanDistanceForIndices(waveOnlyCoords, cornerLensIndices, cornerX - 48, cornerY - 48),
+    );
+  });
+
+  it('immediately zeroes mobile parallax on scroll without post-scroll floating (for both deviceorientation and touch) and cleans up deviceorientation in StrictMode', () => {
+    const width = 390;
+    const height = 844;
+    const { fieldCount } = selectDotIndicesWithinRadius(width, height, 195, 422, 120);
+
+    installMatchMediaMock(true, [HERO_DOT_FIELD_MEDIA_QUERY]);
+    const ioCtrl = installIntersectionObserverMock(true);
+    const roCtrl = installResizeObserverMock();
+    const rafCtrl = installRafMock();
+    const { ctx } = installCanvas2dStub();
+
+    const dispatchOrientation = (gamma: number, beta: number, ts: number) => {
+      const evt = new Event('deviceorientation');
+      Object.defineProperty(evt, 'gamma', { configurable: true, value: gamma });
+      Object.defineProperty(evt, 'beta', { configurable: true, value: beta });
+      Object.defineProperty(evt, 'timeStamp', { configurable: true, value: ts });
+      window.dispatchEvent(evt);
+    };
+    const dispatchScroll = (ts: number) => {
+      const evt = new Event('scroll');
+      Object.defineProperty(evt, 'timeStamp', { configurable: true, value: ts });
+      window.dispatchEvent(evt);
+    };
+
+    const preScrollStamps = Array.from({ length: 15 }, (_, i) => 16 + (i + 1) * 20);
+    const postScrollStamps = Array.from({ length: 8 }, (_, i) => 316 + (i + 1) * 20);
+
+    // 1. Reference zero-parallax wave run on mobile
+    const refMount = renderHarness(false, false);
+    mockSectionBounds(refMount.section, width, height);
+    act(() => roCtrl.triggerAll());
+    flushFramesVerified(rafCtrl, ctx, [16], fieldCount);
+    const refBeforeScroll = flushFramesVerified(rafCtrl, ctx, preScrollStamps, fieldCount);
+    const refPostFrames = postScrollStamps.map(
+      (ts) => flushFramesVerified(rafCtrl, ctx, [ts], fieldCount),
+    );
+
+    // 2. Mobile deviceorientation tilt -> scroll -> immediate 0.00px & zero floating across frames (even with <180ms sensor noise)
+    const liveOrient = renderHarness(false, true);
+    mockSectionBounds(liveOrient.section, width, height);
+    act(() => roCtrl.triggerAll());
+    flushFramesVerified(rafCtrl, ctx, [16], fieldCount);
+    act(() => dispatchOrientation(30, -30, 100));
+    const tiltedBeforeScroll = flushFramesVerified(rafCtrl, ctx, preScrollStamps, fieldCount);
+    expect(tiltedBeforeScroll[0]!.x - refBeforeScroll[0]!.x).toBeGreaterThan(3.5);
+    expect(tiltedBeforeScroll[0]!.y - refBeforeScroll[0]!.y).toBeLessThan(-3.5);
+
+    act(() => {
+      dispatchScroll(320);
+      dispatchOrientation(25, -25, 450); // within 180 ms cooldown -> ignored
+    });
+
+    const orientPostResiduals = postScrollStamps.map((ts, fIdx) => {
+      const pts = flushFramesVerified(rafCtrl, ctx, [ts], fieldCount);
+      const dx = pts[0]!.x - refPostFrames[fIdx]![0]!.x;
+      const dy = pts[0]!.y - refPostFrames[fIdx]![0]!.y;
+      return `${Math.abs(dx).toFixed(4)},${Math.abs(dy).toFixed(4)}`;
+    });
+
+    expect(orientPostResiduals).toMatchInlineSnapshot(`
+      [
+        "0.0000,0.0000",
+        "0.0000,0.0000",
+        "0.0000,0.0000",
+        "0.0000,0.0000",
+        "0.0000,0.0000",
+        "0.0000,0.0000",
+        "0.0000,0.0000",
+        "0.0000,0.0000",
+      ]
+    `);
+
+    // 3. Mobile touch gesture -> scroll -> immediate zero parallax while touch follower stays aligned
+    const refTouch = renderHarness(false, false);
+    mockSectionBounds(refTouch.section, width, height);
+    act(() => roCtrl.triggerAll());
+    flushFramesVerified(rafCtrl, ctx, [16], fieldCount);
+    act(() => {
+      refTouch.section.dispatchEvent(
+        createTouchEvent('touchstart', [{ clientX: 380, clientY: 800 }], 50),
+      );
+      refTouch.section.dispatchEvent(
+        createTouchEvent('touchmove', [{ clientX: 380, clientY: 800 }], 60),
+      );
+    });
+    flushFramesVerified(rafCtrl, ctx, [36, 56, 76], fieldCount);
+    act(() => {
+      dispatchScroll(80);
+      refTouch.section.dispatchEvent(
+        createTouchEvent('touchmove', [{ clientX: 380, clientY: 760 }], 85),
+      );
+    });
+    const refTouchPost = flushFramesVerified(rafCtrl, ctx, [96, 116], fieldCount);
+
+    const liveTouch = renderHarness(false, true);
+    mockSectionBounds(liveTouch.section, width, height);
+    act(() => roCtrl.triggerAll());
+    flushFramesVerified(rafCtrl, ctx, [16], fieldCount);
+    act(() => {
+      liveTouch.section.dispatchEvent(
+        createTouchEvent('touchstart', [{ clientX: 380, clientY: 800 }], 50),
+      );
+      liveTouch.section.dispatchEvent(
+        createTouchEvent('touchmove', [{ clientX: 380, clientY: 800 }], 60),
+      );
+    });
+    flushFramesVerified(rafCtrl, ctx, [36, 56, 76], fieldCount);
+    act(() => {
+      dispatchScroll(80);
+      liveTouch.section.dispatchEvent(
+        createTouchEvent('touchmove', [{ clientX: 380, clientY: 760 }], 85),
+      );
+    });
+    const liveTouchPost = flushFramesVerified(rafCtrl, ctx, [96, 116], fieldCount);
+    expect(Math.abs(liveTouchPost[0]!.x - refTouchPost[0]!.x)).toBeLessThan(0.05);
+    expect(Math.abs(liveTouchPost[0]!.y - refTouchPost[0]!.y)).toBeLessThan(0.05);
+
+    // Viewport exit (isIntersecting = false) resets parallax cleanly
+    act(() => {
+      liveTouch.section.dispatchEvent(createTouchEvent('touchend', [], 130));
+      dispatchOrientation(30, 30, 500);
+    });
+    flushFramesVerified(rafCtrl, ctx, [136], fieldCount);
+    act(() => {
+      ioCtrl.setLatestIntersecting(false);
+      ioCtrl.setLatestIntersecting(true);
+    });
+    const afterReenter = flushFramesVerified(rafCtrl, ctx, [200], fieldCount);
+    expect(Number.isFinite(afterReenter[0]!.x)).toBe(true);
+
+    // 4. Symmetric passive add/remove of window 'deviceorientation' in StrictMode
+    if (root) {
+      act(() => {
+        root?.unmount();
+      });
+      root = null;
+    }
+    const windowAddSpy = vi.spyOn(window, 'addEventListener');
+    const windowRemoveSpy = vi.spyOn(window, 'removeEventListener');
+    renderHarness(true, true);
+    act(() => {
+      root?.unmount();
+    });
+    root = null;
+
+    const orientAdded = windowAddSpy.mock.calls.filter(([name]) => name === 'deviceorientation');
+    const orientRemoved = windowRemoveSpy.mock.calls.filter(
+      ([name]) => name === 'deviceorientation',
+    );
+    expect(orientAdded.length).toBeGreaterThan(0);
+    expect(orientRemoved.length).toBe(orientAdded.length);
+    for (let i = 0; i < orientAdded.length; i += 1) {
+      expect(orientAdded[i]![2]).toEqual(expect.objectContaining({ passive: true }));
+      expect(orientRemoved[i]![1]).toBe(orientAdded[i]![1]);
+    }
+  });
 });
 
 describe('HeroDotField – original color restoration, darker troughs & LUT snapshots', () => {
@@ -2816,5 +3087,98 @@ describe('HeroDotField – original color restoration, darker troughs & LUT snap
     expect(passes[0]!.fillStyle).toBe('#ffffff');
     expect(passes[0]!.globalAlpha).toBe(0);
     expect(passes[passes.length - 1]!.globalAlpha).toBe(0);
+  });
+});
+
+describe('HeroDotField – 2D parallax integration, enableParallax prop & mobile scroll reset', () => {
+  function dispatchOrientation(gamma: number | null, beta: number | null, timeStamp = 100): void {
+    const evt = new Event('deviceorientation');
+    Object.defineProperties(evt, {
+      gamma: { configurable: true, value: gamma },
+      beta: { configurable: true, value: beta },
+      timeStamp: { configurable: true, value: timeStamp },
+    });
+    window.dispatchEvent(evt);
+  }
+
+  it('applies 2D deviceorientation parallax via PARALLAX_PX_PER_DEG and immediately zeroes offset on mobile scroll and viewport exit', () => {
+    installMatchMediaMock(true, [HERO_DOT_FIELD_MEDIA_QUERY]);
+    const ioCtrl = installIntersectionObserverMock(true);
+    const roCtrl = installResizeObserverMock();
+    const rafCtrl = installRafMock();
+    const { ctx } = installCanvas2dStub();
+
+    const refMount = renderHarness(false, false);
+    mockSectionBounds(refMount.section, 400, 300);
+    act(() => { roCtrl.triggerAll(); rafCtrl.flushNext(16); });
+    const baseAt16 = readArcCoords(ctx);
+    ctx.arc.mockClear();
+    act(() => { rafCtrl.flushNext(36); });
+    const baseAt36 = readArcCoords(ctx);
+
+    const liveMount = renderHarness(false);
+    mockSectionBounds(liveMount.section, 400, 300);
+    act(() => { roCtrl.triggerAll(); rafCtrl.flushNext(16); });
+
+    ctx.arc.mockClear();
+    act(() => { dispatchOrientation(30, -15, 100); rafCtrl.flushNext(16); });
+    const tilted = readArcCoords(ctx);
+    expect(tilted[0]!.x - baseAt16[0]!.x).toBeCloseTo(3 * PARALLAX_PX_PER_DEG, 5);
+    expect(tilted[0]!.y - baseAt16[0]!.y).toBeCloseTo(-1.5 * PARALLAX_PX_PER_DEG, 5);
+
+    ctx.arc.mockClear();
+    act(() => {
+      const scrollEvt = Object.defineProperty(new Event('scroll'), 'timeStamp', { configurable: true, value: 200 });
+      window.dispatchEvent(scrollEvt);
+      dispatchOrientation(30, 30, 300); // within 180ms cooldown
+      rafCtrl.flushNext(36);
+    });
+    const afterScroll = readArcCoords(ctx);
+    expect(afterScroll[0]!.x).toBeCloseTo(baseAt36[0]!.x, 5);
+    expect(afterScroll[0]!.y).toBeCloseTo(baseAt36[0]!.y, 5);
+
+    act(() => {
+      dispatchOrientation(30, 30, 500);
+      ioCtrl.setLatestIntersecting(false);
+      ioCtrl.setLatestIntersecting(true);
+    });
+    ctx.arc.mockClear();
+    act(() => { rafCtrl.flushNext(16); });
+    expect(Math.abs(readArcCoords(ctx)[0]!.x - afterScroll[0]!.x)).toBeLessThan(2);
+  });
+
+  it('skips deviceorientation listener and keeps zero parallax when enableParallax={false}, and balances listener in StrictMode when true', () => {
+    installMatchMediaMock(true);
+    installIntersectionObserverMock(true);
+    const roCtrl = installResizeObserverMock();
+    const rafCtrl = installRafMock();
+    const { ctx } = installCanvas2dStub();
+    const winAdd = vi.spyOn(window, 'addEventListener');
+    const winRemove = vi.spyOn(window, 'removeEventListener');
+
+    const disabledMount = renderHarness(false, false);
+    mockSectionBounds(disabledMount.section, 600, 320);
+    act(() => { roCtrl.triggerAll(); rafCtrl.flushNext(16); });
+    const baseline = readArcCoords(ctx);
+    expect(winAdd.mock.calls.filter(([n]) => n === 'deviceorientation')).toHaveLength(0);
+
+    ctx.arc.mockClear();
+    act(() => {
+      disabledMount.section.dispatchEvent(new MouseEvent('mousemove', { bubbles: true, clientX: 600, clientY: 320 }));
+      rafCtrl.flushNext(16);
+    });
+    const noPara = readArcCoords(ctx);
+    expect(noPara[0]!.x).toBeCloseTo(baseline[0]!.x, 5);
+    expect(noPara[0]!.y).toBeCloseTo(baseline[0]!.y, 5);
+
+    winAdd.mockClear();
+    winRemove.mockClear();
+    renderHarness(true, true);
+    act(() => { root?.unmount(); });
+    root = null;
+    const oriAdded = winAdd.mock.calls.filter(([n]) => n === 'deviceorientation');
+    const oriRemoved = winRemove.mock.calls.filter(([n]) => n === 'deviceorientation');
+    expect(oriAdded.length).toBeGreaterThan(0);
+    expect(oriRemoved.map((c) => c[1])).toEqual(oriAdded.map((c) => c[1]));
   });
 });

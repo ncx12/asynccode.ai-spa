@@ -23,11 +23,11 @@ import {
   stepPointerFollower,
 } from '../lib/heroPointerFollower';
 import {
-  HERO_TILT_MAX_DEG,
-  TOUCH_MOUSE_GUARD_MS,
-  normalizePointerAxis,
-  parallaxSmoothingAlpha,
-} from '../lib/parallax';
+  HERO_TILT_MEDIA_QUERY,
+  type HeroOrientationReading,
+  useHeroTiltController,
+} from '../hooks/useHeroTilt';
+import { TOUCH_MOUSE_GUARD_MS, parallaxSmoothingAlpha } from '../lib/parallax';
 
 // ---------------------------------------------------------------------------
 // Constants
@@ -204,12 +204,31 @@ function acquireCanvas2dContext(canvas: HTMLCanvasElement): CanvasRenderingConte
 // Component
 // ---------------------------------------------------------------------------
 
-interface HeroDotFieldProps {
+export interface HeroDotFieldProps {
   areaRef: RefObject<HTMLElement>;
+  enableParallax?: boolean;
 }
 
-export default function HeroDotField({ areaRef }: HeroDotFieldProps): React.ReactElement {
+function resolveEventNowMs(event?: Event): number {
+  if (
+    event &&
+    typeof event.timeStamp === 'number' &&
+    Number.isFinite(event.timeStamp) &&
+    event.timeStamp > 0
+  ) {
+    return event.timeStamp;
+  }
+  return typeof performance !== 'undefined' && typeof performance.now === 'function'
+    ? performance.now()
+    : Date.now();
+}
+
+export default function HeroDotField({
+  areaRef,
+  enableParallax = true,
+}: HeroDotFieldProps): React.ReactElement {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const tiltCtrl = useHeroTiltController();
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -284,6 +303,8 @@ export default function HeroDotField({ areaRef }: HeroDotFieldProps): React.Reac
     let ioObserver: IntersectionObserver | null = null;
     let resizeObserver: ResizeObserver | null = null;
     let themeObserver: MutationObserver | null = null;
+    let desktopTiltMq: MediaQueryList | null = null;
+    let hasOrientationListener = false;
     let isActive = false;
 
     function refreshBounds(): void {
@@ -323,18 +344,36 @@ export default function HeroDotField({ areaRef }: HeroDotFieldProps): React.Reac
         refreshBounds();
       }
 
-      // Parallax smoothing (~180 ms exponential)
-      const paraAlpha = parallaxSmoothingAlpha(dtMs);
-      let targetParaX = 0;
-      let targetParaY = 0;
-      if (hasPointer && cachedBoundsWidth > 0 && cachedBoundsHeight > 0) {
-        const nx = normalizePointerAxis(pointerX, cachedBoundsLeft, cachedBoundsWidth);
-        const ny = normalizePointerAxis(pointerY, cachedBoundsTop, cachedBoundsHeight);
-        targetParaX = nx * HERO_TILT_MAX_DEG * PARALLAX_PX_PER_DEG;
-        targetParaY = ny * HERO_TILT_MAX_DEG * PARALLAX_PX_PER_DEG;
+      // 2D Parallax via canonical useHeroTiltController & PARALLAX_PX_PER_DEG (~180 ms exponential smoothing)
+      if (!enableParallax) {
+        smoothParaX = 0;
+        smoothParaY = 0;
+      } else {
+        const paraAlpha = parallaxSmoothingAlpha(dtMs);
+        let targetParaX = 0;
+        let targetParaY = 0;
+        if (hasPointer && cachedBoundsWidth > 0 && cachedBoundsHeight > 0) {
+          if (
+            tiltCtrl.updateFromCursor(
+              pointerX,
+              pointerY,
+              cachedBoundsLeft,
+              cachedBoundsTop,
+              cachedBoundsWidth,
+              cachedBoundsHeight,
+              pointerKind === 'touch',
+            )
+          ) {
+            targetParaX = tiltCtrl.tiltXDeg * PARALLAX_PX_PER_DEG;
+            targetParaY = tiltCtrl.tiltYDeg * PARALLAX_PX_PER_DEG;
+          }
+        } else if (tiltCtrl.hasOrientation) {
+          targetParaX = tiltCtrl.tiltXDeg * PARALLAX_PX_PER_DEG;
+          targetParaY = tiltCtrl.tiltYDeg * PARALLAX_PX_PER_DEG;
+        }
+        smoothParaX += (targetParaX - smoothParaX) * paraAlpha;
+        smoothParaY += (targetParaY - smoothParaY) * paraAlpha;
       }
-      smoothParaX += (targetParaX - smoothParaX) * paraAlpha;
-      smoothParaY += (targetParaY - smoothParaY) * paraAlpha;
 
       if (hasPointer && cachedBoundsWidth > 0 && cachedBoundsHeight > 0) {
         setPointerTarget(
@@ -558,13 +597,17 @@ export default function HeroDotField({ areaRef }: HeroDotFieldProps): React.Reac
       pulsePool = createPulsePool();
     }
 
-    // ── Pointer, touch & scroll handling ──────────────────────────────────
+    // ── Pointer, touch, orientation & scroll handling ─────────────────────
     function applyPrimaryTouch(touch: Touch, timeStamp: number): void {
       if (!Number.isFinite(touch.clientX) || !Number.isFinite(touch.clientY)) return;
       pointerX = touch.clientX;
       pointerY = touch.clientY;
       pointerKind = 'touch';
       hasPointer = true;
+      if (enableParallax) {
+        tiltCtrl.hasPointer = true;
+        tiltCtrl.hasOrientation = false;
+      }
       if (Number.isFinite(timeStamp)) {
         lastTouchAt = timeStamp;
       }
@@ -577,17 +620,27 @@ export default function HeroDotField({ areaRef }: HeroDotFieldProps): React.Reac
       pointerY = event.clientY;
       pointerKind = 'mouse';
       hasPointer = true;
+      if (enableParallax) {
+        tiltCtrl.hasPointer = true;
+        tiltCtrl.hasOrientation = false;
+        tiltCtrl.touchScrollSuppressed = false;
+      }
     }
 
     function handleMouseLeave(): void {
       pointerX = 0;
       pointerY = 0;
       hasPointer = false;
+      tiltCtrl.releasePointer(false);
     }
 
     function handleTouchStart(event: TouchEvent): void {
       const touch = event.touches?.[0];
       if (!touch) return;
+      if (!Number.isFinite(touch.clientX) || !Number.isFinite(touch.clientY)) return;
+      if (enableParallax) {
+        tiltCtrl.startTouch();
+      }
       applyPrimaryTouch(touch, event.timeStamp);
     }
 
@@ -606,13 +659,37 @@ export default function HeroDotField({ areaRef }: HeroDotFieldProps): React.Reac
         pointerX = 0;
         pointerY = 0;
         hasPointer = false;
+        tiltCtrl.releasePointer(true);
         return;
       }
       applyPrimaryTouch(touch, event.timeStamp);
     }
 
-    function handleScroll(): void {
+    function handleDeviceOrientation(event: Event): void {
+      if (!enableParallax || hasPointer || !intersecting || document.hidden) return;
+      tiltCtrl.updateFromOrientation(
+        event as Event & HeroOrientationReading,
+        resolveEventNowMs(event),
+      );
+    }
+
+    function handleScroll(event: Event): void {
       boundsDirty = true;
+      if (!enableParallax) return;
+
+      const isMobileContext =
+        pointerKind === 'touch' ||
+        tiltCtrl.hasOrientation ||
+        !(desktopTiltMq?.matches ?? false);
+
+      if (isMobileContext) {
+        tiltCtrl.suppressOnMobileScroll(resolveEventNowMs(event));
+        if (!hasPointer) {
+          tiltCtrl.releasePointer(true);
+        }
+        smoothParaX = 0;
+        smoothParaY = 0;
+      }
     }
 
     function handleVisibilityChange(): void {
@@ -629,6 +706,8 @@ export default function HeroDotField({ areaRef }: HeroDotFieldProps): React.Reac
         deactivate();
       }
       isActive = true;
+      desktopTiltMq = window.matchMedia(HERO_TILT_MEDIA_QUERY);
+      tiltCtrl.reset();
 
       safeArea.dataset['dotField'] = 'active';
       syncSize();
@@ -642,6 +721,13 @@ export default function HeroDotField({ areaRef }: HeroDotFieldProps): React.Reac
           startLoop();
         } else {
           stopLoop();
+          pointerX = 0;
+          pointerY = 0;
+          hasPointer = false;
+          releasePointer(follower);
+          tiltCtrl.reset();
+          smoothParaX = 0;
+          smoothParaY = 0;
         }
       });
       ioObserver.observe(safeArea);
@@ -670,6 +756,10 @@ export default function HeroDotField({ areaRef }: HeroDotFieldProps): React.Reac
 
       document.addEventListener('visibilitychange', handleVisibilityChange);
       window.addEventListener('scroll', handleScroll, { passive: true });
+      if (enableParallax) {
+        window.addEventListener('deviceorientation', handleDeviceOrientation, { passive: true });
+        hasOrientationListener = true;
+      }
       safeArea.addEventListener('mousemove', handleMouseMove, { passive: true });
       safeArea.addEventListener('mouseleave', handleMouseLeave);
       safeArea.addEventListener('touchstart', handleTouchStart, { passive: true });
@@ -690,9 +780,15 @@ export default function HeroDotField({ areaRef }: HeroDotFieldProps): React.Reac
       themeObserver?.disconnect();
       themeObserver = null;
 
+      desktopTiltMq = null;
+
       if (isActive) {
         document.removeEventListener('visibilitychange', handleVisibilityChange);
         window.removeEventListener('scroll', handleScroll);
+        if (hasOrientationListener) {
+          window.removeEventListener('deviceorientation', handleDeviceOrientation);
+          hasOrientationListener = false;
+        }
         safeArea.removeEventListener('mousemove', handleMouseMove);
         safeArea.removeEventListener('mouseleave', handleMouseLeave);
         safeArea.removeEventListener('touchstart', handleTouchStart);
@@ -716,6 +812,7 @@ export default function HeroDotField({ areaRef }: HeroDotFieldProps): React.Reac
       lastCssHeight = 0;
       lastGap = 0;
       lastDpr = 0;
+      tiltCtrl.reset();
       resetPointerFollower(follower);
 
       safeCtx.setTransform(1, 0, 0, 1, 0, 0);
@@ -745,7 +842,7 @@ export default function HeroDotField({ areaRef }: HeroDotFieldProps): React.Reac
       mq.removeEventListener('change', handleMqChange);
       deactivate();
     };
-  }, [areaRef]);
+  }, [areaRef, enableParallax, tiltCtrl]);
 
   return (
     <canvas
