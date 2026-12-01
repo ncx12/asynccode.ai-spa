@@ -293,21 +293,37 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     expect(shiftCards[0]?.textContent).toContain('Synchronous AI Tools');
     expect(shiftCards[1]?.textContent).toContain('Asynchronous Software Factory');
 
-    // Section 3: Capabilities / USP (8 cards + decorative 24x24 SVGs)
+    // Section 3: Auditable pipeline (4 steps in ol.audit-rail.audit-rail--steps-4 + 32x32 node SVGs)
     const capabilitiesSection = container.querySelector('section#capabilities')!;
+    expect(capabilitiesSection.classList.contains('section-audit')).toBe(true);
+    expect(capabilitiesSection.classList.contains('section-usp')).toBe(false);
     expect(capabilitiesSection.querySelector('.section-eyebrow')?.textContent?.trim()).toBe(
       'BUILT FOR REAL CODEBASES',
     );
     expect(capabilitiesSection.querySelector('h2')?.textContent?.trim()).toBe(
       'Not a black-box coder. An auditable engineering pipeline.',
     );
-    const capabilityCards = Array.from(capabilitiesSection.querySelectorAll('.usp-card'));
-    expect(capabilityCards).toHaveLength(8);
-    const uspSvgs = Array.from(capabilitiesSection.querySelectorAll('.usp-icon-box svg'));
-    expect(uspSvgs).toHaveLength(8);
-    for (const svg of uspSvgs) {
-      expect(svg.getAttribute('width')).toBe('24');
-      expect(svg.getAttribute('height')).toBe('24');
+    expect(
+      capabilitiesSection
+        .querySelector('.section-lead')
+        ?.textContent?.replace(/\s+/g, ' ')
+        .trim(),
+    ).toBe(
+      'Every ticket leaves a trail you can open, question, and verify — from the first plan to the merged Pull Request.',
+    );
+    expect(container.querySelectorAll('.usp-card')).toHaveLength(0);
+    expect(container.querySelectorAll('.usp-grid, .usp-icon-box')).toHaveLength(0);
+
+    const auditRail = capabilitiesSection.querySelector('ol.audit-rail.audit-rail--steps-4');
+    expect(auditRail).not.toBeNull();
+    const auditSteps = Array.from(auditRail!.querySelectorAll(':scope > li.audit-step'));
+    expect(auditSteps).toHaveLength(4);
+
+    const auditNodeSvgs = Array.from(capabilitiesSection.querySelectorAll('.audit-node svg'));
+    expect(auditNodeSvgs).toHaveLength(4);
+    for (const svg of auditNodeSvgs) {
+      expect(svg.getAttribute('width')).toBe('32');
+      expect(svg.getAttribute('height')).toBe('32');
       expect(svg.getAttribute('aria-hidden')).toBe('true');
     }
 
@@ -481,18 +497,13 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     const uspCodeTokens = Array.from(capabilitiesSection.querySelectorAll('code')).map((el) =>
       el.textContent?.trim(),
     );
-    expect(uspCodeTokens).toEqual(
-      expect.arrayContaining([
-        'spec.md',
-        'ui-spec.md',
-        'git worktree',
-        '*.asyncode.dev',
-        'cli:openai',
-        'cli:anthropic',
-        'awaiting_user_input',
-        'APPROVED',
-      ]),
-    );
+    expect(uspCodeTokens).toEqual([
+      'spec.md',
+      'plan.md',
+      'tasks.md',
+      'APPROVED',
+      '*.asyncode.dev',
+    ]);
     const howCodeTokens = Array.from(howSection.querySelectorAll('code')).map((el) =>
       el.textContent?.trim(),
     );
@@ -1093,7 +1104,7 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     expect(sectionsCss).toMatch(/\.hero-visual\s*\{[\s\S]*?position:\s*relative;[\s\S]*?z-index:\s*1;/);
     expect(sectionsCss).toMatch(/\.hero-board-frame\s*\{[\s\S]*?box-shadow:\s*var\(--shadow-visual\);/);
 
-    // Gradients must only appear inside .section-hero or .section-shift rules across CSS files
+    // Gradients must only appear inside .section-hero, .section-shift, or .section-audit rules across CSS files
     expect(globalsCss.toLowerCase()).not.toMatch(/\b(linear|radial|conic)-gradient\s*\(/);
     const cssBlocksWithGradients = Array.from(
       sectionsCss.matchAll(/([^{}]+)\{([^{}]*?(?:linear|radial|conic)-gradient\s*\([^{}]*?)\}/gi),
@@ -1102,9 +1113,52 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     for (const match of cssBlocksWithGradients) {
       const selector = match[1]?.trim() ?? '';
       expect(
-        selector.startsWith('.section-hero') || selector.startsWith('.section-shift'),
-        `Gradient found outside .section-hero/.section-shift rules in selector: ${selector}`,
+        selector.startsWith('.section-hero') ||
+          selector.startsWith('.section-shift') ||
+          selector.startsWith('.section-audit'),
+        `Gradient found outside .section-hero / .section-shift / .section-audit rules in selector: ${selector}`,
       ).toBe(true);
+    }
+
+    // Section 3 CSS & --audit-* token contracts
+    expect(sectionsCss).not.toContain('.usp-');
+    expect(sectionsCss).toMatch(/@keyframes\s+auditPulse\s*\{/);
+    const reducedMotionBlocks = Array.from(
+      sectionsCss.matchAll(
+        /@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{((?:[^{}]*\{[^{}]*\})*[^{}]*)\}/g,
+      ),
+    ).map((m) => m[1] ?? '');
+    const auditReducedMotionBlock = reducedMotionBlocks.find((block) =>
+      block.includes('.audit-step'),
+    );
+    expect(auditReducedMotionBlock).toBeDefined();
+    expect(auditReducedMotionBlock).toMatch(
+      /\.audit-step::before\s*\{[^}]*animation:\s*none;[^}]*display:\s*none;[^}]*\}/,
+    );
+
+    const darkRootMatch = tokensCss.match(/(?:^|\n):root\s*\{([\s\S]*?)\}/);
+    const auditLightRootMatch = tokensCss.match(/:root\[data-theme='light'\]\s*\{([\s\S]*?)\}/);
+    expect(darkRootMatch).not.toBeNull();
+    expect(auditLightRootMatch).not.toBeNull();
+    const darkRootBody = darkRootMatch![1]!;
+    const auditLightRootBody = auditLightRootMatch![1]!;
+    const expectedAuditTokens = [
+      '--audit-grid-line',
+      '--audit-glow',
+      '--audit-rail',
+      '--audit-node-bg',
+      '--audit-node-ring',
+      '--audit-node-halo',
+      '--audit-node-icon',
+      '--audit-pulse',
+    ] as const;
+    for (const tokenName of expectedAuditTokens) {
+      expect(darkRootBody, `Missing ${tokenName} in :root`).toMatch(
+        new RegExp(`${tokenName}:\\s*[^;]+;`),
+      );
+      expect(auditLightRootBody, `Missing ${tokenName} in :root[data-theme='light']`).toMatch(
+        new RegExp(`${tokenName}:\\s*[^;]+;`),
+      );
     }
 
     expect(globalsCss).toContain(':focus-visible');
