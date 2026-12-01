@@ -1,12 +1,12 @@
 export const HERO_TILT_MAX_DEG = 3;
-// Kalibracja amplitudy paralaksy (px na oś, przy pełnym wychyleniu):
-// - PARALLAX_MAX_OFFSET_PX: domyślna amplituda (sekcja 2, TheShift).
-// - HERO_DOTS_PARALLAX_MAX_OFFSET_PX: kropki hero (HeroDotField); łagodniejsza niż domyślna.
-// - AUDIT_GRID_PARALLAX_MAX_OFFSET_PX: kratka w tle sekcji 3; nie może przekroczyć 32 px
-//   (zapas `inset: -var(--space-32)`).
-export const PARALLAX_MAX_OFFSET_PX = 48;
+// Kalibracja amplitudy paralaksy:
+// - HERO_DOTS_PARALLAX_MAX_OFFSET_PX: kropki hero (HeroDotField), px na oś przy pełnym wychyleniu.
+// - SHIFT_GLOW_SCROLL_PARALLAX_PX: pionowa paralaksa scroll plamy w sekcji 2 (TheShift).
+// - AUDIT_GRID_SCROLL_PARALLAX_PX: pionowa paralaksa scroll kratki w tle sekcji 3 (USP);
+//   nie może przekroczyć 32 px (zapas `inset: calc(-1 * var(--space-32))`).
 export const HERO_DOTS_PARALLAX_MAX_OFFSET_PX = 24;
-export const AUDIT_GRID_PARALLAX_MAX_OFFSET_PX = 24;
+export const SHIFT_GLOW_SCROLL_PARALLAX_PX = 32;
+export const AUDIT_GRID_SCROLL_PARALLAX_PX = 16;
 export const PARALLAX_SMOOTH_MS = 180;
 export const PARALLAX_ENGAGE_RAMP_MS = 600;
 export const TOUCH_MOUSE_GUARD_MS = 800;

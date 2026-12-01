@@ -1,14 +1,14 @@
 import { useRef } from 'react';
 import { AUDIT_PIPELINE_STEPS } from '../constants/auditPipeline';
-import { usePointerParallax } from '../hooks/usePointerParallax';
-import { AUDIT_GRID_PARALLAX_MAX_OFFSET_PX } from '../lib/parallax';
+import { useScrollParallax } from '../hooks/useScrollParallax';
+import { AUDIT_GRID_SCROLL_PARALLAX_PX } from '../lib/parallax';
 import AuditRail from './audit-pipeline/AuditRail';
 
 export default function USP() {
   const sectionRef = useRef<HTMLElement>(null);
   const gridRef = useRef<HTMLDivElement>(null);
 
-  usePointerParallax(sectionRef, gridRef, AUDIT_GRID_PARALLAX_MAX_OFFSET_PX);
+  useScrollParallax(sectionRef, gridRef, AUDIT_GRID_SCROLL_PARALLAX_PX);
 
   return (
     <section

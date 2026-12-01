@@ -1,5 +1,6 @@
 import { useRef, type ReactNode } from 'react';
-import { usePointerParallax } from '../hooks/usePointerParallax';
+import { useScrollParallax } from '../hooks/useScrollParallax';
+import { SHIFT_GLOW_SCROLL_PARALLAX_PX } from '../lib/parallax';
 
 export interface ShiftColumn {
   readonly id: 'synchronous' | 'asynchronous';
@@ -86,7 +87,7 @@ export default function TheShift() {
   const sectionRef = useRef<HTMLElement>(null);
   const gridRef = useRef<HTMLDivElement>(null);
 
-  usePointerParallax(sectionRef, gridRef);
+  useScrollParallax(sectionRef, gridRef, SHIFT_GLOW_SCROLL_PARALLAX_PX);
 
   return (
     <section
