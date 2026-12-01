@@ -12,13 +12,12 @@ import {
   type AuditPipelineStep,
 } from '../src/constants/auditPipeline';
 import {
-  COARSE_POINTER_MEDIA_QUERY,
-  POINTER_PARALLAX_MEDIA_QUERY,
-} from '../src/hooks/usePointerParallax';
+  SCROLL_PARALLAX_CSS_VAR,
+  SCROLL_PARALLAX_MEDIA_QUERY,
+} from '../src/hooks/useScrollParallax';
 import {
-  AUDIT_GRID_PARALLAX_MAX_OFFSET_PX,
-  PARALLAX_MAX_OFFSET_PX,
-  parallaxSmoothingAlpha,
+  AUDIT_GRID_SCROLL_PARALLAX_PX,
+  SHIFT_GLOW_SCROLL_PARALLAX_PX,
 } from '../src/lib/parallax';
 
 const projectRoot = resolve(__dirname, '..');
@@ -158,9 +157,15 @@ beforeEach(() => {
     snapshotProperty(globalThis, 'IntersectionObserver'),
     snapshotProperty(window, 'requestAnimationFrame'),
     snapshotProperty(window, 'cancelAnimationFrame'),
+    snapshotProperty(window, 'innerHeight'),
     snapshotProperty(document, 'hidden'),
     snapshotProperty(window.screen, 'orientation'),
   ];
+  Object.defineProperty(window, 'innerHeight', {
+    configurable: true,
+    writable: true,
+    value: 800,
+  });
 });
 
 afterEach(() => {
@@ -271,7 +276,7 @@ describe('Audit pipeline module — data invariants, helper, and AuditRail rende
 
 describe('Section 3 (#capabilities) grid backdrop parallax — USP & CSS contract (T002)', () => {
   function installMatchMediaMock(
-    initialMatchingQueries: readonly string[] = [POINTER_PARALLAX_MEDIA_QUERY],
+    initialMatchingQueries: readonly string[] = [SCROLL_PARALLAX_MEDIA_QUERY],
   ) {
     const activeQueries = new Set<string>(initialMatchingQueries);
     const changeListeners = new Map<(event: MediaQueryListEvent) => void, string>();
@@ -486,30 +491,23 @@ describe('Section 3 (#capabilities) grid backdrop parallax — USP & CSS contrac
     return { section, backdrop, container, header, rail, steps };
   }
 
-  function readOffsets(el: HTMLElement): { x: number; y: number } {
-    const rawX = el.style.getPropertyValue('--parallax-x');
-    const rawY = el.style.getPropertyValue('--parallax-y');
-    return {
-      x: rawX === '' ? Number.NaN : Number.parseFloat(rawX),
-      y: rawY === '' ? Number.NaN : Number.parseFloat(rawY),
-    };
+  function readScrollOffset(el: HTMLElement): number {
+    const rawY = el.style.getPropertyValue(SCROLL_PARALLAX_CSS_VAR);
+    return rawY === '' ? Number.NaN : Number.parseFloat(rawY);
   }
 
-  it('renders decorative .audit-grid-backdrop with aria-hidden="true", clamps mouse/touch/tilt amplitude strictly to ±24 px, and writes --parallax-* only on the backdrop layer', () => {
-    expect(AUDIT_GRID_PARALLAX_MAX_OFFSET_PX).toBe(24);
-    expect(AUDIT_GRID_PARALLAX_MAX_OFFSET_PX).toBeGreaterThan(0);
-    expect(AUDIT_GRID_PARALLAX_MAX_OFFSET_PX).toBeLessThanOrEqual(32);
-    expect(AUDIT_GRID_PARALLAX_MAX_OFFSET_PX).toBeLessThan(PARALLAX_MAX_OFFSET_PX);
+  it('renders decorative .audit-grid-backdrop with aria-hidden="true", clamps vertical scroll amplitude strictly to ±16 px, ignores pointer/tilt, and writes --scroll-parallax-y only on the backdrop layer', () => {
+    expect(AUDIT_GRID_SCROLL_PARALLAX_PX).toBe(16);
+    expect(AUDIT_GRID_SCROLL_PARALLAX_PX).toBeGreaterThan(0);
+    expect(AUDIT_GRID_SCROLL_PARALLAX_PX).toBeLessThanOrEqual(32);
+    expect(AUDIT_GRID_SCROLL_PARALLAX_PX).toBeLessThan(SHIFT_GLOW_SCROLL_PARALLAX_PX);
 
-    installMatchMediaMock([POINTER_PARALLAX_MEDIA_QUERY, COARSE_POINTER_MEDIA_QUERY]);
+    installMatchMediaMock([SCROLL_PARALLAX_MEDIA_QUERY, '(pointer: coarse)']);
     const observerCtrl = installIntersectionObserverMock();
     const rafCtrl = installRafMock();
-    Object.defineProperty(window.screen, 'orientation', {
-      configurable: true,
-      value: { angle: 0 },
-    });
 
     const { section, backdrop, container, header, rail, steps } = renderUsp();
+    const sectionAddSpy = vi.spyOn(section, 'addEventListener');
 
     // Decorative backdrop semantics & initial zero-inline-style invariant
     expect(section.firstElementChild).toBe(backdrop);
@@ -520,35 +518,75 @@ describe('Section 3 (#capabilities) grid backdrop parallax — USP & CSS contrac
     expect(backdrop.textContent).toBe('');
     expect(section.querySelectorAll('[style]')).toHaveLength(0);
 
+    // Centered initially (top = 200, height = 400, vh = 800) -> 0px
     act(() => {
       observerCtrl.setLatestIntersecting(true);
+      rafCtrl.flushNext(16);
     });
+    expect(rafCtrl.pendingCount()).toBe(0);
+    expect(backdrop.style.getPropertyValue(SCROLL_PARALLAX_CSS_VAR)).toBe('0px');
+    expect(sectionAddSpy).not.toHaveBeenCalled();
 
-    // 1. Mouse corner & beyond-bounds clamp strictly to ±24 px with smooth exponential convergence
+    // Entering from bottom (top = 800) & below viewport (top = 1600) -> clamped to -16px
+    vi.spyOn(section, 'getBoundingClientRect').mockReturnValue({
+      x: 100,
+      y: 1600,
+      left: 100,
+      top: 1600,
+      width: 800,
+      height: 400,
+      right: 900,
+      bottom: 2000,
+      toJSON: () => ({}),
+    });
+    act(() => {
+      window.dispatchEvent(new Event('scroll'));
+      rafCtrl.flushNext(32);
+    });
+    expect(backdrop.style.getPropertyValue(SCROLL_PARALLAX_CSS_VAR)).toBe('-16px');
+    expect(readScrollOffset(backdrop)).toBe(-16);
+
+    // Exiting top (top = -400) & above viewport (top = -1200) -> clamped to +16px
+    vi.spyOn(section, 'getBoundingClientRect').mockReturnValue({
+      x: 100,
+      y: -1200,
+      left: 100,
+      top: -1200,
+      width: 800,
+      height: 400,
+      right: 900,
+      bottom: -800,
+      toJSON: () => ({}),
+    });
+    act(() => {
+      window.dispatchEvent(new Event('scroll'));
+      rafCtrl.flushNext(48);
+    });
+    expect(backdrop.style.getPropertyValue(SCROLL_PARALLAX_CSS_VAR)).toBe('16px');
+    expect(readScrollOffset(backdrop)).toBe(16);
+
+    // Mouse, touch, and deviceorientation events have zero effect on Section 3 backdrop
+    const rafCallsBeforePointer = rafCtrl.requestSpy.mock.calls.length;
     act(() => {
       section.dispatchEvent(
         new MouseEvent('mousemove', { bubbles: true, clientX: 900, clientY: 600 }),
       );
-      rafCtrl.flushNext(100);
-    });
-    const firstFrame = readOffsets(backdrop);
-    expect(firstFrame.x).toBeCloseTo(24 * parallaxSmoothingAlpha(1000 / 60), 6);
-    expect(firstFrame.y).toBeCloseTo(24 * parallaxSmoothingAlpha(1000 / 60), 6);
+      const touchStart = new Event('touchstart', { bubbles: true, cancelable: true });
+      Object.defineProperty(touchStart, 'touches', {
+        configurable: true,
+        value: [{ clientX: 900, clientY: 200 }],
+      });
+      section.dispatchEvent(touchStart);
 
-    act(() => {
-      rafCtrl.flushUntilSettled(116, 16, 120);
+      const tilted = new Event('deviceorientation');
+      Object.defineProperty(tilted, 'beta', { configurable: true, value: 50 });
+      Object.defineProperty(tilted, 'gamma', { configurable: true, value: -20 });
+      window.dispatchEvent(tilted);
     });
-    expect(rafCtrl.pendingCount()).toBe(0);
-    expect(backdrop.style.getPropertyValue('--parallax-x')).toBe('24px');
-    expect(backdrop.style.getPropertyValue('--parallax-y')).toBe('24px');
-
-    act(() => {
-      section.dispatchEvent(
-        new MouseEvent('mousemove', { bubbles: true, clientX: -2000, clientY: 4000 }),
-      );
-      rafCtrl.flushUntilSettled(3000, 16, 120);
-    });
-    expect(readOffsets(backdrop)).toEqual({ x: -24, y: 24 });
+    expect(rafCtrl.requestSpy).toHaveBeenCalledTimes(rafCallsBeforePointer);
+    expect(backdrop.style.getPropertyValue('--parallax-x')).toBe('');
+    expect(backdrop.style.getPropertyValue('--parallax-y')).toBe('');
+    expect(backdrop.style.getPropertyValue(SCROLL_PARALLAX_CSS_VAR)).toBe('16px');
 
     // Only the decorative backdrop receives inline styles; section & content stay completely untouched
     expect(section.getAttribute('style')).toBeNull();
@@ -559,92 +597,63 @@ describe('Section 3 (#capabilities) grid backdrop parallax — USP & CSS contrac
       expect(step.getAttribute('style')).toBeNull();
     }
     expect(Array.from(section.querySelectorAll('[style]'))).toEqual([backdrop]);
-
-    // 2. Touch gesture tracks and clamps to ±24 px, then decays cleanly on touchend
-    act(() => {
-      const touchStart = new Event('touchstart', { bubbles: true, cancelable: true });
-      Object.defineProperty(touchStart, 'touches', {
-        configurable: true,
-        value: [{ clientX: 900, clientY: 200 }],
-      });
-      Object.defineProperty(touchStart, 'timeStamp', { configurable: true, value: 5000 });
-      section.dispatchEvent(touchStart);
-      rafCtrl.flushUntilSettled(5016, 16, 120);
-    });
-    expect(readOffsets(backdrop)).toEqual({ x: 24, y: -24 });
-
-    act(() => {
-      const touchEnd = new Event('touchend', { bubbles: true, cancelable: true });
-      Object.defineProperty(touchEnd, 'touches', { configurable: true, value: [] });
-      Object.defineProperty(touchEnd, 'timeStamp', { configurable: true, value: 5500 });
-      section.dispatchEvent(touchEnd);
-      rafCtrl.flushUntilSettled(5516, 16, 120);
-    });
-    expect(backdrop.style.getPropertyValue('--parallax-x')).toBe('');
-    expect(backdrop.style.getPropertyValue('--parallax-y')).toBe('');
-
-    // 3. Device orientation tilt calibrates baseline and clamps ±15°+ to ±24 px
-    act(() => {
-      const baseline = new Event('deviceorientation');
-      Object.defineProperty(baseline, 'beta', { configurable: true, value: 20 });
-      Object.defineProperty(baseline, 'gamma', { configurable: true, value: -5 });
-      window.dispatchEvent(baseline);
-
-      const tilted = new Event('deviceorientation');
-      Object.defineProperty(tilted, 'beta', { configurable: true, value: 50 }); // +30° -> clamped +24
-      Object.defineProperty(tilted, 'gamma', { configurable: true, value: -20 }); // -15° -> -24
-      window.dispatchEvent(tilted);
-      rafCtrl.flushUntilSettled(8000, 16, 120);
-    });
-    expect(readOffsets(backdrop)).toEqual({ x: -24, y: 24 });
   });
 
-  it('keeps .audit-grid-backdrop completely static without --parallax-* variables under prefers-reduced-motion: reduce (initial and runtime toggle)', () => {
+  it('keeps .audit-grid-backdrop completely static without --scroll-parallax-y under prefers-reduced-motion: reduce (initial and runtime toggle)', () => {
     const mqlCtrl = installMatchMediaMock([]);
     const observerCtrl = installIntersectionObserverMock();
     const rafCtrl = installRafMock();
 
     const { section, backdrop } = renderUsp();
 
-    // Initially reduced motion: no observer, no scheduled rAF, no --parallax-* properties
+    // Initially reduced motion: no observer, no scheduled rAF, no --scroll-parallax-y property
     expect(observerCtrl.instances).toHaveLength(0);
     act(() => {
-      section.dispatchEvent(
-        new MouseEvent('mousemove', { bubbles: true, clientX: 900, clientY: 600 }),
-      );
+      window.dispatchEvent(new Event('scroll'));
     });
     expect(rafCtrl.requestSpy).not.toHaveBeenCalled();
     expect(backdrop.getAttribute('style')).toBeNull();
-    expect(backdrop.style.getPropertyValue('--parallax-x')).toBe('');
-    expect(backdrop.style.getPropertyValue('--parallax-y')).toBe('');
+    expect(backdrop.style.getPropertyValue(SCROLL_PARALLAX_CSS_VAR)).toBe('');
 
-    // Enabling motion at runtime activates parallax, and toggling back to reduce cancels rAF & clears vars
+    // Enabling motion at runtime activates scroll parallax, and toggling back to reduce cancels rAF & clears var
     act(() => {
-      mqlCtrl.setQueryMatches(POINTER_PARALLAX_MEDIA_QUERY, true);
+      mqlCtrl.setQueryMatches(SCROLL_PARALLAX_MEDIA_QUERY, true);
     });
     expect(observerCtrl.instances).toHaveLength(1);
 
+    vi.spyOn(section, 'getBoundingClientRect').mockReturnValue({
+      x: 100,
+      y: 500,
+      left: 100,
+      top: 500,
+      width: 800,
+      height: 400,
+      right: 900,
+      bottom: 900,
+      toJSON: () => ({}),
+    });
+
     act(() => {
       observerCtrl.setLatestIntersecting(true);
-      section.dispatchEvent(
-        new MouseEvent('mousemove', { bubbles: true, clientX: 900, clientY: 600 }),
-      );
-      rafCtrl.flushNext(100);
+      rafCtrl.flushNext(16);
     });
-    expect(backdrop.style.getPropertyValue('--parallax-x')).not.toBe('');
+    expect(backdrop.style.getPropertyValue(SCROLL_PARALLAX_CSS_VAR)).toBe('-8px');
+
+    act(() => {
+      window.dispatchEvent(new Event('scroll'));
+    });
     expect(rafCtrl.pendingCount()).toBe(1);
 
     act(() => {
-      mqlCtrl.setQueryMatches(POINTER_PARALLAX_MEDIA_QUERY, false);
+      mqlCtrl.setQueryMatches(SCROLL_PARALLAX_MEDIA_QUERY, false);
     });
     expect(observerCtrl.instances[0]!.disconnectSpy).toHaveBeenCalledTimes(1);
     expect(rafCtrl.cancelSpy).toHaveBeenCalledTimes(1);
     expect(rafCtrl.pendingCount()).toBe(0);
-    expect(backdrop.style.getPropertyValue('--parallax-x')).toBe('');
-    expect(backdrop.style.getPropertyValue('--parallax-y')).toBe('');
+    expect(backdrop.style.getPropertyValue(SCROLL_PARALLAX_CSS_VAR)).toBe('');
   });
 
-  it('enforces the CSS contract for .section-audit .audit-grid-backdrop overscan, phase, transform-only motion, and removal of .section-audit::before', () => {
+  it('enforces the CSS contract for .section-audit .audit-grid-backdrop overscan, phase, vertical transform-only motion, and removal of .section-audit::before', () => {
     const sectionsCss = readFileSync(resolve(projectRoot, 'src/styles/sections.css'), 'utf8');
 
     expect(sectionsCss).not.toMatch(/\.section-audit::before\b/);
@@ -679,13 +688,16 @@ describe('Section 3 (#capabilities) grid backdrop parallax — USP & CSS contrac
       'mask-image: radial-gradient(ellipse 70% 60% at 50% 55%, #000000 35%, transparent 80%);',
     );
     expect(backdropBody).toContain(
-      'transform: translate3d(var(--parallax-x, 0px), var(--parallax-y, 0px), 0);',
+      'transform: translate3d(0, var(--scroll-parallax-y, 0px), 0);',
     );
+    expect(backdropBody).not.toContain('--parallax-x');
+    expect(backdropBody).not.toContain('--parallax-y');
 
-    // Invariants: no will-change, transition, animation, perspective, or background-attachment
+    // Invariants: no will-change, transition, animation, animation-timeline, perspective, or background-attachment
     expect(backdropBody).not.toMatch(/\bwill-change\s*:/);
     expect(backdropBody).not.toMatch(/\btransition\s*:/);
     expect(backdropBody).not.toMatch(/\banimation\s*:/);
+    expect(backdropBody).not.toMatch(/\banimation-timeline\s*:/);
     expect(backdropBody).not.toMatch(/\bperspective\s*:/);
     expect(backdropBody).not.toMatch(/\bbackground-attachment\s*:/);
 

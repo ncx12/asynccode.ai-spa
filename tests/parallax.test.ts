@@ -1,23 +1,32 @@
 import { describe, expect, it } from 'vitest';
 import { PARALLAX_PX_PER_DEG } from '../src/lib/heroDotSimulation';
+import * as parallaxModule from '../src/lib/parallax';
 import {
+  AUDIT_GRID_SCROLL_PARALLAX_PX,
   HERO_DOTS_PARALLAX_MAX_OFFSET_PX,
   HERO_TILT_MAX_DEG,
   normalizePointerAxis,
-  PARALLAX_MAX_OFFSET_PX,
+  PARALLAX_ENGAGE_RAMP_MS,
   PARALLAX_SMOOTH_MS,
+  parallaxEngageGain,
   parallaxSmoothingAlpha,
+  SHIFT_GLOW_SCROLL_PARALLAX_PX,
   TOUCH_MOUSE_GUARD_MS,
 } from '../src/lib/parallax';
 
 describe('parallax helpers', () => {
-  it('exports parallax constants: default 48 px, hero dots 24 px, 3 deg tilt, 180 ms, 800 ms', () => {
+  it('exports scroll & hero parallax constants (shift 32 px, audit grid 16 px, hero dots 24 px, 3 deg tilt, 180 ms, 600 ms ramp, 800 ms) and removes legacy pointer constants', () => {
     expect(HERO_TILT_MAX_DEG).toBe(3);
-    expect(PARALLAX_MAX_OFFSET_PX).toBe(48);
     expect(HERO_DOTS_PARALLAX_MAX_OFFSET_PX).toBe(24);
+    expect(SHIFT_GLOW_SCROLL_PARALLAX_PX).toBe(32);
+    expect(AUDIT_GRID_SCROLL_PARALLAX_PX).toBe(16);
+    expect(AUDIT_GRID_SCROLL_PARALLAX_PX).toBeLessThanOrEqual(32);
+    expect('PARALLAX_MAX_OFFSET_PX' in parallaxModule).toBe(false);
+    expect('AUDIT_GRID_PARALLAX_MAX_OFFSET_PX' in parallaxModule).toBe(false);
     expect(PARALLAX_PX_PER_DEG).toBe(HERO_DOTS_PARALLAX_MAX_OFFSET_PX / HERO_TILT_MAX_DEG);
     expect(HERO_TILT_MAX_DEG * PARALLAX_PX_PER_DEG).toBe(HERO_DOTS_PARALLAX_MAX_OFFSET_PX);
     expect(PARALLAX_SMOOTH_MS).toBe(180);
+    expect(PARALLAX_ENGAGE_RAMP_MS).toBe(600);
     expect(TOUCH_MOUSE_GUARD_MS).toBe(800);
   });
 
@@ -90,6 +99,43 @@ describe('parallax helpers', () => {
       const remSplit = (1 - parallaxSmoothingAlpha(10)) * (1 - parallaxSmoothingAlpha(20));
       const remCombined = 1 - parallaxSmoothingAlpha(30);
       expect(remSplit).toBeCloseTo(remCombined, 12);
+    });
+  });
+
+  describe('parallaxEngageGain', () => {
+    it('returns 0 for elapsedMs <= 0 or non-finite values', () => {
+      expect(Object.is(parallaxEngageGain(0), 0)).toBe(true);
+      expect(Object.is(parallaxEngageGain(-0), 0)).toBe(true);
+      expect(Object.is(parallaxEngageGain(-16), 0)).toBe(true);
+      expect(Object.is(parallaxEngageGain(-600), 0)).toBe(true);
+      expect(Object.is(parallaxEngageGain(Number.NaN), 0)).toBe(true);
+      expect(Object.is(parallaxEngageGain(Number.POSITIVE_INFINITY), 0)).toBe(true);
+      expect(Object.is(parallaxEngageGain(Number.NEGATIVE_INFINITY), 0)).toBe(true);
+    });
+
+    it('ramps smoothly from 0 to 1 via smoothstep over PARALLAX_ENGAGE_RAMP_MS (600 ms) and clamps to 1 above it', () => {
+      expect(parallaxEngageGain(PARALLAX_ENGAGE_RAMP_MS)).toBe(1);
+      expect(parallaxEngageGain(PARALLAX_ENGAGE_RAMP_MS + 0.01)).toBe(1);
+      expect(parallaxEngageGain(2400)).toBe(1);
+
+      // Exact smoothstep checkpoints: t = 0.25 -> 0.15625, t = 0.5 -> 0.5, t = 0.75 -> 0.84375
+      expect(parallaxEngageGain(150)).toBeCloseTo(0.15625, 12);
+      expect(parallaxEngageGain(300)).toBeCloseTo(0.5, 12);
+      expect(parallaxEngageGain(450)).toBeCloseTo(0.84375, 12);
+
+      // Zero initial velocity -> tiny gain on first 60 Hz frame (~16.67 ms)
+      const firstFrameGain = parallaxEngageGain(1000 / 60);
+      expect(firstFrameGain).toBeGreaterThan(0);
+      expect(firstFrameGain).toBeLessThan(0.0025);
+
+      // Strictly increasing and symmetric across (0, 600)
+      let prev = 0;
+      for (let ms = 20; ms <= PARALLAX_ENGAGE_RAMP_MS; ms += 20) {
+        const cur = parallaxEngageGain(ms);
+        expect(cur).toBeGreaterThan(prev);
+        expect(cur + parallaxEngageGain(PARALLAX_ENGAGE_RAMP_MS - ms)).toBeCloseTo(1, 12);
+        prev = cur;
+      }
     });
   });
 });

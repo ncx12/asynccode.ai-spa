@@ -13,16 +13,33 @@ import {
   type HeroTiltController,
   computeHeroCursorTilt,
   computeHeroOrientationTilt,
+  createHeroTiltController,
   useHeroTilt,
   useHeroTiltController,
 } from '../src/hooks/useHeroTilt';
 import {
   DEFAULT_WAVE,
+  type DotField,
+  type DotFieldConfig,
   PARALLAX_PX_PER_DEG,
   createDotField,
   stepDots,
 } from '../src/lib/heroDotSimulation';
 import { HERO_DOTS_PARALLAX_MAX_OFFSET_PX } from '../src/lib/parallax';
+
+let lastCreatedField: DotField | null = null;
+
+vi.mock('../src/lib/heroDotSimulation', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../src/lib/heroDotSimulation')>();
+  return {
+    ...actual,
+    createDotField: (config: DotFieldConfig, rng?: () => number) => {
+      const created = actual.createDotField(config, rng);
+      lastCreatedField = created;
+      return created;
+    },
+  };
+});
 
 const projectRoot = resolve(__dirname, '..');
 
@@ -472,6 +489,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  lastCreatedField = null;
   if (root) {
     act(() => {
       root?.unmount();
@@ -974,6 +992,51 @@ describe('Hero parallax & subtle 3D tilt (FR #251)', () => {
     });
   });
 
+  function readCanonicalArcCoords(
+    arcSpy: ReturnType<typeof vi.fn>,
+  ): Array<{ x: number; y: number }> {
+    const raw = arcSpy.mock.calls.map((call) => ({
+      x: call[0] as number,
+      y: call[1] as number,
+    }));
+    const n = raw.length;
+    if (n <= 1) return raw;
+
+    const sortedByX = raw.slice().sort((a, b) => a.x - b.x);
+    let minY = Number.POSITIVE_INFINITY;
+    let maxY = Number.NEGATIVE_INFINITY;
+    for (let i = 0; i < n; i += 1) {
+      const y = sortedByX[i]!.y;
+      if (y < minY) minY = y;
+      if (y > maxY) maxY = y;
+    }
+    const spanX = sortedByX[n - 1]!.x - sortedByX[0]!.x;
+    const spanY = maxY - minY;
+
+    let columns = 0;
+    let bestCost = Number.POSITIVE_INFINITY;
+    for (let cols = 2; cols <= n; cols += 1) {
+      if (n % cols !== 0) continue;
+      const rows = n / cols;
+      if (rows < 2) continue;
+      const cost = Math.abs(spanX / (cols - 1) - spanY / (rows - 1));
+      if (cost < bestCost) {
+        bestCost = cost;
+        columns = cols;
+      }
+    }
+
+    const rows = n / columns;
+    const canonical = new Array<{ x: number; y: number }>(n);
+    for (let col = 0; col < columns; col += 1) {
+      const colSlice = sortedByX.slice(col * rows, (col + 1) * rows).sort((a, b) => a.y - b.y);
+      for (let row = 0; row < rows; row += 1) {
+        canonical[row * columns + col] = colSlice[row]!;
+      }
+    }
+    return canonical;
+  }
+
   describe('Parallax composition with traveling wave (FR #255)', () => {
     it('preserves wave offsets independently of parallax constants and translates every dot by an identical vector (≤ HERO_DOTS_PARALLAX_MAX_OFFSET_PX per axis)', () => {
       expect(HERO_TILT_MAX_DEG).toBe(3);
@@ -1067,74 +1130,114 @@ describe('Hero parallax & subtle 3D tilt (FR #251)', () => {
         expect(section.dataset['dotField']).toBe('active');
         expect(rafCtrl.pendingCount()).toBe(1);
 
-        // Baseline frame without cursor at frozen timestamp t = 16ms (dt = 0)
-        act(() => {
-          rafCtrl.flushNext(16);
-        });
+        let nowTs = 16;
+        const flushAllAt = (ts: number) => {
+          const pending = rafCtrl.pendingCount();
+          for (let step = 0; step < pending; step += 1) {
+            rafCtrl.flushNext(ts);
+          }
+        };
 
-        const baselineArcs = arcSpy.mock.calls.map((call) => ({
-          x: call[0] as number,
-          y: call[1] as number,
-        }));
-        expect(baselineArcs.length).toBeGreaterThan(0);
+        // Baseline frame without cursor at t = 16ms (dt = 0)
+        act(() => {
+          flushAllAt(nowTs);
+        });
+        expect(lastCreatedField).not.toBeNull();
+        const activeField = lastCreatedField!;
+        expect(arcSpy.mock.calls.length).toBe(activeField.count);
 
         // Move cursor to bottom-right corner (900, 600) -> nx = +1, ny = +1
+        // At dt = 0 (frozen t = 16ms), board tilt updates immediately while dot parallax has zero entry jump
         arcSpy.mockClear();
         act(() => {
           dispatchMouseMove(section, 900, 600);
-          // Flush both currently pending rAF callbacks (HeroDotField loop + useHeroTilt frame) at frozen timestamp t = 16ms (dt = 0)
-          const initialPending = rafCtrl.pendingCount();
-          for (let step = 0; step < initialPending; step += 1) {
-            rafCtrl.flushNext(16);
-          }
+          flushAllAt(nowTs);
         });
 
         // 1. useHeroTilt still sets --hero-tilt-x/y clamped to ±3° on the board mockup
         expect(boardImg.style.getPropertyValue('--hero-tilt-y')).toBe('3deg');
         expect(boardImg.style.getPropertyValue('--hero-tilt-x')).toBe('-3deg');
 
-        // 2. HeroDotField arc coordinates shift by a uniform parallax vector across all dots
-        const cornerArcs = arcSpy.mock.calls.map((call) => ({
-          x: call[0] as number,
-          y: call[1] as number,
-        }));
-        expect(cornerArcs).toHaveLength(baselineArcs.length);
+        const zeroJumpPts = readCanonicalArcCoords(arcSpy);
+        expect(zeroJumpPts[0]!.x - (activeField.baseX[0]! + activeField.offsetX[0]!)).toBeCloseTo(
+          0,
+          5,
+        );
+        expect(zeroJumpPts[0]!.y - (activeField.baseY[0]! + activeField.offsetY[0]!)).toBeCloseTo(
+          0,
+          5,
+        );
 
-        const firstDx = cornerArcs[0]!.x - baselineArcs[0]!.x;
-        const firstDy = cornerArcs[0]!.y - baselineArcs[0]!.y;
+        // Advance initial 20 ms frames: tiny first step & monotonically growing step sizes
+        const earlySteps: number[] = [];
+        let prevParaMag = 0;
+        for (let f = 0; f < 4; f += 1) {
+          nowTs += 20;
+          arcSpy.mockClear();
+          act(() => {
+            flushAllAt(nowTs);
+          });
+          const pts = readCanonicalArcCoords(arcSpy);
+          const px = pts[0]!.x - (activeField.baseX[0]! + activeField.offsetX[0]!);
+          const py = pts[0]!.y - (activeField.baseY[0]! + activeField.offsetY[0]!);
+          const mag = Math.hypot(px, py);
+          earlySteps.push(mag - prevParaMag);
+          prevParaMag = mag;
+        }
+        expect(earlySteps[0]!).toBeGreaterThan(0);
+        expect(earlySteps[0]!).toBeLessThan(0.05);
+        expect(earlySteps[1]!).toBeGreaterThan(earlySteps[0]!);
+        expect(earlySteps[2]!).toBeGreaterThan(earlySteps[1]!);
+        expect(earlySteps[3]!).toBeGreaterThan(earlySteps[2]!);
+
+        // Converge across 35 frames of 100 ms -> full amplitude preserved
+        for (let step = 0; step < 35; step += 1) {
+          nowTs += 100;
+          arcSpy.mockClear();
+          act(() => {
+            flushAllAt(nowTs);
+          });
+        }
+
+        // 2. HeroDotField arc coordinates shift by a uniform parallax vector across all dots
+        const cornerArcs = readCanonicalArcCoords(arcSpy);
+        expect(cornerArcs).toHaveLength(activeField.count);
+
+        const firstDx = cornerArcs[0]!.x - (activeField.baseX[0]! + activeField.offsetX[0]!);
+        const firstDy = cornerArcs[0]!.y - (activeField.baseY[0]! + activeField.offsetY[0]!);
         const maxShiftMagnitude = HERO_TILT_MAX_DEG * PARALLAX_PX_PER_DEG * Math.SQRT2;
 
         expect(firstDx).toBeGreaterThan(0);
         expect(firstDy).toBeGreaterThan(0);
-        expect(Math.hypot(firstDx, firstDy)).toBeLessThanOrEqual(maxShiftMagnitude + 1e-6);
-        expect(Math.hypot(firstDx, firstDy)).toBeCloseTo(maxShiftMagnitude, 5);
+        expect(Math.hypot(firstDx, firstDy)).toBeLessThanOrEqual(maxShiftMagnitude + 1e-4);
+        expect(Math.hypot(firstDx, firstDy)).toBeCloseTo(maxShiftMagnitude, 3);
 
         for (let i = 1; i < cornerArcs.length; i += 1) {
-          const dx = cornerArcs[i]!.x - baselineArcs[i]!.x;
-          const dy = cornerArcs[i]!.y - baselineArcs[i]!.y;
-          expect(dx).toBeCloseTo(firstDx, 5);
-          expect(dy).toBeCloseTo(firstDy, 5);
+          const dx = cornerArcs[i]!.x - (activeField.baseX[i]! + activeField.offsetX[i]!);
+          const dy = cornerArcs[i]!.y - (activeField.baseY[i]! + activeField.offsetY[i]!);
+          expect(dx).toBeCloseTo(firstDx, 4);
+          expect(dy).toBeCloseTo(firstDy, 4);
         }
+
         // Far beyond top-right corner (4000, -1200) -> clamped to nx = +1, ny = -1
-        arcSpy.mockClear();
         act(() => {
           dispatchMouseMove(section, 4000, -1200);
-          const pendingForClampedMove = rafCtrl.pendingCount();
-          for (let step = 0; step < pendingForClampedMove; step += 1) {
-            rafCtrl.flushNext(16);
+          for (let step = 0; step < 35; step += 1) {
+            nowTs += 100;
+            arcSpy.mockClear();
+            flushAllAt(nowTs);
           }
         });
         expect(boardImg.style.getPropertyValue('--hero-tilt-y')).toBe('3deg');
         expect(boardImg.style.getPropertyValue('--hero-tilt-x')).toBe('3deg');
 
-        const clampedArcs = arcSpy.mock.calls.map((call) => ({
-          x: call[0] as number,
-          y: call[1] as number,
-        }));
-        expect(clampedArcs).toHaveLength(baselineArcs.length);
-        const clampedDx = clampedArcs[0]!.x - baselineArcs[0]!.x;
-        const clampedDy = clampedArcs[0]!.y - baselineArcs[0]!.y;
-        expect(Math.hypot(clampedDx, clampedDy)).toBeLessThanOrEqual(maxShiftMagnitude + 1e-6);
+        const clampedArcs = readCanonicalArcCoords(arcSpy);
+        expect(clampedArcs).toHaveLength(activeField.count);
+        const clampedDx = clampedArcs[0]!.x - (activeField.baseX[0]! + activeField.offsetX[0]!);
+        const clampedDy = clampedArcs[0]!.y - (activeField.baseY[0]! + activeField.offsetY[0]!);
+        expect(clampedDx).toBeCloseTo(HERO_DOTS_PARALLAX_MAX_OFFSET_PX, 3);
+        expect(clampedDy).toBeCloseTo(-HERO_DOTS_PARALLAX_MAX_OFFSET_PX, 3);
+        expect(Math.hypot(clampedDx, clampedDy)).toBeLessThanOrEqual(maxShiftMagnitude + 1e-4);
       } finally {
         restoreProperty(getContextSnapshot);
       }
@@ -1197,7 +1300,14 @@ describe('Hero parallax & subtle 3D tilt (FR #251)', () => {
       expect(captured[0]).toBe(captured[1]);
 
       const ctrl = captured[0]!;
-      expect(ctrl.updateFromOrientation({ gamma: 15, beta: 10 }, 100)).toBe(true);
+      // First valid orientation reading calibrates neutral baseline (0, 0)
+      expect(ctrl.updateFromOrientation({ gamma: 10, beta: -5 }, 90)).toBe(true);
+      expect(ctrl.hasOrientation).toBe(true);
+      expect(Object.is(ctrl.tiltXDeg, 0)).toBe(true);
+      expect(Object.is(ctrl.tiltYDeg, 0)).toBe(true);
+
+      // Subsequent reading uses relative delta (+15, +10)
+      expect(ctrl.updateFromOrientation({ gamma: 25, beta: 5 }, 100)).toBe(true);
       expect(ctrl.hasOrientation).toBe(true);
       expect(ctrl.tiltXDeg).toBeCloseTo(1.5, 5);
       expect(ctrl.tiltYDeg).toBeCloseTo(1, 5);
@@ -1216,7 +1326,7 @@ describe('Hero parallax & subtle 3D tilt (FR #251)', () => {
         p: false,
       });
 
-      // Touch + mobile scroll suppression and 180ms orientation cooldown
+      // Touch + mobile scroll suppression and 180ms orientation cooldown preserve baseline (10, -5)
       ctrl.startTouch();
       expect(ctrl.updateFromCursor(900, 200, 100, 200, 800, 400, true)).toBe(true);
       ctrl.suppressOnMobileScroll(1000);
@@ -1228,15 +1338,69 @@ describe('Hero parallax & subtle 3D tilt (FR #251)', () => {
       expect(ctrl.updateFromCursor(900, 200, 100, 200, 800, 400, true)).toBe(false);
       ctrl.releasePointer(true);
       expect(ctrl.touchScrollSuppressed).toBe(false);
-      expect(ctrl.updateFromOrientation({ gamma: 30, beta: 0 }, 1179)).toBe(false);
-      expect(ctrl.updateFromOrientation({ gamma: 30, beta: 0 }, 1180)).toBe(true);
+      expect(ctrl.updateFromOrientation({ gamma: 40, beta: -5 }, 1179)).toBe(false);
+      expect(ctrl.updateFromOrientation({ gamma: 40, beta: -5 }, 1180)).toBe(true);
       expect(ctrl.tiltXDeg).toBe(3);
+      expect(Object.is(ctrl.tiltYDeg, 0)).toBe(true);
 
+      // reset() clears baseline so next reading recalibrates to neutral 0
       ctrl.reset();
       expect(ctrl.lastMobileScrollAt).toBe(-Infinity);
+      expect(ctrl.updateFromOrientation({ gamma: -42, beta: 68 }, 1200)).toBe(true);
+      expect(Object.is(ctrl.tiltXDeg, 0)).toBe(true);
+      expect(Object.is(ctrl.tiltYDeg, 0)).toBe(true);
+
       act(() => {
         localRoot.unmount();
       });
+    });
+
+    it('calibrates first valid orientation reading to 0, ignores invalid/blocked readings before calibration, wraps ±180° deltas, and recalibrates on reset()', () => {
+      const ctrl = createHeroTiltController();
+
+      // Invalid, pointer-blocked, and cooldown-blocked readings do not set baseline
+      expect(ctrl.updateFromOrientation(null, 10)).toBe(false);
+      expect(ctrl.updateFromOrientation(undefined, 20)).toBe(false);
+      expect(ctrl.updateFromOrientation({ gamma: null, beta: 45 }, 30)).toBe(false);
+      expect(ctrl.updateFromOrientation({ gamma: Number.NaN, beta: 45 }, 40)).toBe(false);
+      expect(ctrl.updateFromOrientation({ gamma: 15, beta: Number.POSITIVE_INFINITY }, 50)).toBe(
+        false,
+      );
+
+      ctrl.updateFromCursor(500, 400, 100, 200, 800, 400, false);
+      expect(ctrl.updateFromOrientation({ gamma: 80, beta: 80 }, 60)).toBe(false);
+      ctrl.releasePointer(false);
+
+      ctrl.suppressOnMobileScroll(100);
+      ctrl.releasePointer(true);
+      expect(ctrl.updateFromOrientation({ gamma: 85, beta: -85 }, 250)).toBe(false);
+
+      // First valid reading after cooldown (phone held at 170°, -170°) -> neutral (0, 0)
+      expect(ctrl.updateFromOrientation({ gamma: 170, beta: -170 }, 280)).toBe(true);
+      expect(ctrl.hasOrientation).toBe(true);
+      expect(Object.is(ctrl.tiltXDeg, 0)).toBe(true);
+      expect(Object.is(ctrl.tiltYDeg, 0)).toBe(true);
+
+      // Crossing ±180° seam: 170 -> -175 wraps to +15°, -170 -> 175 wraps to -15°
+      expect(ctrl.updateFromOrientation({ gamma: -175, beta: 175 }, 300)).toBe(true);
+      expect(ctrl.tiltXDeg).toBeCloseTo(1.5, 6);
+      expect(ctrl.tiltYDeg).toBeCloseTo(-1.5, 6);
+
+      // releasePointer & suppressOnMobileScroll preserve baseline (170, -170)
+      ctrl.releasePointer(false);
+      ctrl.suppressOnMobileScroll(400);
+      expect(ctrl.updateFromOrientation({ gamma: -160, beta: -140 }, 580)).toBe(true);
+      expect(ctrl.tiltXDeg).toBe(3);
+      expect(ctrl.tiltYDeg).toBe(3);
+
+      // reset() clears baseline so a new phone angle (-35°, 52°) becomes neutral 0
+      ctrl.reset();
+      expect(ctrl.updateFromOrientation({ gamma: -35, beta: 52 }, 600)).toBe(true);
+      expect(Object.is(ctrl.tiltXDeg, 0)).toBe(true);
+      expect(Object.is(ctrl.tiltYDeg, 0)).toBe(true);
+      expect(ctrl.updateFromOrientation({ gamma: -20, beta: 22 }, 620)).toBe(true);
+      expect(ctrl.tiltXDeg).toBeCloseTo(1.5, 6);
+      expect(ctrl.tiltYDeg).toBe(-3);
     });
 
     it('matches deterministic 2D parallax snapshots (PARALLAX_PX_PER_DEG) for mouse positions and deviceorientation readings', () => {
@@ -1265,29 +1429,44 @@ describe('Hero parallax & subtle 3D tilt (FR #251)', () => {
         const observerCtrl = installIntersectionObserverMock();
         const rafCtrl = installRafMock();
         const { section } = renderHero(false);
-        mockHeroBounds(section, { left: 100, top: 200, width: 800, height: 400 });
+        mockHeroBounds(section, { left: 100, top: 200, width: 320, height: 200 });
 
+        let nowTs = 16;
         act(() => {
           for (const instance of observerCtrl.instances) instance.trigger(true);
-          rafCtrl.flushNext(16);
+          rafCtrl.flushNext(nowTs);
         });
-        const baseline = arcSpy.mock.calls.map((c) => ({ x: c[0] as number, y: c[1] as number }));
+        expect(lastCreatedField).not.toBeNull();
+        const activeField = lastCreatedField!;
 
         const measureShift = (trigger: () => void) => {
-          arcSpy.mockClear();
           act(() => {
             trigger();
-            const pending = rafCtrl.pendingCount();
-            for (let s = 0; s < pending; s += 1) rafCtrl.flushNext(16);
+            for (let step = 0; step < 35; step += 1) {
+              nowTs += 100;
+              arcSpy.mockClear();
+              const pending = rafCtrl.pendingCount();
+              for (let s = 0; s < pending; s += 1) {
+                rafCtrl.flushNext(nowTs);
+              }
+            }
           });
-          const pts = arcSpy.mock.calls.map((c) => ({ x: c[0] as number, y: c[1] as number }));
-          const dx = pts[0]!.x - baseline[0]!.x;
-          const dy = pts[0]!.y - baseline[0]!.y;
+          const pts = readCanonicalArcCoords(arcSpy);
+          const dx = pts[0]!.x - (activeField.baseX[0]! + activeField.offsetX[0]!);
+          const dy = pts[0]!.y - (activeField.baseY[0]! + activeField.offsetY[0]!);
           for (let i = 1; i < pts.length; i += 1) {
-            expect(pts[i]!.x - baseline[i]!.x).toBeCloseTo(dx, 5);
-            expect(pts[i]!.y - baseline[i]!.y).toBeCloseTo(dy, 5);
+            expect(pts[i]!.x - (activeField.baseX[i]! + activeField.offsetX[i]!)).toBeCloseTo(
+              dx,
+              4,
+            );
+            expect(pts[i]!.y - (activeField.baseY[i]! + activeField.offsetY[i]!)).toBeCloseTo(
+              dy,
+              4,
+            );
           }
-          return `${(dx === 0 ? 0 : dx).toFixed(2)}, ${(dy === 0 ? 0 : dy).toFixed(2)}`;
+          const fmtX = Math.abs(dx) < 0.005 ? 0 : dx;
+          const fmtY = Math.abs(dy) < 0.005 ? 0 : dy;
+          return `${fmtX.toFixed(2)}, ${fmtY.toFixed(2)}`;
         };
 
         const dispatchOrientation = (gamma: number | null, beta: number | null, ts = 500) => {
@@ -1298,17 +1477,19 @@ describe('Hero parallax & subtle 3D tilt (FR #251)', () => {
           window.dispatchEvent(evt);
         };
 
+        // Hero bounds: left=100, top=200, width=320, height=200 -> center=(260, 300), bottomRight=(420, 400), quarter=(340, 250)
         const snapshot = {
-          mouseCenter: measureShift(() => dispatchMouseMove(section, 500, 400)),
-          mouseBottomRight: measureShift(() => dispatchMouseMove(section, 900, 600)),
+          mouseCenter: measureShift(() => dispatchMouseMove(section, 260, 300)),
+          mouseBottomRight: measureShift(() => dispatchMouseMove(section, 420, 400)),
           mouseTopLeft: measureShift(() => dispatchMouseMove(section, 100, 200)),
-          mouseTopRightQuarter: measureShift(() => dispatchMouseMove(section, 700, 300)),
+          mouseTopRightQuarter: measureShift(() => dispatchMouseMove(section, 340, 250)),
           mouseOutsideClamped: measureShift(() => dispatchMouseMove(section, 2500, -500)),
           afterMouseLeave: measureShift(() => dispatchMouseLeave(section)),
           orientationNullIgnored: measureShift(() => dispatchOrientation(null, null, 510)),
-          orientationQuarter: measureShift(() => dispatchOrientation(15, -15, 520)),
-          orientationFull30: measureShift(() => dispatchOrientation(30, 30, 530)),
-          orientationClampedBeyond30: measureShift(() => dispatchOrientation(-75, 60, 540)),
+          orientationBaselineCalibrated: measureShift(() => dispatchOrientation(20, -10, 515)),
+          orientationQuarter: measureShift(() => dispatchOrientation(35, -25, 520)),
+          orientationFull30: measureShift(() => dispatchOrientation(50, 20, 530)),
+          orientationClampedBeyond30: measureShift(() => dispatchOrientation(-55, 50, 540)),
           orientationNaNIgnored: measureShift(() => dispatchOrientation(Number.NaN, 10, 550)),
         };
 
@@ -1320,6 +1501,7 @@ describe('Hero parallax & subtle 3D tilt (FR #251)', () => {
             "mouseOutsideClamped": "24.00, -24.00",
             "mouseTopLeft": "-24.00, -24.00",
             "mouseTopRightQuarter": "12.00, -12.00",
+            "orientationBaselineCalibrated": "0.00, 0.00",
             "orientationClampedBeyond30": "-24.00, 24.00",
             "orientationFull30": "24.00, 24.00",
             "orientationNaNIgnored": "-24.00, 24.00",

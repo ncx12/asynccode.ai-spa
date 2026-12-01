@@ -30,6 +30,7 @@ import {
 import {
   HERO_DOTS_PARALLAX_MAX_OFFSET_PX,
   TOUCH_MOUSE_GUARD_MS,
+  parallaxEngageGain,
   parallaxSmoothingAlpha,
 } from '../lib/parallax';
 
@@ -278,6 +279,7 @@ export default function HeroDotField({
 
     let smoothParaX = 0;
     let smoothParaY = 0;
+    let engageMs = 0;
 
     let field: ReturnType<typeof createDotField> | null = null;
     let pulsePool = createPulsePool();
@@ -348,14 +350,16 @@ export default function HeroDotField({
         refreshBounds();
       }
 
-      // 2D Parallax via canonical useHeroTiltController & PARALLAX_PX_PER_DEG (~180 ms exponential smoothing)
+      // 2D Parallax via canonical useHeroTiltController & PARALLAX_PX_PER_DEG (~180 ms exponential smoothing + ~600 ms engage ramp)
       if (!enableParallax) {
         smoothParaX = 0;
         smoothParaY = 0;
+        engageMs = 0;
       } else {
-        const paraAlpha = parallaxSmoothingAlpha(dtMs);
+        let paraAlpha = parallaxSmoothingAlpha(dtMs);
         let targetParaX = 0;
         let targetParaY = 0;
+        let hasParallaxInput = false;
         if (hasPointer && cachedBoundsWidth > 0 && cachedBoundsHeight > 0) {
           if (
             tiltCtrl.updateFromCursor(
@@ -370,10 +374,18 @@ export default function HeroDotField({
           ) {
             targetParaX = tiltCtrl.tiltXDeg * PARALLAX_PX_PER_DEG;
             targetParaY = tiltCtrl.tiltYDeg * PARALLAX_PX_PER_DEG;
+            hasParallaxInput = true;
           }
         } else if (tiltCtrl.hasOrientation) {
           targetParaX = tiltCtrl.tiltXDeg * PARALLAX_PX_PER_DEG;
           targetParaY = tiltCtrl.tiltYDeg * PARALLAX_PX_PER_DEG;
+          hasParallaxInput = true;
+        }
+        if (hasParallaxInput) {
+          engageMs += dtMs;
+          paraAlpha *= parallaxEngageGain(engageMs);
+        } else {
+          engageMs = 0;
         }
         smoothParaX += (targetParaX - smoothParaX) * paraAlpha;
         smoothParaY += (targetParaY - smoothParaY) * paraAlpha;
@@ -636,6 +648,7 @@ export default function HeroDotField({
       pointerX = 0;
       pointerY = 0;
       hasPointer = false;
+      engageMs = 0;
       tiltCtrl.releasePointer(false);
     }
 
@@ -664,6 +677,7 @@ export default function HeroDotField({
         pointerX = 0;
         pointerY = 0;
         hasPointer = false;
+        engageMs = 0;
         tiltCtrl.releasePointer(true);
         return;
       }
@@ -694,6 +708,7 @@ export default function HeroDotField({
         }
         smoothParaX = 0;
         smoothParaY = 0;
+        engageMs = 0;
       }
     }
 
@@ -733,6 +748,7 @@ export default function HeroDotField({
           tiltCtrl.reset();
           smoothParaX = 0;
           smoothParaY = 0;
+          engageMs = 0;
         }
       });
       ioObserver.observe(safeArea);
@@ -812,6 +828,7 @@ export default function HeroDotField({
       boundsDirty = false;
       smoothParaX = 0;
       smoothParaY = 0;
+      engageMs = 0;
       field = null;
       lastCssWidth = 0;
       lastCssHeight = 0;

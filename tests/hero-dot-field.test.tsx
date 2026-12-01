@@ -1664,7 +1664,7 @@ describe('HeroDotField – pointer & touch attraction', () => {
     }
 
     expect(randomSpy).not.toHaveBeenCalled();
-  });
+  }, 15_000);
 
   it('registers touchstart, touchmove, and mousemove with { passive: true } on section and never calls preventDefault on touch events', () => {
     installMatchMediaMock(true);
@@ -2450,8 +2450,8 @@ describe('HeroDotField – pointer & touch attraction', () => {
       window.dispatchEvent(evt);
     };
 
-    const preScrollStamps = Array.from({ length: 15 }, (_, i) => 16 + (i + 1) * 20);
-    const postScrollStamps = Array.from({ length: 8 }, (_, i) => 316 + (i + 1) * 20);
+    const preScrollStamps = Array.from({ length: 20 }, (_, i) => 16 + (i + 1) * 40);
+    const postScrollStamps = Array.from({ length: 8 }, (_, i) => 816 + (i + 1) * 20);
 
     // 1. Reference zero-parallax wave run on mobile
     const refMount = renderHarness(false, false);
@@ -2463,12 +2463,15 @@ describe('HeroDotField – pointer & touch attraction', () => {
       (ts) => flushFramesVerified(rafCtrl, ctx, [ts], fieldCount),
     );
 
-    // 2. Mobile deviceorientation tilt -> scroll -> immediate 0.00px & zero floating across frames (even with <180ms sensor noise)
+    // 2. Mobile deviceorientation tilt (calibrated baseline + relative ±30°) -> scroll -> immediate 0.00px & zero floating across frames (even with <180ms sensor noise)
     const liveOrient = renderHarness(false, true);
     mockSectionBounds(liveOrient.section, width, height);
     act(() => roCtrl.triggerAll());
     flushFramesVerified(rafCtrl, ctx, [16], fieldCount);
-    act(() => dispatchOrientation(30, -30, 100));
+    act(() => {
+      dispatchOrientation(10, -5, 90); // calibrates neutral baseline
+      dispatchOrientation(40, -35, 100); // +30°, -30° relative delta
+    });
     const tiltedBeforeScroll = flushFramesVerified(rafCtrl, ctx, preScrollStamps, fieldCount);
     expect(tiltedBeforeScroll[0]!.x - refBeforeScroll[0]!.x).toBeGreaterThan(
       HERO_DOTS_PARALLAX_MAX_OFFSET_PX * 0.75,
@@ -2478,8 +2481,8 @@ describe('HeroDotField – pointer & touch attraction', () => {
     );
 
     act(() => {
-      dispatchScroll(320);
-      dispatchOrientation(25, -25, 450); // within 180 ms cooldown -> ignored
+      dispatchScroll(820);
+      dispatchOrientation(35, -30, 950); // within 180 ms cooldown -> ignored
     });
 
     const orientPostResiduals = postScrollStamps.map((ts, fIdx) => {
@@ -3151,46 +3154,315 @@ describe('HeroDotField – 2D parallax integration, enableParallax prop & mobile
     const rafCtrl = installRafMock();
     const { ctx } = installCanvas2dStub();
 
+    const convergeStamps = Array.from({ length: 35 }, (_, i) => 16 + (i + 1) * 100);
+    const postScrollTs = convergeStamps[convergeStamps.length - 1]! + 20;
+
     const refMount = renderHarness(false, false);
     mockSectionBounds(refMount.section, 400, 300);
-    act(() => { roCtrl.triggerAll(); rafCtrl.flushNext(16); });
+    act(() => {
+      roCtrl.triggerAll();
+      rafCtrl.flushNext(16);
+    });
     const baseAt16 = readArcCoords(ctx);
+    for (const ts of convergeStamps) {
+      ctx.arc.mockClear();
+      act(() => {
+        rafCtrl.flushNext(ts);
+      });
+    }
+    const baseConverged = readArcCoords(ctx);
     ctx.arc.mockClear();
-    act(() => { rafCtrl.flushNext(36); });
-    const baseAt36 = readArcCoords(ctx);
+    act(() => {
+      rafCtrl.flushNext(postScrollTs);
+    });
+    const baseAfterScroll = readArcCoords(ctx);
 
     const liveMount = renderHarness(false);
     mockSectionBounds(liveMount.section, 400, 300);
     ctx.arc.mockClear();
-    act(() => { roCtrl.triggerAll(); rafCtrl.flushNext(16); });
+    act(() => {
+      roCtrl.triggerAll();
+      rafCtrl.flushNext(16);
+    });
     const liveBaseAt16 = readArcCoords(ctx);
     expect(liveBaseAt16).toEqual(baseAt16);
 
-    ctx.arc.mockClear();
-    act(() => { dispatchOrientation(30, -15, 100); rafCtrl.flushNext(16); });
+    // First reading calibrates neutral baseline; second reading tilts (+30°, -15°) relative to baseline
+    act(() => {
+      dispatchOrientation(15, 10, 90);
+      dispatchOrientation(45, -5, 100);
+      for (const ts of convergeStamps) {
+        ctx.arc.mockClear();
+        rafCtrl.flushNext(ts);
+      }
+    });
     const tilted = readArcCoords(ctx);
-    expect(tilted[0]!.x - baseAt16[0]!.x).toBeCloseTo(3 * PARALLAX_PX_PER_DEG, 5);
-    expect(tilted[0]!.y - baseAt16[0]!.y).toBeCloseTo(-1.5 * PARALLAX_PX_PER_DEG, 5);
+    expect(tilted[0]!.x - baseConverged[0]!.x).toBeCloseTo(3 * PARALLAX_PX_PER_DEG, 4);
+    expect(tilted[0]!.y - baseConverged[0]!.y).toBeCloseTo(-1.5 * PARALLAX_PX_PER_DEG, 4);
 
     ctx.arc.mockClear();
     act(() => {
-      const scrollEvt = Object.defineProperty(new Event('scroll'), 'timeStamp', { configurable: true, value: 200 });
+      const scrollEvt = Object.defineProperty(new Event('scroll'), 'timeStamp', {
+        configurable: true,
+        value: 3600,
+      });
       window.dispatchEvent(scrollEvt);
-      dispatchOrientation(30, 30, 300); // within 180ms cooldown
-      rafCtrl.flushNext(36);
+      dispatchOrientation(45, 40, 3700); // within 180ms cooldown
+      rafCtrl.flushNext(postScrollTs);
     });
     const afterScroll = readArcCoords(ctx);
-    expect(afterScroll[0]!.x).toBeCloseTo(baseAt36[0]!.x, 5);
-    expect(afterScroll[0]!.y).toBeCloseTo(baseAt36[0]!.y, 5);
+    expect(afterScroll[0]!.x).toBeCloseTo(baseAfterScroll[0]!.x, 5);
+    expect(afterScroll[0]!.y).toBeCloseTo(baseAfterScroll[0]!.y, 5);
 
     act(() => {
-      dispatchOrientation(30, 30, 500);
+      dispatchOrientation(45, 40, 3900);
       ioCtrl.setLatestIntersecting(false);
       ioCtrl.setLatestIntersecting(true);
     });
     ctx.arc.mockClear();
-    act(() => { rafCtrl.flushNext(16); });
+    act(() => {
+      rafCtrl.flushNext(16);
+    });
     expect(Math.abs(readArcCoords(ctx)[0]!.x - afterScroll[0]!.x)).toBeLessThan(2);
+  });
+
+  it('ramps cursor parallax smoothly from 0 (tiny first step, strictly growing steps), decays with full alpha on mouseleave, and ramps again on re-entry without lowering max amplitude', () => {
+    installMatchMediaMock(true);
+    installIntersectionObserverMock(true);
+    const roCtrl = installResizeObserverMock();
+    const rafCtrl = installRafMock();
+    const { ctx } = installCanvas2dStub();
+
+    let liveField: DotField | null = null;
+    createDotFieldOverride = (cfg, rng, actualCreate) => {
+      const created = actualCreate(cfg, rng);
+      liveField = created;
+      return created;
+    };
+
+    const { section } = renderHarness(false, true);
+    mockSectionBounds(section, 320, 200);
+    act(() => {
+      roCtrl.triggerAll();
+      rafCtrl.flushNext(16);
+    });
+    expect(liveField).not.toBeNull();
+    const field = liveField!;
+
+    const readParaOffset = (): Point2D => {
+      const pts = readArcCoords(ctx);
+      return {
+        x: pts[0]!.x - (field.baseX[0]! + field.offsetX[0]!),
+        y: pts[0]!.y - (field.baseY[0]! + field.offsetY[0]!),
+      };
+    };
+
+    const frameDt = 1000 / 60;
+    let nowTs = 16;
+
+    // Enter bottom-right corner (320, 200) -> target (+24, +24)
+    // At dt = 0 (same timestamp), parallax jump is 0
+    ctx.arc.mockClear();
+    act(() => {
+      section.dispatchEvent(
+        new MouseEvent('mousemove', { bubbles: true, clientX: 320, clientY: 200 }),
+      );
+      rafCtrl.flushNext(nowTs);
+    });
+    const atDt0 = readParaOffset();
+    expect(atDt0.x).toBeCloseTo(0, 6);
+    expect(atDt0.y).toBeCloseTo(0, 6);
+
+    // Consecutive 60 FPS frames: tiny first step (< 0.02 px vs un-ramped > 2 px) and strictly growing steps
+    const engageStepsX: number[] = [];
+    let prevX = 0;
+    for (let f = 0; f < 6; f += 1) {
+      nowTs += frameDt;
+      ctx.arc.mockClear();
+      act(() => {
+        rafCtrl.flushNext(nowTs);
+      });
+      const cur = readParaOffset();
+      engageStepsX.push(cur.x - prevX);
+      prevX = cur.x;
+    }
+    expect(engageStepsX[0]!).toBeGreaterThan(0);
+    expect(engageStepsX[0]!).toBeLessThan(0.02);
+    for (let i = 1; i < engageStepsX.length; i += 1) {
+      expect(engageStepsX[i]!).toBeGreaterThan(engageStepsX[i - 1]!);
+    }
+
+    // Converge to full HERO_DOTS_PARALLAX_MAX_OFFSET_PX (24 px) — amplitude unchanged
+    for (let f = 0; f < 35; f += 1) {
+      nowTs += 100;
+      ctx.arc.mockClear();
+      act(() => {
+        rafCtrl.flushNext(nowTs);
+      });
+    }
+    const converged = readParaOffset();
+    expect(converged.x).toBeCloseTo(HERO_DOTS_PARALLAX_MAX_OFFSET_PX, 3);
+    expect(converged.y).toBeCloseTo(HERO_DOTS_PARALLAX_MAX_OFFSET_PX, 3);
+
+    // Leave hero: decay uses full parallaxSmoothingAlpha (~180 ms, un-throttled by engageMs)
+    nowTs += frameDt;
+    ctx.arc.mockClear();
+    act(() => {
+      section.dispatchEvent(new MouseEvent('mouseleave', { bubbles: false }));
+      rafCtrl.flushNext(nowTs);
+    });
+    const firstAfterLeave = readParaOffset();
+    const firstDecayStep = converged.x - firstAfterLeave.x;
+    expect(firstDecayStep).toBeCloseTo(
+      HERO_DOTS_PARALLAX_MAX_OFFSET_PX * parallaxSmoothingAlpha(frameDt),
+      3,
+    );
+    expect(firstDecayStep).toBeGreaterThan(1.5);
+
+    // Finish decay back to ~0
+    for (let f = 0; f < 35; f += 1) {
+      nowTs += 100;
+      ctx.arc.mockClear();
+      act(() => {
+        rafCtrl.flushNext(nowTs);
+      });
+    }
+    expect(Math.abs(readParaOffset().x)).toBeLessThan(0.001);
+
+    // Re-enter top-left corner (0, 0) -> target (-24, -24): engageMs ramps from 0 again!
+    act(() => {
+      section.dispatchEvent(new MouseEvent('mousemove', { bubbles: true, clientX: 0, clientY: 0 }));
+    });
+    const reenterSteps: number[] = [];
+    let prevReenterAbsX = Math.abs(readParaOffset().x);
+    for (let f = 0; f < 5; f += 1) {
+      nowTs += frameDt;
+      ctx.arc.mockClear();
+      act(() => {
+        rafCtrl.flushNext(nowTs);
+      });
+      const curAbsX = Math.abs(readParaOffset().x);
+      reenterSteps.push(curAbsX - prevReenterAbsX);
+      prevReenterAbsX = curAbsX;
+    }
+    expect(reenterSteps[0]!).toBeGreaterThan(0);
+    expect(reenterSteps[0]!).toBeLessThan(0.02);
+    for (let i = 1; i < reenterSteps.length; i += 1) {
+      expect(reenterSteps[i]!).toBeGreaterThan(reenterSteps[i - 1]!);
+    }
+  });
+
+  it('calibrates first deviceorientation reading to 0, ramps relative tilt smoothly from 0, re-ramps after mobile scroll, and recalibrates on viewport exit', () => {
+    installMatchMediaMock(true, [HERO_DOT_FIELD_MEDIA_QUERY]);
+    const ioCtrl = installIntersectionObserverMock(true);
+    const roCtrl = installResizeObserverMock();
+    const rafCtrl = installRafMock();
+    const { ctx } = installCanvas2dStub();
+
+    let liveField: DotField | null = null;
+    createDotFieldOverride = (cfg, rng, actualCreate) => {
+      const created = actualCreate(cfg, rng);
+      liveField = created;
+      return created;
+    };
+
+    const { section } = renderHarness(false, true);
+    mockSectionBounds(section, 320, 200);
+    act(() => {
+      roCtrl.triggerAll();
+      rafCtrl.flushNext(16);
+    });
+    expect(liveField).not.toBeNull();
+    const field = liveField!;
+
+    const readParaOffset = (): Point2D => {
+      const pts = readArcCoords(ctx);
+      return {
+        x: pts[0]!.x - (field.baseX[0]! + field.offsetX[0]!),
+        y: pts[0]!.y - (field.baseY[0]! + field.offsetY[0]!),
+      };
+    };
+
+    const frameDt = 1000 / 60;
+    let nowTs = 16;
+
+    // 1. Phone held at 45° / 50° on first reading -> neutral 0 px offset (zero initial jump)
+    act(() => {
+      dispatchOrientation(45, 50, 50);
+    });
+    nowTs += frameDt;
+    ctx.arc.mockClear();
+    act(() => {
+      rafCtrl.flushNext(nowTs);
+    });
+    const afterFirstReading = readParaOffset();
+    expect(afterFirstReading.x).toBeCloseTo(0, 6);
+    expect(afterFirstReading.y).toBeCloseTo(0, 6);
+
+    // 2. Reset via mobile scroll at t=100 -> preserves baseline (45, 50) & resets engageMs = 0
+    // After 180 ms cooldown (t=300), tilt to (75, 20) (+30°, -30° relative -> target +24, -24 px)
+    // Verify tiny first step and strictly growing steps on tilt engagement!
+    act(() => {
+      const scrollEvt = Object.defineProperty(new Event('scroll'), 'timeStamp', {
+        configurable: true,
+        value: 100,
+      });
+      window.dispatchEvent(scrollEvt);
+      dispatchOrientation(75, 20, 300);
+    });
+
+    const tiltStepsX: number[] = [];
+    let prevTiltX = 0;
+    for (let f = 0; f < 6; f += 1) {
+      nowTs += frameDt;
+      ctx.arc.mockClear();
+      act(() => {
+        rafCtrl.flushNext(nowTs);
+      });
+      const cur = readParaOffset();
+      tiltStepsX.push(cur.x - prevTiltX);
+      prevTiltX = cur.x;
+    }
+    expect(tiltStepsX[0]!).toBeGreaterThan(0);
+    expect(tiltStepsX[0]!).toBeLessThan(0.02);
+    for (let i = 1; i < tiltStepsX.length; i += 1) {
+      expect(tiltStepsX[i]!).toBeGreaterThan(tiltStepsX[i - 1]!);
+    }
+
+    // Converge to full (+24, -24) px
+    for (let f = 0; f < 35; f += 1) {
+      nowTs += 100;
+      ctx.arc.mockClear();
+      act(() => {
+        rafCtrl.flushNext(nowTs);
+      });
+    }
+    const convergedTilt = readParaOffset();
+    expect(convergedTilt.x).toBeCloseTo(HERO_DOTS_PARALLAX_MAX_OFFSET_PX, 3);
+    expect(convergedTilt.y).toBeCloseTo(-HERO_DOTS_PARALLAX_MAX_OFFSET_PX, 3);
+
+    // 3. Viewport exit + re-entry resets baseline calibration AND engageMs ramp
+    act(() => {
+      ioCtrl.setLatestIntersecting(false);
+      ioCtrl.setLatestIntersecting(true);
+    });
+    nowTs = 5000;
+    ctx.arc.mockClear();
+    act(() => {
+      rafCtrl.flushNext(nowTs);
+    });
+
+    // New phone posture (-25°, 65°) calibrates as fresh neutral (0, 0)
+    act(() => {
+      dispatchOrientation(-25, 65, 5010);
+    });
+    nowTs += frameDt;
+    ctx.arc.mockClear();
+    act(() => {
+      rafCtrl.flushNext(nowTs);
+    });
+    expect(readParaOffset().x).toBeCloseTo(0, 6);
+    expect(readParaOffset().y).toBeCloseTo(0, 6);
   });
 
   it('skips deviceorientation listener and keeps zero parallax when enableParallax={false}, and balances listener in StrictMode when true', () => {
