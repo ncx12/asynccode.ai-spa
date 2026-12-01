@@ -999,6 +999,12 @@ html[data-theme='light'] .topbar-logo-mobile {
   }
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .section-shift .shift-grid::before {
+    translate: var(--parallax-x, 0px) var(--parallax-y, 0px);
+  }
+}
+
 .shift-card--async {
   background-color: var(--color-bg-card);
   border-color: var(--color-border-hover);

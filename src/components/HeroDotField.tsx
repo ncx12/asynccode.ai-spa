@@ -22,7 +22,12 @@ import {
   setPointerTarget,
   stepPointerFollower,
 } from '../lib/heroPointerFollower';
-import { HERO_TILT_MAX_DEG } from '../hooks/useHeroTilt';
+import {
+  HERO_TILT_MAX_DEG,
+  TOUCH_MOUSE_GUARD_MS,
+  normalizePointerAxis,
+  parallaxSmoothingAlpha,
+} from '../lib/parallax';
 
 // ---------------------------------------------------------------------------
 // Constants
@@ -36,8 +41,6 @@ const ENABLE_WAVE = true;
 const WAVE_CONFIG = WAVE_DEFAULTS;
 const DRIFT_AMPLITUDE_PX = 8;
 const DEFAULT_DRIFT_PERIOD_S = 56;
-const PARALLAX_SMOOTH_MS = 180;
-const TOUCH_MOUSE_GUARD_MS = 800;
 const CAP_FPS = 60;
 const MIN_FRAME_MS = 1000 / CAP_FPS;
 const FRAME_TOLERANCE_MS = 1;
@@ -321,18 +324,12 @@ export default function HeroDotField({ areaRef }: HeroDotFieldProps): React.Reac
       }
 
       // Parallax smoothing (~180 ms exponential)
-      const paraAlpha = dtMs > 0 ? 1 - Math.exp(-dtMs / PARALLAX_SMOOTH_MS) : 1;
+      const paraAlpha = parallaxSmoothingAlpha(dtMs);
       let targetParaX = 0;
       let targetParaY = 0;
       if (hasPointer && cachedBoundsWidth > 0 && cachedBoundsHeight > 0) {
-        const nx = Math.max(
-          -1,
-          Math.min(1, ((pointerX - cachedBoundsLeft) / cachedBoundsWidth) * 2 - 1),
-        );
-        const ny = Math.max(
-          -1,
-          Math.min(1, ((pointerY - cachedBoundsTop) / cachedBoundsHeight) * 2 - 1),
-        );
+        const nx = normalizePointerAxis(pointerX, cachedBoundsLeft, cachedBoundsWidth);
+        const ny = normalizePointerAxis(pointerY, cachedBoundsTop, cachedBoundsHeight);
         targetParaX = nx * HERO_TILT_MAX_DEG * PARALLAX_PX_PER_DEG;
         targetParaY = ny * HERO_TILT_MAX_DEG * PARALLAX_PX_PER_DEG;
       }

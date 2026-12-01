@@ -1,4 +1,5 @@
-import type { ReactNode } from 'react';
+import { useRef, type ReactNode } from 'react';
+import { usePointerParallax } from '../hooks/usePointerParallax';
 
 export interface ShiftColumn {
   readonly id: 'synchronous' | 'asynchronous';
@@ -82,8 +83,14 @@ function ShiftMarkerIcon({ emphasized }: { readonly emphasized?: boolean }) {
 }
 
 export default function TheShift() {
+  const sectionRef = useRef<HTMLElement>(null);
+  const gridRef = useRef<HTMLDivElement>(null);
+
+  usePointerParallax(sectionRef, gridRef);
+
   return (
     <section
+      ref={sectionRef}
       id="shift"
       className="section-shift section-pad section-fade"
       aria-labelledby="shift-heading"
@@ -96,7 +103,7 @@ export default function TheShift() {
           </h2>
         </header>
 
-        <div className="shift-grid">
+        <div ref={gridRef} className="shift-grid">
           {SHIFT_COLUMNS.map((column) => (
             <article
               key={column.id}
