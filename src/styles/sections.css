@@ -2062,6 +2062,43 @@ html[data-theme='light'] .topbar-logo-mobile {
   transform: translate3d(0, var(--scroll-parallax-y, 0px), 0);
 }
 
+.section-how .how-backdrop::before,
+.section-how .how-backdrop::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-size: var(--hero-dots-size);
+  -webkit-mask-image: var(--how-wave-mask);
+  mask-image: var(--how-wave-mask);
+  mask-size: 100% 100%;
+  mask-repeat: no-repeat;
+}
+
+.section-how .how-backdrop::before {
+  background-image: var(--hero-dots), var(--hero-dots), var(--hero-dots);
+  --how-wave-mask: url("data:image/svg+xml,\
+%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 1000' preserveAspectRatio='none'%3E\
+%3ClinearGradient id='fade' gradientUnits='userSpaceOnUse' x1='0' x2='0' y1='155' y2='860'%3E\
+%3Cstop stop-opacity='0'/%3E%3Cstop offset='.22'/%3E%3Cstop offset='.78'/%3E%3Cstop offset='1' stop-opacity='0'/%3E\
+%3C/linearGradient%3E\
+%3Cfilter id='soft'%3E%3CfeGaussianBlur stdDeviation='20'/%3E%3C/filter%3E\
+%3Cpath d='M 100 165 C 620 135 865 285 555 450 S 100 720 860 850' fill='none' stroke='url(%23fade)' stroke-width='110' filter='url(%23soft)'/%3E\
+%3C/svg%3E");
+}
+
+.section-how .how-backdrop::after {
+  background-image: var(--hero-dots), var(--hero-dots);
+  --how-wave-mask: url("data:image/svg+xml,\
+%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 1000' preserveAspectRatio='none'%3E\
+%3ClinearGradient id='fade' gradientUnits='userSpaceOnUse' x1='0' x2='0' y1='160' y2='850'%3E\
+%3Cstop stop-opacity='0'/%3E%3Cstop offset='.26' stop-opacity='.75'/%3E%3Cstop offset='.74' stop-opacity='.75'/%3E%3Cstop offset='1' stop-opacity='0'/%3E\
+%3C/linearGradient%3E\
+%3Cfilter id='soft'%3E%3CfeGaussianBlur stdDeviation='24'/%3E%3C/filter%3E\
+%3Cpath d='M 900 165 C 390 130 170 305 465 450 S 920 725 145 840' fill='none' stroke='url(%23fade)' stroke-width='82' filter='url(%23soft)'/%3E\
+%3C/svg%3E");
+}
+
 .how-layout {
   --how-panel-h: min(560px, calc(100vh - var(--topbar-h) - var(--space-48)));
   --how-tail: max(0px, calc(var(--how-panel-h) + var(--topbar-h) + var(--space-24) - 70vh));
