@@ -57,3 +57,11 @@ Wdrożyłem rozwiązanie dla zadania „Paralaksa (efekt głębi) dla zblurowane
    - Pokryto obsługę `deviceorientation` na `(pointer: coarse)` bez wywołań `DeviceOrientationEvent.requestPermission`: kalibrację punktu bazowego z pierwszego odczytu, mapowanie zakresu `±15°` do `±4.5` px, obrót ekranu o `90°` z ponowną kalibracją osi, odrzucanie wartości `null` / niefinitywnych oraz priorytet aktywnego dotyku nad nachyleniem.
 
    - Zweryfikowano bramkowanie dostępności i cyklu życia (`prefers-reduced-motion` na starcie i przełączone w locie, degradację bez `matchMedia` / `IntersectionObserver` / refów, wyjście z viewportu z resetem kalibracji tiltu, wstrzymanie i wznowienie rAF dla ukrytej karty `document.hidden` oraz pełne sprzątanie zasobów w `StrictMode` i przy odmontowaniu), a także kontrakt CSS reguły `translate` w `src/styles/sections.css`.
+
+7. **Weryfikacja regresji, typowania, buildu produkcyjnego i integralności układu** (`package.json`, `src/styles/sections.css`, `tests/hero-dot-field.test.tsx`, `tests/hero-parallax-tilt.test.tsx`, `tests/landing-page-ui.test.tsx`)
+
+   - Uruchomiono `npm ci`, `npm test`, `npm run typecheck` (`tsc --noEmit`) oraz `npm run build` (`vite build`) — wszystkie 8 plików testowych (107 testów) oraz budowanie paczki produkcyjnej zakończyły się powodzeniem bez ostrzeżeń i błędów kompilacji.
+
+   - Potwierdzono względem gałęzi bazowej `main`, że żaden z istniejących plików testowych (w tym `tests/hero-dot-field.test.tsx`, `tests/hero-parallax-tilt.test.tsx`, `tests/hero-dot-simulation.test.ts`, `tests/hero-pointer-follower.test.ts`, `tests/landing-page-ui.test.tsx` i `tests/project-setup.test.ts`) nie został zmodyfikowany ani osłabiony.
+
+   - Zweryfikowano w kodzie źródłowym i skompilowanym arkuszu produkcyjnym zachowanie integralności układu w pełnym zakresie szerokości `320–1920 px` (desktop, tablet, mobile): `.section-shift` utrzymuje `overflow: hidden` zapobiegający poziomemu przewijaniu przy przesunięciu `±4.5` px i zachowuje bezpieczne marginesy `inset` we wszystkich breakpointach (`≥1024 px`, `<1024 px`, `<640 px`), a indywidualna właściwość `translate` na `.section-shift .shift-grid::before` składa się niezależnie z animacją `@keyframes shiftGlowDrift` (`transform`, `opacity`) bez poruszania kart, nagłówka ani pasa kropek `.section-shift::before`.
