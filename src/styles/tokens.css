@@ -17,6 +17,21 @@
   --color-accent-soft: #27272a;
   --brand-primary: #2f5bff;
   --brand-accent: #5b7bff;
+
+  /* ── Semantyczne tokeny akcentów (WCAG AA >= 4.5:1 vs --color-bg #000 / --color-bg-card #18181b) ──
+   * brand   #8ea2ff: 8.76:1 / 7.39:1
+   * success #4ade80: 12.05:1 / 10.17:1
+   * warning #fbbf24: 12.58:1 / 10.61:1
+   * info    #38bdf8: 9.80:1 / 8.27:1
+   */
+  --color-accent-brand: #8ea2ff;
+  --color-accent-brand-soft: rgba(142, 162, 255, 0.14);
+  --color-accent-success: #4ade80;
+  --color-accent-success-soft: rgba(74, 222, 128, 0.14);
+  --color-accent-warning: #fbbf24;
+  --color-accent-warning-soft: rgba(251, 191, 36, 0.14);
+  --color-accent-info: #38bdf8;
+  --color-accent-info-soft: rgba(56, 189, 248, 0.14);
   --hero-bg: #09090b;
   --hero-bg-start: rgba(47, 91, 255, 0.3);
   --hero-bg-end: rgba(91, 123, 255, 0.16);
@@ -132,6 +147,21 @@
   /* ── Akcent ── */
   --color-accent: #2f5bff;
   --color-accent-soft: #f1f5f9;
+
+  /* ── Semantyczne tokeny akcentów (WCAG AA >= 4.5:1 vs --color-bg/#fff / --color-bg-soft/#f8fafc / --color-bg-card-hover/#f1f5f9) ──
+   * brand   #2f5bff: 5.17:1 / 4.94:1 / 4.72:1
+   * success #15803d: 5.02:1 / 4.79:1 / 4.58:1
+   * warning #b45309: 5.02:1 / 4.80:1 / 4.58:1
+   * info    #0369a1: 5.93:1 / 5.67:1 / 5.42:1
+   */
+  --color-accent-brand: #2f5bff;
+  --color-accent-brand-soft: rgba(47, 91, 255, 0.1);
+  --color-accent-success: #15803d;
+  --color-accent-success-soft: rgba(21, 128, 61, 0.1);
+  --color-accent-warning: #b45309;
+  --color-accent-warning-soft: rgba(180, 83, 9, 0.1);
+  --color-accent-info: #0369a1;
+  --color-accent-info-soft: rgba(3, 105, 161, 0.1);
 
   /* ── Obramowania ── */
   --color-border: #e5e7eb;

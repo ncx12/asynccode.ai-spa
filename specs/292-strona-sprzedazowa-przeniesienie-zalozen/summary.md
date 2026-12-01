@@ -26,3 +26,10 @@ Wdrożyłem rozwiązanie dla zadania „Strona sprzedażowa: przeniesienie zało
    - Osadzono `<ModelRangeCard />` w `MultiLlmCostControl.tsx` wewnątrz `.cost-plane-metrics` bezpośrednio po `<AgentsReportPreview />`.
    - Dodano responsywne style `.cost-range-guard`, `.model-scale`, `.model-bound` i `.model-facts` w `src/styles/sections.css` (tokeny `--color-accent-brand` z fallbackiem `--brand-primary` do czasu T003, przejście do układu jednokolumnowego poniżej 640 px bez poziomego przepełnienia przy 320 px).
    - Rozszerzono `tests/multi-llm-cost-control.test.tsx` o test renderowania i struktury `ModelRangeCard` (17/17 testów przechodzi; brak błędów TypeScript w zmodyfikowanych plikach).
+
+5. **Semantyczne tokeny akcentów dla trybów Dark i Light oraz reguła `.roadmap-badge` (T003)** (`src/styles/tokens.css`, `src/styles/sections.css`)
+
+   - Zdefiniowano tokeny `--color-accent-brand`, `--color-accent-success`, `--color-accent-warning`, `--color-accent-info` oraz ich półprzezroczyste warianty tła `*-soft` w obu blokach motywów (`:root` dla Dark oraz `:root[data-theme='light']` dla Light) zgodnie z wartościami FR-024, wraz z komentarzami dokumentującymi zweryfikowane współczynniki kontrastu WCAG AA (≥ 4.5:1).
+   - Zastosowano tokeny akcentów w `src/styles/sections.css` dla `.cost-band[data-active='true']`, `.cost-track[data-active='true'] .cost-track-marker`, `.cost-kv-fill` oraz markerów granic w `ModelRangeCard` (`.model-scale-step[data-bound] .model-scale-node`, `.model-bound`), usuwając tymczasowe fallbacki `--brand-primary` / `--color-bg-card` z T002 i zachowując niekolorowe oznaczenia stanu aktywnego (obramowanie, pogrubienie, tekst `visually-hidden`).
+   - Dodano reużywalną regułę `.roadmap-badge` (tekst `--color-accent-warning` na tle `--color-accent-warning-soft`, obramowanie 1px, `--radius-pill`, font mono `--text-xs`, uppercase) gotową do wykorzystania w T005.
+   - Zweryfikowano kontrakt CSS i komponentów kosztowych testem `npx vitest run tests/multi-llm-cost-control.test.tsx` (17/17 testów przechodzi).

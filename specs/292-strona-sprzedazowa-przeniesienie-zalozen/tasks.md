@@ -48,7 +48,7 @@ All paths are worktree-relative. Do the tasks sequentially in one worktree. T003
 
 ## Phase 2 — Theme accents
 
-- [ ] T003 [US7] [C:4] **Semantic accent tokens for Light & Dark**:
+- [X] T003 [US7] [C:4] **Semantic accent tokens for Light & Dark**:
   - In `src/styles/tokens.css`, add `--color-accent-brand`, `--color-accent-success`, `--color-accent-warning`, `--color-accent-info` and their `-soft` background variants. Define them in both `:root` and `:root[data-theme='light']` with the FR-024 values (each foreground ≥ 4.5:1 against that theme's `--color-bg` / `--color-bg-card`; document the contrast ratios in a CSS comment).
   - In `src/styles/sections.css`, apply the tokens to `.cost-band[data-active='true']`, the `.cost-track[data-active='true'] .cost-track-marker`, `.cost-kv-fill` (brand) and the `ModelRangeCard` bound markers, replacing any T002 fallback.
   - Add a reusable `.roadmap-badge` rule (warning foreground on warning-soft, 1px border, pill radius, mono `--text-xs`) for use in T005.
