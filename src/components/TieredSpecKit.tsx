@@ -1,4 +1,4 @@
-import { SPEC_TRACKS } from '../constants/costControl';
+import { SPEC_TRACKS, type SpecTrackId } from '../constants/costControl';
 import StrokeIcon from './icons/StrokeIcon';
 
 interface ModeSelectionRule {
@@ -27,6 +27,29 @@ const CODE_GRAPH_POINTS: readonly string[] = [
   'A wide blast radius routes the ticket to Full Spec and triggers a deeper audit.',
 ];
 
+function renderTrackIcon(trackId: SpecTrackId) {
+  const shapes = {
+    'fast-track': <path d="M13 2 4 14h7l-1 8 10-12h-7l1-8Z" />,
+    lite: (
+      <>
+        <path d="m12 3 9 5-9 5-9-5 9-5Z" />
+        <path d="m3 12 9 5 9-5M3 16l9 5 9-5" />
+      </>
+    ),
+    'full-spec': (
+      <>
+        <rect x="3" y="3" width="6" height="6" rx="1" />
+        <rect x="15" y="3" width="6" height="6" rx="1" />
+        <rect x="3" y="15" width="6" height="6" rx="1" />
+        <rect x="15" y="15" width="6" height="6" rx="1" />
+        <path d="M9 6h6M6 9v6m12-6v6m-9 3h6" />
+      </>
+    ),
+  };
+
+  return <StrokeIcon size={20}>{shapes[trackId]}</StrokeIcon>;
+}
+
 export default function TieredSpecKit() {
   return (
     <section
@@ -50,7 +73,12 @@ export default function TieredSpecKit() {
           {SPEC_TRACKS.map((track) => (
             <li key={track.id} className="speckit-card" data-track={track.id}>
               <div className="speckit-card-head">
-                <h3 className="speckit-card-title">{track.label}</h3>
+                <div className="speckit-card-title-group">
+                  <span className="speckit-card-icon" aria-hidden="true">
+                    {renderTrackIcon(track.id)}
+                  </span>
+                  <h3 className="speckit-card-title">{track.label}</h3>
+                </div>
                 <span className="speckit-scope">{track.fileScope}</span>
               </div>
               <p className="speckit-examples">{track.scopeExamples}</p>

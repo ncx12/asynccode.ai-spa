@@ -79,6 +79,36 @@ describe('#speckit', () => {
     expect(fullSpecSummary).toContain('Plan Gate');
   });
 
+  it('renders distinct decorative mode icons and a static card backdrop that respects forced colors', () => {
+    const cards = Array.from(container.querySelectorAll('.speckit-card'));
+    expect(cards).toHaveLength(3);
+    const iconShapes = cards.map((card) => {
+      const titleGroup = card.querySelector('.speckit-card-head .speckit-card-title-group');
+      expect(titleGroup?.querySelector('h3')).not.toBeNull();
+      const icons = titleGroup?.querySelectorAll('.speckit-card-icon svg');
+      expect(icons).toHaveLength(1);
+      const icon = icons?.[0];
+      expect(icon?.getAttribute('aria-hidden')).toBe('true');
+      expect(icon?.getAttribute('stroke')).toBe('currentColor');
+      expect(icon?.childElementCount).toBeGreaterThan(0);
+      return icon?.innerHTML;
+    });
+    expect(new Set(iconShapes).size).toBe(3);
+
+    const css = readFileSync(resolve(__dirname, '../src/styles/sections.css'), 'utf-8');
+    const dots = css.match(/\.speckit-card::before\s*\{([^}]+)\}/)?.[1];
+    const glow = css.match(/\.speckit-card::after\s*\{([^}]*radial-gradient[^}]+)\}/)?.[1];
+    expect(dots).toContain('background-image: var(--hero-dots)');
+    expect(dots).toContain('background-size: var(--hero-dots-size)');
+    expect(dots).toContain('mix-blend-mode: var(--hero-dots-blend)');
+    expect(dots).toMatch(/mask-image:\s*radial-gradient\(/);
+    expect(glow).toContain('var(--speckit-accent-soft)');
+    expect([dots, glow].join(' ')).not.toMatch(/\b(?:animation|transition)(?:-|:)/);
+    expect(css).toMatch(
+      /@media\s*\(forced-colors:\s*active\)\s*\{[^{}]*\.speckit-card::before,\s*\.speckit-card::after\s*\{\s*display:\s*none;/,
+    );
+  });
+
   it('renders the 3 mode-selection rules and the Code Graph & blast radius block', () => {
     const modeItems = Array.from(container.querySelectorAll('.speckit-modes > li'));
     expect(modeItems).toHaveLength(3);

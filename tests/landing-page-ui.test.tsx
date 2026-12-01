@@ -1114,7 +1114,7 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     expect(sectionsCss).toMatch(/\.hero-visual\s*\{[\s\S]*?position:\s*relative;[\s\S]*?z-index:\s*1;/);
     expect(sectionsCss).toMatch(/\.hero-board-frame\s*\{[\s\S]*?box-shadow:\s*var\(--shadow-visual\);/);
 
-    // Gradients must only appear inside .section-hero, .section-shift, or .section-audit rules across CSS files
+    // Gradients are scoped to the hero, shift, audit, and Tiered SpecKit card backdrops.
     expect(globalsCss.toLowerCase()).not.toMatch(/\b(linear|radial|conic)-gradient\s*\(/);
     const cssBlocksWithGradients = Array.from(
       sectionsCss.matchAll(/([^{}]+)\{([^{}]*?(?:linear|radial|conic)-gradient\s*\([^{}]*?)\}/gi),
@@ -1125,8 +1125,10 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
       expect(
         selector.startsWith('.section-hero') ||
           selector.startsWith('.section-shift') ||
-          selector.startsWith('.section-audit'),
-        `Gradient found outside .section-hero / .section-shift / .section-audit rules in selector: ${selector}`,
+          selector.startsWith('.section-audit') ||
+          selector === '.speckit-card::before' ||
+          selector === '.speckit-card::after',
+        `Gradient found outside the allowed backdrop rules in selector: ${selector}`,
       ).toBe(true);
     }
 
