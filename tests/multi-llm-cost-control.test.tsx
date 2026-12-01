@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -473,5 +476,161 @@ describe('MultiLlmCostControl interactive control plane', () => {
     expect(output.getAttribute('aria-live')).toBe('polite');
     expect(output.getAttribute('for')).toBe(input.id);
     expect(output.textContent).toBe('Tier 5: Lite · KV cache 87% · Architect on Mid-tier');
+  });
+});
+
+interface CssRule {
+  readonly selector: string;
+  readonly body: string;
+}
+
+interface SplitCss {
+  readonly inside: string[];
+  readonly outside: string;
+}
+
+const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+
+function stripCssComments(css: string): string {
+  return css.replace(/\/\*[\s\S]*?\*\//g, '');
+}
+
+function splitMediaBlocks(css: string, prelude: string): SplitCss {
+  const inside: string[] = [];
+  let outside = '';
+  let cursor = 0;
+  let start = css.indexOf(prelude, cursor);
+
+  while (start !== -1) {
+    outside += css.slice(cursor, start);
+    const open = css.indexOf('{', start + prelude.length);
+    let depth = 0;
+    let end = css.length - 1;
+    for (let i = open; i < css.length; i += 1) {
+      const ch = css[i];
+      if (ch === '{') {
+        depth += 1;
+      } else if (ch === '}') {
+        depth -= 1;
+        if (depth === 0) {
+          end = i;
+          break;
+        }
+      }
+    }
+    inside.push(css.slice(open + 1, end));
+    cursor = end + 1;
+    start = css.indexOf(prelude, cursor);
+  }
+
+  outside += css.slice(cursor);
+  return { inside, outside };
+}
+
+function parseCssRules(css: string): CssRule[] {
+  const rules: CssRule[] = [];
+  const cleaned = stripCssComments(css);
+  const pattern = /([^{}@]+)\{([^{}]+)\}/g;
+  let match = pattern.exec(cleaned);
+
+  while (match !== null) {
+    const selector = match[1]?.trim() ?? '';
+    const body = match[2]?.trim() ?? '';
+    if (selector && body) {
+      rules.push({ selector, body });
+    }
+    match = pattern.exec(cleaned);
+  }
+
+  return rules;
+}
+
+function readSectionsCss(): string {
+  return stripCssComments(readFileSync(resolve(projectRoot, 'src/styles/sections.css'), 'utf-8'));
+}
+
+describe('MultiLlmCostControl CSS contract (T007)', () => {
+  it('restricts .cost-* transitions strictly to @media (prefers-reduced-motion: no-preference)', () => {
+    const css = readSectionsCss();
+    const { inside, outside } = splitMediaBlocks(
+      css,
+      '@media (prefers-reduced-motion: no-preference)',
+    );
+
+    const motionRules = parseCssRules(inside.join('\n')).filter((rule) =>
+      rule.selector.includes('.cost-'),
+    );
+    expect(motionRules.length).toBeGreaterThan(0);
+    expect(motionRules.some((rule) => /\btransition\s*:/.test(rule.body))).toBe(true);
+    expect(
+      motionRules.some(
+        (rule) =>
+          rule.selector.includes('.cost-kv-fill') &&
+          rule.body.includes('inline-size var(--transition-mid)'),
+      ),
+    ).toBe(true);
+
+    const outsideCostRules = parseCssRules(outside).filter((rule) =>
+      rule.selector.includes('.cost-'),
+    );
+    for (const rule of outsideCostRules) {
+      expect(rule.body, `Unexpected transition outside no-preference on ${rule.selector}`).not.toMatch(
+        /\btransition\s*:/,
+      );
+      expect(rule.body, `Unexpected animation on ${rule.selector}`).not.toMatch(/\banimation\s*:/);
+    }
+  });
+
+  it('defines all 6 data-kv fill width rules (85–90%) without inline styles', () => {
+    const rules = parseCssRules(readSectionsCss());
+
+    for (const kv of [85, 86, 87, 88, 89, 90] as const) {
+      const rule = rules.find((entry) =>
+        entry.selector.includes(`.cost-kv-fill[data-kv='${kv}']`),
+      );
+      expect(rule, `Missing CSS rule for .cost-kv-fill[data-kv='${kv}']`).toBeDefined();
+      expect(rule?.body).toMatch(new RegExp(`inline-size:\\s*${kv}%`));
+    }
+  });
+
+  it('uses tokens only in .cost-* rules with no gradients, no raw hexes, and no brand tokens', () => {
+    const costRules = parseCssRules(readSectionsCss()).filter((rule) =>
+      rule.selector.includes('.cost-'),
+    );
+    expect(costRules.length).toBeGreaterThan(20);
+
+    for (const rule of costRules) {
+      expect(rule.body, `Disallowed gradient in ${rule.selector}`).not.toMatch(/gradient\s*\(/i);
+      expect(rule.body, `Disallowed raw hex in ${rule.selector}`).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
+      expect(rule.body, `Disallowed non-neutral token in ${rule.selector}`).not.toMatch(
+        /--(?:brand|audit|hero)-/,
+      );
+    }
+  });
+
+  it('covers slider touch target, 2-column desktop layout, mobile <=639px, and forced-colors', () => {
+    const css = readSectionsCss();
+    const allRules = parseCssRules(css);
+
+    const rangeRule = allRules.find((rule) => rule.selector === '.cost-range');
+    expect(rangeRule?.body).toContain('block-size: 44px');
+    expect(rangeRule?.body).toContain('accent-color: var(--color-fg)');
+
+    const desktopMedia = splitMediaBlocks(css, '@media (min-width: 1024px)').inside.join('\n');
+    expect(desktopMedia).toMatch(
+      /\.cost-plane\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*5fr\)\s+minmax\(0,\s*7fr\)/,
+    );
+
+    const mobileMedia = splitMediaBlocks(css, '@media (max-width: 639px)').inside.join('\n');
+    expect(mobileMedia).toMatch(/\.cost-card\s*\{[^}]*padding:\s*var\(--space-20\)/);
+    expect(mobileMedia).toMatch(/\.cost-report\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\)/);
+
+    const forcedColorsMedia = splitMediaBlocks(css, '@media (forced-colors: active)').inside.join(
+      '\n',
+    );
+    expect(forcedColorsMedia).toContain(".cost-track[data-active='true']");
+    expect(forcedColorsMedia).toContain(".cost-model[data-model-class='Flagship']");
+    expect(forcedColorsMedia).toContain('.cost-kv-track');
+    expect(forcedColorsMedia).toContain('.cost-kv-fill');
   });
 });
