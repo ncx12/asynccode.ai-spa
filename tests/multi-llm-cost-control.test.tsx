@@ -1,4 +1,6 @@
+import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
+import IntakeAssistantCard from '../src/components/cost-control/IntakeAssistantCard';
 import {
   CACHED_INPUT_PRICE_RATIO,
   clampTier,
@@ -204,5 +206,32 @@ describe('costControl pure tier functions and constants', () => {
         ]);
       }
     });
+  });
+});
+
+describe('IntakeAssistantCard', () => {
+  it.each([1, 10] as const)('renders the intake steps and static exchange for tier %i', (tier) => {
+    const card = document.createElement('div');
+    card.innerHTML = renderToStaticMarkup(<IntakeAssistantCard tier={tier} />);
+
+    expect(card.querySelector('h3')?.textContent).toBe('Intake AI Assistant');
+    expect(card.querySelector('.cost-eyebrow')?.textContent).toBe('00 · Before the pipeline starts');
+    expect(Array.from(card.querySelectorAll('ol li strong'), (title) => title.textContent)).toEqual(
+      ['Clarify requirements', 'Detect gaps', 'Ask key questions'],
+    );
+    expect(Array.from(card.querySelectorAll('dl > *'), (entry) => entry.textContent)).toEqual([
+      INTAKE_EXCHANGE.assistantLabel,
+      INTAKE_EXCHANGE.assistantMessage,
+      INTAKE_EXCHANGE.userLabel,
+      INTAKE_EXCHANGE.userMessage,
+    ]);
+    expect(card.querySelector('.cost-intake-result')?.textContent).toBe(
+      `Complexity Tier assigned: ${tier}/10`,
+    );
+    expect(card.querySelector('.cost-intake-thesis')?.textContent).toBe(
+      'Rework is eliminated before the first implementation token is spent.',
+    );
+    expect(card.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true');
+    expect(card.querySelector('form, button, a, input, [style], [aria-live]')).toBeNull();
   });
 });

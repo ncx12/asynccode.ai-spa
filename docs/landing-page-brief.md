@@ -149,14 +149,15 @@ Agents implementing the landing page should use the copy below as the canonical 
   > Running a single frontier model on every prompt drains your token budget and creates blind spots. **asyncode.ai** orchestrates multiple LLM families across every stage of delivery.
 - **Interactive AI Cost & Routing Control Plane:**
   - **Stage `00 · Before the pipeline starts` — Intake AI Assistant:**
-    1. **Clarify requirements:** turn vague requests into explicit scope before planning starts.
-    2. **Detect gaps:** surface missing edge cases and contradictions in the ticket early.
-    3. **Ask key questions:** resolve ambiguities up front rather than mid-implementation.
+    - The first cost control happens before any agent writes code.
+    1. **Clarify requirements:** Turns a plain-language request into explicit scope and acceptance criteria.
+    2. **Detect gaps:** Flags missing details and contradictions in the ticket.
+    3. **Ask key questions:** Asks them before the pipeline starts, not mid-implementation.
     - *Thesis:* Rework is eliminated before the first implementation token is spent.
     - *Illustrative Q/A mock:*
-      - **Intake:** "Should CSV export respect active table filters and include deleted rows?"
-      - **You:** "Respect active filters; exclude deleted rows. Max 10k rows."
-      - `Complexity Tier assigned: 5/10`
+      - **Intake:** "Should the CSV export include only the filtered invoices, or the full list?"
+      - **You:** "Only the filtered view, with the same column order as the table."
+      - `Complexity Tier assigned: {N}/10` (current tier)
   - **Complexity Tier Selector (1–10) & Spec Tracks:**
     - **Fast Track (Tiers 1–3):** `tasks.md` (inline task list, no full spec).
     - **Lite (Tiers 4–6):** `spec.md`, `tasks.md`.
