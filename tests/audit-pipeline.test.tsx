@@ -496,10 +496,10 @@ describe('Section 3 (#capabilities) grid backdrop parallax — USP & CSS contrac
     return rawY === '' ? Number.NaN : Number.parseFloat(rawY);
   }
 
-  it('renders decorative .audit-grid-backdrop with aria-hidden="true", clamps vertical scroll amplitude strictly to ±16 px, ignores pointer/tilt, and writes --scroll-parallax-y only on the backdrop layer', () => {
-    expect(AUDIT_GRID_SCROLL_PARALLAX_PX).toBe(16);
+  it('renders decorative .audit-grid-backdrop with aria-hidden="true", clamps vertical scroll amplitude strictly to ±96 px, ignores pointer/tilt, and writes --scroll-parallax-y only on the backdrop layer', () => {
+    expect(AUDIT_GRID_SCROLL_PARALLAX_PX).toBe(96);
     expect(AUDIT_GRID_SCROLL_PARALLAX_PX).toBeGreaterThan(0);
-    expect(AUDIT_GRID_SCROLL_PARALLAX_PX).toBeLessThanOrEqual(32);
+    expect(AUDIT_GRID_SCROLL_PARALLAX_PX).toBeLessThanOrEqual(128);
     expect(AUDIT_GRID_SCROLL_PARALLAX_PX).toBeLessThan(SHIFT_GLOW_SCROLL_PARALLAX_PX);
 
     installMatchMediaMock([SCROLL_PARALLAX_MEDIA_QUERY, '(pointer: coarse)']);
@@ -527,7 +527,7 @@ describe('Section 3 (#capabilities) grid backdrop parallax — USP & CSS contrac
     expect(backdrop.style.getPropertyValue(SCROLL_PARALLAX_CSS_VAR)).toBe('0px');
     expect(sectionAddSpy).not.toHaveBeenCalled();
 
-    // Entering from bottom (top = 800) & below viewport (top = 1600) -> clamped to -16px
+    // Entering from bottom (top = 800) & below viewport (top = 1600) -> clamped to -96px
     vi.spyOn(section, 'getBoundingClientRect').mockReturnValue({
       x: 100,
       y: 1600,
@@ -543,10 +543,10 @@ describe('Section 3 (#capabilities) grid backdrop parallax — USP & CSS contrac
       window.dispatchEvent(new Event('scroll'));
       rafCtrl.flushNext(32);
     });
-    expect(backdrop.style.getPropertyValue(SCROLL_PARALLAX_CSS_VAR)).toBe('-16px');
-    expect(readScrollOffset(backdrop)).toBe(-16);
+    expect(backdrop.style.getPropertyValue(SCROLL_PARALLAX_CSS_VAR)).toBe('-96px');
+    expect(readScrollOffset(backdrop)).toBe(-96);
 
-    // Exiting top (top = -400) & above viewport (top = -1200) -> clamped to +16px
+    // Exiting top (top = -400) & above viewport (top = -1200) -> clamped to +96px
     vi.spyOn(section, 'getBoundingClientRect').mockReturnValue({
       x: 100,
       y: -1200,
@@ -562,8 +562,8 @@ describe('Section 3 (#capabilities) grid backdrop parallax — USP & CSS contrac
       window.dispatchEvent(new Event('scroll'));
       rafCtrl.flushNext(48);
     });
-    expect(backdrop.style.getPropertyValue(SCROLL_PARALLAX_CSS_VAR)).toBe('16px');
-    expect(readScrollOffset(backdrop)).toBe(16);
+    expect(backdrop.style.getPropertyValue(SCROLL_PARALLAX_CSS_VAR)).toBe('96px');
+    expect(readScrollOffset(backdrop)).toBe(96);
 
     // Mouse, touch, and deviceorientation events have zero effect on Section 3 backdrop
     const rafCallsBeforePointer = rafCtrl.requestSpy.mock.calls.length;
@@ -586,7 +586,7 @@ describe('Section 3 (#capabilities) grid backdrop parallax — USP & CSS contrac
     expect(rafCtrl.requestSpy).toHaveBeenCalledTimes(rafCallsBeforePointer);
     expect(backdrop.style.getPropertyValue('--parallax-x')).toBe('');
     expect(backdrop.style.getPropertyValue('--parallax-y')).toBe('');
-    expect(backdrop.style.getPropertyValue(SCROLL_PARALLAX_CSS_VAR)).toBe('16px');
+    expect(backdrop.style.getPropertyValue(SCROLL_PARALLAX_CSS_VAR)).toBe('96px');
 
     // Only the decorative backdrop receives inline styles; section & content stay completely untouched
     expect(section.getAttribute('style')).toBeNull();
@@ -637,7 +637,7 @@ describe('Section 3 (#capabilities) grid backdrop parallax — USP & CSS contrac
       observerCtrl.setLatestIntersecting(true);
       rafCtrl.flushNext(16);
     });
-    expect(backdrop.style.getPropertyValue(SCROLL_PARALLAX_CSS_VAR)).toBe('-8px');
+    expect(backdrop.style.getPropertyValue(SCROLL_PARALLAX_CSS_VAR)).toBe('-48px');
 
     act(() => {
       window.dispatchEvent(new Event('scroll'));
@@ -672,7 +672,7 @@ describe('Section 3 (#capabilities) grid backdrop parallax — USP & CSS contrac
     const backdropBody = backdropMatch![1]!;
     expect(backdropBody).not.toMatch(/\bcontent\s*:/);
     expect(backdropBody).toContain('position: absolute;');
-    expect(backdropBody).toContain('inset: calc(-1 * var(--space-32));');
+    expect(backdropBody).toContain('inset: calc(-1 * var(--space-128));');
     expect(backdropBody).toContain('z-index: -1;');
     expect(backdropBody).toContain('pointer-events: none;');
     expect(backdropBody).toContain('linear-gradient(var(--audit-grid-line) 1px, transparent 1px)');

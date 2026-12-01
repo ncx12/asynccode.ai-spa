@@ -743,7 +743,8 @@ describe('HowItWorks reduced motion (#281 T010)', () => {
     expect(backdrop.style.getPropertyValue(SCROLL_PARALLAX_CSS_VAR)).toBe('');
   });
 
-  it('drives backdrop parallax from scroll when motion is allowed', () => {
+  it('drives backdrop parallax from scroll and clamps it to ±112 px', () => {
+    expect(HOW_GRID_SCROLL_PARALLAX_PX).toBe(112);
     const { observers } = arrange({ motion: true });
     const container = mountHowItWorks();
     const section = container.querySelector<HTMLElement>('#how')!;
@@ -757,15 +758,21 @@ describe('HowItWorks reduced motion (#281 T010)', () => {
     act(() => {
       parallaxObserver!.triggerEntries([{ target: section, isIntersecting: true }]);
     });
-    vi.spyOn(section, 'getBoundingClientRect').mockReturnValue(rectAt(0, 2000));
-    act(() => {
-      window.dispatchEvent(new Event('scroll'));
-      frames!.flush();
-    });
+    const bounds = vi.spyOn(section, 'getBoundingClientRect');
+    for (const [top, offset] of [[900, '-112px'], [100, '-56px'], [-2100, '112px']] as const) {
+      bounds.mockReturnValue(rectAt(top, 2000));
+      act(() => {
+        window.dispatchEvent(new Event('scroll'));
+        frames!.flush();
+      });
+      expect(backdrop.style.getPropertyValue(SCROLL_PARALLAX_CSS_VAR)).toBe(offset);
+    }
+  });
 
-    const value = backdrop.style.getPropertyValue(SCROLL_PARALLAX_CSS_VAR);
-    expect(value).toMatch(/^-?\d+(\.\d+)?px$/);
-    expect(Math.abs(parseFloat(value))).toBeLessThanOrEqual(HOW_GRID_SCROLL_PARALLAX_PX);
+  it('keeps the How It Works backdrop extended by 128 px for scroll parallax', () => {
+    const backdropRule = readSectionsCss().match(/\.section-how \.how-backdrop\s*\{([^}]+)\}/)?.[1];
+    expect(backdropRule).toContain('inset: calc(-1 * var(--space-128));');
+    expect(backdropRule).toContain('transform: translate3d(0, var(--scroll-parallax-y, 0px), 0);');
   });
 
   it('removes parallax tracking when motion is reduced at runtime', () => {
