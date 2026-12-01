@@ -6,9 +6,15 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import Hero from '../src/components/Hero';
 import { HERO_DOT_FIELD_MEDIA_QUERY } from '../src/components/HeroDotField';
 import {
+  HERO_DEVICE_TILT_MAX_DEG,
+  HERO_MOBILE_SCROLL_COOLDOWN_MS,
   HERO_TILT_MAX_DEG,
   HERO_TILT_MEDIA_QUERY,
+  type HeroTiltController,
+  computeHeroCursorTilt,
+  computeHeroOrientationTilt,
   useHeroTilt,
+  useHeroTiltController,
 } from '../src/hooks/useHeroTilt';
 import {
   DEFAULT_WAVE,
@@ -1131,6 +1137,105 @@ describe('Hero parallax & subtle 3D tilt (FR #251)', () => {
       } finally {
         restoreProperty(getContextSnapshot);
       }
+    });
+  });
+
+  describe('canonical 2D tilt helpers and useHeroTiltController', () => {
+    it('computes zero-allocation cursor and orientation 2D angles while safely ignoring invalid or null readings', () => {
+      expect(HERO_DEVICE_TILT_MAX_DEG).toBe(30);
+      expect(HERO_MOBILE_SCROLL_COOLDOWN_MS).toBe(180);
+
+      const out = { tiltXDeg: 99, tiltYDeg: -99 };
+      expect(computeHeroCursorTilt(500, 400, 100, 200, 0, 400, out)).toBe(false);
+      expect(computeHeroCursorTilt(Number.NaN, 400, 100, 200, 800, 400, out)).toBe(false);
+      expect(out).toEqual({ tiltXDeg: 99, tiltYDeg: -99 });
+
+      expect(computeHeroCursorTilt(500, 400, 100, 200, 800, 400, out)).toBe(true);
+      expect(Object.is(out.tiltXDeg, 0)).toBe(true);
+      expect(Object.is(out.tiltYDeg, 0)).toBe(true);
+
+      expect(computeHeroCursorTilt(700, 300, 100, 200, 800, 400, out)).toBe(true);
+      expect(out).toEqual({ tiltXDeg: 1.5, tiltYDeg: -1.5 });
+
+      expect(computeHeroCursorTilt(2500, -500, 100, 200, 800, 400, out)).toBe(true);
+      expect(out).toEqual({ tiltXDeg: 3, tiltYDeg: -3 });
+
+      // Plain JSDOM-compatible objects without DeviceOrientationEvent instance checks
+      expect(computeHeroOrientationTilt(null, null, out)).toBe(false);
+      expect(computeHeroOrientationTilt(15, null, out)).toBe(false);
+      expect(computeHeroOrientationTilt(Number.NaN, 10, out)).toBe(false);
+      expect(out).toEqual({ tiltXDeg: 3, tiltYDeg: -3 });
+
+      expect(computeHeroOrientationTilt(15, -15, out)).toBe(true);
+      expect(out).toEqual({ tiltXDeg: 1.5, tiltYDeg: -1.5 });
+
+      expect(computeHeroOrientationTilt(-75, 60, out)).toBe(true);
+      expect(out).toEqual({ tiltXDeg: -3, tiltYDeg: 3 });
+    });
+
+    it('manages stable 2D tilt state, pointer priority, and mobile scroll cooldown in useHeroTiltController', () => {
+      const mqlCtrl = installMatchMediaMock(true);
+      const captured: HeroTiltController[] = [];
+
+      function ControllerHarness({ step }: { step: number }) {
+        captured.push(useHeroTiltController());
+        return <div data-step={step} />;
+      }
+
+      const localHost = document.createElement('div');
+      const localRoot = createRoot(localHost);
+      act(() => {
+        localRoot.render(<ControllerHarness step={1} />);
+      });
+      act(() => {
+        localRoot.render(<ControllerHarness step={2} />);
+      });
+
+      expect(mqlCtrl.mockFn).not.toHaveBeenCalled();
+      expect(captured).toHaveLength(2);
+      expect(captured[0]).toBe(captured[1]);
+
+      const ctrl = captured[0]!;
+      expect(ctrl.updateFromOrientation({ gamma: 15, beta: 10 }, 100)).toBe(true);
+      expect(ctrl.hasOrientation).toBe(true);
+      expect(ctrl.tiltXDeg).toBeCloseTo(1.5, 5);
+      expect(ctrl.tiltYDeg).toBeCloseTo(1, 5);
+
+      // Active pointer overrides orientation until released
+      expect(ctrl.updateFromCursor(900, 600, 100, 200, 800, 400, false)).toBe(true);
+      expect(ctrl.hasPointer).toBe(true);
+      expect(ctrl.hasOrientation).toBe(false);
+      expect(ctrl.updateFromOrientation({ gamma: -30, beta: -30 }, 120)).toBe(false);
+      expect({ x: ctrl.tiltXDeg, y: ctrl.tiltYDeg }).toEqual({ x: 3, y: 3 });
+
+      ctrl.releasePointer(false);
+      expect({ x: ctrl.tiltXDeg, y: ctrl.tiltYDeg, p: ctrl.hasPointer }).toEqual({
+        x: 0,
+        y: 0,
+        p: false,
+      });
+
+      // Touch + mobile scroll suppression and 180ms orientation cooldown
+      ctrl.startTouch();
+      expect(ctrl.updateFromCursor(900, 200, 100, 200, 800, 400, true)).toBe(true);
+      ctrl.suppressOnMobileScroll(1000);
+      expect({ x: ctrl.tiltXDeg, y: ctrl.tiltYDeg, s: ctrl.touchScrollSuppressed }).toEqual({
+        x: 0,
+        y: 0,
+        s: true,
+      });
+      expect(ctrl.updateFromCursor(900, 200, 100, 200, 800, 400, true)).toBe(false);
+      ctrl.releasePointer(true);
+      expect(ctrl.touchScrollSuppressed).toBe(false);
+      expect(ctrl.updateFromOrientation({ gamma: 30, beta: 0 }, 1179)).toBe(false);
+      expect(ctrl.updateFromOrientation({ gamma: 30, beta: 0 }, 1180)).toBe(true);
+      expect(ctrl.tiltXDeg).toBe(3);
+
+      ctrl.reset();
+      expect(ctrl.lastMobileScrollAt).toBe(-Infinity);
+      act(() => {
+        localRoot.unmount();
+      });
     });
   });
 });

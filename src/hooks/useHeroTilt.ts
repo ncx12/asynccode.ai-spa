@@ -1,8 +1,216 @@
-import { useEffect, type RefObject } from 'react';
+import { useEffect, useRef, type RefObject } from 'react';
 
 export const HERO_TILT_MEDIA_QUERY =
   '(min-width: 1024px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)';
 export const HERO_TILT_MAX_DEG = 3;
+export const HERO_DEVICE_TILT_MAX_DEG = 30;
+export const HERO_MOBILE_SCROLL_COOLDOWN_MS = 180;
+
+export interface HeroTiltAngles {
+  tiltXDeg: number;
+  tiltYDeg: number;
+}
+
+export interface HeroOrientationReading {
+  readonly gamma?: number | null;
+  readonly beta?: number | null;
+}
+
+export interface HeroTiltController extends HeroTiltAngles {
+  hasPointer: boolean;
+  hasOrientation: boolean;
+  touchScrollSuppressed: boolean;
+  lastMobileScrollAt: number;
+  startTouch: () => void;
+  updateFromCursor: (
+    clientX: number,
+    clientY: number,
+    left: number,
+    top: number,
+    width: number,
+    height: number,
+    isTouch?: boolean,
+  ) => boolean;
+  updateFromOrientation: (
+    event: HeroOrientationReading | null | undefined,
+    nowMs?: number,
+  ) => boolean;
+  suppressOnMobileScroll: (nowMs?: number) => void;
+  releasePointer: (isTouchEnded?: boolean) => void;
+  reset: () => void;
+}
+
+function clampUnit(value: number): number {
+  if (value <= -1) return -1;
+  if (value >= 1) return 1;
+  return value === 0 ? 0 : value;
+}
+
+function normalizeZero(value: number): number {
+  return value === 0 ? 0 : value;
+}
+
+export function computeHeroCursorTilt(
+  clientX: number,
+  clientY: number,
+  left: number,
+  top: number,
+  width: number,
+  height: number,
+  out: HeroTiltAngles,
+): boolean {
+  if (
+    !Number.isFinite(clientX) ||
+    !Number.isFinite(clientY) ||
+    !Number.isFinite(left) ||
+    !Number.isFinite(top) ||
+    !Number.isFinite(width) ||
+    !Number.isFinite(height) ||
+    width <= 0 ||
+    height <= 0
+  ) {
+    return false;
+  }
+
+  const nx = clampUnit(((clientX - left) / width) * 2 - 1);
+  const ny = clampUnit(((clientY - top) / height) * 2 - 1);
+  out.tiltXDeg = normalizeZero(nx * HERO_TILT_MAX_DEG);
+  out.tiltYDeg = normalizeZero(ny * HERO_TILT_MAX_DEG);
+  return true;
+}
+
+export function computeHeroOrientationTilt(
+  gamma: number | null | undefined,
+  beta: number | null | undefined,
+  out: HeroTiltAngles,
+): boolean {
+  if (
+    typeof gamma !== 'number' ||
+    typeof beta !== 'number' ||
+    !Number.isFinite(gamma) ||
+    !Number.isFinite(beta)
+  ) {
+    return false;
+  }
+
+  const nx = clampUnit(gamma / HERO_DEVICE_TILT_MAX_DEG);
+  const ny = clampUnit(beta / HERO_DEVICE_TILT_MAX_DEG);
+  out.tiltXDeg = normalizeZero(nx * HERO_TILT_MAX_DEG);
+  out.tiltYDeg = normalizeZero(ny * HERO_TILT_MAX_DEG);
+  return true;
+}
+
+export function createHeroTiltController(): HeroTiltController {
+  const controller: HeroTiltController = {
+    tiltXDeg: 0,
+    tiltYDeg: 0,
+    hasPointer: false,
+    hasOrientation: false,
+    touchScrollSuppressed: false,
+    lastMobileScrollAt: -Infinity,
+
+    startTouch() {
+      controller.hasPointer = true;
+      controller.hasOrientation = false;
+      controller.touchScrollSuppressed = false;
+    },
+
+    updateFromCursor(
+      clientX: number,
+      clientY: number,
+      left: number,
+      top: number,
+      width: number,
+      height: number,
+      isTouch = false,
+    ): boolean {
+      if (isTouch) {
+        controller.hasPointer = true;
+        if (controller.touchScrollSuppressed) {
+          controller.tiltXDeg = 0;
+          controller.tiltYDeg = 0;
+          return false;
+        }
+      } else {
+        controller.hasPointer = true;
+        controller.touchScrollSuppressed = false;
+      }
+
+      if (!computeHeroCursorTilt(clientX, clientY, left, top, width, height, controller)) {
+        controller.tiltXDeg = 0;
+        controller.tiltYDeg = 0;
+        return false;
+      }
+
+      controller.hasOrientation = false;
+      return true;
+    },
+
+    updateFromOrientation(
+      event: HeroOrientationReading | null | undefined,
+      nowMs?: number,
+    ): boolean {
+      if (!event || typeof event !== 'object') {
+        return false;
+      }
+      if (controller.hasPointer) {
+        return false;
+      }
+      if (typeof nowMs === 'number' && Number.isFinite(nowMs)) {
+        const elapsedSinceScroll = nowMs - controller.lastMobileScrollAt;
+        if (elapsedSinceScroll >= 0 && elapsedSinceScroll < HERO_MOBILE_SCROLL_COOLDOWN_MS) {
+          return false;
+        }
+      }
+
+      if (!computeHeroOrientationTilt(event.gamma, event.beta, controller)) {
+        return false;
+      }
+
+      controller.hasOrientation = true;
+      return true;
+    },
+
+    suppressOnMobileScroll(nowMs?: number) {
+      controller.tiltXDeg = 0;
+      controller.tiltYDeg = 0;
+      controller.hasOrientation = false;
+      controller.touchScrollSuppressed = true;
+      if (typeof nowMs === 'number' && Number.isFinite(nowMs)) {
+        controller.lastMobileScrollAt = nowMs;
+      }
+    },
+
+    releasePointer(isTouchEnded = false) {
+      controller.hasPointer = false;
+      controller.hasOrientation = false;
+      controller.tiltXDeg = 0;
+      controller.tiltYDeg = 0;
+      if (isTouchEnded) {
+        controller.touchScrollSuppressed = false;
+      }
+    },
+
+    reset() {
+      controller.tiltXDeg = 0;
+      controller.tiltYDeg = 0;
+      controller.hasPointer = false;
+      controller.hasOrientation = false;
+      controller.touchScrollSuppressed = false;
+      controller.lastMobileScrollAt = -Infinity;
+    },
+  };
+
+  return controller;
+}
+
+export function useHeroTiltController(): HeroTiltController {
+  const controllerRef = useRef<HeroTiltController | null>(null);
+  if (controllerRef.current === null) {
+    controllerRef.current = createHeroTiltController();
+  }
+  return controllerRef.current;
+}
 
 export function useHeroTilt(
   areaRef: RefObject<HTMLElement>,
@@ -22,6 +230,7 @@ export function useHeroTilt(
     }
 
     const mediaQuery = window.matchMedia(HERO_TILT_MEDIA_QUERY);
+    const angles: HeroTiltAngles = { tiltXDeg: 0, tiltYDeg: 0 };
     let observer: IntersectionObserver | null = null;
     let frame: number | null = null;
     let pointerX = 0;
@@ -50,12 +259,25 @@ export function useHeroTilt(
       frame = window.requestAnimationFrame(() => {
         frame = null;
         const bounds = area.getBoundingClientRect();
-        if (bounds.width <= 0 || bounds.height <= 0) return;
+        if (
+          !computeHeroCursorTilt(
+            pointerX,
+            pointerY,
+            bounds.left,
+            bounds.top,
+            bounds.width,
+            bounds.height,
+            angles,
+          )
+        ) {
+          return;
+        }
 
-        const nx = Math.max(-1, Math.min(1, ((pointerX - bounds.left) / bounds.width) * 2 - 1));
-        const ny = Math.max(-1, Math.min(1, ((pointerY - bounds.top) / bounds.height) * 2 - 1));
-        target.style.setProperty('--hero-tilt-y', `${nx * HERO_TILT_MAX_DEG}deg`);
-        target.style.setProperty('--hero-tilt-x', `${-ny * HERO_TILT_MAX_DEG}deg`);
+        target.style.setProperty('--hero-tilt-y', `${angles.tiltXDeg}deg`);
+        target.style.setProperty(
+          '--hero-tilt-x',
+          `${angles.tiltYDeg === 0 ? 0 : -angles.tiltYDeg}deg`,
+        );
       });
     };
 
