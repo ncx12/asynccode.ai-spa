@@ -2,8 +2,7 @@ Wdrożyłem rozwiązanie dla zadania „Sekcja 4 (How it works): przebudowa na i
 
 ### Co zostało naprawione i dodane
 
-1. **Parallaksa tła sekcji `#how`** (`src/components/HowItWorks.tsx`, `src/styles/sections.css`)
+1. **Aktualizacja testów regresji landing page** (`tests/landing-page-ui.test.tsx`)
 
-   - Dodano warstwę tła `.how-backdrop` (`aria-hidden="true"`) w `src/components/HowItWorks.tsx` oraz podpięto `useScrollParallax(sectionRef, backdropRef, HOW_GRID_SCROLL_PARALLAX_PX)`.
-
-   - Dodano reguły stylowania `.section-how .how-backdrop` w `src/styles/sections.css` wykorzystujące tokeny `--hero-dots`, `--hero-dots-size` i `--scroll-parallax-y` bez gradientów i nowych wartości hex.
+   - Zaktualizowano selektor tytułów etapów sekcji 4 (`#how`) z `.how-card-title` na `.how-stage-title`, zachowując asercje numeracji `.how-step-num` oraz pozostałe kontrole regresyjne (gradienty, kolory hex, `form`, `[style]`).
+   - Zweryfikowano przejście wszystkich 9 testów w `tests/landing-page-ui.test.tsx`.

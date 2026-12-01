@@ -334,7 +334,7 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
       el.textContent?.trim(),
     );
     expect(stepNums).toEqual(['01', '02', '03', '04']);
-    const stepTitles = Array.from(howSection.querySelectorAll('.how-card-title')).map((el) =>
+    const stepTitles = Array.from(howSection.querySelectorAll('.how-stage-title')).map((el) =>
       el.textContent?.trim(),
     );
     expect(stepTitles).toEqual([
