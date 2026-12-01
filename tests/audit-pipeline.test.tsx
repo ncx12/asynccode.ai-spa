@@ -495,8 +495,8 @@ describe('Section 3 (#capabilities) grid backdrop parallax — USP & CSS contrac
     };
   }
 
-  it('renders decorative .audit-grid-backdrop with aria-hidden="true", clamps mouse/touch/tilt amplitude strictly to ±16 px, and writes --parallax-* only on the backdrop layer', () => {
-    expect(AUDIT_GRID_PARALLAX_MAX_OFFSET_PX).toBe(16);
+  it('renders decorative .audit-grid-backdrop with aria-hidden="true", clamps mouse/touch/tilt amplitude strictly to ±24 px, and writes --parallax-* only on the backdrop layer', () => {
+    expect(AUDIT_GRID_PARALLAX_MAX_OFFSET_PX).toBe(24);
     expect(AUDIT_GRID_PARALLAX_MAX_OFFSET_PX).toBeLessThan(PARALLAX_MAX_OFFSET_PX);
 
     installMatchMediaMock([POINTER_PARALLAX_MEDIA_QUERY, COARSE_POINTER_MEDIA_QUERY]);
@@ -522,7 +522,7 @@ describe('Section 3 (#capabilities) grid backdrop parallax — USP & CSS contrac
       observerCtrl.setLatestIntersecting(true);
     });
 
-    // 1. Mouse corner & beyond-bounds clamp strictly to ±16 px with smooth exponential convergence
+    // 1. Mouse corner & beyond-bounds clamp strictly to ±24 px with smooth exponential convergence
     act(() => {
       section.dispatchEvent(
         new MouseEvent('mousemove', { bubbles: true, clientX: 900, clientY: 600 }),
@@ -530,15 +530,15 @@ describe('Section 3 (#capabilities) grid backdrop parallax — USP & CSS contrac
       rafCtrl.flushNext(100);
     });
     const firstFrame = readOffsets(backdrop);
-    expect(firstFrame.x).toBeCloseTo(16 * parallaxSmoothingAlpha(1000 / 60), 6);
-    expect(firstFrame.y).toBeCloseTo(16 * parallaxSmoothingAlpha(1000 / 60), 6);
+    expect(firstFrame.x).toBeCloseTo(24 * parallaxSmoothingAlpha(1000 / 60), 6);
+    expect(firstFrame.y).toBeCloseTo(24 * parallaxSmoothingAlpha(1000 / 60), 6);
 
     act(() => {
       rafCtrl.flushUntilSettled(116, 16, 120);
     });
     expect(rafCtrl.pendingCount()).toBe(0);
-    expect(backdrop.style.getPropertyValue('--parallax-x')).toBe('16px');
-    expect(backdrop.style.getPropertyValue('--parallax-y')).toBe('16px');
+    expect(backdrop.style.getPropertyValue('--parallax-x')).toBe('24px');
+    expect(backdrop.style.getPropertyValue('--parallax-y')).toBe('24px');
 
     act(() => {
       section.dispatchEvent(
@@ -546,7 +546,7 @@ describe('Section 3 (#capabilities) grid backdrop parallax — USP & CSS contrac
       );
       rafCtrl.flushUntilSettled(3000, 16, 120);
     });
-    expect(readOffsets(backdrop)).toEqual({ x: -16, y: 16 });
+    expect(readOffsets(backdrop)).toEqual({ x: -24, y: 24 });
 
     // Only the decorative backdrop receives inline styles; section & content stay completely untouched
     expect(section.getAttribute('style')).toBeNull();
@@ -558,7 +558,7 @@ describe('Section 3 (#capabilities) grid backdrop parallax — USP & CSS contrac
     }
     expect(Array.from(section.querySelectorAll('[style]'))).toEqual([backdrop]);
 
-    // 2. Touch gesture tracks and clamps to ±16 px, then decays cleanly on touchend
+    // 2. Touch gesture tracks and clamps to ±24 px, then decays cleanly on touchend
     act(() => {
       const touchStart = new Event('touchstart', { bubbles: true, cancelable: true });
       Object.defineProperty(touchStart, 'touches', {
@@ -569,7 +569,7 @@ describe('Section 3 (#capabilities) grid backdrop parallax — USP & CSS contrac
       section.dispatchEvent(touchStart);
       rafCtrl.flushUntilSettled(5016, 16, 120);
     });
-    expect(readOffsets(backdrop)).toEqual({ x: 16, y: -16 });
+    expect(readOffsets(backdrop)).toEqual({ x: 24, y: -24 });
 
     act(() => {
       const touchEnd = new Event('touchend', { bubbles: true, cancelable: true });
@@ -581,7 +581,7 @@ describe('Section 3 (#capabilities) grid backdrop parallax — USP & CSS contrac
     expect(backdrop.style.getPropertyValue('--parallax-x')).toBe('');
     expect(backdrop.style.getPropertyValue('--parallax-y')).toBe('');
 
-    // 3. Device orientation tilt calibrates baseline and clamps ±15°+ to ±16 px
+    // 3. Device orientation tilt calibrates baseline and clamps ±15°+ to ±24 px
     act(() => {
       const baseline = new Event('deviceorientation');
       Object.defineProperty(baseline, 'beta', { configurable: true, value: 20 });
@@ -589,12 +589,12 @@ describe('Section 3 (#capabilities) grid backdrop parallax — USP & CSS contrac
       window.dispatchEvent(baseline);
 
       const tilted = new Event('deviceorientation');
-      Object.defineProperty(tilted, 'beta', { configurable: true, value: 50 }); // +30° -> clamped +16
-      Object.defineProperty(tilted, 'gamma', { configurable: true, value: -20 }); // -15° -> -16
+      Object.defineProperty(tilted, 'beta', { configurable: true, value: 50 }); // +30° -> clamped +24
+      Object.defineProperty(tilted, 'gamma', { configurable: true, value: -20 }); // -15° -> -24
       window.dispatchEvent(tilted);
       rafCtrl.flushUntilSettled(8000, 16, 120);
     });
-    expect(readOffsets(backdrop)).toEqual({ x: -16, y: 16 });
+    expect(readOffsets(backdrop)).toEqual({ x: -24, y: 24 });
   });
 
   it('keeps .audit-grid-backdrop completely static without --parallax-* variables under prefers-reduced-motion: reduce (initial and runtime toggle)', () => {
