@@ -16,14 +16,14 @@ import {
 } from '../src/lib/parallax';
 
 describe('parallax helpers', () => {
-  it('exports scroll & hero parallax constants (shift 32 px, audit grid 16 px, hero dots 24 px, 3 deg tilt, 180 ms, 600 ms ramp, 800 ms) and removes legacy pointer constants', () => {
+  it('exports scroll & hero parallax constants (shift 128 px, audit grid 96 px, how grid 112 px, hero dots 24 px, 3 deg tilt, 180 ms, 600 ms ramp, 800 ms) and removes legacy pointer constants', () => {
     expect(HERO_TILT_MAX_DEG).toBe(3);
     expect(HERO_DOTS_PARALLAX_MAX_OFFSET_PX).toBe(24);
-    expect(SHIFT_GLOW_SCROLL_PARALLAX_PX).toBe(32);
-    expect(AUDIT_GRID_SCROLL_PARALLAX_PX).toBe(16);
-    expect(AUDIT_GRID_SCROLL_PARALLAX_PX).toBeLessThanOrEqual(32);
-    expect(HOW_GRID_SCROLL_PARALLAX_PX).toBe(16);
-    expect(HOW_GRID_SCROLL_PARALLAX_PX).toBeLessThanOrEqual(32);
+    expect(SHIFT_GLOW_SCROLL_PARALLAX_PX).toBe(128);
+    expect(AUDIT_GRID_SCROLL_PARALLAX_PX).toBe(96);
+    expect(AUDIT_GRID_SCROLL_PARALLAX_PX).toBeLessThanOrEqual(128);
+    expect(HOW_GRID_SCROLL_PARALLAX_PX).toBe(112);
+    expect(HOW_GRID_SCROLL_PARALLAX_PX).toBeLessThanOrEqual(128);
     expect('PARALLAX_MAX_OFFSET_PX' in parallaxModule).toBe(false);
     expect('AUDIT_GRID_PARALLAX_MAX_OFFSET_PX' in parallaxModule).toBe(false);
     expect(PARALLAX_PX_PER_DEG).toBe(HERO_DOTS_PARALLAX_MAX_OFFSET_PX / HERO_TILT_MAX_DEG);

@@ -561,8 +561,8 @@ describe('computeScrollParallaxOffset pure helper (#273)', () => {
 });
 
 describe('Section 2 (#shift) scroll parallax — useScrollParallax & TheShift integration (#273)', () => {
-  it('computes initial offset on viewport entry (restored scroll), maps scroll directly without lerp, clamps to ±32 px, skips redundant writes, and leaves other elements untouched', () => {
-    expect(SHIFT_GLOW_SCROLL_PARALLAX_PX).toBe(32);
+  it('computes initial offset on viewport entry (restored scroll), maps scroll directly without lerp, clamps to ±128 px, skips redundant writes, and leaves other elements untouched', () => {
+    expect(SHIFT_GLOW_SCROLL_PARALLAX_PX).toBe(128);
     expect(existsSync(resolve(projectRoot, 'src/hooks/usePointerParallax.ts'))).toBe(false);
 
     installMatchMediaMock([SCROLL_PARALLAX_MEDIA_QUERY]);
@@ -570,7 +570,7 @@ describe('Section 2 (#shift) scroll parallax — useScrollParallax & TheShift in
     const rafCtrl = installRafMock();
 
     const { section, header, grid, cards } = renderTheShift(false);
-    // Simulate page loaded halfway scrolled into #shift (25% travel: top = 500 -> -16 px)
+    // Simulate page loaded partway through #shift (25% travel: top = 500 -> -64 px)
     let currentBoundsSpy = mockSectionBounds(section, { top: 500, height: 400 });
     const setPropertySpy = vi.spyOn(grid.style, 'setProperty');
 
@@ -591,8 +591,8 @@ describe('Section 2 (#shift) scroll parallax — useScrollParallax & TheShift in
     });
     expect(currentBoundsSpy).toHaveBeenCalledTimes(1);
     expect(rafCtrl.pendingCount()).toBe(0); // zero lerp: no follow-up rAF frames
-    expect(grid.style.getPropertyValue(SCROLL_PARALLAX_CSS_VAR)).toBe('-16px');
-    expect(readScrollOffsetY(grid)).toBe(-16);
+    expect(grid.style.getPropertyValue(SCROLL_PARALLAX_CSS_VAR)).toBe('-64px');
+    expect(readScrollOffsetY(grid)).toBe(-64);
     expect(setPropertySpy).toHaveBeenCalledTimes(1);
 
     // Scrolling with identical geometry skips setProperty write
@@ -611,21 +611,21 @@ describe('Section 2 (#shift) scroll parallax — useScrollParallax & TheShift in
     expect(grid.style.getPropertyValue(SCROLL_PARALLAX_CSS_VAR)).toBe('0px');
     expect(rafCtrl.pendingCount()).toBe(0);
 
-    // Exiting top (top = -400 -> +32px) and beyond (top = -1800 -> clamped +32px)
+    // Exiting top (top = -400 -> +128px) and beyond (top = -1800 -> clamped +128px)
     currentBoundsSpy = mockSectionBounds(section, { top: -1800, height: 400 });
     act(() => {
       window.dispatchEvent(new Event('scroll'));
       rafCtrl.flushNext(64);
     });
-    expect(grid.style.getPropertyValue(SCROLL_PARALLAX_CSS_VAR)).toBe('32px');
+    expect(grid.style.getPropertyValue(SCROLL_PARALLAX_CSS_VAR)).toBe('128px');
 
-    // Far below viewport (top = 2400 -> clamped -32px)
+    // Far below viewport (top = 2400 -> clamped -128px)
     currentBoundsSpy = mockSectionBounds(section, { top: 2400, height: 400 });
     act(() => {
       window.dispatchEvent(new Event('scroll'));
       rafCtrl.flushNext(80);
     });
-    expect(grid.style.getPropertyValue(SCROLL_PARALLAX_CSS_VAR)).toBe('-32px');
+    expect(grid.style.getPropertyValue(SCROLL_PARALLAX_CSS_VAR)).toBe('-128px');
 
     // Legacy pointer parallax variables are never written, and content elements stay untouched
     expect(grid.style.getPropertyValue('--parallax-x')).toBe('');
@@ -711,7 +711,7 @@ describe('Section 2 (#shift) scroll parallax — useScrollParallax & TheShift in
     rafCtrl.requestSpy.mockClear();
 
     // Burst of 8 scroll events in one frame -> 1 rAF scheduled, 0 synchronous layout reads
-    mockSectionBounds(section, { top: -100, height: 400 }); // 75% travel -> +16px
+    mockSectionBounds(section, { top: -100, height: 400 }); // 75% travel -> +64px
     act(() => {
       for (let i = 0; i < 8; i += 1) {
         window.dispatchEvent(new Event('scroll'));
@@ -737,7 +737,7 @@ describe('Section 2 (#shift) scroll parallax — useScrollParallax & TheShift in
       rafCtrl.flushNext(32);
     });
     expect(latestBoundsSpy).toHaveBeenCalledTimes(1);
-    expect(grid.style.getPropertyValue(SCROLL_PARALLAX_CSS_VAR)).toBe('16px');
+    expect(grid.style.getPropertyValue(SCROLL_PARALLAX_CSS_VAR)).toBe('64px');
     expect(rafCtrl.pendingCount()).toBe(0);
 
     // Viewport resize (e.g. orientation change: innerHeight 800 -> 200) recalculates without scroll
@@ -784,33 +784,33 @@ describe('Section 2 (#shift) scroll parallax — useScrollParallax & TheShift in
     act(() => {
       rafCtrl.flushNext(32);
     });
-    // Offset settles at extreme +32px rather than remaining stale at 0px
-    expect(grid.style.getPropertyValue(SCROLL_PARALLAX_CSS_VAR)).toBe('32px');
+    // Offset settles at extreme +128px rather than remaining stale at 0px
+    expect(grid.style.getPropertyValue(SCROLL_PARALLAX_CSS_VAR)).toBe('128px');
     expect(rafCtrl.pendingCount()).toBe(0);
 
     // Anchor jump across the entire section while remaining off-screen (above -> below viewport)
-    // IntersectionObserver does not fire because isIntersecting stays false, but scroll updates it to -32px
+    // IntersectionObserver does not fire because isIntersecting stays false, but scroll updates it to -128px
     mockSectionBounds(section, { top: 1500, height: 400 });
     act(() => {
       window.dispatchEvent(new Event('scroll'));
       rafCtrl.flushNext(40);
     });
-    expect(grid.style.getPropertyValue(SCROLL_PARALLAX_CSS_VAR)).toBe('-32px');
+    expect(grid.style.getPropertyValue(SCROLL_PARALLAX_CSS_VAR)).toBe('-128px');
 
-    // Re-entering from bottom (top = 500 -> -16px), then exiting downward without prior scroll event
+    // Re-entering from bottom (top = 500 -> -64px), then exiting downward without prior scroll event
     mockSectionBounds(section, { top: 500, height: 400 });
     act(() => {
       observerCtrl.setLatestIntersecting(true);
       rafCtrl.flushNext(48);
     });
-    expect(grid.style.getPropertyValue(SCROLL_PARALLAX_CSS_VAR)).toBe('-16px');
+    expect(grid.style.getPropertyValue(SCROLL_PARALLAX_CSS_VAR)).toBe('-64px');
 
     mockSectionBounds(section, { top: 1200, height: 400 });
     act(() => {
       observerCtrl.setLatestIntersecting(false);
       rafCtrl.flushNext(64);
     });
-    expect(grid.style.getPropertyValue(SCROLL_PARALLAX_CSS_VAR)).toBe('-32px');
+    expect(grid.style.getPropertyValue(SCROLL_PARALLAX_CSS_VAR)).toBe('-128px');
   });
 
   it('respects prefers-reduced-motion: reduce (initial and runtime toggle) and removes --scroll-parallax-y', () => {
@@ -842,7 +842,7 @@ describe('Section 2 (#shift) scroll parallax — useScrollParallax & TheShift in
       observerCtrl.setLatestIntersecting(true);
       rafCtrl.flushNext(16);
     });
-    expect(grid.style.getPropertyValue(SCROLL_PARALLAX_CSS_VAR)).toBe('-16px');
+    expect(grid.style.getPropertyValue(SCROLL_PARALLAX_CSS_VAR)).toBe('-64px');
 
     // Queue a pending scroll frame, then toggle reduced motion -> cancels rAF, disconnects, clears var
     mockSectionBounds(section, { top: -100, height: 400 });
@@ -967,7 +967,7 @@ describe('Section 2 (#shift) scroll parallax — useScrollParallax & TheShift in
       observerCtrl.setLatestIntersecting(true);
       rafCtrl.flushNext(16);
     });
-    expect(grid.style.getPropertyValue(SCROLL_PARALLAX_CSS_VAR)).toBe('-16px');
+    expect(grid.style.getPropertyValue(SCROLL_PARALLAX_CSS_VAR)).toBe('-64px');
 
     // Schedule another pending rAF right before unmount
     mockSectionBounds(section, { top: -100, height: 400 });
@@ -1053,8 +1053,8 @@ describe('Section 2 (#shift) scroll parallax — useScrollParallax & TheShift in
       expect(auditBackdropRule!.declarations).toContain(
         'transform: translate3d(0, var(--scroll-parallax-y, 0px), 0);',
       );
-      expect(AUDIT_GRID_SCROLL_PARALLAX_PX).toBe(16);
-      expect(AUDIT_GRID_SCROLL_PARALLAX_PX).toBeLessThanOrEqual(32);
+      expect(AUDIT_GRID_SCROLL_PARALLAX_PX).toBe(96);
+      expect(AUDIT_GRID_SCROLL_PARALLAX_PX).toBeLessThanOrEqual(128);
     });
   });
 });
