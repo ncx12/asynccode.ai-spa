@@ -3019,7 +3019,9 @@ html[data-theme='light'] .topbar-logo-mobile {
 @media (forced-colors: active) {
   .section-hero .hero-section-blend,
   .section-shift::before,
-  .section-shift .shift-grid::before {
+  .section-shift .shift-grid::before,
+  .speckit-card::before,
+  .speckit-card::after {
     display: none;
   }
 }
@@ -3832,6 +3834,9 @@ html[data-theme='light'] .footer-logo {
 }
 
 .speckit-card {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
   display: flex;
   flex-direction: column;
   gap: var(--space-16);
@@ -3840,6 +3845,52 @@ html[data-theme='light'] .footer-logo {
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   background-color: var(--color-bg-card);
+}
+
+.speckit-card[data-track='fast-track'] {
+  --speckit-accent: var(--color-accent-success);
+  --speckit-accent-soft: var(--color-accent-success-soft);
+}
+
+.speckit-card[data-track='lite'] {
+  --speckit-accent: var(--color-accent-info);
+  --speckit-accent-soft: var(--color-accent-info-soft);
+}
+
+.speckit-card[data-track='full-spec'] {
+  --speckit-accent: var(--color-accent-brand);
+  --speckit-accent-soft: var(--color-accent-brand-soft);
+}
+
+.speckit-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+.speckit-card::before,
+.speckit-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.speckit-card::before {
+  background-image: var(--hero-dots);
+  background-size: var(--hero-dots-size);
+  mix-blend-mode: var(--hero-dots-blend);
+  opacity: 0.4;
+  mask-image: radial-gradient(
+    ellipse 120% 100% at -20% 0%,
+    color-mix(in srgb, black 15%, transparent) 54%,
+    black 72%,
+    color-mix(in srgb, black 15%, transparent) 90%
+  );
+}
+
+.speckit-card::after {
+  background-image: radial-gradient(ellipse at bottom right, var(--speckit-accent-soft), transparent 70%);
+  opacity: 0.5;
 }
 
 .speckit-card:hover {
@@ -3855,6 +3906,19 @@ html[data-theme='light'] .footer-logo {
   min-width: 0;
 }
 
+.speckit-card-title-group {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  min-width: 0;
+}
+
+.speckit-card-icon {
+  display: inline-flex;
+  flex: none;
+  color: var(--speckit-accent);
+}
+
 .speckit-card-title {
   font-size: var(--text-h3);
   font-weight: 600;
@@ -3867,7 +3931,9 @@ html[data-theme='light'] .footer-logo {
   display: inline-flex;
   align-items: center;
   padding: 2px var(--space-8);
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--speckit-accent);
+  background-color: var(--speckit-accent-soft);
+  color: var(--speckit-accent);
   border-radius: var(--radius-pill);
   font-family: var(--font-mono);
   font-size: var(--text-xs);
@@ -3875,24 +3941,6 @@ html[data-theme='light'] .footer-logo {
   font-variant-numeric: tabular-nums;
   line-height: 1.4;
   white-space: nowrap;
-}
-
-.speckit-card[data-track='fast-track'] .speckit-scope {
-  color: var(--color-accent-success);
-  background-color: var(--color-accent-success-soft);
-  border-color: var(--color-accent-success);
-}
-
-.speckit-card[data-track='lite'] .speckit-scope {
-  color: var(--color-accent-info);
-  background-color: var(--color-accent-info-soft);
-  border-color: var(--color-accent-info);
-}
-
-.speckit-card[data-track='full-spec'] .speckit-scope {
-  color: var(--color-accent-brand);
-  background-color: var(--color-accent-brand-soft);
-  border-color: var(--color-accent-brand);
 }
 
 .speckit-examples {
