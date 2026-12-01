@@ -1,6 +1,10 @@
 import HowStageList from './how-it-works/HowStageList';
+import HowStepper from './how-it-works/HowStepper';
+import { useHowLayoutMode } from './how-it-works/useHowLayoutMode';
 
 export default function HowItWorks() {
+  const layoutMode = useHowLayoutMode();
+
   return (
     <section id="how" className="section-how section-pad section-fade" aria-labelledby="how-heading">
       <div className="container">
@@ -16,7 +20,7 @@ export default function HowItWorks() {
           </p>
         </header>
 
-        <HowStageList />
+        {layoutMode === 'tabs' ? <HowStepper /> : <HowStageList />}
       </div>
     </section>
   );

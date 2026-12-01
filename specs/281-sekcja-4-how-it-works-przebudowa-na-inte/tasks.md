@@ -13,7 +13,7 @@ Wejście: `spec.md`, `plan.md` w tym katalogu. Przed startem `npm ci`. `[P]` = m
 ## Faza 3: US2 — stepper i aktywacja
 - [X] T005 [P] [US2] [C:4] **Hook trybu układu**: `src/components/how-it-works/useHowLayoutMode.ts` wg plan.md (fallback bez `matchMedia`/`IntersectionObserver`, reakcja na zmianę progu 1024px, cleanup).
 - [X] T006 [P] [US2] [C:6] **Hook scrolla**: `src/components/how-it-works/useStageScroll.ts` — obserwator z pasem centralnym, `computeStageProgress`, rAF, `--how-progress`, cleanup (plan.md „useStageScroll”).
-- [ ] T007 [US2] [C:6] **Stepper tablist i panel**: `src/components/how-it-works/HowStepper.tsx` (+ ewentualnie `HowTimeline.tsx`): ARIA, roving tabIndex, strzałki/Home/End, fokus bez odskoków, 4 panele z `data-active`, linia postępu; podpiąć w `src/components/HowItWorks.tsx` przez `useHowLayoutMode`. Zależy od T004–T006.
+- [X] T007 [US2] [C:6] **Stepper tablist i panel**: `src/components/how-it-works/HowStepper.tsx` (+ ewentualnie `HowTimeline.tsx`): ARIA, roving tabIndex, strzałki/Home/End, fokus bez odskoków, 4 panele z `data-active`, linia postępu; podpiąć w `src/components/HowItWorks.tsx` przez `useHowLayoutMode`. Zależy od T004–T006.
 
 ## Faza 4: US3 — wygląd i ruch
 - [ ] T008 [US3] [C:6] **Style sekcji**: W `src/styles/sections.css` usunąć stare `.how-grid`/`.how-card*` (także z media queries) i dodać układ, sticky, listę mobile, chipy, focus ringi, crossfade i typing tylko w `no-preference`, `overflow: clip`; bez gradientów i nowych hexów; ewentualne tokeny w `src/styles/tokens.css` dla obu motywów z kontrastem ≥4.5:1. Zależy od T007.
