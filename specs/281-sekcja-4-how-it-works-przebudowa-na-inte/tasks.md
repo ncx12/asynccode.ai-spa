@@ -16,7 +16,7 @@ Wejście: `spec.md`, `plan.md` w tym katalogu. Przed startem `npm ci`. `[P]` = m
 - [X] T007 [US2] [C:6] **Stepper tablist i panel**: `src/components/how-it-works/HowStepper.tsx` (+ ewentualnie `HowTimeline.tsx`): ARIA, roving tabIndex, strzałki/Home/End, fokus bez odskoków, 4 panele z `data-active`, linia postępu; podpiąć w `src/components/HowItWorks.tsx` przez `useHowLayoutMode`. Zależy od T004–T006.
 
 ## Faza 4: US3 — wygląd i ruch
-- [ ] T008 [US3] [C:6] **Style sekcji**: W `src/styles/sections.css` usunąć stare `.how-grid`/`.how-card*` (także z media queries) i dodać układ, sticky, listę mobile, chipy, focus ringi, crossfade i typing tylko w `no-preference`, `overflow: clip`; bez gradientów i nowych hexów; ewentualne tokeny w `src/styles/tokens.css` dla obu motywów z kontrastem ≥4.5:1. Zależy od T007.
+- [X] T008 [US3] [C:6] **Style sekcji**: W `src/styles/sections.css` usunąć stare `.how-grid`/`.how-card*` (także z media queries) i dodać układ, sticky, listę mobile, chipy, focus ringi, crossfade i typing tylko w `no-preference`, `overflow: clip`; bez gradientów i nowych hexów; ewentualne tokeny w `src/styles/tokens.css` dla obu motywów z kontrastem ≥4.5:1. Zależy od T007.
 - [ ] T009 [US3] [C:3] **Parallaksa tła**: W `src/components/HowItWorks.tsx` dodać `.how-backdrop` (`aria-hidden`) i `useScrollParallax(sectionRef, backdropRef, HOW_GRID_SCROLL_PARALLAX_PX)`; styl backdropu w `src/styles/sections.css` wg plan.md. Zależy od T002, T008.
 
 ## Faza 5: Testy i domknięcie

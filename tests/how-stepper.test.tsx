@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -5,6 +7,8 @@ import HowItWorks from '../src/components/HowItWorks';
 import HowStepper, { resolveNextStageIndex } from '../src/components/how-it-works/HowStepper';
 import { HOW_LAYOUT_MEDIA_QUERY } from '../src/components/how-it-works/useHowLayoutMode';
 import { HOW_PROGRESS_CSS_VAR } from '../src/components/how-it-works/useStageScroll';
+
+const projectRoot = resolve(__dirname, '..');
 
 type GlobalPropertySnapshot = {
   target: object;
@@ -396,5 +400,66 @@ describe('HowStepper ARIA, roving tabIndex, keyboard focus, and scroll sync (#28
     expect(stageItems).toHaveLength(4);
     expect(container.querySelectorAll('ol.how-list .how-window')).toHaveLength(4);
     expect(track.style.getPropertyValue(HOW_PROGRESS_CSS_VAR)).toBe('');
+  });
+});
+
+describe('Section 4 (#how) CSS layout, sticky panel, and reduced-motion contract (#281 T008)', () => {
+  it('removes legacy .how-grid/.how-card*, sets overflow: clip + sticky panel, and isolates all .how-* transitions/animations to prefers-reduced-motion: no-preference', () => {
+    const sectionsCss = readFileSync(resolve(projectRoot, 'src/styles/sections.css'), 'utf-8');
+
+    // Legacy static card selectors removed everywhere (including media queries)
+    expect(sectionsCss).not.toMatch(/\.how-grid\b/);
+    expect(sectionsCss).not.toMatch(/\.how-card\b/);
+    expect(sectionsCss).not.toMatch(/\.how-card-title\b/);
+    expect(sectionsCss).not.toMatch(/\.how-card-desc\b/);
+
+    // Section container uses overflow: clip (never overflow: hidden, preserving sticky)
+    const sectionHowMatch = sectionsCss.match(/(?:^|\n)\.section-how\s*\{([\s\S]*?)\}/);
+    expect(sectionHowMatch).not.toBeNull();
+    expect(sectionHowMatch![1]).toContain('position: relative;');
+    expect(sectionHowMatch![1]).toContain('isolation: isolate;');
+    expect(sectionHowMatch![1]).toContain('overflow: clip;');
+    expect(sectionHowMatch![1]).not.toContain('overflow: hidden');
+
+    // Sticky right column + desktop 5fr / 7fr layout + mobile static list + role chips + focus-visible
+    expect(sectionsCss).toMatch(
+      /\.how-layout\s*\{[\s\S]*?grid-template-columns:\s*minmax\(0,\s*5fr\)\s+minmax\(0,\s*7fr\);/,
+    );
+    expect(sectionsCss).toMatch(
+      /\.how-panel-column\s*\{[\s\S]*?position:\s*sticky;[\s\S]*?top:\s*calc\(var\(--topbar-h\)\s*\+\s*var\(--space-24\)\);/,
+    );
+    expect(sectionsCss).toMatch(
+      /\.how-track-fill\s*\{[\s\S]*?transform:\s*scaleY\(var\(--how-progress,\s*0\)\);[\s\S]*?transform-origin:\s*top;/,
+    );
+    expect(sectionsCss).not.toMatch(/\.how-track-fill\s*\{[^}]*transition\s*:/);
+    expect(sectionsCss).toMatch(/\.how-list\s*\{[\s\S]*?max-width:\s*720px;/);
+    expect(sectionsCss).toMatch(
+      /\.how-role\[data-active='true'\]\s*\{[\s\S]*?border:\s*1px solid var\(--color-fg\);[\s\S]*?font-weight:\s*700;/,
+    );
+    expect(sectionsCss).toMatch(
+      /\.how-tab:focus-visible,\s*\.how-panel:focus-visible\s*\{[\s\S]*?outline-offset:\s*-2px;/,
+    );
+
+    // Crossfade and @keyframes howType exist inside @media (prefers-reduced-motion: no-preference)
+    expect(sectionsCss).toMatch(
+      /@media\s*\(prefers-reduced-motion:\s*no-preference\)\s*\{[\s\S]*?@keyframes\s+howType\s*\{[\s\S]*?\.how-panel\[data-active='true'\]\s+\.how-log-line\s*\{\s*animation:\s*howType\s+500ms\s+steps\(24,\s*end\)\s+both;/,
+    );
+
+    // Zero transitions or animations on .how-* rules outside @media (prefers-reduced-motion: no-preference)
+    const withoutNoPreferenceBlocks = sectionsCss.replace(
+      /@media\s*\(prefers-reduced-motion:\s*no-preference\)\s*\{(?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*\}/g,
+      '',
+    );
+    const howBlocksOutsideNoPreference = Array.from(
+      withoutNoPreferenceBlocks.matchAll(/([^{}]*\.how-[^{}]*)\{([^{}]*)\}/g),
+    );
+    expect(howBlocksOutsideNoPreference.length).toBeGreaterThan(0);
+    for (const match of howBlocksOutsideNoPreference) {
+      const selector = match[1]?.trim() ?? '';
+      const body = match[2] ?? '';
+      expect(body, `Unexpected transition/animation outside no-preference in ${selector}`).not.toMatch(
+        /\b(transition|animation)\s*:/,
+      );
+    }
   });
 });
