@@ -5,7 +5,7 @@ import { useHeroTilt } from '../hooks/useHeroTilt';
 export const HERO_ARCHITECTURE_ITEMS: readonly string[] = [
   'Architect → Designer → Developer → Reviewer',
   'Multi-LLM: Claude · OpenAI · Gemini',
-  'Complexity-based cost optimization',
+  'Tiered SpecKit: Fast-Track · Spec Lite · Full Spec',
   'Isolated git worktrees',
   'Per-branch *.asyncode.dev previews',
 ];
@@ -27,7 +27,7 @@ export default function Hero() {
       <div className="hero-section-blend" aria-hidden="true" />
       <div className="container hero-grid">
         <div className="hero-copy">
-          <span className="hero-eyebrow">AUTONOMOUS SPEC-TO-PR ORCHESTRATION</span>
+          <span className="hero-eyebrow">CONTROLLED, AUDITABLE SPEC-TO-PR FACTORY</span>
           <h1 id="hero-heading" className="hero-title">
             Stop babysitting AI in your IDE.{' '}
             <span className="hero-title-line">Delegate tickets. Ship reviewed PRs.</span>

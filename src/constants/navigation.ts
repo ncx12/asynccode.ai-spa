@@ -13,10 +13,12 @@ export interface SocialLinkItem {
 
 export const NAV_LINKS: readonly NavLinkItem[] = [
   { href: '#how', label: 'How it works' },
-  { href: '#capabilities', label: 'Capabilities' },
-  { href: '#pricing', label: 'Pricing' },
+  { href: '#speckit', label: 'SpecKit' },
+  { href: '#review', label: 'Review' },
+  { href: '#telemetry', label: 'Telemetry' },
+  { href: '#live-stream', label: 'Live stream' },
   { href: '#comparison', label: 'Comparison' },
-  { href: '#use-cases', label: 'Use cases' },
+  { href: '#pricing', label: 'Pricing' },
 ];
 
 export const SOCIAL_LINKS: readonly SocialLinkItem[] = [];

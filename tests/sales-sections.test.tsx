@@ -1,6 +1,9 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import App from '../src/App';
 import LiveAgentStream from '../src/components/LiveAgentStream';
 import Pricing from '../src/components/Pricing';
 import ProductVisuals from '../src/components/ProductVisuals';
@@ -368,5 +371,69 @@ describe('#pricing', () => {
     expect(sectionText).not.toMatch(/[$€£]\s?\d/);
     expect(container.querySelectorAll('h4, h5, h6').length).toBe(0);
     expect(container.querySelectorAll('[style]').length).toBe(0);
+  });
+});
+
+describe('global sales landing guards', () => {
+  let container: HTMLDivElement;
+  let root: Root;
+
+  beforeEach(() => {
+    container = document.createElement('div');
+    document.body.appendChild(container);
+    root = createRoot(container);
+    act(() => {
+      root.render(<App />);
+    });
+  });
+
+  afterEach(() => {
+    act(() => {
+      root.unmount();
+    });
+    container.remove();
+  });
+
+  it('enforces KV-Cache copy hygiene, zero inline styles, no h4-h6, and resolving internal anchors across the full App', () => {
+    const pageText = container.textContent ?? '';
+    expect(pageText).not.toMatch(/85%\+|85–90/);
+
+    expect(container.querySelectorAll('[style]')).toHaveLength(0);
+    expect(container.querySelectorAll('h4, h5, h6')).toHaveLength(0);
+
+    const internalLinks = Array.from(container.querySelectorAll<HTMLAnchorElement>('a[href^="#"]'));
+    expect(internalLinks.length).toBeGreaterThan(0);
+    for (const link of internalLinks) {
+      const targetId = link.getAttribute('href')!.slice(1);
+      expect(targetId.length).toBeGreaterThan(0);
+      expect(container.querySelector(`[id="${targetId}"]`), `Unresolved anchor #${targetId}`).not.toBeNull();
+    }
+  });
+
+  it('defines every --color-accent-* semantic token in both :root and :root[data-theme="light"]', () => {
+    const tokensCss = readFileSync(resolve(__dirname, '../src/styles/tokens.css'), 'utf-8');
+    const darkBlock = tokensCss.match(/(?:^|\n):root\s*\{([\s\S]*?)\}/)?.[1] ?? '';
+    const lightBlock = tokensCss.match(/:root\[data-theme='light'\]\s*\{([\s\S]*?)\}/)?.[1] ?? '';
+
+    expect(darkBlock.length).toBeGreaterThan(0);
+    expect(lightBlock.length).toBeGreaterThan(0);
+
+    const accentTokens = [
+      '--color-accent-brand',
+      '--color-accent-brand-soft',
+      '--color-accent-success',
+      '--color-accent-success-soft',
+      '--color-accent-warning',
+      '--color-accent-warning-soft',
+      '--color-accent-info',
+      '--color-accent-info-soft',
+    ] as const;
+
+    for (const token of accentTokens) {
+      expect(darkBlock, `Missing ${token} in :root`).toMatch(new RegExp(`${token}:\\s*[^;]+;`));
+      expect(lightBlock, `Missing ${token} in :root[data-theme='light']`).toMatch(
+        new RegExp(`${token}:\\s*[^;]+;`),
+      );
+    }
   });
 });

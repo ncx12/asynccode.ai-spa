@@ -114,7 +114,7 @@ All paths are worktree-relative. Do the tasks sequentially in one worktree. T003
 
 ## Phase 4 — Integration, navigation, copy & regression gate
 
-- [ ] T007 [US7] [C:6] **Navigation, positioning copy and full regression**:
+- [X] T007 [US7] [C:6] **Navigation, positioning copy and full regression**:
   - **`src/constants/navigation.ts`**: set `NAV_LINKS` to the 7 links per FR-002.
   - **`src/styles/sections.css`**: widen the compact topbar media query from `(min-width: 1024px) and (max-width: 1199px)` to `max-width: 1279px`, tightening gap/font-size as needed.
   - **Copy edits**:

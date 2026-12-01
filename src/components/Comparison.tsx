@@ -41,7 +41,7 @@ const COMPARISON_ROWS: readonly ComparisonRow[] = [
     reviewBots: 'No',
     asyncode: (
       <>
-        Yes (multi-DB + <code>*.asyncode.dev</code>)
+        Yes (MySQL/PostgreSQL/SQLite/MongoDB + private <code>*.asyncode.dev</code> previews)
       </>
     ),
   },
@@ -50,7 +50,7 @@ const COMPARISON_ROWS: readonly ComparisonRow[] = [
     ide: 'Manual switch',
     agents: 'Fixed / opaque',
     reviewBots: 'Fixed',
-    asyncode: '10-level routing (Claude/OpenAI/Gemini)',
+    asyncode: 'Tiered SpecKit + minModel–maxModel routing (Claude/OpenAI/Gemini)',
   },
   {
     capability: 'Cost optimization (KV-Cache + loop caps + CLI-first)',

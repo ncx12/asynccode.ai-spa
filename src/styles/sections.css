@@ -1285,7 +1285,7 @@ html[data-theme='light'] .topbar-logo-mobile {
 .topbar-nav {
   display: flex;
   align-items: center;
-  gap: var(--space-32);
+  gap: var(--space-16);
 }
 
 .topbar-menu-toggle {
@@ -3489,7 +3489,21 @@ html[data-theme='light'] .footer-logo {
   }
 }
 
-@media (min-width: 1024px) and (max-width: 1199px) {
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .topbar-inner {
+    gap: var(--space-12);
+  }
+
+  .topbar-nav {
+    gap: var(--space-8);
+  }
+
+  .topbar-link {
+    font-size: var(--text-eyebrow);
+    letter-spacing: 0.03em;
+    padding-inline: var(--space-4);
+  }
+
   .topbar-actions {
     gap: var(--space-8);
     flex-shrink: 0;
