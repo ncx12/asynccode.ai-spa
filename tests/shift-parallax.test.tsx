@@ -1167,7 +1167,7 @@ describe('Section 2 (#shift) glow parallax — usePointerParallax & TheShift int
 
   it('preserves the default ±48 px amplitude when maxOffsetPx is omitted and scales pointer & tilt offsets when a custom maxOffsetPx is passed', () => {
     expect(PARALLAX_MAX_OFFSET_PX).toBe(48);
-    expect(AUDIT_GRID_PARALLAX_MAX_OFFSET_PX).toBe(16);
+    expect(AUDIT_GRID_PARALLAX_MAX_OFFSET_PX).toBe(24);
 
     installMatchMediaMock([POINTER_PARALLAX_MEDIA_QUERY, COARSE_POINTER_MEDIA_QUERY]);
     const observerCtrl = installIntersectionObserverMock();
@@ -1215,10 +1215,10 @@ describe('Section 2 (#shift) glow parallax — usePointerParallax & TheShift int
 
     act(() => {
       observerCtrl.setLatestIntersecting(true);
-      dispatchMouseMove(customArea, 400, 0); // (+1, -1) -> (+16, -16)
+      dispatchMouseMove(customArea, 400, 0); // (+1, -1) -> (+24, -24)
       rafCtrl.flushUntilSettled(6000, 16, 120);
     });
-    expect(readParallaxOffsets(customTarget)).toEqual({ x: 16, y: -16 });
+    expect(readParallaxOffsets(customTarget)).toEqual({ x: 24, y: -24 });
 
     act(() => {
       root?.render(<CustomOffsetHarness />);
