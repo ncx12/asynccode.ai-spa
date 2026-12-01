@@ -45,3 +45,15 @@ Wdrożyłem rozwiązanie dla zadania „Paralaksa (efekt głębi) dla zblurowane
    - Wywołano `usePointerParallax(sectionRef, gridRef)` w komponencie `TheShift`, zachowując w 100% dotychczasowy markup DOM, klasy CSS, atrybuty dostępności (`aria-labelledby`) oraz treść kart.
 
    - W `src/styles/sections.css` dodano po bloku `@media (prefers-reduced-motion: reduce)` plamy niezależną regułę `@media (prefers-reduced-motion: no-preference)` ustawiającą dla `.section-shift .shift-grid::before` właściwość `translate: var(--parallax-x, 0px) var(--parallax-y, 0px)`, która składa się z animacją `shiftGlowDrift` (`transform`) bez modyfikowania istniejących reguł, tokenów `--shift-glow-*`, `transition`, `will-change` ani `perspective`.
+
+6. **Testy hooka `usePointerParallax` i integracji z sekcją `#shift`** (`tests/shift-parallax.test.tsx`)
+
+   - Dodano testy weryfikujące płynne dojście bez początkowego skoku (`dt = 1000/60` ms w pierwszej klatce, klamrowanie `dt <= 100` ms), ścisły limit przesunięcia `±4.5` px na oś, zatrzymanie pętli `requestAnimationFrame` po osiągnięciu celu (`< 0.05` px), pojedyncze planowanie klatki dla serii zdarzeń i brak mutacji stylów na pozostałych elementach sekcji (`section#shift`, `header.shift-header`, `article.shift-card`).
+
+   - Pokryto płynny powrót do `(0, 0)` po `mouseleave` / zakończeniu dotyku wraz z usunięciem właściwości `--parallax-x` i `--parallax-y` z `.shift-grid`, a także bezpieczną obsługę zerowych wymiarów sekcji oraz niefinitywnych współrzędnych wskaźnika.
+
+   - Zweryfikowano pasywne listenery dotyku (`touchstart`, `touchmove`, `touchend`, `touchcancel` z obsługą pozostałego palca przy częściowym `touchend`) oraz 800-milisekundowego strażnika ignorującego emulowane zdarzenia myszy po dotyku (`TOUCH_MOUSE_GUARD_MS`) i wznawiającego obsługę myszy po upływie okna ochronnego.
+
+   - Pokryto obsługę `deviceorientation` na `(pointer: coarse)` bez wywołań `DeviceOrientationEvent.requestPermission`: kalibrację punktu bazowego z pierwszego odczytu, mapowanie zakresu `±15°` do `±4.5` px, obrót ekranu o `90°` z ponowną kalibracją osi, odrzucanie wartości `null` / niefinitywnych oraz priorytet aktywnego dotyku nad nachyleniem.
+
+   - Zweryfikowano bramkowanie dostępności i cyklu życia (`prefers-reduced-motion` na starcie i przełączone w locie, degradację bez `matchMedia` / `IntersectionObserver` / refów, wyjście z viewportu z resetem kalibracji tiltu, wstrzymanie i wznowienie rAF dla ukrytej karty `document.hidden` oraz pełne sprzątanie zasobów w `StrictMode` i przy odmontowaniu), a także kontrakt CSS reguły `translate` w `src/styles/sections.css`.
