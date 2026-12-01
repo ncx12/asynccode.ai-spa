@@ -10,6 +10,7 @@ import Pricing from './components/Pricing';
 import ProductVisuals from './components/ProductVisuals';
 import ThemeToggle from './components/ThemeToggle';
 import TheShift from './components/TheShift';
+import TieredSpecKit from './components/TieredSpecKit';
 import UseCases from './components/UseCases';
 import USP from './components/USP';
 import { NAV_LINKS } from './constants/navigation';
@@ -169,6 +170,7 @@ export default function App() {
         <TheShift />
         <USP />
         <HowItWorks />
+        <TieredSpecKit />
         <MultiLlmCostControl />
         <ProductVisuals />
         <Comparison />

@@ -56,7 +56,7 @@ All paths are worktree-relative. Do the tasks sequentially in one worktree. T003
 
 ## Phase 3 — New sections
 
-- [ ] T004 [US1] [C:5] **Tiered SpecKit section `#speckit`**:
+- [X] T004 [US1] [C:5] **Tiered SpecKit section `#speckit`**:
   - Create `src/components/TieredSpecKit.tsx` per FR-006–FR-009:
     - section shell (`id="speckit"`, `section-speckit section-pad section-fade`, eyebrow `TIERED SPECKIT`, H2 from the spec, lead);
     - 3 `.speckit-card` items generated from `SPEC_TRACKS`, each with `data-track`, an H3 label, a `.speckit-scope` badge (`fileScope`), `scopeExamples`, artifact `<code>` tokens and the summary;

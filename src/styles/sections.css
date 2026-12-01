@@ -3801,6 +3801,209 @@ html[data-theme='light'] .footer-logo {
   white-space: nowrap;
 }
 
+/* ── #speckit ── */
+.section-speckit {
+  border-top: 1px solid var(--color-border);
+}
+
+.speckit-eyebrow {
+  color: var(--color-accent-brand);
+}
+
+.speckit-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-16);
+  align-items: stretch;
+}
+
+.speckit-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  min-width: 0;
+  padding: var(--space-24);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-bg-card);
+}
+
+.speckit-card:hover {
+  background-color: var(--color-bg-card-hover);
+}
+
+.speckit-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8);
+  min-width: 0;
+}
+
+.speckit-card-title {
+  font-size: var(--text-h3);
+  font-weight: 600;
+  line-height: var(--lh-subhead);
+  color: var(--color-fg);
+  overflow-wrap: anywhere;
+}
+
+.speckit-scope {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px var(--space-8);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.speckit-card[data-track='fast-track'] .speckit-scope {
+  color: var(--color-accent-success);
+  background-color: var(--color-accent-success-soft);
+  border-color: var(--color-accent-success);
+}
+
+.speckit-card[data-track='lite'] .speckit-scope {
+  color: var(--color-accent-info);
+  background-color: var(--color-accent-info-soft);
+  border-color: var(--color-accent-info);
+}
+
+.speckit-card[data-track='full-spec'] .speckit-scope {
+  color: var(--color-accent-brand);
+  background-color: var(--color-accent-brand-soft);
+  border-color: var(--color-accent-brand);
+}
+
+.speckit-examples {
+  font-size: var(--text-small);
+  line-height: var(--lh-body);
+  color: var(--color-fg-muted);
+  overflow-wrap: anywhere;
+}
+
+.speckit-artifacts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+  min-width: 0;
+}
+
+.speckit-artifact {
+  padding: var(--space-4) var(--space-8);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-bg-soft);
+  color: var(--color-fg);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.speckit-summary {
+  margin-top: auto;
+  padding-top: var(--space-12);
+  border-top: 1px solid var(--color-border);
+  font-size: var(--text-small);
+  line-height: var(--lh-body);
+  color: var(--color-fg-muted);
+  overflow-wrap: anywhere;
+}
+
+.speckit-modes-block,
+.speckit-graph {
+  margin-top: var(--space-24);
+  padding: var(--space-24);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-bg-card);
+  min-width: 0;
+}
+
+.speckit-subhead {
+  margin-bottom: var(--space-16);
+  font-size: var(--text-h3);
+  font-weight: 600;
+  line-height: var(--lh-subhead);
+  color: var(--color-fg);
+}
+
+.speckit-modes {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-16);
+}
+
+.speckit-mode-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+  font-size: var(--text-small);
+  line-height: var(--lh-body);
+  color: var(--color-fg-muted);
+  overflow-wrap: anywhere;
+}
+
+.speckit-mode-title {
+  color: var(--color-fg);
+  font-weight: 600;
+}
+
+.speckit-graph-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-12);
+}
+
+.speckit-graph-item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-8);
+  min-width: 0;
+  font-size: var(--text-small);
+  line-height: var(--lh-body);
+  color: var(--color-fg-muted);
+  overflow-wrap: anywhere;
+}
+
+.speckit-graph-icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  margin-top: 3px;
+  color: var(--color-accent-brand);
+}
+
+@media (min-width: 1024px) {
+  .speckit-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-24);
+  }
+
+  .speckit-modes {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-24);
+  }
+
+  .speckit-graph-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-24);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .speckit-card {
+    transition: background-color var(--transition-fast);
+  }
+}
+
 @media (forced-colors: active) {
   .how-backdrop {
     display: none;

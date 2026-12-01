@@ -33,3 +33,12 @@ Wdrożyłem rozwiązanie dla zadania „Strona sprzedażowa: przeniesienie zało
    - Zastosowano tokeny akcentów w `src/styles/sections.css` dla `.cost-band[data-active='true']`, `.cost-track[data-active='true'] .cost-track-marker`, `.cost-kv-fill` oraz markerów granic w `ModelRangeCard` (`.model-scale-step[data-bound] .model-scale-node`, `.model-bound`), usuwając tymczasowe fallbacki `--brand-primary` / `--color-bg-card` z T002 i zachowując niekolorowe oznaczenia stanu aktywnego (obramowanie, pogrubienie, tekst `visually-hidden`).
    - Dodano reużywalną regułę `.roadmap-badge` (tekst `--color-accent-warning` na tle `--color-accent-warning-soft`, obramowanie 1px, `--radius-pill`, font mono `--text-xs`, uppercase) gotową do wykorzystania w T005.
    - Zweryfikowano kontrakt CSS i komponentów kosztowych testem `npx vitest run tests/multi-llm-cost-control.test.tsx` (17/17 testów przechodzi).
+
+6. **Sekcja Tiered SpecKit `#speckit` (T004)** (`src/components/TieredSpecKit.tsx`, `src/App.tsx`, `src/styles/sections.css`, `tests/sales-sections.test.tsx`)
+
+   - Utworzono komponent `TieredSpecKit` (`section#speckit`, `section-speckit section-pad section-fade`, `aria-labelledby="speckit-heading"`, eyebrow `TIERED SPECKIT`, nagłówek H2 i lead zgodne z FR-006).
+   - Wygenerowano 3 karty trybów `.speckit-card[data-track]` bezpośrednio z `SPEC_TRACKS` bez duplikacji danych (H3 z etykietą trybu, plakietka `.speckit-scope` z zakresem plików, przykłady zmian `scopeExamples`, tokeny artefaktów jako `<code>` oraz podsumowanie `summary`).
+   - Dodano blok „How the mode is chosen” (`ul.speckit-modes`: `Auto classifier`, `Step 0 Escape Hatch`, `Manual override`) oraz blok „Code Graph & blast radius” (`.speckit-graph` z 3 punktami i ikonami `StrokeIcon`), zachowując hierarchię nagłówków bez `h4–h6` i bez inline `style`.
+   - Osadzono `<TieredSpecKit />` w `src/App.tsx` pomiędzy `<HowItWorks />` a `<MultiLlmCostControl />`.
+   - Dodano responsywne style `#speckit` w `src/styles/sections.css` (1 kolumna poniżej 1024 px, 3 kolumny od 1024 px, akcenty plakietek zakresu przez tokeny `success` / `info` / `brand`, `overflow-wrap: anywhere` na tokenach `<code>` oraz transition wyłącznie w `@media (prefers-reduced-motion: no-preference)`).
+   - Utworzono zestaw testów `tests/sales-sections.test.tsx` dla `#speckit` (3/3 testy przechodzą; brak błędów TypeScript w zmodyfikowanych i dodanych plikach).
