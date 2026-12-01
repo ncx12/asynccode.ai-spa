@@ -1,0 +1,213 @@
+import type { ReactNode } from 'react';
+
+export type HowRole = 'Architect' | 'Designer' | 'Developer' | 'Reviewer';
+
+export const HOW_ROLES: readonly HowRole[] = ['Architect', 'Designer', 'Developer', 'Reviewer'];
+
+export type HowStageId = 'delegate' | 'spec' | 'implement' | 'merge';
+
+export type HowStageNumber = '01' | '02' | '03' | '04';
+
+export interface HowTicketGuardrail {
+  readonly label: string;
+  readonly value: string;
+  readonly code?: boolean;
+}
+
+export interface HowTicketArtifact {
+  readonly kind: 'ticket';
+  readonly ticketTitle: string;
+  readonly ticketBody: string;
+  readonly attachment: string;
+  readonly guardrails: readonly HowTicketGuardrail[];
+  readonly status: string;
+}
+
+export interface HowDocExcerpt {
+  readonly file: string;
+  readonly lines: readonly string[];
+}
+
+export interface HowDocsArtifact {
+  readonly kind: 'docs';
+  readonly documents: readonly HowDocExcerpt[];
+  readonly footnote: string;
+}
+
+export interface HowLogArtifact {
+  readonly kind: 'log';
+  readonly lines: readonly string[];
+}
+
+export interface HowVerdictArtifact {
+  readonly kind: 'verdict';
+  readonly reviewer: string;
+  readonly verdict: 'APPROVED';
+  readonly checks: readonly string[];
+  readonly previewUrl: string;
+  readonly mergeLabel: string;
+  readonly footnote: string;
+}
+
+export type HowArtifact = HowTicketArtifact | HowDocsArtifact | HowLogArtifact | HowVerdictArtifact;
+
+export interface HowStage {
+  readonly id: HowStageId;
+  readonly number: HowStageNumber;
+  readonly title: string;
+  readonly description: ReactNode;
+  readonly roles: readonly HowRole[];
+  readonly icon: ReactNode;
+  readonly windowTitle: string;
+  readonly artifact: HowArtifact;
+}
+
+export const HOW_STAGES: readonly HowStage[] = [
+  {
+    id: 'delegate',
+    number: '01',
+    title: 'Connect Repo & Delegate',
+    description:
+      'Connect your GitHub or local Git repository, set model and budget guardrails, and submit a feature request—optionally refining scope and attaching screenshots with the built-in AI intake assistant.',
+    roles: [],
+    icon: (
+      <>
+        <path d="M22 2 11 13" />
+        <path d="M22 2 15 22l-4-9-9-4z" />
+      </>
+    ),
+    windowTitle: 'new-ticket',
+    artifact: {
+      kind: 'ticket',
+      ticketTitle: 'Add CSV export to the invoices list',
+      ticketBody:
+        'Users need to download the filtered invoices as a CSV file. See the screenshot for button placement.',
+      attachment: 'screenshot.png',
+      guardrails: [
+        { label: 'minModel', value: 'Lowest tier allowed for this ticket', code: true },
+        { label: 'maxModel', value: 'Highest tier allowed for this ticket', code: true },
+        { label: 'Budget', value: 'Budget guardrail: set per ticket' },
+      ],
+      status: 'Ready to delegate',
+    },
+  },
+  {
+    id: 'spec',
+    number: '02',
+    title: 'Architecture, Spec & UI Contract',
+    description: (
+      <>
+        Using your repository&apos;s Code Graph, the Architect generates <code>spec.md</code>,{' '}
+        <code>plan.md</code>, and atomic <code>tasks.md</code> (plus <code>ui-spec.md</code> from
+        the Designer for UI scope). Large multi-module requests can split into an Epic
+        automatically.
+      </>
+    ),
+    roles: ['Architect', 'Designer'],
+    icon: (
+      <>
+        <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" />
+        <path d="M14 3v5h5" />
+        <path d="M9 13h6" />
+        <path d="M9 17h4" />
+      </>
+    ),
+    windowTitle: 'spec artifacts',
+    artifact: {
+      kind: 'docs',
+      documents: [
+        {
+          file: 'spec.md',
+          lines: ['## Goal', 'Export filtered invoices as CSV', '## Acceptance criteria'],
+        },
+        {
+          file: 'plan.md',
+          lines: ['## Affected modules', 'Reuse the existing invoice filters', '## Test strategy'],
+        },
+        {
+          file: 'tasks.md',
+          lines: [
+            '- [ ] Add export endpoint',
+            '- [ ] Add export button',
+            '- [ ] Cover with tests',
+          ],
+        },
+        {
+          file: 'ui-spec.md',
+          lines: ['## States', 'Loading · Empty · Error', 'Button next to filters'],
+        },
+      ],
+      footnote: 'Large multi-module requests can split into an Epic.',
+    },
+  },
+  {
+    id: 'implement',
+    number: '03',
+    title: 'Parallel Implementation in Isolated Worktrees',
+    description: (
+      <>
+        Dynamic Developer agents execute subtasks inside dedicated <code>git worktree</code>{' '}
+        sandboxes, running typechecks, unit and integration tests, and resolving Git conflicts
+        automatically.
+      </>
+    ),
+    roles: ['Developer'],
+    icon: (
+      <>
+        <path d="M6 3v12" />
+        <circle cx={18} cy={6} r={3} />
+        <circle cx={6} cy={18} r={3} />
+        <path d="M18 9a9 9 0 0 1-9 9" />
+      </>
+    ),
+    windowTitle: 'parallel worktrees',
+    artifact: {
+      kind: 'log',
+      lines: [
+        '$ git worktree add ../wt-api -b ticket/csv-export-api',
+        '$ git worktree add ../wt-ui -b ticket/csv-export-ui',
+        '[api] typecheck … passed',
+        '[ui]  typecheck … passed',
+        '[api] unit + integration tests … passed',
+        '[ui]  unit tests … passed',
+        '[merge] Git conflict detected … resolved',
+        '✓ Worktrees ready for review',
+      ],
+    },
+  },
+  {
+    id: 'merge',
+    number: '04',
+    title: 'Visual Audit, Cross-Model Review & Merge',
+    description: (
+      <>
+        UI work is visually audited on a live ephemeral environment; an independent Reviewer from
+        another LLM family audits the PR and triggers automated fixes until <code>APPROVED</code>.
+        Preview live on <code>*.asyncode.dev</code> and merge with one click—or let auto-merge close
+        the loop.
+      </>
+    ),
+    roles: ['Designer', 'Reviewer'],
+    icon: (
+      <>
+        <circle cx={6} cy={6} r={3} />
+        <circle cx={18} cy={18} r={3} />
+        <path d="M6 21V9a9 9 0 0 0 9 9" />
+      </>
+    ),
+    windowTitle: 'review & merge',
+    artifact: {
+      kind: 'verdict',
+      reviewer: 'Independent Reviewer · from a different LLM family',
+      verdict: 'APPROVED',
+      checks: [
+        'Visual UI audit on a live ephemeral environment',
+        'Requested fixes applied',
+        'Tests passing',
+      ],
+      previewUrl: 'https://<project>--<branch>.asyncode.dev',
+      mergeLabel: 'Merge Pull Request',
+      footnote: 'Or let auto-merge close the loop.',
+    },
+  },
+];

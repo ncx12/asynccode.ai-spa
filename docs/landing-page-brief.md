@@ -137,6 +137,8 @@ Agents implementing the landing page should use the copy below as the canonical 
 4. **`04` — Visual Audit, Cross-Model Review & Merge**  
    UI work is visually audited on a live ephemeral environment; an independent Reviewer from another LLM family audits the PR and triggers automated fixes until `APPROVED`. Preview live on `*.asyncode.dev` and merge with one click—or let auto-merge close the loop.
 
+- **Presentation:** On desktop (`≥1024px`), two-column interactive timeline with a vertical 4-stage stepper + progress line on the left (`tablist`/`tab`, scroll-driven via `IntersectionObserver`, click and arrow-key navigation) and a sticky artifact panel on the right; on mobile (`<1024px`) or when `IntersectionObserver`/`matchMedia` is unavailable, falls back to a vertical list with inline artifact panels; `prefers-reduced-motion: reduce` disables typing, parallax, and crossfade transitions.
+
 ---
 
 ### Section 4B: Multi-LLM Engine & Cost Optimization Spotlight *(Recommended dedicated section)*

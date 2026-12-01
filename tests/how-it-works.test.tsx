@@ -1,0 +1,888 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { act } from 'react';
+import { createRoot, type Root } from 'react-dom/client';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import HowItWorks from '../src/components/HowItWorks';
+import { HOW_LAYOUT_MEDIA_QUERY } from '../src/components/how-it-works/useHowLayoutMode';
+import {
+  HOW_PROGRESS_CSS_VAR,
+  computeStageProgress,
+  computeStageRootMargin,
+} from '../src/components/how-it-works/useStageScroll';
+import { HOW_STAGES } from '../src/constants/howItWorks';
+import { SCROLL_PARALLAX_CSS_VAR, SCROLL_PARALLAX_MEDIA_QUERY } from '../src/hooks/useScrollParallax';
+import { HOW_GRID_SCROLL_PARALLAX_PX } from '../src/lib/parallax';
+
+const projectRoot = resolve(__dirname, '..');
+
+type PropertySnapshot = {
+  target: object;
+  key: PropertyKey;
+  descriptor: PropertyDescriptor | undefined;
+};
+
+interface ObserverRecord {
+  readonly options: IntersectionObserverInit | undefined;
+  readonly observedElements: Element[];
+  readonly disconnectSpy: ReturnType<typeof vi.fn>;
+  readonly triggerEntries: (
+    items: readonly { readonly target: Element; readonly isIntersecting: boolean }[],
+  ) => void;
+}
+
+interface ObserverController {
+  readonly instances: ObserverRecord[];
+}
+
+interface MediaController {
+  readonly setMatches: (query: string, matches: boolean) => void;
+  readonly listenerCount: (query: string) => number;
+}
+
+interface FrameController {
+  readonly flush: () => void;
+}
+
+function snapshotProperty(target: object, key: PropertyKey): PropertySnapshot {
+  return { target, key, descriptor: Object.getOwnPropertyDescriptor(target, key) };
+}
+
+function restoreProperty({ target, key, descriptor }: PropertySnapshot): void {
+  if (descriptor) {
+    Object.defineProperty(target, key, descriptor);
+  } else {
+    Reflect.deleteProperty(target, key);
+  }
+}
+
+function defineGlobal(target: object, key: PropertyKey, value: unknown): void {
+  Object.defineProperty(target, key, { configurable: true, writable: true, value });
+}
+
+function emptyRect(): DOMRect {
+  return {
+    x: 0,
+    y: 0,
+    left: 0,
+    top: 0,
+    width: 0,
+    height: 0,
+    right: 0,
+    bottom: 0,
+    toJSON: () => ({}),
+  };
+}
+
+function rectAt(top: number, height: number): DOMRect {
+  return { ...emptyRect(), y: top, top, height, bottom: top + height };
+}
+
+function installIntersectionObserverMock(): ObserverController {
+  const instances: ObserverRecord[] = [];
+
+  const mockCtor = vi.fn(
+    (callback: IntersectionObserverCallback, options?: IntersectionObserverInit) => {
+      const observedElements: Element[] = [];
+      let disconnected = false;
+      const disconnectSpy = vi.fn(() => {
+        disconnected = true;
+      });
+
+      const observer: IntersectionObserver = {
+        root: options?.root ?? null,
+        rootMargin: options?.rootMargin ?? '0px',
+        thresholds: [0],
+        observe: vi.fn((element: Element) => {
+          observedElements.push(element);
+        }),
+        unobserve: vi.fn(),
+        disconnect: disconnectSpy,
+        takeRecords: vi.fn(() => []),
+      };
+
+      instances.push({
+        options,
+        observedElements,
+        disconnectSpy,
+        triggerEntries: (items) => {
+          if (disconnected) {
+            return;
+          }
+          const entries = items.map(
+            ({ target, isIntersecting }) =>
+              ({
+                target,
+                isIntersecting,
+                intersectionRatio: isIntersecting ? 1 : 0,
+                boundingClientRect: emptyRect(),
+                intersectionRect: emptyRect(),
+                rootBounds: null,
+                time: 0,
+              }) as IntersectionObserverEntry,
+          );
+          callback(entries, observer);
+        },
+      });
+
+      return observer;
+    },
+  );
+
+  defineGlobal(window, 'IntersectionObserver', mockCtor);
+  defineGlobal(globalThis, 'IntersectionObserver', mockCtor);
+  return { instances };
+}
+
+function installMatchMediaMock(initial: { desktop: boolean; motion: boolean }): MediaController {
+  const matches = new Map<string, boolean>([
+    [HOW_LAYOUT_MEDIA_QUERY, initial.desktop],
+    [SCROLL_PARALLAX_MEDIA_QUERY, initial.motion],
+  ]);
+  const listeners = new Map<string, Set<() => void>>();
+
+  const listenersFor = (query: string): Set<() => void> => {
+    const existing = listeners.get(query);
+    if (existing) {
+      return existing;
+    }
+    const created = new Set<() => void>();
+    listeners.set(query, created);
+    return created;
+  };
+
+  const mockFn = vi.fn((query: string) => ({
+    get matches() {
+      return matches.get(query) ?? false;
+    },
+    media: query,
+    onchange: null,
+    addListener: vi.fn(),
+    removeListener: vi.fn(),
+    addEventListener: vi.fn((type: string, listener: () => void) => {
+      if (type === 'change') {
+        listenersFor(query).add(listener);
+      }
+    }),
+    removeEventListener: vi.fn((type: string, listener: () => void) => {
+      if (type === 'change') {
+        listenersFor(query).delete(listener);
+      }
+    }),
+    dispatchEvent: vi.fn(() => true),
+  }));
+
+  defineGlobal(window, 'matchMedia', mockFn);
+
+  return {
+    setMatches: (query, next) => {
+      matches.set(query, next);
+      for (const listener of Array.from(listenersFor(query))) {
+        listener();
+      }
+    },
+    listenerCount: (query) => listenersFor(query).size,
+  };
+}
+
+function installFrameQueue(): FrameController {
+  const callbacks = new Map<number, FrameRequestCallback>();
+  let nextId = 1;
+
+  defineGlobal(
+    window,
+    'requestAnimationFrame',
+    vi.fn((callback: FrameRequestCallback): number => {
+      const id = nextId;
+      nextId += 1;
+      callbacks.set(id, callback);
+      return id;
+    }),
+  );
+  defineGlobal(
+    window,
+    'cancelAnimationFrame',
+    vi.fn((id: number): void => {
+      callbacks.delete(id);
+    }),
+  );
+
+  return {
+    flush: () => {
+      const pending = Array.from(callbacks.values());
+      callbacks.clear();
+      for (const callback of pending) {
+        callback(16);
+      }
+    },
+  };
+}
+
+function findStepperObserver(instances: readonly ObserverRecord[]): ObserverRecord {
+  const observer = instances.find((record) =>
+    record.observedElements.some((element) => element.getAttribute('role') === 'tab'),
+  );
+  if (!observer) {
+    throw new Error('Stepper IntersectionObserver not found');
+  }
+  return observer;
+}
+
+interface SplitCss {
+  readonly inside: string[];
+  readonly outside: string;
+}
+
+function splitMediaBlocks(css: string, prelude: string): SplitCss {
+  const inside: string[] = [];
+  let outside = '';
+  let cursor = 0;
+  let start = css.indexOf(prelude, cursor);
+
+  while (start !== -1) {
+    outside += css.slice(cursor, start);
+    const open = css.indexOf('{', start + prelude.length);
+    let depth = 0;
+    let end = css.length - 1;
+    for (let i = open; i < css.length; i += 1) {
+      const ch = css[i];
+      if (ch === '{') {
+        depth += 1;
+      } else if (ch === '}') {
+        depth -= 1;
+        if (depth === 0) {
+          end = i;
+          break;
+        }
+      }
+    }
+    inside.push(css.slice(open + 1, end));
+    cursor = end + 1;
+    start = css.indexOf(prelude, cursor);
+  }
+
+  outside += css.slice(cursor);
+  return { inside, outside };
+}
+
+function readSectionsCss(): string {
+  return readFileSync(resolve(projectRoot, 'src/styles/sections.css'), 'utf-8');
+}
+
+let host: HTMLDivElement | null = null;
+let root: Root | null = null;
+let snapshots: PropertySnapshot[] = [];
+let frames: FrameController | null = null;
+
+beforeEach(() => {
+  (globalThis as unknown as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+  snapshots = [
+    snapshotProperty(window, 'IntersectionObserver'),
+    snapshotProperty(globalThis, 'IntersectionObserver'),
+    snapshotProperty(window, 'matchMedia'),
+    snapshotProperty(window, 'requestAnimationFrame'),
+    snapshotProperty(window, 'cancelAnimationFrame'),
+    snapshotProperty(window, 'innerHeight'),
+  ];
+  defineGlobal(window, 'innerHeight', 800);
+  frames = installFrameQueue();
+});
+
+afterEach(() => {
+  unmountRoot();
+  host = null;
+  document.body.innerHTML = '';
+  vi.restoreAllMocks();
+  for (const snapshot of snapshots) {
+    restoreProperty(snapshot);
+  }
+  snapshots = [];
+  frames = null;
+});
+
+function unmountRoot(): void {
+  if (root) {
+    const current = root;
+    root = null;
+    act(() => {
+      current.unmount();
+    });
+  }
+}
+
+function arrange(options: { io?: boolean; desktop?: boolean; motion?: boolean } = {}) {
+  const { io = true, desktop = true, motion = true } = options;
+  const observers: ObserverController | null = io ? installIntersectionObserverMock() : null;
+  if (!io) {
+    defineGlobal(window, 'IntersectionObserver', undefined);
+    defineGlobal(globalThis, 'IntersectionObserver', undefined);
+  }
+  const media = installMatchMediaMock({ desktop, motion });
+  return { observers, media };
+}
+
+function mountHowItWorks(): HTMLDivElement {
+  host = document.createElement('div');
+  document.body.innerHTML = '';
+  document.body.appendChild(host);
+  root = createRoot(host);
+  act(() => {
+    root?.render(<HowItWorks />);
+  });
+  return host;
+}
+
+function getTabs(container: HTMLElement): HTMLButtonElement[] {
+  return Array.from(container.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
+}
+
+function getPanels(container: HTMLElement): HTMLElement[] {
+  return Array.from(container.querySelectorAll<HTMLElement>('[role="tabpanel"]'));
+}
+
+function selectedStates(container: HTMLElement): string[] {
+  return getTabs(container).map((tab) => tab.getAttribute('aria-selected') ?? '');
+}
+
+function pressKey(target: HTMLElement, key: string, init: KeyboardEventInit = {}): boolean {
+  let notPrevented = true;
+  act(() => {
+    notPrevented = target.dispatchEvent(
+      new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...init }),
+    );
+  });
+  return notPrevented;
+}
+
+function activeRoleLabels(container: HTMLElement): string[] {
+  return Array.from(
+    container.querySelectorAll<HTMLLIElement>('.how-panel-column .how-role[data-active="true"]'),
+  ).map((item) => item.childNodes[0]?.textContent?.trim() ?? '');
+}
+
+describe('HowItWorks section structure and copy (#281 T010)', () => {
+  it('renders the #how section with the unchanged header and labelled landmark', () => {
+    arrange();
+    const container = mountHowItWorks();
+
+    const section = container.querySelector<HTMLElement>('section#how');
+    expect(section).not.toBeNull();
+    expect(section!.classList.contains('section-fade')).toBe(true);
+    expect(section!.getAttribute('aria-labelledby')).toBe('how-heading');
+
+    expect(section!.querySelector('.section-eyebrow')?.textContent).toBe('WORKFLOW');
+    expect(section!.querySelector('#how-heading')?.textContent).toBe(
+      'From plain-language ticket to reviewed Pull Request in four stages.',
+    );
+    expect(section!.querySelector('.section-lead code')?.textContent).toBe(
+      'Architect → Designer → Developer → Reviewer',
+    );
+  });
+
+  it('renders exactly four stages in order, each wired to a tab, its tabpanel and its title', () => {
+    arrange();
+    const container = mountHowItWorks();
+
+    const tabs = getTabs(container);
+    const panels = getPanels(container);
+    expect(tabs).toHaveLength(4);
+    expect(panels).toHaveLength(4);
+
+    tabs.forEach((tab, index) => {
+      const stage = HOW_STAGES[index]!;
+      const titleId = tab.getAttribute('aria-labelledby');
+      expect(titleId).toBe(`how-tab-title-${stage.id}`);
+      expect(document.getElementById(titleId!)?.textContent).toBe(stage.title);
+      expect(tab.querySelector('.how-step-num')?.textContent).toBe(stage.number);
+
+      const controlled = tab.getAttribute('aria-controls');
+      expect(controlled).toBe(`how-panel-${stage.id}`);
+      const panel = document.getElementById(controlled!);
+      expect(panel).toBe(panels[index]);
+      expect(panel?.getAttribute('aria-labelledby')).toBe(titleId);
+    });
+
+    expect(HOW_STAGES.map((stage) => stage.number)).toEqual(['01', '02', '03', '04']);
+  });
+
+  it('shows the artifact content that matches the brief for each stage', () => {
+    arrange();
+    const container = mountHowItWorks();
+    const panels = getPanels(container);
+
+    const [delegate, spec, implement, merge] = panels.map((panel) => panel.textContent ?? '');
+
+    // 01: ticket form with screenshot attachment and model/budget guardrails
+    expect(panels[0]!.querySelector('.how-window-title')?.textContent).toBe('new-ticket');
+    expect(delegate).toContain('screenshot.png');
+    expect(delegate).toContain('minModel');
+    expect(delegate).toContain('maxModel');
+    expect(delegate).toContain('Budget guardrail: set per ticket');
+
+    // 02: spec, plan, tasks and UI contract excerpts + Epic footnote
+    expect(panels[1]!.querySelector('.how-window-title')?.textContent).toBe('spec artifacts');
+    for (const file of ['spec.md', 'plan.md', 'tasks.md', 'ui-spec.md']) {
+      expect(spec).toContain(file);
+    }
+    expect(spec).toContain('Large multi-module requests can split into an Epic.');
+
+    // 03: parallel git worktree log with typecheck and test results, ending in a summary
+    expect(panels[2]!.querySelector('.how-window-title')?.textContent).toBe('parallel worktrees');
+    expect(implement).toContain('git worktree add');
+    expect(implement).toContain('typecheck … passed');
+    expect(implement).toContain('unit + integration tests … passed');
+    expect(implement).toContain('resolved');
+    expect(implement).toContain('Worktrees ready for review');
+
+    // 04: Reviewer verdict from another LLM family, preview URL, merge action and auto-merge footnote
+    expect(panels[3]!.querySelector('.how-window-title')?.textContent).toBe('review & merge');
+    expect(merge).toContain('APPROVED');
+    expect(merge).toContain('Independent Reviewer · from a different LLM family');
+    expect(merge).toContain('.asyncode.dev');
+    expect(merge).toContain('Merge Pull Request');
+    expect(merge).toContain('Or let auto-merge close the loop.');
+  });
+
+  it('marks the Architect → Designer → Developer → Reviewer role chip per active stage', () => {
+    arrange();
+    const container = mountHowItWorks();
+    const tabs = getTabs(container);
+
+    const expectedRolesByStage: string[][] = [
+      [],
+      ['Architect', 'Designer'],
+      ['Developer'],
+      ['Designer', 'Reviewer'],
+    ];
+
+    expectedRolesByStage.forEach((roles, index) => {
+      act(() => {
+        tabs[index]!.click();
+      });
+      expect(activeRoleLabels(container)).toEqual(roles);
+    });
+  });
+});
+
+describe('HowItWorks click and keyboard activation (#281 T010)', () => {
+  it('exposes exactly one Tab stop on the active tabpanel without extra nested focus stops', () => {
+    arrange();
+    const container = mountHowItWorks();
+    const panels = getPanels(container);
+    const bodies = Array.from(container.querySelectorAll<HTMLElement>('.how-window-body'));
+
+    expect(panels.map((panel) => panel.tabIndex)).toEqual([0, -1, -1, -1]);
+    expect(bodies).toHaveLength(4);
+    for (const panel of panels) {
+      expect(
+        panel.querySelectorAll('[tabindex], button, a, input, select, textarea'),
+      ).toHaveLength(0);
+    }
+    for (const body of bodies) {
+      expect(body.hasAttribute('tabindex')).toBe(false);
+      expect(body.getAttribute('role')).toBeNull();
+    }
+  });
+
+  it('switches the active stage on click, updating aria-selected, data-active, roving tabIndex and role chips', () => {
+    arrange();
+    const container = mountHowItWorks();
+    const tabs = getTabs(container);
+    const panels = getPanels(container);
+
+    expect(selectedStates(container)).toEqual(['true', 'false', 'false', 'false']);
+
+    act(() => {
+      tabs[2]!.click();
+    });
+
+    expect(selectedStates(container)).toEqual(['false', 'false', 'true', 'false']);
+    expect(tabs.map((tab) => tab.tabIndex)).toEqual([-1, -1, 0, -1]);
+    expect(panels.map((panel) => panel.getAttribute('data-active'))).toEqual([
+      'false',
+      'false',
+      'true',
+      'false',
+    ]);
+    expect(activeRoleLabels(container)).toEqual(['Developer']);
+  });
+
+  it('moves selection and focus with arrow keys, Home and End, wrapping at the ends', () => {
+    arrange();
+    const container = mountHowItWorks();
+    const tabs = getTabs(container);
+
+    act(() => {
+      tabs[0]!.focus();
+    });
+
+    expect(pressKey(tabs[0]!, 'ArrowDown')).toBe(false);
+    expect(document.activeElement).toBe(tabs[1]);
+    expect(selectedStates(container)).toEqual(['false', 'true', 'false', 'false']);
+
+    pressKey(tabs[1]!, 'ArrowRight');
+    expect(document.activeElement).toBe(tabs[2]);
+    expect(selectedStates(container)).toEqual(['false', 'false', 'true', 'false']);
+
+    pressKey(tabs[2]!, 'End');
+    expect(document.activeElement).toBe(tabs[3]);
+    expect(selectedStates(container)).toEqual(['false', 'false', 'false', 'true']);
+
+    pressKey(tabs[3]!, 'ArrowDown');
+    expect(document.activeElement).toBe(tabs[0]);
+    expect(selectedStates(container)).toEqual(['true', 'false', 'false', 'false']);
+
+    pressKey(tabs[0]!, 'ArrowUp');
+    expect(document.activeElement).toBe(tabs[3]);
+    expect(selectedStates(container)).toEqual(['false', 'false', 'false', 'true']);
+
+    pressKey(tabs[3]!, 'Home');
+    expect(document.activeElement).toBe(tabs[0]);
+    expect(selectedStates(container)).toEqual(['true', 'false', 'false', 'false']);
+  });
+
+  it('activates the focused tab with Enter and Space and keeps focus on it', () => {
+    arrange();
+    const container = mountHowItWorks();
+    const tabs = getTabs(container);
+
+    act(() => {
+      tabs[1]!.focus();
+    });
+    pressKey(tabs[1]!, 'Enter');
+    expect(selectedStates(container)).toEqual(['false', 'true', 'false', 'false']);
+
+    act(() => {
+      tabs[3]!.focus();
+    });
+    pressKey(tabs[3]!, ' ');
+    expect(selectedStates(container)).toEqual(['false', 'false', 'false', 'true']);
+    expect(document.activeElement).toBe(tabs[3]);
+  });
+
+  it('ignores unrelated keys and modifier-combined arrows without changing selection', () => {
+    arrange();
+    const container = mountHowItWorks();
+    const tabs = getTabs(container);
+
+    expect(pressKey(tabs[0]!, 'Tab')).toBe(true);
+    expect(pressKey(tabs[0]!, 'ArrowDown', { ctrlKey: true })).toBe(true);
+    expect(pressKey(tabs[0]!, 'ArrowDown', { metaKey: true })).toBe(true);
+    expect(selectedStates(container)).toEqual(['true', 'false', 'false', 'false']);
+  });
+});
+
+describe('HowItWorks IntersectionObserver activation (#281 T010)', () => {
+  it('observes the four tab buttons with the stage root margin and activates the intersecting stage without stealing focus', () => {
+    const { observers } = arrange();
+    const container = mountHowItWorks();
+    const tabs = getTabs(container);
+
+    const observer = findStepperObserver(observers!.instances);
+    expect(observer.options?.rootMargin).toBe(computeStageRootMargin(window.innerHeight));
+    expect(observer.observedElements).toHaveLength(4);
+    observer.observedElements.forEach((element, index) => {
+      expect(element).toBe(tabs[index]);
+    });
+
+    act(() => {
+      observer.triggerEntries([{ target: tabs[2]!, isIntersecting: true }]);
+    });
+
+    expect(selectedStates(container)).toEqual(['false', 'false', 'true', 'false']);
+    expect(document.activeElement).not.toBe(tabs[2]);
+  });
+
+  it('picks the last intersecting stage when several entries arrive together and ignores non-intersecting entries', () => {
+    const { observers } = arrange();
+    const container = mountHowItWorks();
+    const tabs = getTabs(container);
+    const observer = findStepperObserver(observers!.instances);
+
+    act(() => {
+      observer.triggerEntries([
+        { target: tabs[0]!, isIntersecting: true },
+        { target: tabs[3]!, isIntersecting: true },
+      ]);
+    });
+    expect(selectedStates(container)).toEqual(['false', 'false', 'false', 'true']);
+
+    act(() => {
+      observer.triggerEntries([{ target: tabs[1]!, isIntersecting: false }]);
+    });
+    expect(selectedStates(container)).toEqual(['false', 'false', 'false', 'true']);
+  });
+});
+
+describe('computeStageProgress (#281 T010)', () => {
+  it('maps the viewport-centre position to a clamped 0..1 progress value', () => {
+    expect(computeStageProgress(400, 1000, 800)).toBe(0);
+    expect(computeStageProgress(-100, 1000, 800)).toBe(0.5);
+    expect(computeStageProgress(-600, 1000, 800)).toBe(1);
+    expect(computeStageProgress(-2000, 1000, 800)).toBe(1);
+    expect(computeStageProgress(900, 1000, 800)).toBe(0);
+  });
+
+  it('returns null for non-finite or non-positive geometry', () => {
+    expect(computeStageProgress(0, 0, 800)).toBeNull();
+    expect(computeStageProgress(0, -10, 800)).toBeNull();
+    expect(computeStageProgress(Number.NaN, 1000, 800)).toBeNull();
+    expect(computeStageProgress(0, Number.POSITIVE_INFINITY, 800)).toBeNull();
+    expect(computeStageProgress(0, 1000, 0)).toBeNull();
+    expect(computeStageProgress(0, 1000, Number.NaN)).toBeNull();
+  });
+
+  it('writes the computed progress to the track on scroll and clears it on unmount', () => {
+    arrange();
+    const container = mountHowItWorks();
+    const track = container.querySelector<HTMLDivElement>('.how-track')!;
+    vi.spyOn(track, 'getBoundingClientRect').mockReturnValue(rectAt(-100, 1000));
+
+    act(() => {
+      window.dispatchEvent(new Event('scroll'));
+      frames!.flush();
+    });
+    expect(track.style.getPropertyValue(HOW_PROGRESS_CSS_VAR)).toBe('0.5');
+
+    unmountRoot();
+    expect(track.style.getPropertyValue(HOW_PROGRESS_CSS_VAR)).toBe('');
+  });
+});
+
+describe('HowItWorks fallbacks (#281 T010)', () => {
+  it('renders the static stage list without tabs when IntersectionObserver is unavailable', () => {
+    arrange({ io: false, desktop: true });
+    const container = mountHowItWorks();
+
+    expect(container.querySelector('[role="tablist"]')).toBeNull();
+    expect(container.querySelector('[role="tabpanel"]')).toBeNull();
+    expect(container.querySelector('.how-track')).toBeNull();
+
+    const items = Array.from(container.querySelectorAll('ol.how-list > li.how-stage'));
+    expect(items).toHaveLength(4);
+    expect(container.querySelectorAll('ol.how-list .how-window')).toHaveLength(4);
+    expect(container.querySelector('.how-grid, .how-card')).toBeNull();
+    HOW_STAGES.forEach((stage, index) => {
+      expect(items[index]!.querySelector('.how-stage-title')?.textContent).toBe(stage.title);
+    });
+  });
+
+  it('renders the static stage list and creates no observers when matchMedia is unavailable', () => {
+    const { observers } = arrange({ desktop: true });
+    defineGlobal(window, 'matchMedia', undefined);
+
+    const container = mountHowItWorks();
+
+    expect(container.querySelector('[role="tablist"]')).toBeNull();
+    expect(container.querySelectorAll('ol.how-list > li.how-stage')).toHaveLength(4);
+    expect(observers!.instances).toHaveLength(0);
+  });
+});
+
+describe('HowItWorks mobile layout and breakpoint switch (#281 T010)', () => {
+  it('renders all stages inline with their role chips and artifact panels below 1024px', () => {
+    arrange({ desktop: false });
+    const container = mountHowItWorks();
+
+    expect(container.querySelector('[role="tablist"]')).toBeNull();
+    expect(container.querySelector('.how-panel-column')).toBeNull();
+
+    const items = Array.from(container.querySelectorAll('ol.how-list > li.how-stage'));
+    expect(items).toHaveLength(4);
+    for (const item of items) {
+      expect(item.querySelectorAll('ul.how-roles > li.how-role')).toHaveLength(4);
+      expect(item.querySelectorAll('.how-window')).toHaveLength(1);
+    }
+  });
+
+  it('switches between tabs and list at the 1024px breakpoint and restarts on the first stage', () => {
+    expect(HOW_LAYOUT_MEDIA_QUERY).toBe('(min-width: 1024px)');
+
+    const { observers, media } = arrange({ desktop: true });
+    const container = mountHowItWorks();
+    const firstObserver = findStepperObserver(observers!.instances);
+    const tabs = getTabs(container);
+
+    act(() => {
+      tabs[2]!.click();
+    });
+    expect(selectedStates(container)).toEqual(['false', 'false', 'true', 'false']);
+
+    act(() => {
+      media.setMatches(HOW_LAYOUT_MEDIA_QUERY, false);
+    });
+    expect(container.querySelector('[role="tablist"]')).toBeNull();
+    expect(container.querySelectorAll('ol.how-list > li.how-stage')).toHaveLength(4);
+    expect(firstObserver.disconnectSpy).toHaveBeenCalled();
+
+    act(() => {
+      media.setMatches(HOW_LAYOUT_MEDIA_QUERY, true);
+    });
+    expect(container.querySelector('ol.how-list')).toBeNull();
+    expect(selectedStates(container)).toEqual(['true', 'false', 'false', 'false']);
+    expect(observers!.instances.length).toBeGreaterThan(1);
+  });
+});
+
+describe('HowItWorks reduced motion (#281 T010)', () => {
+  it('does not create the parallax observer or write the backdrop variable when motion is reduced', () => {
+    const { observers } = arrange({ motion: false });
+    const container = mountHowItWorks();
+    const section = container.querySelector<HTMLElement>('#how')!;
+    const backdrop = container.querySelector<HTMLDivElement>('.how-backdrop')!;
+
+    expect(observers!.instances.some((record) => record.observedElements.includes(section))).toBe(
+      false,
+    );
+
+    vi.spyOn(section, 'getBoundingClientRect').mockReturnValue(rectAt(0, 2000));
+    act(() => {
+      window.dispatchEvent(new Event('scroll'));
+      frames!.flush();
+    });
+    expect(backdrop.style.getPropertyValue(SCROLL_PARALLAX_CSS_VAR)).toBe('');
+  });
+
+  it('drives backdrop parallax from scroll when motion is allowed', () => {
+    const { observers } = arrange({ motion: true });
+    const container = mountHowItWorks();
+    const section = container.querySelector<HTMLElement>('#how')!;
+    const backdrop = container.querySelector<HTMLDivElement>('.how-backdrop')!;
+
+    const parallaxObserver = observers!.instances.find((record) =>
+      record.observedElements.includes(section),
+    );
+    expect(parallaxObserver).toBeDefined();
+
+    act(() => {
+      parallaxObserver!.triggerEntries([{ target: section, isIntersecting: true }]);
+    });
+    vi.spyOn(section, 'getBoundingClientRect').mockReturnValue(rectAt(0, 2000));
+    act(() => {
+      window.dispatchEvent(new Event('scroll'));
+      frames!.flush();
+    });
+
+    const value = backdrop.style.getPropertyValue(SCROLL_PARALLAX_CSS_VAR);
+    expect(value).toMatch(/^-?\d+(\.\d+)?px$/);
+    expect(Math.abs(parseFloat(value))).toBeLessThanOrEqual(HOW_GRID_SCROLL_PARALLAX_PX);
+  });
+
+  it('removes parallax tracking when motion is reduced at runtime', () => {
+    const { observers, media } = arrange({ motion: true });
+    const container = mountHowItWorks();
+    const section = container.querySelector<HTMLElement>('#how')!;
+    const parallaxObserver = observers!.instances.find((record) =>
+      record.observedElements.includes(section),
+    );
+
+    act(() => {
+      media.setMatches(SCROLL_PARALLAX_MEDIA_QUERY, false);
+    });
+
+    expect(parallaxObserver!.disconnectSpy).toHaveBeenCalled();
+    expect(media.listenerCount(SCROLL_PARALLAX_MEDIA_QUERY)).toBe(1);
+  });
+
+  it('switches the active stage immediately on click, without timers or transitions in JS', () => {
+    arrange({ motion: false });
+    const container = mountHowItWorks();
+    const tabs = getTabs(container);
+    const panels = getPanels(container);
+
+    act(() => {
+      tabs[1]!.click();
+    });
+
+    expect(panels[1]!.getAttribute('data-active')).toBe('true');
+    expect(panels[0]!.getAttribute('data-active')).toBe('false');
+  });
+
+  it('keeps typing, crossfade and parallax animations inside the no-preference media block only', () => {
+    const { inside, outside: staticCss } = splitMediaBlocks(
+      readSectionsCss(),
+      '@media (prefers-reduced-motion: no-preference)',
+    );
+    const motionCss = inside.join('\n');
+
+    expect(motionCss).toContain('@keyframes howType');
+    expect(motionCss).toMatch(/\.how-panel\s*\{[^}]*transition:[^}]*opacity 240ms/);
+    expect(motionCss).toMatch(
+      /\.how-panel\[data-active='true'\] \.how-log-line\s*\{\s*animation:\s*howType/,
+    );
+
+    expect(staticCss).not.toContain('@keyframes howType');
+    expect(staticCss).not.toMatch(/\.how-log-line\s*\{[^}]*animation\s*:/);
+    expect(staticCss).not.toMatch(/\.how-panel\s*\{[^}]*transition\s*:/);
+  });
+});
+
+describe('Section 4 CSS contract (#281 T010)', () => {
+  it('uses a sticky artifact panel with stage-04 tail clearance, tabpanel scrolling, forced-colors backdrop hiding, and no legacy grid selectors', () => {
+    const css = readSectionsCss();
+
+    const sectionRule = /(?:^|\n)\.section-how\s*\{([^}]*)\}/.exec(css)?.[1] ?? '';
+    expect(sectionRule).toContain('overflow: clip;');
+    expect(sectionRule).not.toContain('overflow: hidden');
+
+    const layoutRule = /\.how-layout\s*\{([^}]*)\}/.exec(css)?.[1] ?? '';
+    expect(layoutRule).toContain('--how-panel-h:');
+    expect(layoutRule).toContain('--how-tail:');
+
+    const stepperRule = /\.how-stepper\s*\{([^}]*)\}/.exec(css)?.[1] ?? '';
+    expect(stepperRule).toContain('padding-bottom: var(--how-tail);');
+
+    const trackRule = /\.how-track\s*\{([^}]*)\}/.exec(css)?.[1] ?? '';
+    expect(trackRule).toContain('bottom: var(--how-tail);');
+
+    const panelColumnRule = /\.how-panel-column\s*\{([^}]*)\}/.exec(css)?.[1] ?? '';
+    expect(panelColumnRule).toContain('position: sticky;');
+    expect(panelColumnRule).toContain('align-self: start;');
+    expect(panelColumnRule).toContain('height: var(--how-panel-h);');
+
+    const panelRule = /(?:^|\n)\.how-panel\s*\{([^}]*)\}/.exec(css)?.[1] ?? '';
+    expect(panelRule).toContain('overflow-y: auto;');
+
+    const { inside: forcedColorsBlocks } = splitMediaBlocks(css, '@media (forced-colors: active)');
+    const forcedColorsCss = forcedColorsBlocks.join('\n');
+    expect(forcedColorsCss).toMatch(/\.how-backdrop\s*\{\s*display:\s*none;\s*\}/);
+
+    expect(css).not.toMatch(/\.how-grid\b/);
+    expect(css).not.toMatch(/\.how-card\b/);
+  });
+});
+
+describe('HowItWorks listener and observer cleanup (#281 T010)', () => {
+  it('disconnects observers, removes window and media listeners, and clears state on unmount', () => {
+    const { observers, media } = arrange({ desktop: true, motion: true });
+    const removeSpy = vi.spyOn(window, 'removeEventListener');
+    const container = mountHowItWorks();
+    const track = container.querySelector<HTMLDivElement>('.how-track')!;
+    vi.spyOn(track, 'getBoundingClientRect').mockReturnValue(rectAt(-100, 1000));
+
+    act(() => {
+      window.dispatchEvent(new Event('scroll'));
+      frames!.flush();
+    });
+    expect(track.style.getPropertyValue(HOW_PROGRESS_CSS_VAR)).not.toBe('');
+
+    expect(media.listenerCount(HOW_LAYOUT_MEDIA_QUERY)).toBe(1);
+    expect(media.listenerCount(SCROLL_PARALLAX_MEDIA_QUERY)).toBe(1);
+
+    unmountRoot();
+
+    for (const record of observers!.instances) {
+      expect(record.disconnectSpy).toHaveBeenCalled();
+    }
+    expect(removeSpy).toHaveBeenCalledWith('scroll', expect.any(Function));
+    expect(removeSpy).toHaveBeenCalledWith('resize', expect.any(Function));
+    expect(media.listenerCount(HOW_LAYOUT_MEDIA_QUERY)).toBe(0);
+    expect(media.listenerCount(SCROLL_PARALLAX_MEDIA_QUERY)).toBe(0);
+    expect(track.style.getPropertyValue(HOW_PROGRESS_CSS_VAR)).toBe('');
+
+    expect(() => {
+      window.dispatchEvent(new Event('scroll'));
+      frames!.flush();
+    }).not.toThrow();
+  });
+});
