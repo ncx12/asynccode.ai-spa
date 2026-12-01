@@ -8,7 +8,7 @@ Wejście: `spec.md`, `plan.md` w tym katalogu. Przed startem `npm ci`. `[P]` = m
 
 ## Faza 2: US1 — treść i statyczna lista (MVP)
 - [X] T003 [US1] [C:4] **Komponenty prezentacji artefaktów**: `src/components/how-it-works/ArtifactMock.tsx`, `ArtifactPanel.tsx` (ramka okna/terminala) i `RoleChips.tsx`; bez `form`/`input`/`button`/`a`, bez inline `style` i H4 (FR-006–FR-008). Zależy od T001.
-- [ ] T004 [US1] [C:4] **Statyczna lista i cienki kontener**: `src/components/how-it-works/HowStageList.tsx`; przebudować `src/components/HowItWorks.tsx` (nagłówek bez zmian, `id="how"`, `section-fade`, `aria-labelledby`, na tym etapie zawsze lista). Reużyć `StrokeIcon`. Zależy od T003.
+- [X] T004 [US1] [C:4] **Statyczna lista i cienki kontener**: `src/components/how-it-works/HowStageList.tsx`; przebudować `src/components/HowItWorks.tsx` (nagłówek bez zmian, `id="how"`, `section-fade`, `aria-labelledby`, na tym etapie zawsze lista). Reużyć `StrokeIcon`. Zależy od T003.
 
 ## Faza 3: US2 — stepper i aktywacja
 - [ ] T005 [P] [US2] [C:4] **Hook trybu układu**: `src/components/how-it-works/useHowLayoutMode.ts` wg plan.md (fallback bez `matchMedia`/`IntersectionObserver`, reakcja na zmianę progu 1024px, cleanup).
