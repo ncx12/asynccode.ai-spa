@@ -2250,6 +2250,26 @@ html[data-theme='light'] .topbar-logo-mobile {
   min-width: 0;
 }
 
+.how-panel-stack,
+.how-window-glow {
+  position: relative;
+}
+
+.how-panel-stack::before,
+.how-window-glow::before {
+  content: '';
+  position: absolute;
+  inset: calc(-1 * var(--space-32));
+  z-index: -1;
+  pointer-events: none;
+  background-image: var(--hero-dots);
+  background-size: var(--hero-dots-size);
+  opacity: var(--how-glow-dots-opacity);
+  -webkit-mask-image: radial-gradient(closest-side, var(--color-fg) 70%, transparent 100%);
+  mask-image: radial-gradient(closest-side, var(--color-fg) 70%, transparent 100%);
+  mask-repeat: no-repeat;
+}
+
 .how-panel-stack {
   flex: 1;
   min-height: 0;
@@ -4609,6 +4629,11 @@ html[data-theme='light'] .footer-logo {
 
 @media (forced-colors: active) {
   .how-backdrop {
+    display: none;
+  }
+
+  .how-panel-stack::before,
+  .how-window-glow::before {
     display: none;
   }
 

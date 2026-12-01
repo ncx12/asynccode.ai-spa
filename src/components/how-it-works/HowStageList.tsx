@@ -19,7 +19,9 @@ export default function HowStageList() {
           <h3 className="how-stage-title">{stage.title}</h3>
           <p className="how-stage-desc">{stage.description}</p>
           <RoleChips activeRoles={stage.roles} />
-          <ArtifactPanel windowTitle={stage.windowTitle} artifact={stage.artifact} />
+          <div className="how-window-glow">
+            <ArtifactPanel windowTitle={stage.windowTitle} artifact={stage.artifact} />
+          </div>
         </li>
       ))}
     </ol>

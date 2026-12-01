@@ -41,6 +41,7 @@
   --hero-dots: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Ccircle cx='12' cy='12' r='1.25' fill='white' fill-opacity='0.2'/%3E%3C/svg%3E");
   --hero-dots-blend: screen;
   --hero-dots-size: 24px;
+  --how-glow-dots-opacity: 0.7;
   --hero-dots-speed: 28s;
   --hero-dots-speed-parallax: 56s;
   --hero-dot-field-color: #ffffff;
@@ -128,6 +129,10 @@
   --audit-node-halo: rgba(91, 123, 255, 0.12);
   --audit-node-icon: #ffffff;
   --audit-pulse: rgba(91, 123, 255, 0.9);
+}
+
+html[data-theme='light'] {
+  --how-glow-dots-opacity: 0.4;
 }
 
 :root[data-theme='light'] {

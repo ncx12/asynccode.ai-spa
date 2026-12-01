@@ -887,6 +887,45 @@ describe('Section 4 CSS contract (#281 T010)', () => {
   });
 });
 
+describe('How It Works artifact glow (#295 T001)', () => {
+  const glowRule = /\.how-panel-stack::before,\s*\.how-window-glow::before\s*\{([^}]*)\}/;
+
+  it('layers a static, token-based dot glow behind both artifact layouts', () => {
+    const css = readSectionsCss();
+    expect(css).toMatch(/\.how-panel-stack,\s*\.how-window-glow\s*\{\s*position: relative;/);
+
+    const { inside, outside } = splitMediaBlocks(css, '@media (prefers-reduced-motion: no-preference)');
+    expect(inside.join('\n')).not.toMatch(/\.how-(?:panel-stack|window-glow)::before/);
+
+    const mask = 'radial-gradient(closest-side, var(--color-fg) 70%, transparent 100%)';
+    const declarations = outside.match(glowRule)?.[1].trim().split(/\n\s*/);
+    expect(declarations?.sort()).toEqual([
+      "content: '';",
+      'position: absolute;',
+      'inset: calc(-1 * var(--space-32));',
+      'z-index: -1;',
+      'pointer-events: none;',
+      'background-image: var(--hero-dots);',
+      'background-size: var(--hero-dots-size);',
+      'opacity: var(--how-glow-dots-opacity);',
+      `-webkit-mask-image: ${mask};`,
+      `mask-image: ${mask};`,
+      'mask-repeat: no-repeat;',
+    ].sort());
+  });
+
+  it('hides both glow layers in forced colors', () => {
+    const { inside } = splitMediaBlocks(readSectionsCss(), '@media (forced-colors: active)');
+    expect(inside.join('\n').match(glowRule)?.[1].trim()).toBe('display: none;');
+  });
+
+  it('sets the glow opacity in both themes', () => {
+    const css = readFileSync(resolve(projectRoot, 'src/styles/tokens.css'), 'utf-8');
+    expect(css).toMatch(/(?:^|\n):root\s*\{[^}]*--how-glow-dots-opacity:\s*0\.7;/);
+    expect(css).toMatch(/html\[data-theme='light'\]\s*\{[^}]*--how-glow-dots-opacity:\s*0\.4;/);
+  });
+});
+
 describe('HowItWorks listener and observer cleanup (#281 T010)', () => {
   it('disconnects observers, removes window and media listeners, and clears state on unmount', () => {
     const { observers, media } = arrange({ desktop: true, motion: true });

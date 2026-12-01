@@ -1127,7 +1127,8 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
           selector.startsWith('.section-shift') ||
           selector.startsWith('.section-audit') ||
           selector === '.speckit-card::before' ||
-          selector === '.speckit-card::after',
+          selector === '.speckit-card::after' ||
+          selector.replace(/\s+/g, ' ') === '.how-panel-stack::before, .how-window-glow::before',
         `Gradient found outside the allowed backdrop rules in selector: ${selector}`,
       ).toBe(true);
     }
