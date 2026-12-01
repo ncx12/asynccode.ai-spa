@@ -1,9 +1,9 @@
-import { HERO_TILT_MAX_DEG, PARALLAX_MAX_OFFSET_PX } from './parallax';
+import { HERO_DOTS_PARALLAX_MAX_OFFSET_PX, HERO_TILT_MAX_DEG } from './parallax';
 
 export const MAX_DOTS = 4000;
 export const MICRO_MOTION_MAX_PX = 6;
 export const PULSE_POOL_SIZE = 8;
-export const PARALLAX_PX_PER_DEG = PARALLAX_MAX_OFFSET_PX / HERO_TILT_MAX_DEG;
+export const PARALLAX_PX_PER_DEG = HERO_DOTS_PARALLAX_MAX_OFFSET_PX / HERO_TILT_MAX_DEG;
 export const PULSE_ALPHA_BOOST = 0.4;
 export const PULSE_RADIUS_BOOST_PX = 0.5;
 export const WAVE_MAX_AMPLITUDE_PX = 10;

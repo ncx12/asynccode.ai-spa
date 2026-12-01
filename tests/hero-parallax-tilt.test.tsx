@@ -22,7 +22,7 @@ import {
   createDotField,
   stepDots,
 } from '../src/lib/heroDotSimulation';
-import { PARALLAX_MAX_OFFSET_PX } from '../src/lib/parallax';
+import { HERO_DOTS_PARALLAX_MAX_OFFSET_PX } from '../src/lib/parallax';
 
 const projectRoot = resolve(__dirname, '..');
 
@@ -975,12 +975,12 @@ describe('Hero parallax & subtle 3D tilt (FR #251)', () => {
   });
 
   describe('Parallax composition with traveling wave (FR #255)', () => {
-    it('preserves wave offsets independently of parallax constants and translates every dot by an identical vector (≤ PARALLAX_MAX_OFFSET_PX per axis)', () => {
+    it('preserves wave offsets independently of parallax constants and translates every dot by an identical vector (≤ HERO_DOTS_PARALLAX_MAX_OFFSET_PX per axis)', () => {
       expect(HERO_TILT_MAX_DEG).toBe(3);
-      expect(PARALLAX_PX_PER_DEG).toBe(PARALLAX_MAX_OFFSET_PX / HERO_TILT_MAX_DEG);
+      expect(PARALLAX_PX_PER_DEG).toBe(HERO_DOTS_PARALLAX_MAX_OFFSET_PX / HERO_TILT_MAX_DEG);
 
       const maxAxisParallax = HERO_TILT_MAX_DEG * PARALLAX_PX_PER_DEG;
-      expect(maxAxisParallax).toBe(PARALLAX_MAX_OFFSET_PX);
+      expect(maxAxisParallax).toBe(HERO_DOTS_PARALLAX_MAX_OFFSET_PX);
 
       const fieldA = createDotField({
         width: 800,
@@ -1315,16 +1315,16 @@ describe('Hero parallax & subtle 3D tilt (FR #251)', () => {
         expect(snapshot).toMatchInlineSnapshot(`
           {
             "afterMouseLeave": "0.00, 0.00",
-            "mouseBottomRight": "48.00, 48.00",
+            "mouseBottomRight": "24.00, 24.00",
             "mouseCenter": "0.00, 0.00",
-            "mouseOutsideClamped": "48.00, -48.00",
-            "mouseTopLeft": "-48.00, -48.00",
-            "mouseTopRightQuarter": "24.00, -24.00",
-            "orientationClampedBeyond30": "-48.00, 48.00",
-            "orientationFull30": "48.00, 48.00",
-            "orientationNaNIgnored": "-48.00, 48.00",
+            "mouseOutsideClamped": "24.00, -24.00",
+            "mouseTopLeft": "-24.00, -24.00",
+            "mouseTopRightQuarter": "12.00, -12.00",
+            "orientationClampedBeyond30": "-24.00, 24.00",
+            "orientationFull30": "24.00, 24.00",
+            "orientationNaNIgnored": "-24.00, 24.00",
             "orientationNullIgnored": "0.00, 0.00",
-            "orientationQuarter": "24.00, -24.00",
+            "orientationQuarter": "12.00, -12.00",
           }
         `);
       } finally {

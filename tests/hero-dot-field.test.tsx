@@ -29,12 +29,12 @@ import {
 } from '../src/lib/heroDotSimulation';
 import { POINTER_FOLLOWER_DEFAULTS } from '../src/lib/heroPointerFollower';
 import {
-  PARALLAX_MAX_OFFSET_PX,
+  HERO_DOTS_PARALLAX_MAX_OFFSET_PX,
   PARALLAX_SMOOTH_MS,
   parallaxSmoothingAlpha,
 } from '../src/lib/parallax';
 
-const HERO_GRID_OVERSCAN_PX = PARALLAX_MAX_OFFSET_PX + WAVE_DEFAULTS.amplitudePx;
+const HERO_GRID_OVERSCAN_PX = HERO_DOTS_PARALLAX_MAX_OFFSET_PX + WAVE_DEFAULTS.amplitudePx;
 
 let createDotFieldOverride:
   | ((
@@ -1499,7 +1499,7 @@ describe('HeroDotField – pointer & touch attraction', () => {
     const releaseStartTs = engageTimestamps[engageTimestamps.length - 1]!;
     const releaseDurationMs = Math.max(
       10 * POINTER_FOLLOWER_DEFAULTS.releaseTauMs,
-      PARALLAX_SMOOTH_MS * Math.log(Math.max(1, PARALLAX_MAX_OFFSET_PX) / 0.005),
+      PARALLAX_SMOOTH_MS * Math.log(Math.max(1, HERO_DOTS_PARALLAX_MAX_OFFSET_PX) / 0.005),
     );
     const releaseFrames = Math.ceil(releaseDurationMs / 50);
     const releaseTimestamps = Array.from(
@@ -1598,7 +1598,7 @@ describe('HeroDotField – pointer & touch attraction', () => {
     const releaseStartTs = engageTimestamps[engageTimestamps.length - 1]!;
     const releaseDurationMs = Math.max(
       10 * POINTER_FOLLOWER_DEFAULTS.releaseTauMs,
-      PARALLAX_SMOOTH_MS * Math.log(Math.max(1, PARALLAX_MAX_OFFSET_PX) / 0.005),
+      PARALLAX_SMOOTH_MS * Math.log(Math.max(1, HERO_DOTS_PARALLAX_MAX_OFFSET_PX) / 0.005),
     );
     const releaseFrames = Math.ceil(releaseDurationMs / 50);
     const releaseTimestamps = Array.from(
@@ -2238,7 +2238,7 @@ describe('HeroDotField – pointer & touch attraction', () => {
 
         // Max 16.67 ms dot step (<= 2.92 px) + parallax smoothing step stays bounded (no 17.64 px reset jump)
         const maxDotStepPx = (175 * frameMs) / 1000;
-        const maxParaStepPx = (600 / 960) * PARALLAX_MAX_OFFSET_PX * parallaxSmoothingAlpha(frameMs);
+        const maxParaStepPx = (600 / 960) * HERO_DOTS_PARALLAX_MAX_OFFSET_PX * parallaxSmoothingAlpha(frameMs);
         let maxCanvasStep = 0;
         for (let i = 0; i < prodCount; i += 1) {
           const step = Math.hypot(
@@ -2471,10 +2471,10 @@ describe('HeroDotField – pointer & touch attraction', () => {
     act(() => dispatchOrientation(30, -30, 100));
     const tiltedBeforeScroll = flushFramesVerified(rafCtrl, ctx, preScrollStamps, fieldCount);
     expect(tiltedBeforeScroll[0]!.x - refBeforeScroll[0]!.x).toBeGreaterThan(
-      PARALLAX_MAX_OFFSET_PX * 0.75,
+      HERO_DOTS_PARALLAX_MAX_OFFSET_PX * 0.75,
     );
     expect(tiltedBeforeScroll[0]!.y - refBeforeScroll[0]!.y).toBeLessThan(
-      -PARALLAX_MAX_OFFSET_PX * 0.75,
+      -HERO_DOTS_PARALLAX_MAX_OFFSET_PX * 0.75,
     );
 
     act(() => {

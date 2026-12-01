@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { PARALLAX_PX_PER_DEG } from '../src/lib/heroDotSimulation';
 import {
+  HERO_DOTS_PARALLAX_MAX_OFFSET_PX,
   HERO_TILT_MAX_DEG,
   normalizePointerAxis,
   PARALLAX_MAX_OFFSET_PX,
@@ -10,11 +11,12 @@ import {
 } from '../src/lib/parallax';
 
 describe('parallax helpers', () => {
-  it('exports parallax constants matching HeroDotField parity (3 deg, 48 px, 180 ms, 800 ms)', () => {
+  it('exports parallax constants: default 48 px, hero dots 24 px, 3 deg tilt, 180 ms, 800 ms', () => {
     expect(HERO_TILT_MAX_DEG).toBe(3);
     expect(PARALLAX_MAX_OFFSET_PX).toBe(48);
-    expect(PARALLAX_PX_PER_DEG).toBe(PARALLAX_MAX_OFFSET_PX / HERO_TILT_MAX_DEG);
-    expect(HERO_TILT_MAX_DEG * PARALLAX_PX_PER_DEG).toBe(PARALLAX_MAX_OFFSET_PX);
+    expect(HERO_DOTS_PARALLAX_MAX_OFFSET_PX).toBe(24);
+    expect(PARALLAX_PX_PER_DEG).toBe(HERO_DOTS_PARALLAX_MAX_OFFSET_PX / HERO_TILT_MAX_DEG);
+    expect(HERO_TILT_MAX_DEG * PARALLAX_PX_PER_DEG).toBe(HERO_DOTS_PARALLAX_MAX_OFFSET_PX);
     expect(PARALLAX_SMOOTH_MS).toBe(180);
     expect(TOUCH_MOUSE_GUARD_MS).toBe(800);
   });
