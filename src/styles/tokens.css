@@ -103,6 +103,16 @@
   --container-max: 1200px;
   --container-pad-x: clamp(16px, 5vw, 48px);
   --topbar-h: 64px;
+
+  /* ── Sekcja 3: audit rail ── */
+  --audit-grid-line: rgba(255, 255, 255, 0.06);
+  --audit-glow: rgba(47, 91, 255, 0.18);
+  --audit-rail: rgba(255, 255, 255, 0.18);
+  --audit-node-bg: #09090b;
+  --audit-node-ring: rgba(255, 255, 255, 0.24);
+  --audit-node-halo: rgba(91, 123, 255, 0.12);
+  --audit-node-icon: #ffffff;
+  --audit-pulse: rgba(91, 123, 255, 0.9);
 }
 
 :root[data-theme='light'] {
@@ -144,4 +154,14 @@
   /* ── Przejście Hero → Shift i odblask ── */
   --shift-glow-primary: rgba(47, 91, 255, 0.16);
   --shift-glow-secondary: rgba(91, 123, 255, 0.1);
+
+  /* ── Sekcja 3: audit rail ── */
+  --audit-grid-line: rgba(15, 23, 42, 0.06);
+  --audit-glow: rgba(47, 91, 255, 0.08);
+  --audit-rail: rgba(15, 23, 42, 0.16);
+  --audit-node-bg: #ffffff;
+  --audit-node-ring: rgba(15, 23, 42, 0.18);
+  --audit-node-halo: rgba(47, 91, 255, 0.08);
+  --audit-node-icon: #2f5bff;
+  --audit-pulse: rgba(47, 91, 255, 0.7);
 }
