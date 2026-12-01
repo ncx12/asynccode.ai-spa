@@ -19,6 +19,7 @@ export interface HowTicketArtifact {
   readonly ticketBody: string;
   readonly attachment: string;
   readonly guardrails: readonly HowTicketGuardrail[];
+  readonly status: string;
 }
 
 export interface HowDocExcerpt {
@@ -40,6 +41,7 @@ export interface HowVerdictArtifact {
   readonly kind: 'verdict';
   readonly reviewer: string;
   readonly verdict: 'APPROVED';
+  readonly checks: readonly string[];
   readonly previewUrl: string;
   readonly mergeLabel: string;
 }
@@ -84,6 +86,7 @@ export const HOW_STAGES: readonly HowStage[] = [
         { label: 'maxModel', value: 'set per project' },
         { label: 'Budget guardrail', value: 'set per ticket' },
       ],
+      status: 'Ready to delegate',
     },
   },
   {
@@ -204,6 +207,11 @@ export const HOW_STAGES: readonly HowStage[] = [
       kind: 'verdict',
       reviewer: 'Reviewer from a different LLM family than the Developer',
       verdict: 'APPROVED',
+      checks: [
+        'Visual UI audit on a live ephemeral environment',
+        'Requested fixes applied',
+        'Tests passing',
+      ],
       previewUrl: 'https://<project>--<branch>.asyncode.dev',
       mergeLabel: 'Merge Pull Request',
     },
