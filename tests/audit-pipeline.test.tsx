@@ -497,6 +497,8 @@ describe('Section 3 (#capabilities) grid backdrop parallax — USP & CSS contrac
 
   it('renders decorative .audit-grid-backdrop with aria-hidden="true", clamps mouse/touch/tilt amplitude strictly to ±24 px, and writes --parallax-* only on the backdrop layer', () => {
     expect(AUDIT_GRID_PARALLAX_MAX_OFFSET_PX).toBe(24);
+    expect(AUDIT_GRID_PARALLAX_MAX_OFFSET_PX).toBeGreaterThan(0);
+    expect(AUDIT_GRID_PARALLAX_MAX_OFFSET_PX).toBeLessThanOrEqual(32);
     expect(AUDIT_GRID_PARALLAX_MAX_OFFSET_PX).toBeLessThan(PARALLAX_MAX_OFFSET_PX);
 
     installMatchMediaMock([POINTER_PARALLAX_MEDIA_QUERY, COARSE_POINTER_MEDIA_QUERY]);
