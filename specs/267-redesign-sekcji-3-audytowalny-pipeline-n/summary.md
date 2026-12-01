@@ -29,3 +29,15 @@ Wdrożyłem rozwiązanie dla zadania „Redesign sekcji 3 (audytowalny pipeline)
    - Zachowano domyślny eksport `USP`, identyfikator `section#capabilities`, atrybut dostępności `aria-labelledby="capabilities-heading"` oraz klasy `section-pad section-fade` (bez modyfikacji `src/App.tsx`), podmieniając klasę motywu `section-usp` na `section-audit`.
 
    - Pozostawiono dotychczasowy eyebrow i nagłówek `h2`, zaktualizowano `p.section-lead` na nowy tekst ze `spec.md` §4 oraz osadzono pod nagłówkiem komponent `<AuditRail steps={AUDIT_PIPELINE_STEPS} />`.
+
+5. **Style audit rail (desktop, mobile, motywy i animacja impulsu)** (`src/styles/sections.css`)
+
+   - Zastąpiono blok „Section 3: Capabilities / USP” nowym blokiem „Section 3: Auditable pipeline (#capabilities)” z tłem opartym na zmiennych projektu, dekoracyjną siatką blueprint `.section-audit::before` wygaszaną maską radialną (`#000000`) oraz poświatą marki `.section-audit::after`.
+
+   - Wdrożono responsywny grid `.audit-rail` ze zmienną `--audit-step-count` i modyfikatorami `.audit-rail--steps-3|4|5`, okrągłe węzły `.audit-node` (64 px na desktopie, 48 px i ikony SVG 24 px poniżej 1024 px) z pierścieniem i halo oraz podświetleniem hover/focus-within w `@media (hover: hover) and (pointer: fine)`.
+
+   - Dodano geometryczne łączniki osi `.audit-step:not(:last-child)::after` (poziome na desktopie i pionowe w układzie mobilnym `< 1024 px` z `max-width: 640px`), regułę fallbacku `:nth-child(4n)` dla wariantów bez modyfikatora liczby kroków, typografię kroków oraz chipy artefaktów `.audit-artifact` z przerywanym obramowaniem i resetem zagnieżdżonego znacznika `code`.
+
+   - Zaimplementowano animację przepływu impulsu `@keyframes auditPulse` (oraz pionowy wariant `@keyframes auditPulseY` na mobile) aktywną wyłącznie w `@media (prefers-reduced-motion: no-preference)` z opóźnieniami sekwencyjnymi `:nth-child(1..5)`, wstrzymywaniem poza widokiem dla `.section-fade.will-animate:not(.is-visible)` oraz całkowitym wyłączeniem `.audit-step::before` w bloku `@media (prefers-reduced-motion: reduce)`.
+
+   - Usunięto wszystkie odniesienia do `.usp-*` z `src/styles/sections.css`, w tym regułę `.usp-grid` z `@media (max-width: 1199px)` oraz selektory `.usp-grid` z `@media (max-width: 1023px)` i `@media (max-width: 639px)`, bez naruszania współdzielonych selektorów `.how-grid`, `.multi-llm-grid` i `.showcase-callouts`.
