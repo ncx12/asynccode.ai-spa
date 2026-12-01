@@ -33,6 +33,15 @@
   --hero-dot-field-trough-alpha: 0.08;
   --hero-dot-field-radius: 1.25;
   --hero-dot-field-gap: var(--hero-dots-size);
+
+  /* ── Przejście Hero → Shift i odblask ── */
+  --section-blend-height: clamp(96px, 14vw, 192px);
+  --section-blend-dots-opacity: 0.45;
+  --shift-glow-primary: rgba(47, 91, 255, 0.28);
+  --shift-glow-secondary: rgba(91, 123, 255, 0.18);
+  --shift-glow-blur: 64px;
+  --shift-glow-speed: 18s;
+
   --logo-shadow: drop-shadow(0 0 8px rgba(255, 255, 255, 0.08));
   --logo-shadow-scrolled: drop-shadow(0 1px 10px rgba(255, 255, 255, 0.16));
 
@@ -131,4 +140,8 @@
   --hero-dot-field-color: #000;
   --hero-dot-field-alpha: 0.26;
   --hero-dot-field-trough-alpha: 0.36;
+
+  /* ── Przejście Hero → Shift i odblask ── */
+  --shift-glow-primary: rgba(47, 91, 255, 0.16);
+  --shift-glow-secondary: rgba(91, 123, 255, 0.1);
 }
