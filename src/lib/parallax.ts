@@ -8,6 +8,7 @@ export const PARALLAX_MAX_OFFSET_PX = 48;
 export const HERO_DOTS_PARALLAX_MAX_OFFSET_PX = 24;
 export const AUDIT_GRID_PARALLAX_MAX_OFFSET_PX = 24;
 export const PARALLAX_SMOOTH_MS = 180;
+export const PARALLAX_ENGAGE_RAMP_MS = 600;
 export const TOUCH_MOUSE_GUARD_MS = 800;
 
 export function normalizePointerAxis(client: number, start: number, size: number): number {
@@ -21,4 +22,15 @@ export function normalizePointerAxis(client: number, start: number, size: number
 
 export function parallaxSmoothingAlpha(dtMs: number): number {
   return Number.isFinite(dtMs) && dtMs > 0 ? 1 - Math.exp(-dtMs / PARALLAX_SMOOTH_MS) : 1;
+}
+
+export function parallaxEngageGain(elapsedMs: number): number {
+  if (!Number.isFinite(elapsedMs) || elapsedMs <= 0) {
+    return 0;
+  }
+  if (elapsedMs >= PARALLAX_ENGAGE_RAMP_MS) {
+    return 1;
+  }
+  const t = elapsedMs / PARALLAX_ENGAGE_RAMP_MS;
+  return t * t * (3 - 2 * t);
 }

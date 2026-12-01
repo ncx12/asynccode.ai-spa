@@ -51,6 +51,16 @@ function normalizeZero(value: number): number {
   return value === 0 ? 0 : value;
 }
 
+function wrapAngleDeltaDeg(delta: number): number {
+  let wrapped = delta % 360;
+  if (wrapped > 180) {
+    wrapped -= 360;
+  } else if (wrapped < -180) {
+    wrapped += 360;
+  }
+  return wrapped === 0 ? 0 : wrapped;
+}
+
 export function computeHeroCursorTilt(
   clientX: number,
   clientY: number,
@@ -102,6 +112,9 @@ export function computeHeroOrientationTilt(
 }
 
 export function createHeroTiltController(): HeroTiltController {
+  let baseGamma: number | null = null;
+  let baseBeta: number | null = null;
+
   const controller: HeroTiltController = {
     tiltXDeg: 0,
     tiltYDeg: 0,
@@ -164,7 +177,25 @@ export function createHeroTiltController(): HeroTiltController {
         }
       }
 
-      if (!computeHeroOrientationTilt(event.gamma, event.beta, controller)) {
+      const { gamma, beta } = event;
+      if (
+        typeof gamma !== 'number' ||
+        typeof beta !== 'number' ||
+        !Number.isFinite(gamma) ||
+        !Number.isFinite(beta)
+      ) {
+        return false;
+      }
+
+      if (baseGamma === null || baseBeta === null) {
+        baseGamma = gamma;
+        baseBeta = beta;
+      }
+
+      const deltaGamma = wrapAngleDeltaDeg(gamma - baseGamma);
+      const deltaBeta = wrapAngleDeltaDeg(beta - baseBeta);
+
+      if (!computeHeroOrientationTilt(deltaGamma, deltaBeta, controller)) {
         return false;
       }
 
@@ -199,6 +230,8 @@ export function createHeroTiltController(): HeroTiltController {
       controller.hasOrientation = false;
       controller.touchScrollSuppressed = false;
       controller.lastMobileScrollAt = -Infinity;
+      baseGamma = null;
+      baseBeta = null;
     },
   };
 
