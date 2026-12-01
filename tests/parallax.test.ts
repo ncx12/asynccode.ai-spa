@@ -10,10 +10,11 @@ import {
 } from '../src/lib/parallax';
 
 describe('parallax helpers', () => {
-  it('exports parallax constants matching HeroDotField parity (3 deg, 4.5 px, 180 ms, 800 ms)', () => {
+  it('exports parallax constants matching HeroDotField parity (3 deg, 48 px, 180 ms, 800 ms)', () => {
     expect(HERO_TILT_MAX_DEG).toBe(3);
-    expect(PARALLAX_MAX_OFFSET_PX).toBe(4.5);
-    expect(PARALLAX_MAX_OFFSET_PX).toBe(HERO_TILT_MAX_DEG * PARALLAX_PX_PER_DEG);
+    expect(PARALLAX_MAX_OFFSET_PX).toBe(48);
+    expect(PARALLAX_PX_PER_DEG).toBe(PARALLAX_MAX_OFFSET_PX / HERO_TILT_MAX_DEG);
+    expect(HERO_TILT_MAX_DEG * PARALLAX_PX_PER_DEG).toBe(PARALLAX_MAX_OFFSET_PX);
     expect(PARALLAX_SMOOTH_MS).toBe(180);
     expect(TOUCH_MOUSE_GUARD_MS).toBe(800);
   });

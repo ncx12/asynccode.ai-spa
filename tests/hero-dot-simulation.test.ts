@@ -577,11 +577,182 @@ describe('grid mode & traveling wave', () => {
     expect(nonFinite.mode).toBe('jitter');
     expect(nonFinite.gap).toBe(24);
     expect(nonFinite.devicePixelRatio).toBe(1);
+    expect(nonFinite.overscanPx).toBe(0);
     expect(nonFinite.amplitudePx).toBe(DEFAULT_WAVE.amplitudePx);
     expect(nonFinite.wavelengthPx).toBe(DEFAULT_WAVE.wavelengthPx);
     expect(nonFinite.speedRadPerSec).toBe(DEFAULT_WAVE.speedRadPerSec);
     expect(nonFinite.directionDeg).toBe(DEFAULT_WAVE.directionDeg);
     expect(nonFinite.phaseOffset).toBe(DEFAULT_WAVE.phaseOffset);
+  });
+
+  it('preserves default geometry when overscanPx is omitted, zero, negative, or non-finite in grid and jitter modes', () => {
+    expect(clampConfig({ width: 600, height: 320, gap: 24, mode: 'grid' }).overscanPx).toBe(0);
+    expect(
+      clampConfig({ width: 600, height: 320, gap: 24, mode: 'grid', overscanPx: -25 }).overscanPx,
+    ).toBe(0);
+    expect(
+      clampConfig({ width: 600, height: 320, gap: 24, mode: 'grid', overscanPx: Number.NaN })
+        .overscanPx,
+    ).toBe(0);
+    expect(
+      clampConfig({
+        width: 600,
+        height: 320,
+        gap: 24,
+        mode: 'grid',
+        overscanPx: Number.POSITIVE_INFINITY,
+      }).overscanPx,
+    ).toBe(0);
+    expect(
+      clampConfig({ width: 600, height: 320, gap: 24, mode: 'grid', overscanPx: 56 }).overscanPx,
+    ).toBe(56);
+
+    const baselineGrid = createDotField({
+      width: 600,
+      height: 320,
+      gap: 24,
+      mode: 'grid',
+      devicePixelRatio: 1.5,
+    });
+    expect(baselineGrid.count).toBe((Math.ceil(600 / 24) + 3) * (Math.ceil(320 / 24) + 3));
+
+    for (const overscanPx of [0, -16, Number.NaN, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY]) {
+      const candidate = createDotField({
+        width: 600,
+        height: 320,
+        gap: 24,
+        mode: 'grid',
+        devicePixelRatio: 1.5,
+        overscanPx,
+      });
+      expect(candidate.count).toBe(baselineGrid.count);
+      expect(candidate.baseX).toEqual(baselineGrid.baseX);
+      expect(candidate.baseY).toEqual(baselineGrid.baseY);
+      expect(candidate.offsetX).toEqual(baselineGrid.offsetX);
+      expect(candidate.offsetY).toEqual(baselineGrid.offsetY);
+    }
+
+    // Jitter mode ignores overscanPx completely
+    const jitterDefault = createDotField(
+      { width: 320, height: 240, gap: 24, mode: 'jitter' },
+      seededRandom(99),
+    );
+    const jitterWithOverscan = createDotField(
+      { width: 320, height: 240, gap: 24, mode: 'jitter', overscanPx: 72 },
+      seededRandom(99),
+    );
+    expect(jitterWithOverscan.count).toBe(jitterDefault.count);
+    expect(jitterWithOverscan.baseX).toEqual(jitterDefault.baseX);
+    expect(jitterWithOverscan.baseY).toEqual(jitterDefault.baseY);
+  });
+
+  it('guarantees >= overscanPx coverage on all four edges for 48 px and 64 px parallax offsets while respecting MAX_DOTS', () => {
+    const viewports: ReadonlyArray<readonly [number, number]> = [
+      [320, 568],
+      [390, 844],
+      [768, 1024],
+      [1024, 768],
+      [1440, 900],
+      [1920, 1000],
+      [1920, 1080],
+    ];
+    const dprs = [1, 1.5, 2] as const;
+    const rawGaps = [24, 23] as const;
+    const parallaxOffsetsPx = [48, 64] as const;
+    const float32Slack = 1e-3;
+
+    for (const maxParallaxPx of parallaxOffsetsPx) {
+      for (const overscanPx of [maxParallaxPx, maxParallaxPx + DEFAULT_WAVE.amplitudePx]) {
+        for (const [width, height] of viewports) {
+          for (const dpr of dprs) {
+            for (const rawGap of rawGaps) {
+              const field = createDotField({
+                width,
+                height,
+                gap: rawGap,
+                mode: 'grid',
+                devicePixelRatio: dpr,
+                overscanPx,
+                ...DEFAULT_WAVE,
+              });
+
+              expect(field.count).toBeGreaterThan(0);
+              expect(field.count).toBeLessThanOrEqual(MAX_DOTS);
+
+              let minBaseX = Number.POSITIVE_INFINITY;
+              let maxBaseX = Number.NEGATIVE_INFINITY;
+              let minBaseY = Number.POSITIVE_INFINITY;
+              let maxBaseY = Number.NEGATIVE_INFINITY;
+              for (let i = 0; i < field.count; i += 1) {
+                if (field.baseX[i]! < minBaseX) minBaseX = field.baseX[i]!;
+                if (field.baseX[i]! > maxBaseX) maxBaseX = field.baseX[i]!;
+                if (field.baseY[i]! < minBaseY) minBaseY = field.baseY[i]!;
+                if (field.baseY[i]! > maxBaseY) maxBaseY = field.baseY[i]!;
+              }
+
+              // Base lattice extends at least overscanPx beyond all 4 viewport edges
+              expect(0 - minBaseX).toBeGreaterThanOrEqual(overscanPx - float32Slack);
+              expect(maxBaseX - width).toBeGreaterThanOrEqual(overscanPx - float32Slack);
+              expect(0 - minBaseY).toBeGreaterThanOrEqual(overscanPx - float32Slack);
+              expect(maxBaseY - height).toBeGreaterThanOrEqual(overscanPx - float32Slack);
+
+              // Remains centered around (width / 2, height / 2)
+              expect(Math.abs((minBaseX + maxBaseX) / 2 - width / 2)).toBeLessThanOrEqual(
+                0.5 / dpr + float32Slack,
+              );
+              expect(Math.abs((minBaseY + maxBaseY) / 2 - height / 2)).toBeLessThanOrEqual(
+                0.5 / dpr + float32Slack,
+              );
+
+              // With wave + extreme ±maxParallaxPx shift, rendered dots still cover [0, width] x [0, height]
+              if (overscanPx >= maxParallaxPx + DEFAULT_WAVE.amplitudePx) {
+                for (const [paraX, paraY] of [
+                  [maxParallaxPx, maxParallaxPx],
+                  [-maxParallaxPx, -maxParallaxPx],
+                  [maxParallaxPx, -maxParallaxPx],
+                  [-maxParallaxPx, maxParallaxPx],
+                ] as const) {
+                  let minDrawX = Number.POSITIVE_INFINITY;
+                  let maxDrawX = Number.NEGATIVE_INFINITY;
+                  let minDrawY = Number.POSITIVE_INFINITY;
+                  let maxDrawY = Number.NEGATIVE_INFINITY;
+                  for (let i = 0; i < field.count; i += 1) {
+                    const cx = field.baseX[i]! + field.offsetX[i]! + paraX;
+                    const cy = field.baseY[i]! + field.offsetY[i]! + paraY;
+                    if (cx < minDrawX) minDrawX = cx;
+                    if (cx > maxDrawX) maxDrawX = cx;
+                    if (cy < minDrawY) minDrawY = cy;
+                    if (cy > maxDrawY) maxDrawY = cy;
+                  }
+                  expect(minDrawX).toBeLessThanOrEqual(float32Slack);
+                  expect(maxDrawX).toBeGreaterThanOrEqual(width - float32Slack);
+                  expect(minDrawY).toBeLessThanOrEqual(float32Slack);
+                  expect(maxDrawY).toBeGreaterThanOrEqual(height - float32Slack);
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+
+    // Extreme bounds and extreme overscanPx both terminate cleanly within MAX_DOTS and maintain edge coverage
+    for (const cfg of [
+      { width: 10_000, height: 10_000, gap: 12, mode: 'grid' as const, overscanPx: 72 },
+      { width: 800, height: 600, gap: 24, mode: 'grid' as const, overscanPx: 2000 },
+    ]) {
+      const capped = createDotField(cfg);
+      expect(capped.count).toBeGreaterThan(0);
+      expect(capped.count).toBeLessThanOrEqual(MAX_DOTS);
+      expect(0 - capped.baseX[0]!).toBeGreaterThanOrEqual(cfg.overscanPx - float32Slack);
+      expect(capped.baseX[capped.count - 1]! - cfg.width).toBeGreaterThanOrEqual(
+        cfg.overscanPx - float32Slack,
+      );
+      expect(0 - capped.baseY[0]!).toBeGreaterThanOrEqual(cfg.overscanPx - float32Slack);
+      expect(capped.baseY[capped.count - 1]! - cfg.height).toBeGreaterThanOrEqual(
+        cfg.overscanPx - float32Slack,
+      );
+    }
   });
 
   it('does not advance wavePhase or offsets when dt is NaN or negative', () => {

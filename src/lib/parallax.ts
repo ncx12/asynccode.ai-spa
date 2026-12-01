@@ -1,7 +1,5 @@
-import { PARALLAX_PX_PER_DEG } from './heroDotSimulation';
-
 export const HERO_TILT_MAX_DEG = 3;
-export const PARALLAX_MAX_OFFSET_PX = HERO_TILT_MAX_DEG * PARALLAX_PX_PER_DEG;
+export const PARALLAX_MAX_OFFSET_PX = 48;
 export const PARALLAX_SMOOTH_MS = 180;
 export const TOUCH_MOUSE_GUARD_MS = 800;
 
