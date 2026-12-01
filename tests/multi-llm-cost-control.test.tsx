@@ -485,6 +485,49 @@ describe('MultiLlmCostControl interactive control plane', () => {
     expect(output.getAttribute('for')).toBe(input.id);
     expect(output.textContent).toBe('Tier 5: Spec Lite · KV cache 85% · Architect on Mid-tier');
   });
+
+  it('renders ModelRangeCard once after AgentsReportPreview with 3 ordered scale items, bounds, and 4 facts', () => {
+    const section = renderSection();
+    const metricsPlane = section.querySelector<HTMLElement>('.cost-plane-metrics');
+    expect(metricsPlane).not.toBeNull();
+
+    const rangeCards = metricsPlane!.querySelectorAll<HTMLElement>('.cost-range-guard');
+    expect(rangeCards).toHaveLength(1);
+    const card = rangeCards[0]!;
+    expect(card.previousElementSibling?.classList.contains('cost-report-block')).toBe(true);
+
+    expect(card.querySelector('h3')?.textContent).toBe('Model range guardrails');
+
+    const scaleItems = Array.from(card.querySelectorAll<HTMLLIElement>('ol.model-scale > li'));
+    expect(scaleItems).toHaveLength(3);
+    expect(scaleItems.map((item) => item.querySelector('.model-scale-label')?.textContent)).toEqual([
+      'Lightweight',
+      'Mid-tier',
+      'Flagship',
+    ]);
+    expect(scaleItems[0]?.dataset.bound).toBe('min');
+    expect(scaleItems[0]?.querySelector('code')?.textContent).toBe('minModel');
+    expect(scaleItems[1]?.dataset.bound).toBeUndefined();
+    expect(scaleItems[1]?.querySelector('code')).toBeNull();
+    expect(scaleItems[2]?.dataset.bound).toBe('max');
+    expect(scaleItems[2]?.querySelector('code')?.textContent).toBe('maxModel');
+
+    const codeTokens = Array.from(card.querySelectorAll('code'), (el) => el.textContent);
+    expect(codeTokens).toEqual(['minModel', 'maxModel', 'minModel', 'maxModel']);
+    expect(card.querySelector('p.cost-text')?.textContent).toBe(
+      'Set per project or per ticket. Routing never goes below minModel or above maxModel.',
+    );
+
+    const facts = Array.from(card.querySelectorAll('ul.model-facts > li'), (el) => el.textContent);
+    expect(facts).toEqual([
+      'Providers: Anthropic · OpenAI · Google',
+      'CLI-first with HTTP API fallback',
+      'Warm-batching for Fast-Track and Spec Lite',
+      'Fallback on quotas, rate limits and retired model aliases',
+    ]);
+
+    expect(card.querySelector('a, button, form, input, [style], h4, h5, h6')).toBeNull();
+  });
 });
 
 interface CssRule {

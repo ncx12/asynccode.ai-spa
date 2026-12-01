@@ -35,7 +35,7 @@ All paths are worktree-relative. Do the tasks sequentially in one worktree. T003
     - Keep the routing-table assertions unchanged.
   - Run `npx vitest run tests/multi-llm-cost-control.test.tsx` and `npm run typecheck`.
 
-- [ ] T002 [US2] [C:4] **Model range guardrails card in Multi-LLM**:
+- [X] T002 [US2] [C:4] **Model range guardrails card in Multi-LLM**:
   - Create `src/components/cost-control/ModelRangeCard.tsx` per FR-014:
     - H3 "Model range guardrails";
     - `<ol className="model-scale">` built from the `ModelClass` values `Lightweight`, `Mid-tier`, `Flagship`, with `data-bound="min"` + `<code>minModel</code>` on the first item and `data-bound="max"` + `<code>maxModel</code>` on the last;

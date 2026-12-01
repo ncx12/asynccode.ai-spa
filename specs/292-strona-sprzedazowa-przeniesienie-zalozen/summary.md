@@ -19,3 +19,10 @@ Wdrożyłem rozwiązanie dla zadania „Strona sprzedażowa: przeniesienie zało
 
    - Zaktualizowano sekcję 4B briefu o nowe tiery, zakresy plików, przedział KV-Cache `78–94%` oraz oszczędności `≈ −70% to −85%` (usunięto wszystkie wystąpienia `85–90%`).
    - Zaktualizowano testy w `tests/multi-llm-cost-control.test.tsx` (16/16 testów przechodzi): granice tierów, krzywa KV `78–94%`, podsumowania, `aria-valuetext`, adnotacja oraz reguły CSS dla 17 wartości `data-kv` i przesunięcia pasma; asercje tabeli routingu pozostały niezmienione.
+
+4. **Karta limitów zakresu modeli `ModelRangeCard` w sekcji Multi-LLM (T002)** (`src/components/cost-control/ModelRangeCard.tsx`, `src/components/MultiLlmCostControl.tsx`, `src/styles/sections.css`, `tests/multi-llm-cost-control.test.tsx`)
+
+   - Utworzono statyczny komponent `ModelRangeCard` z nagłówkiem H3 `Model range guardrails`, 3-stopniową skalą `<ol className="model-scale">` bazującą na typie `ModelClass` (`Lightweight` → `Mid-tier` → `Flagship`) z markerami granic `data-bound="min"` (`<code>minModel</code>`) i `data-bound="max"` (`<code>maxModel</code>`), opisem zasad limitów oraz listą 4 faktów (`ul.model-facts`) o dostawcach (Anthropic · OpenAI · Google), hybrydzie CLI-first z fallbackiem HTTP API, warm-batchingu i odporności na limity/wycofane aliasy.
+   - Osadzono `<ModelRangeCard />` w `MultiLlmCostControl.tsx` wewnątrz `.cost-plane-metrics` bezpośrednio po `<AgentsReportPreview />`.
+   - Dodano responsywne style `.cost-range-guard`, `.model-scale`, `.model-bound` i `.model-facts` w `src/styles/sections.css` (tokeny `--color-accent-brand` z fallbackiem `--brand-primary` do czasu T003, przejście do układu jednokolumnowego poniżej 640 px bez poziomego przepełnienia przy 320 px).
+   - Rozszerzono `tests/multi-llm-cost-control.test.tsx` o test renderowania i struktury `ModelRangeCard` (17/17 testów przechodzi; brak błędów TypeScript w zmodyfikowanych plikach).
