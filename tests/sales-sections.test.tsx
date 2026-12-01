@@ -123,8 +123,13 @@ describe('#speckit', () => {
     expect(shared).toContain('inset: 50% 0 0 0');
     expect(shared).toContain('z-index: -1');
     expect(shared).toContain('pointer-events: none');
+    expect(grid).toMatch(/background-image:\s*radial-gradient\(circle at 1\.5px 1\.5px,/);
+    expect(grid).toContain('var(--hero-dot-field-color)');
+    expect(grid).toContain('var(--hero-dot-field-alpha)');
     expect(grid).toContain('var(--audit-grid-line)');
-    expect(grid).toContain('var(--space-32)');
+    expect(grid).toContain('background-size: var(--space-32) var(--space-32)');
+    expect(grid).toContain('background-position: calc(50% - 1.5px) -1.5px, center top, center top');
+    expect(grid).not.toMatch(/#|rgba\(/i);
     expect(grid).toMatch(/mask-image:\s*linear-gradient\(/);
     expect(glow).toContain('radial-gradient(');
     expect(glow).toContain('var(--color-accent-brand-soft)');
