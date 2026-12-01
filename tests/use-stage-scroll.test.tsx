@@ -3,8 +3,8 @@ import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   HOW_PROGRESS_CSS_VAR,
-  STAGE_SCROLL_ROOT_MARGIN,
   computeStageProgress,
+  computeStageRootMargin,
   useStageScroll,
 } from '../src/components/how-it-works/useStageScroll';
 
@@ -327,8 +327,10 @@ describe('useStageScroll hook (#281 T006)', () => {
 
     expect(observerCtrl.instances).toHaveLength(1);
     const activeObserver = observerCtrl.instances[0]!;
-    expect(activeObserver.options?.rootMargin).toBe(STAGE_SCROLL_ROOT_MARGIN);
-    expect(STAGE_SCROLL_ROOT_MARGIN).toBe('-45% 0px -45% 0px');
+    expect(activeObserver.options?.rootMargin).toBe(computeStageRootMargin(window.innerHeight));
+    expect(computeStageRootMargin(650)).toBe('-292px 0px -292px 0px');
+    expect(computeStageRootMargin(0)).toBe('0px 0px 0px 0px');
+    expect(computeStageRootMargin(Number.NaN)).toBe('0px 0px 0px 0px');
     expect(activeObserver.observedElements).toEqual(steps);
 
     // Initial observer batch with zero intersections -> no state change

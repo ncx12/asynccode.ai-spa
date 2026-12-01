@@ -7,8 +7,8 @@ import HowItWorks from '../src/components/HowItWorks';
 import { HOW_LAYOUT_MEDIA_QUERY } from '../src/components/how-it-works/useHowLayoutMode';
 import {
   HOW_PROGRESS_CSS_VAR,
-  STAGE_SCROLL_ROOT_MARGIN,
   computeStageProgress,
+  computeStageRootMargin,
 } from '../src/components/how-it-works/useStageScroll';
 import { HOW_STAGES } from '../src/constants/howItWorks';
 import { SCROLL_PARALLAX_CSS_VAR, SCROLL_PARALLAX_MEDIA_QUERY } from '../src/hooks/useScrollParallax';
@@ -579,7 +579,7 @@ describe('HowItWorks IntersectionObserver activation (#281 T010)', () => {
     const tabs = getTabs(container);
 
     const observer = findStepperObserver(observers!.instances);
-    expect(observer.options?.rootMargin).toBe(STAGE_SCROLL_ROOT_MARGIN);
+    expect(observer.options?.rootMargin).toBe(computeStageRootMargin(window.innerHeight));
     expect(observer.observedElements).toHaveLength(4);
     observer.observedElements.forEach((element, index) => {
       expect(element).toBe(tabs[index]);

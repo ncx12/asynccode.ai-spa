@@ -1,9 +1,16 @@
 import { useEffect, useRef, type RefObject } from 'react';
 
-export const STAGE_SCROLL_ROOT_MARGIN = '-45% 0px -45% 0px';
 export const HOW_PROGRESS_CSS_VAR = '--how-progress';
 
 const PASSIVE_LISTENER_OPTIONS: AddEventListenerOptions = { passive: true };
+
+export function computeStageRootMargin(viewportHeight: number): string {
+  if (!Number.isFinite(viewportHeight) || viewportHeight <= 0) {
+    return '0px 0px 0px 0px';
+  }
+  const marginPx = Math.floor(viewportHeight * 0.45);
+  return `-${marginPx}px 0px -${marginPx}px 0px`;
+}
 
 export function computeStageProgress(
   top: number,
@@ -46,8 +53,10 @@ export function useStageScroll(
 
     let observer: IntersectionObserver | null = null;
     let frameId: number | null = null;
-    let areWindowListenersAttached = false;
+    let isScrollListenerAttached = false;
+    let isResizeListenerAttached = false;
     let lastAppliedValue: string | null = null;
+    let lastObserverMargin: string | null = null;
 
     const clearProperty = (): void => {
       if (!track) {
@@ -105,56 +114,84 @@ export function useStageScroll(
       }
     };
 
-    if (track) {
-      window.addEventListener('scroll', scheduleUpdate, PASSIVE_LISTENER_OPTIONS);
-      window.addEventListener('resize', scheduleUpdate, PASSIVE_LISTENER_OPTIONS);
-      areWindowListenersAttached = true;
-      applyProgress();
-    }
-
+    const indexByElement = new Map<Element, number>();
     if (steps && typeof window.IntersectionObserver === 'function') {
-      const indexByElement = new Map<Element, number>();
       steps.forEach((stepElement, index) => {
         if (stepElement) {
           indexByElement.set(stepElement, index);
         }
       });
+    }
 
-      if (indexByElement.size > 0) {
-        observer = new IntersectionObserver(
-          (entries) => {
-            let nextIndex: number | null = null;
-            for (let i = entries.length - 1; i >= 0; i -= 1) {
-              const entry = entries[i];
-              if (entry?.isIntersecting) {
-                const mappedIndex = indexByElement.get(entry.target);
-                if (mappedIndex !== undefined) {
-                  nextIndex = mappedIndex;
-                  break;
-                }
+    const setupObserver = (): void => {
+      if (indexByElement.size === 0) {
+        return;
+      }
+      const nextMargin = computeStageRootMargin(window.innerHeight);
+      if (observer && nextMargin === lastObserverMargin) {
+        return;
+      }
+
+      observer?.disconnect();
+      lastObserverMargin = nextMargin;
+      observer = new IntersectionObserver(
+        (entries) => {
+          let nextIndex: number | null = null;
+          for (let i = entries.length - 1; i >= 0; i -= 1) {
+            const entry = entries[i];
+            if (entry?.isIntersecting) {
+              const mappedIndex = indexByElement.get(entry.target);
+              if (mappedIndex !== undefined) {
+                nextIndex = mappedIndex;
+                break;
               }
             }
+          }
 
-            if (nextIndex !== null) {
-              onStageChangeRef.current(nextIndex);
-            }
-          },
-          { rootMargin: STAGE_SCROLL_ROOT_MARGIN },
-        );
+          if (nextIndex !== null) {
+            onStageChangeRef.current(nextIndex);
+          }
+        },
+        { rootMargin: nextMargin },
+      );
 
-        for (const stepElement of indexByElement.keys()) {
-          observer.observe(stepElement);
-        }
+      for (const stepElement of indexByElement.keys()) {
+        observer.observe(stepElement);
       }
+    };
+
+    const handleResize = (): void => {
+      if (track) {
+        scheduleUpdate();
+      }
+      setupObserver();
+    };
+
+    if (track) {
+      window.addEventListener('scroll', scheduleUpdate, PASSIVE_LISTENER_OPTIONS);
+      isScrollListenerAttached = true;
+      applyProgress();
+    }
+
+    if (indexByElement.size > 0) {
+      setupObserver();
+    }
+
+    if (track || indexByElement.size > 0) {
+      window.addEventListener('resize', handleResize, PASSIVE_LISTENER_OPTIONS);
+      isResizeListenerAttached = true;
     }
 
     return () => {
       observer?.disconnect();
       observer = null;
-      if (areWindowListenersAttached) {
+      if (isScrollListenerAttached) {
         window.removeEventListener('scroll', scheduleUpdate);
-        window.removeEventListener('resize', scheduleUpdate);
-        areWindowListenersAttached = false;
+        isScrollListenerAttached = false;
+      }
+      if (isResizeListenerAttached) {
+        window.removeEventListener('resize', handleResize);
+        isResizeListenerAttached = false;
       }
       cancelFrame();
       clearProperty();
