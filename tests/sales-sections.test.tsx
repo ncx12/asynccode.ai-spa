@@ -109,6 +109,31 @@ describe('#speckit', () => {
     );
   });
 
+  it('adds a static half-height grid and glow backdrop on .section-speckit', () => {
+    const css = readFileSync(resolve(__dirname, '../src/styles/sections.css'), 'utf-8');
+    const section = css.match(/\.section-speckit\s*\{([^}]+)\}/)?.[1];
+    const shared = css.match(/\.section-speckit::before,\s*\.section-speckit::after\s*\{([^}]+)\}/)?.[1];
+    const grid = css.match(/\.section-speckit::before\s*\{([^}]+)\}/)?.[1];
+    const glow = css.match(/\.section-speckit::after\s*\{([^}]*radial-gradient[^}]+)\}/)?.[1];
+
+    expect(section).toContain('position: relative');
+    expect(section).toContain('isolation: isolate');
+    expect(section).toContain('overflow: hidden');
+    expect(section).toContain('background-color: var(--color-bg)');
+    expect(shared).toContain('inset: 50% 0 0 0');
+    expect(shared).toContain('z-index: -1');
+    expect(shared).toContain('pointer-events: none');
+    expect(grid).toContain('var(--audit-grid-line)');
+    expect(grid).toContain('var(--space-32)');
+    expect(grid).toMatch(/mask-image:\s*linear-gradient\(/);
+    expect(glow).toContain('radial-gradient(');
+    expect(glow).toContain('var(--color-accent-brand-soft)');
+    expect([section, shared, grid, glow].join(' ')).not.toMatch(/\b(?:animation|transition)(?:-|:)/);
+    expect(css).toMatch(
+      /@media\s*\(forced-colors:\s*active\)\s*\{[^{}]*\.section-speckit::before,\s*\.section-speckit::after,[\s\S]*?display:\s*none;/,
+    );
+  });
+
   it('renders the 3 mode-selection rules and the Code Graph & blast radius block', () => {
     const modeItems = Array.from(container.querySelectorAll('.speckit-modes > li'));
     expect(modeItems).toHaveLength(3);
