@@ -1,8 +1,9 @@
 import { useEffect, type RefObject } from 'react';
+import { HERO_TILT_MAX_DEG, normalizePointerAxis } from '../lib/parallax';
 
 export const HERO_TILT_MEDIA_QUERY =
   '(min-width: 1024px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)';
-export const HERO_TILT_MAX_DEG = 3;
+export { HERO_TILT_MAX_DEG };
 
 export function useHeroTilt(
   areaRef: RefObject<HTMLElement>,
@@ -52,8 +53,8 @@ export function useHeroTilt(
         const bounds = area.getBoundingClientRect();
         if (bounds.width <= 0 || bounds.height <= 0) return;
 
-        const nx = Math.max(-1, Math.min(1, ((pointerX - bounds.left) / bounds.width) * 2 - 1));
-        const ny = Math.max(-1, Math.min(1, ((pointerY - bounds.top) / bounds.height) * 2 - 1));
+        const nx = normalizePointerAxis(pointerX, bounds.left, bounds.width);
+        const ny = normalizePointerAxis(pointerY, bounds.top, bounds.height);
         target.style.setProperty('--hero-tilt-y', `${nx * HERO_TILT_MAX_DEG}deg`);
         target.style.setProperty('--hero-tilt-x', `${-ny * HERO_TILT_MAX_DEG}deg`);
       });

@@ -20,8 +20,8 @@ Wdrożyłem rozwiązanie dla zadania „Paralaksa (efekt głębi) dla zblurowane
 
    - Pokryto testami `parallaxSmoothingAlpha` dla `dt <= 0` oraz wartości niefinitywnych (zwrot `1`) i dla `dt > 0` (zgodność ze wzorem wykładniczym `1 - Math.exp(-dt / 180)`, monotoniczność oraz niezależność od klatkażu przy składaniu kroków czasowych).
 
-3. **Refaktor `HeroDotField` na wspólne helpery paralaksy** (`src/components/HeroDotField.tsx`)
+3. **Refaktor `HeroDotField` i `useHeroTilt` na wspólne helpery paralaksy** (`src/components/HeroDotField.tsx`, `src/hooks/useHeroTilt.ts`)
 
-   - Zastąpiono lokalne stałe (`PARALLAX_SMOOTH_MS`, `TOUCH_MOUSE_GUARD_MS`) oraz bezpośredni import `HERO_TILT_MAX_DEG` z `src/hooks/useHeroTilt.ts` importami z `src/lib/parallax.ts`.
+   - W `src/components/HeroDotField.tsx` zastąpiono lokalne stałe (`PARALLAX_SMOOTH_MS`, `TOUCH_MOUSE_GUARD_MS`) oraz bezpośredni import `HERO_TILT_MAX_DEG` z `src/hooks/useHeroTilt.ts` importami z `src/lib/parallax.ts`, a w bezalokacyjnej pętli `tick` użyto `parallaxSmoothingAlpha(dtMs)` i `normalizePointerAxis` bez zmiany zachowania, kolejności mnożenia i eksportów.
 
-   - W bezalokacyjnej pętli `tick` zastąpiono lokalny wzór wygładzania wykładniczego wywołaniem `parallaxSmoothingAlpha(dtMs)` oraz inline'ową normalizację współrzędnych wskaźnika wywołaniami `normalizePointerAxis`, zachowując identyczne zachowanie, kolejność mnożenia (`nx * HERO_TILT_MAX_DEG * PARALLAX_PX_PER_DEG`) oraz wszystkie eksporty modułu (w tym `PARALLAX_PX_PER_DEG`).
+   - W `src/hooks/useHeroTilt.ts` zaimportowano i wyeksportowano ponownie `HERO_TILT_MAX_DEG` z `src/lib/parallax.ts` oraz zastąpiono inline'ową normalizację współrzędnych wskaźnika wywołaniami `normalizePointerAxis`, zachowując dotychczasowy guard na zerowe wymiary (`bounds.width <= 0 || bounds.height <= 0`), znaki osi i niezmienione publiczne API hooka.
