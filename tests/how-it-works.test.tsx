@@ -825,6 +825,34 @@ describe('HowItWorks reduced motion (#281 T010)', () => {
 });
 
 describe('Section 4 CSS contract (#281 T010)', () => {
+  it('layers two static, masked dot bands on the How It Works backdrop', () => {
+    const css = readSectionsCss();
+    const sharedRule = css.match(
+      /\.section-how \.how-backdrop::before,\s*\.section-how \.how-backdrop::after\s*\{([^}]+)\}/,
+    )?.[1];
+
+    expect(sharedRule).toContain('background-size: var(--hero-dots-size);');
+    expect(sharedRule).toContain('pointer-events: none;');
+    expect(sharedRule).toContain('mask-size: 100% 100%;');
+    expect(sharedRule).toContain('mask-repeat: no-repeat;');
+    expect(sharedRule).toContain('-webkit-mask-image: var(--how-wave-mask);');
+    expect(sharedRule).toMatch(/^\s*mask-image: var\(--how-wave-mask\);/m);
+
+    for (const [pseudo, layers] of [['before', 3], ['after', 2]] as const) {
+      const bandRule = css.match(
+        new RegExp(`(?:^|})\\s*\\.section-how \\.how-backdrop::${pseudo}\\s*\\{([^}]+)\\}`),
+      )?.[1];
+      const background = bandRule?.match(/background-image:\s*([^;]+);/)?.[1];
+
+      expect(background?.split(',').map((layer) => layer.trim())).toEqual(
+        Array.from({ length: layers }, () => 'var(--hero-dots)'),
+      );
+      expect(bandRule).toContain("preserveAspectRatio='none'");
+      expect(bandRule).toContain('feGaussianBlur');
+      expect(`${sharedRule}\n${bandRule}`).not.toMatch(/^\s*(?:animation|transition|background-color)\b/m);
+    }
+  });
+
   it('uses a sticky artifact panel with stage-04 tail clearance, tabpanel scrolling, forced-colors backdrop hiding, and no legacy grid selectors', () => {
     const css = readSectionsCss();
 
