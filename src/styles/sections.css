@@ -3291,7 +3291,7 @@ html[data-theme='light'] .topbar-logo-mobile {
 
 /* ── Section 8: Pricing (#pricing) ─────────────────────────────────────── */
 .section-pricing {
-  --pricing-ambient-strength: 0.55;
+  --pricing-ambient-strength: 0.9;
   position: relative;
   isolation: isolate;
   background-color: var(--color-bg-soft);
@@ -3304,10 +3304,11 @@ html[data-theme='light'] .topbar-logo-mobile {
   inset: 0;
   z-index: -1;
   pointer-events: none;
+  /* Anchored in the header zone above the cards; light 28% * 0.5 <= 0.15 for AA --color-fg-subtle */
   background-image: radial-gradient(
-    ellipse min(720px, 70%) 480px at 50% 600px,
-    color-mix(in srgb, var(--color-accent-brand) 18%, transparent) 0%,
-    var(--color-accent-brand-soft) 45%,
+    ellipse min(1100px, 130%) 720px at 50% 200px,
+    color-mix(in srgb, var(--color-accent-brand) 28%, transparent) 0%,
+    var(--color-accent-brand-soft) 50%,
     transparent 100%
   );
   background-repeat: no-repeat;
@@ -3448,7 +3449,7 @@ html[data-theme='light'] .topbar-logo-mobile {
 }
 
 :root[data-theme='light'] .section-pricing {
-  --pricing-ambient-strength: 0.4;
+  --pricing-ambient-strength: 0.5;
 }
 
 :root[data-theme='light'] .section-pricing .pricing-card {
