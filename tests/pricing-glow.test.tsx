@@ -200,6 +200,9 @@ describe('pricing section ambient glow (CSS contract)', () => {
     .replace(/\/\*[\s\S]*?\*\//g, '');
   const section = css.match(/(?:^|\n)\.section-pricing\s*\{([^{}]*)\}/)?.[1];
   const ambient = css.match(/(?:^|\n)\.section-pricing::before\s*\{([^{}]*)\}/)?.[1];
+  const lightSection = css.match(
+    /:root\[data-theme='light'\]\s+\.section-pricing\s*\{([^{}]*)\}/,
+  )?.[1];
   const hoverMedia = css.match(
     /@media\s*\(hover: hover\) and \(pointer: fine\) and \(prefers-reduced-motion: no-preference\)\s*\{((?:[^{}]|\{[^{}]*\})*)\}/,
   );
@@ -220,11 +223,29 @@ describe('pricing section ambient glow (CSS contract)', () => {
     expect(ambient).toMatch(/opacity:\s*var\(--pricing-ambient-strength\)\s*;/);
   });
 
-  it('uses separate intensity values for dark and light themes', () => {
-    expect(section).toMatch(/--pricing-ambient-strength:\s*0\.55\s*;/);
-    expect(css).toMatch(
-      /:root\[data-theme='light'\]\s+\.section-pricing\s*\{[^{}]*--pricing-ambient-strength:\s*0\.4\s*;/,
+  it('centers the glow above the cards and extends it across the section', () => {
+    const ellipse = ambient?.match(
+      /background-image:\s*radial-gradient\(\s*ellipse\s+min\((\d+)px,\s*(\d+)%\)\s+\d+px\s+at\s+50%\s+(\d+)px\s*,/,
     );
+
+    expect(Number(ellipse?.[1])).toBeGreaterThanOrEqual(1000);
+    expect(Number(ellipse?.[2])).toBeGreaterThanOrEqual(100);
+    expect(Number(ellipse?.[3])).toBeLessThan(400);
+  });
+
+  it('keeps the peak glow within the light contrast budget and visible in dark mode', () => {
+    const strength = /--pricing-ambient-strength:\s*(\d+(?:\.\d+)?)\s*;/;
+    const darkStrength = Number(section?.match(strength)?.[1]);
+    const lightStrength = Number(lightSection?.match(strength)?.[1]);
+    const peakStop = ambient?.match(
+      /color-mix\(\s*in srgb,\s*var\(--color-accent-brand\)\s+(\d+)%,\s*transparent\s*\)\s+0%\s*,/,
+    );
+    const peakAlpha = Number(peakStop?.[1]) / 100;
+
+    expect(darkStrength).toBe(0.9);
+    expect(lightStrength).toBe(0.5);
+    expect(peakAlpha * lightStrength).toBeLessThanOrEqual(0.15);
+    expect(peakAlpha * darkStrength).toBeGreaterThanOrEqual(0.2);
   });
 
   it('fades out immediately and delays the return only for fine hover without reduced motion', () => {
