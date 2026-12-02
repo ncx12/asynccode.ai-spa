@@ -16,7 +16,7 @@ Konwencja: `[P]` = może iść równolegle; `[US*]` = user story ze `spec.md`; `
 
 ## Phase 2 — Aktywna sekcja
 
-- [ ] T002 [P] [US4] [C:4] **Hook scroll-spy** (`src/hooks/useActiveSection.ts`, nowy): `ACTIVE_SECTION_ROOT_MARGIN = '-64px 0px -60% 0px'`, czysta `resolveActiveSection(orderedIds, intersecting)` (pierwszy z `orderedIds` obecny w secie, inaczej `null`) oraz `useActiveSection(ids)` — guard braku `window`/`IntersectionObserver`, jeden observer na elementy `getElementById`, aktualizacja `Set` po `entry.isIntersecting`, `disconnect()` w cleanup, zależność efektu `ids.join('|')` (FR-008, plan „Projekt — hook”).
+- [X] T002 [P] [US4] [C:4] **Hook scroll-spy** (`src/hooks/useActiveSection.ts`, nowy): `ACTIVE_SECTION_ROOT_MARGIN = '-64px 0px -60% 0px'`, czysta `resolveActiveSection(orderedIds, intersecting)` (pierwszy z `orderedIds` obecny w secie, inaczej `null`) oraz `useActiveSection(ids)` — guard braku `window`/`IntersectionObserver`, jeden observer na elementy `getElementById`, aktualizacja `Set` po `entry.isIntersecting`, `disconnect()` w cleanup, zależność efektu `ids.join('|')` (FR-008, plan „Projekt — hook”).
 
 - [ ] T003 [US4] [C:3] **Integracja z headerem** (`src/App.tsx`; zależy od T002): moduł-poziom `NAV_SECTION_IDS = NAV_LINKS.map((l) => l.href.slice(1))`, `const activeSectionId = useActiveSection(NAV_SECTION_IDS)`; w mapie `NAV_LINKS` klasa `topbar-link is-active` i `aria-current="location"` tylko dla aktywnego linku (`undefined` dla pozostałych). Pozostała logika `App` (scroll `is-scrolled`, menu mobilne, `section-fade`) — bez zmian.
 

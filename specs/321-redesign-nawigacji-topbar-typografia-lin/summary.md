@@ -1,4 +1,4 @@
-Wdrożyłem rozwiązanie dla zadania „Redesign nawigacji (topbar): typografia linków, hierarchia przycisków i spójność kontrolek” (etap T001 — style i tokeny):
+Wdrożyłem rozwiązanie dla zadania „Redesign nawigacji (topbar): typografia linków, hierarchia przycisków i spójność kontrolek”:
 
 ### Co zostało naprawione i dodane
 
@@ -11,3 +11,7 @@ Wdrożyłem rozwiązanie dla zadania „Redesign nawigacji (topbar): typografia 
    - Rozdzielono hierarchię akcji w `.topbar-actions`: `.topbar-login` jako przycisk drugorzędny typu ghost (`background-color: transparent`, `border-color: transparent`), `.topbar-cta` jako jedyne główne CTA solid (`font-weight: 600`, wypełnienie `--color-fg`, hover `--color-fg-muted` bez utraty wypełnienia, `:active` z `translateY(1px)`).
    - Ujednolicono `.theme-toggle` i `.topbar-menu-toggle` (osobne reguły CSS zachowujące kontrakty selektorów) do wspólnego rozmiaru `var(--topbar-control-h)` (44×44px), kształtu `--radius-pill` i obramowania `--color-border`; dodano `margin-inline-end: var(--space-4)` na `.topbar-actions .theme-toggle` po regule bazowej.
    - Zaktualizowano media queries (`1024–1279px` z kompaktowym znakiem logo bez zmniejszania fontu linków, `1024–1199px` z `padding-inline: var(--space-24)`, `max-width: 1023px` z panelem 16px, przewijaniem `max-height`/`overflow-y: auto` i pionowym wskaźnikiem aktywnej sekcji po lewej, `max-width: 400px` oraz nowy `max-width: 359px`) i dodano dedykowany blok `@media (prefers-reduced-motion: reduce)` wyłączający przejścia i transformacje w topbarze.
+
+3. **Hook scroll-spy aktywnej sekcji** (`src/hooks/useActiveSection.ts`)
+   - Zdefiniowano stałą `ACTIVE_SECTION_ROOT_MARGIN = '-64px 0px -60% 0px'` (górny margines dopasowany do `--topbar-h`) oraz czystą funkcję `resolveActiveSection(orderedIds, intersecting)` zwracającą pierwsze `id` z `orderedIds` obecne w zbiorze przecinających sekcji albo `null`.
+   - Zaimplementowano hook `useActiveSection(ids)` z guardem na brak `window`/`IntersectionObserver` (bezpieczny w jsdom/SSR), pojedynczym `IntersectionObserver` obserwującym elementy `document.getElementById(id)`, lokalnym `Set<string>` aktualizowanym na podstawie `entry.isIntersecting`, stabilną zależnością efektu `ids.join('|')` oraz `observer.disconnect()` w cleanupie.
