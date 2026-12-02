@@ -214,8 +214,9 @@ describe('pricing section ambient glow (CSS contract)', () => {
     expect(ambient).toMatch(/z-index:\s*-1\s*;/);
     expect(ambient).toMatch(/pointer-events:\s*none\s*;/);
     expect(ambient).toMatch(
-      /radial-gradient\([^;]*var\(--color-accent-brand\)[^;]*var\(--color-accent-brand-soft\)/,
+      /radial-gradient\([^;]*at 50% \d+px[^;]*var\(--color-accent-brand\)[^;]*var\(--color-accent-brand-soft\)[^;]*transparent 100%/,
     );
+    expect(ambient).toMatch(/background-repeat:\s*no-repeat\s*;/);
     expect(ambient).toMatch(/opacity:\s*var\(--pricing-ambient-strength\)\s*;/);
   });
 
@@ -228,10 +229,10 @@ describe('pricing section ambient glow (CSS contract)', () => {
 
   it('fades out immediately and delays the return only for fine hover without reduced motion', () => {
     expect(hoverMedia?.[1]).toMatch(
-      /\.section-pricing::before\s*\{[^{}]*transition:\s*opacity 320ms ease-out 120ms\s*;/,
+      /\.section-pricing::before\s*\{[^{}]*transition:\s*opacity 400ms ease-out 120ms\s*;/,
     );
     expect(hoverMedia?.[1]).toMatch(
-      /\.section-pricing:has\(\.pricing-card:hover\)::before\s*\{[^{}]*opacity:\s*0\s*;[^{}]*transition-delay:\s*0s\s*;/,
+      /\.section-pricing:has\(\.pricing-card:hover\)::before\s*\{[^{}]*opacity:\s*0\s*;[^{}]*transition:\s*opacity 240ms ease-out 0s\s*;/,
     );
 
     const cssOutsideHover = css.replace(hoverMedia?.[0] ?? '', '');

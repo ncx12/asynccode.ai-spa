@@ -3199,11 +3199,12 @@ html[data-theme='light'] .topbar-logo-mobile {
   z-index: -1;
   pointer-events: none;
   background-image: radial-gradient(
-    ellipse 70% 55% at 50% 60%,
-    color-mix(in srgb, var(--color-accent-brand) 18%, transparent),
+    ellipse min(720px, 70%) 480px at 50% 600px,
+    color-mix(in srgb, var(--color-accent-brand) 18%, transparent) 0%,
     var(--color-accent-brand-soft) 45%,
-    transparent 75%
+    transparent 100%
   );
+  background-repeat: no-repeat;
   opacity: var(--pricing-ambient-strength);
 }
 
@@ -3375,12 +3376,12 @@ html[data-theme='light'] .topbar-logo-mobile {
 
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .section-pricing::before {
-    transition: opacity 320ms ease-out 120ms;
+    transition: opacity 400ms ease-out 120ms;
   }
 
   .section-pricing:has(.pricing-card:hover)::before {
     opacity: 0;
-    transition-delay: 0s;
+    transition: opacity 240ms ease-out 0s;
   }
 
   .section-pricing .pricing-card:hover::before {

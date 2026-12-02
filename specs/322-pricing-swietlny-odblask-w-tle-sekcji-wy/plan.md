@@ -14,13 +14,13 @@ isolation: isolate` + `z-index: -1; pointer-events: none`).
      - `:root[data-theme='light'] .section-pricing { --pricing-ambient-strength: 0.4; }` (obok istniejących
        light-override `--pricing-glow-strength`).
      - `.section-pricing::before { content: ''; position: absolute; inset: 0; z-index: -1;
-       pointer-events: none; background-image: radial-gradient(ellipse 70% 55% at 50% 60%,
-       color-mix(in srgb, var(--color-accent-brand) 18%, transparent), var(--color-accent-brand-soft) 45%,
-       transparent 75%); opacity: var(--pricing-ambient-strength); }`
+       pointer-events: none; background-image: radial-gradient(ellipse min(720px, 70%) 480px at 50% 600px,
+       color-mix(in srgb, var(--color-accent-brand) 18%, transparent) 0%, var(--color-accent-brand-soft) 45%,
+       transparent 100%); background-repeat: no-repeat; opacity: var(--pricing-ambient-strength); }`
      - W istniejącym `@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)`
        (l. ~3354, gdzie jest `.pricing-card:hover::before`):
-       `.section-pricing::before { transition: opacity 320ms ease-out 120ms; }`
-       `.section-pricing:has(.pricing-card:hover)::before { opacity: 0; transition-delay: 0s; }`
+       `.section-pricing::before { transition: opacity 400ms ease-out 120ms; }`
+       `.section-pricing:has(.pricing-card:hover)::before { opacity: 0; transition: opacity 240ms ease-out 0s; }`
      - W istniejącym `@media (forced-colors: active)` (l. ~3876) dodać `.section-pricing::before` do listy
        selektorów z `display: none`.
    - Brak `overflow: hidden` na sekcji.
