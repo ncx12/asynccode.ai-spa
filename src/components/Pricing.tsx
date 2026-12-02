@@ -337,8 +337,9 @@ export default function Pricing() {
             Plans for every stage of your backlog.
           </h2>
           <p className="section-lead">
-            Flat monthly Platform Fee. <strong>Zero hidden credits:</strong> pay your AI provider
-            directly with BYOK, or top up a transparent Managed AI wallet.
+            <strong>Flat fee per organization, not per seat.</strong> Pick the plan that fits your
+            team, then choose how you pay for AI: bring your own keys or use prepaid Managed AI
+            credits.
           </p>
         </header>
 
@@ -404,21 +405,31 @@ export default function Pricing() {
                       <span className="pricing-price-period">{plan.pricePeriod}</span>
                     </>
                   ) : null}
+                  <span className="pricing-price-note">{PRICING_PRICE_NOTE}</span>
                 </p>
 
                 <p className="pricing-plan-description">{plan.description}</p>
 
                 <ul className="pricing-points">
-                  {plan.points.map((point) => (
-                    <li key={point} className="pricing-point">
-                      <span className="pricing-point-icon">
-                        <StrokeIcon size={18}>
-                          <path d="M20 6 9 17l-5-5" />
-                        </StrokeIcon>
-                      </span>
-                      <span className="pricing-point-text">{point}</span>
-                    </li>
-                  ))}
+                  {plan.points.map((point) => {
+                    const isIntro = point.endsWith(':');
+
+                    return (
+                      <li
+                        key={point}
+                        className={isIntro ? 'pricing-point pricing-point--intro' : 'pricing-point'}
+                      >
+                        {isIntro ? null : (
+                          <span className="pricing-point-icon">
+                            <StrokeIcon size={18}>
+                              <path d="M20 6 9 17l-5-5" />
+                            </StrokeIcon>
+                          </span>
+                        )}
+                        <span className="pricing-point-text">{point}</span>
+                      </li>
+                    );
+                  })}
                 </ul>
 
                 <div className="pricing-ai-usage">
@@ -488,6 +499,51 @@ export default function Pricing() {
                 </div>
               );
             })}
+          </div>
+        </div>
+
+        <div className="pricing-compare">
+          <h3 id="pricing-compare-heading" className="pricing-compare-heading">
+            Compare plans
+          </h3>
+          <div className="pricing-compare-wrap">
+            <table
+              className="pricing-compare-table"
+              aria-labelledby="pricing-compare-heading"
+            >
+              <thead>
+                <tr>
+                  <th scope="col">
+                    <span className="visually-hidden">Feature</span>
+                  </th>
+                  {PRICING_PLANS.map((plan) => (
+                    <th
+                      key={plan.id}
+                      scope="col"
+                      className={plan.featured ? 'pricing-compare-featured' : undefined}
+                    >
+                      {plan.name}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {PRICING_COMPARISON_ROWS.map((row) => (
+                  <tr key={row.id}>
+                    <th scope="row">{row.label}</th>
+                    {PRICING_PLANS.map((plan) => (
+                      <td
+                        key={plan.id}
+                        data-label={plan.name}
+                        className={plan.featured ? 'pricing-compare-featured' : undefined}
+                      >
+                        {row.values[plan.id]}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         </div>
       </div>
