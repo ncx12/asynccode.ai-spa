@@ -536,7 +536,7 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     expect(finalSecondaryCta?.getAttribute('href')).toBe('#how');
   });
 
-  it('renders the Pricing region, 4 plans with prices and featured Pro, CTA destinations, responsive/glow CSS, and closes the mobile menu when Pricing is selected', () => {
+  it('renders the Pricing region, 4 flat-fee plans with prices and featured Team, CTA destinations, responsive/glow/table CSS, and closes the mobile menu when Pricing is selected', () => {
     const container = host!;
     const header = container.querySelector('header.topbar')!;
     const toggle = container.querySelector<HTMLButtonElement>('.topbar-menu-toggle')!;
@@ -574,10 +574,10 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     expect(
       pricingSection.querySelector('.section-lead')?.textContent?.replace(/\s+/g, ' ').trim(),
     ).toBe(
-      'Flat monthly Platform Fee. Zero hidden credits: pay your AI provider directly with BYOK, or top up a transparent Managed AI wallet.',
+      'Flat fee per organization, not per seat. Pick the plan that fits your team, then choose how you pay for AI: bring your own keys or use prepaid Managed AI credits.',
     );
 
-    // 4 plans in canonical order: Starter, Pro, Team, Enterprise
+    // 4 plans in canonical order: Starter, Team, Agency / Scale, Enterprise / Self-Hosted
     expect(PRICING_PLANS).toHaveLength(4);
     const cards = Array.from(pricingSection.querySelectorAll<HTMLLIElement>('.pricing-grid > .pricing-card'));
     expect(cards).toHaveLength(4);
@@ -587,12 +587,13 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
         headingId: 'pricing-plan-starter',
         name: 'Starter',
         description:
-          'Try the async pipeline on your own repository. Built for a first project and well-scoped tickets.',
+          'For solo founders and pilots on 1–2 repos. The full SpecKit pipeline, ready to run.',
         points: [
-          'Spec, plan and task artifacts before code',
+          'Up to 2 parallel agents · 1–2 projects · 2 users',
+          'Full SpecKit pipeline: Architect → Designer → Developer → Reviewer',
+          'Cross-Model Review',
           'Isolated git worktree per feature',
-          'Pull Requests ready for your review',
-          'Cost, token and KV-Cache telemetry per step',
+          'Basic preview on *.asyncode.dev',
         ],
         price: '$49',
         pricePeriod: '/ month',
@@ -612,16 +613,17 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
         ],
       },
       {
-        headingId: 'pricing-plan-pro',
-        name: 'Pro',
+        headingId: 'pricing-plan-team',
+        name: 'Team',
         description:
-          'For product teams clearing a real backlog in parallel. Adds deeper verification before merge.',
+          'For SaaS teams of 5–50 people. Adds capacity, visual verification and access control.',
         points: [
-          'Parallel tickets across isolated worktrees',
-          'Cross-model Code Review with fix loops',
-          'Visual UI audit and per-branch previews',
-          'Tiered SpecKit with minModel–maxModel routing',
-          'Code Graph and blast-radius awareness',
+          'Everything in Starter, plus:',
+          'Up to 5 parallel agents · 10 projects · 10 users',
+          'Visual UI Audit',
+          'Multi-DB preview: MySQL, PostgreSQL, SQLite, MongoDB',
+          '10-level Multi-LLM router',
+          'Role-based access control (RBAC)',
         ],
         price: '$149',
         pricePeriod: '/ month',
@@ -636,16 +638,17 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
         ],
       },
       {
-        headingId: 'pricing-plan-team',
-        name: 'Team',
+        headingId: 'pricing-plan-agency',
+        name: 'Agency / Scale',
         description:
-          'For teams running several repositories in parallel. Adds shared governance and higher throughput.',
+          'For software houses. Everything in Team, plus client isolation and no limits on projects or users.',
         points: [
-          'Everything in Pro',
-          'Higher parallel ticket capacity',
-          'Multiple projects under one organization',
-          'Role-based access control for your team',
-          'Priority support during onboarding',
+          'Everything in Team, plus:',
+          'Up to 12 parallel agents',
+          'Unlimited projects and users',
+          'Multi-client / multi-organization isolation',
+          'Spectator and PO roles',
+          'Priority support',
         ],
         price: '$399',
         pricePeriod: '/ month',
@@ -661,18 +664,19 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
       },
       {
         headingId: 'pricing-plan-enterprise',
-        name: 'Enterprise',
+        name: 'Enterprise / Self-Hosted',
         description:
-          'For agencies and organizations running many codebases. Built around isolation and access control.',
+          'For organizations with strict infrastructure and compliance needs. Custom contract, self-hosted on your terms.',
         points: [
-          'Strict organization and project isolation',
-          'Role-based access control',
-          'Encrypted secrets',
-          'Epic splitting for multi-module requests',
-          'Per-project CLI-first execution with API fallback',
+          'Everything in Agency, plus:',
+          'Unlimited parallel agents',
+          'On-prem / VPC deployment',
+          'Custom CLI and your own keys',
+          'SSO / SAML',
+          'Custom constitutions and SLA',
         ],
-        price: 'Custom',
-        pricePeriod: null,
+        price: 'from $999',
+        pricePeriod: '/ month',
         featured: false,
         badge: null,
         ctas: [
@@ -714,6 +718,9 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
       expect(card.querySelector('.pricing-price-period')?.textContent?.trim() ?? null).toBe(
         expected.pricePeriod,
       );
+      expect(card.querySelector('.pricing-price-note')?.textContent?.trim()).toBe(
+        'Flat fee per organization, not per seat',
+      );
 
       const ctaLinks = Array.from(card.querySelectorAll<HTMLAnchorElement>('.pricing-actions a'));
       expect(ctaLinks).toHaveLength(expected.ctas.length);
@@ -742,13 +749,17 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
       allPricingCtas.filter((a) => a.getAttribute('href') === 'https://panel.asyncode.ai'),
     ).toHaveLength(1);
 
-    // Responsive 4-column desktop / 2-column tablet / 1-column mobile CSS grid rules and hover/reduced-motion glow gating
+    // Responsive 4-column desktop / 2-column tablet / 1-column mobile CSS grid rules, hover/reduced-motion glow gating, and responsive comparison table CSS
     const sectionsCss = readFileSync(resolve(projectRoot, 'src/styles/sections.css'), 'utf-8');
     expect(sectionsCss).toMatch(/\.pricing-grid\s*\{[\s\S]*?grid-template-columns:\s*repeat\(4,\s*minmax\(0,\s*1fr\)\)/);
     expect(sectionsCss).toMatch(/@media\s*\(max-width:\s*1199px\)\s*\{[\s\S]*?\.pricing-grid\s*\{[\s\S]*?grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)/);
     expect(sectionsCss).toMatch(/@media\s*\(max-width:\s*639px\)\s*\{[\s\S]*?\.pricing-grid\s*\{[\s\S]*?grid-template-columns:\s*minmax\(0,\s*1fr\)/);
     expect(sectionsCss).toMatch(
       /@media\s*\(hover:\s*hover\)\s*and\s*\(pointer:\s*fine\)\s*and\s*\(prefers-reduced-motion:\s*no-preference\)\s*\{[\s\S]*?\.section-pricing\s+\.pricing-card:hover::before\s*\{/,
+    );
+    expect(sectionsCss).toMatch(/\.pricing-compare-table\s*\{[\s\S]*?table-layout:\s*fixed/);
+    expect(sectionsCss).toMatch(
+      /@media\s*\(max-width:\s*767px\)\s*\{[\s\S]*?\.pricing-compare-table[^{]*\{[\s\S]*?display:\s*block/,
     );
   });
 

@@ -3415,6 +3415,16 @@ html[data-theme='light'] .topbar-logo-mobile {
   color: var(--color-fg-subtle);
 }
 
+.pricing-price-note {
+  flex: 0 0 100%;
+  font-size: var(--text-small);
+  font-weight: 400;
+  line-height: 1.4;
+  color: var(--color-fg-subtle);
+  letter-spacing: 0;
+  font-variant-numeric: normal;
+}
+
 .pricing-plan-description {
   font-size: var(--text-small);
   line-height: var(--lh-body);
@@ -3438,6 +3448,11 @@ html[data-theme='light'] .topbar-logo-mobile {
   font-size: var(--text-small);
   line-height: 1.5;
   color: var(--color-fg-muted);
+}
+
+.pricing-point--intro {
+  font-weight: 600;
+  color: var(--color-fg);
 }
 
 .pricing-point-icon {
@@ -3501,12 +3516,6 @@ html[data-theme='light'] .topbar-logo-mobile {
   overflow-wrap: anywhere;
 }
 
-.pricing-ai-usage .pricing-ai-swap [data-ai-variant='managed-ai'] p:nth-child(2) {
-  font-weight: 600;
-  color: var(--color-fg);
-  font-variant-numeric: tabular-nums;
-}
-
 .pricing-actions {
   display: flex;
   flex-direction: column;
@@ -3553,10 +3562,6 @@ html[data-theme='light'] .topbar-logo-mobile {
   color: var(--color-fg);
 }
 
-.pricing-ai-bar .pricing-ai-swap > [data-ai-variant='byok'] {
-  align-self: center;
-}
-
 .pricing-ai-bar ul {
   display: grid;
   gap: var(--space-8) var(--space-24);
@@ -3584,9 +3589,82 @@ html[data-theme='light'] .topbar-logo-mobile {
   background-color: var(--color-accent-brand);
 }
 
-.pricing-ai-bar [data-ai-variant='managed-ai'] li:last-child {
+.pricing-compare {
+  margin-top: var(--space-48);
+}
+
+.pricing-compare-heading {
+  margin: 0 0 var(--space-16);
+  font-size: var(--text-h3);
+  font-weight: 600;
+  line-height: var(--lh-subhead);
+  letter-spacing: -0.01em;
+  color: var(--color-fg);
+}
+
+.pricing-compare-wrap {
+  min-width: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background-color: var(--color-bg-card);
+}
+
+.pricing-compare-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: var(--text-small);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+
+.pricing-compare-table th,
+.pricing-compare-table td {
+  padding: var(--space-16);
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.pricing-compare-table thead th {
+  background-color: var(--color-bg-soft);
+  color: var(--color-fg);
+  font-weight: 600;
+  vertical-align: bottom;
+}
+
+.pricing-compare-table thead th:first-child,
+.pricing-compare-table tbody th {
+  width: 20%;
+}
+
+.pricing-compare-table tbody th {
   color: var(--color-fg);
   font-weight: 500;
+}
+
+.pricing-compare-table td {
+  color: var(--color-fg-muted);
+}
+
+.pricing-compare-table tbody tr:first-child td {
+  color: var(--color-fg);
+  font-weight: 600;
+}
+
+.pricing-compare-table .pricing-compare-featured {
+  background-color: var(--color-bg-card-hover);
+  color: var(--color-fg);
+}
+
+.pricing-compare-table thead th.pricing-compare-featured {
+  box-shadow: inset 0 2px 0 var(--color-accent-brand);
+}
+
+.pricing-compare-table tbody tr:last-child > * {
+  border-bottom: 0;
 }
 
 @supports (grid-template-rows: subgrid) {
@@ -3615,10 +3693,10 @@ html[data-theme='light'] .topbar-logo-mobile {
 @media (min-width: 1024px) {
   .pricing-ai-bar {
     grid-template-columns: minmax(0, 200px) minmax(0, 1fr);
-    align-items: center;
+    align-items: start;
   }
 
-  .pricing-ai-bar [data-ai-variant='managed-ai'] ul {
+  .pricing-ai-bar ul {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
@@ -3630,6 +3708,106 @@ html[data-theme='light'] .topbar-logo-mobile {
 
   .pricing-card {
     padding: var(--space-32);
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .pricing-compare-table {
+    font-size: var(--text-xs);
+  }
+
+  .pricing-compare-table thead th:first-child,
+  .pricing-compare-table tbody th {
+    width: 18%;
+  }
+
+  .pricing-compare-table th,
+  .pricing-compare-table td {
+    padding: var(--space-12) var(--space-8);
+  }
+}
+
+@media (max-width: 767px) {
+  .pricing-compare-wrap {
+    border: 0;
+    border-radius: 0;
+    overflow: visible;
+    background: transparent;
+  }
+
+  .pricing-compare-table,
+  .pricing-compare-table tbody,
+  .pricing-compare-table tr,
+  .pricing-compare-table th,
+  .pricing-compare-table td {
+    display: block;
+    width: 100%;
+    font-size: var(--text-small);
+  }
+
+  .pricing-compare-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+
+  .pricing-compare-table tbody tr {
+    margin-bottom: var(--space-16);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    background-color: var(--color-bg-card);
+  }
+
+  .pricing-compare-table tbody tr:last-child {
+    margin-bottom: 0;
+  }
+
+  .pricing-compare-table tbody th,
+  .pricing-compare-table tbody tr:last-child > th {
+    width: 100%;
+    padding: var(--space-12) var(--space-16);
+    background-color: var(--color-bg-soft);
+    font-weight: 600;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .pricing-compare-table tbody td {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    column-gap: var(--space-12);
+    align-items: baseline;
+    padding: var(--space-12) var(--space-16);
+    border: 0;
+    border-bottom: 0;
+  }
+
+  .pricing-compare-table tbody td + td {
+    border-top: 1px solid var(--color-border);
+  }
+
+  .pricing-compare-table tbody td::before {
+    content: attr(data-label);
+    color: var(--color-fg-subtle);
+    font-family: var(--font-mono);
+    font-size: var(--text-eyebrow);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    overflow-wrap: anywhere;
+  }
+
+  .pricing-compare-table tbody td.pricing-compare-featured {
+    background-color: var(--color-bg-card-hover);
+  }
+
+  .pricing-compare-table tbody td.pricing-compare-featured::before {
+    color: var(--color-fg);
   }
 }
 
@@ -3654,6 +3832,10 @@ html[data-theme='light'] .topbar-logo-mobile {
 
   .pricing-ai-bar {
     padding: var(--space-20);
+  }
+
+  .pricing-compare {
+    margin-top: var(--space-40);
   }
 }
 
