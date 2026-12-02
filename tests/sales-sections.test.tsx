@@ -479,15 +479,16 @@ describe('#pricing', () => {
     container.remove();
   });
 
-  it('renders 4 priced plans with Pro featured, Zero hidden credits lead, and no TBA placeholders or inline styles', () => {
+  it('renders 4 flat-fee plans with Team featured, flat fee lead and price notes, and no legacy Pro/markup copy or inline styles', () => {
     const section = container.querySelector<HTMLElement>('section#pricing');
     expect(section).not.toBeNull();
     expect(section?.getAttribute('data-ai-mode')).toBe('byok');
     expect(container.querySelector('ul.pricing-model')).toBeNull();
 
-    const leadText = container.querySelector('.section-lead')?.textContent?.replace(/\s+/g, ' ').trim() ?? '';
+    const leadText =
+      container.querySelector('.section-lead')?.textContent?.replace(/\s+/g, ' ').trim() ?? '';
     expect(leadText).toBe(
-      'Flat monthly Platform Fee. Zero hidden credits: pay your AI provider directly with BYOK, or top up a transparent Managed AI wallet.',
+      'Flat fee per organization, not per seat. Pick the plan that fits your team, then choose how you pay for AI: bring your own keys or use prepaid Managed AI credits.',
     );
 
     const cards = Array.from(container.querySelectorAll<HTMLLIElement>('.pricing-grid > .pricing-card'));
@@ -497,27 +498,61 @@ describe('#pricing', () => {
       name: card.querySelector('.pricing-plan-name')?.textContent?.trim(),
       amount: card.querySelector('.pricing-price-amount')?.textContent?.trim(),
       period: card.querySelector('.pricing-price-period')?.textContent?.trim() ?? null,
+      note: card.querySelector('span.pricing-price-note')?.textContent?.trim() ?? null,
       featured: card.classList.contains('pricing-card--featured'),
       badge: card.querySelector('.pricing-badge')?.textContent?.trim() ?? null,
     }));
 
     expect(planSummary).toEqual([
-      { name: 'Starter', amount: '$49', period: '/ month', featured: false, badge: null },
-      { name: 'Pro', amount: '$149', period: '/ month', featured: true, badge: 'Most popular' },
-      { name: 'Team', amount: '$399', period: '/ month', featured: false, badge: null },
-      { name: 'Enterprise', amount: 'Custom', period: null, featured: false, badge: null },
+      {
+        name: 'Starter',
+        amount: '$49',
+        period: '/ month',
+        note: 'Flat fee per organization, not per seat',
+        featured: false,
+        badge: null,
+      },
+      {
+        name: 'Team',
+        amount: '$149',
+        period: '/ month',
+        note: 'Flat fee per organization, not per seat',
+        featured: true,
+        badge: 'Most popular',
+      },
+      {
+        name: 'Agency / Scale',
+        amount: '$399',
+        period: '/ month',
+        note: 'Flat fee per organization, not per seat',
+        featured: false,
+        badge: null,
+      },
+      {
+        name: 'Enterprise / Self-Hosted',
+        amount: 'from $999',
+        period: '/ month',
+        note: 'Flat fee per organization, not per seat',
+        featured: false,
+        badge: null,
+      },
     ]);
 
-    const sectionText = container.textContent ?? '';
+    const sectionText = section?.textContent ?? '';
     expect(sectionText).not.toContain('Price TBA');
     expect(sectionText).not.toContain('Final pricing will be announced');
-    expect(sectionText).toContain('Cost, token and KV-Cache telemetry per step');
-    expect(sectionText).toContain('Tiered SpecKit with minModel–maxModel routing');
+    expect(sectionText).not.toContain('+25%');
+    expect(sectionText).not.toContain('$20');
+    expect(sectionText).not.toContain('Typical PR cost');
+    expect(sectionText).not.toContain('Platform Fee');
+    expect(sectionText).not.toContain('Provider API rates');
+    expect(sectionText).not.toContain('Prepaid AI Wallet');
+    expect(sectionText).not.toMatch(/\bPro\b/);
     expect(container.querySelectorAll('h4, h5, h6').length).toBe(0);
     expect(container.querySelectorAll('[style]').length).toBe(0);
   });
 
-  it('switches BYOK and Managed AI billing modes via radiogroup without changing plan prices, names, or CTAs', () => {
+  it('switches BYOK and Managed AI billing modes via radiogroup without changing plan cards or comparison table', () => {
     const section = container.querySelector<HTMLElement>('section#pricing')!;
     const radiogroup = container.querySelector<HTMLElement>('[role="radiogroup"]');
     expect(radiogroup).not.toBeNull();
@@ -536,8 +571,8 @@ describe('#pricing', () => {
     expect(managedRadio?.getAttribute('aria-checked')).toBe('false');
     expect(managedRadio?.tabIndex).toBe(-1);
 
-    const snapshotStableCardContent = () =>
-      Array.from(container.querySelectorAll('.pricing-card')).map((card) => ({
+    const snapshotStableContent = () => ({
+      cards: Array.from(container.querySelectorAll('.pricing-card')).map((card) => ({
         name: card.querySelector('.pricing-plan-name')?.textContent?.trim(),
         price: card.querySelector('.pricing-price')?.textContent?.replace(/\s+/g, ' ').trim(),
         description: card.querySelector('.pricing-plan-description')?.textContent?.trim(),
@@ -547,9 +582,18 @@ describe('#pricing', () => {
         ctas: Array.from(card.querySelectorAll<HTMLAnchorElement>('.pricing-actions a')).map(
           (a) => ({ label: a.textContent?.trim(), href: a.getAttribute('href') }),
         ),
-      }));
+      })),
+      table: {
+        headers: Array.from(container.querySelectorAll('.pricing-compare-table thead th')).map(
+          (th) => th.textContent?.trim(),
+        ),
+        rows: Array.from(container.querySelectorAll('.pricing-compare-table tbody tr')).map((row) =>
+          Array.from(row.querySelectorAll('th, td')).map((cell) => cell.textContent?.trim()),
+        ),
+      },
+    });
 
-    const beforeSwitch = snapshotStableCardContent();
+    const beforeSwitch = snapshotStableContent();
 
     // Default BYOK state: active variants show BYOK copy; inactive Managed AI variants are aria-hidden
     const byokCardActive = Array.from(
@@ -563,9 +607,8 @@ describe('#pricing', () => {
     for (const el of byokCardActive) {
       expect(el.getAttribute('data-ai-variant')).toBe('byok');
       expect(el.getAttribute('aria-hidden')).toBeNull();
-      expect(el.textContent).toContain(
-        'Your own API keys · 0% markup · billed directly by Anthropic / OpenAI / Google',
-      );
+      expect(el.textContent).toContain('Anthropic / OpenAI / Google Gemini / OpenRouter');
+      expect(el.textContent).toContain('0% markup');
     }
     for (const el of byokCardInactive) {
       expect(el.getAttribute('data-ai-variant')).toBe('managed-ai');
@@ -574,9 +617,12 @@ describe('#pricing', () => {
 
     const aiBar = container.querySelector('.pricing-ai-bar');
     expect(aiBar?.getAttribute('aria-live')).toBe('polite');
-    expect(aiBar?.querySelector('[data-active="true"]')?.textContent).toContain(
-      'Your own API keys · 0% markup · billed directly by Anthropic / OpenAI / Google',
-    );
+    const byokBarText = aiBar?.querySelector('[data-active="true"]')?.textContent ?? '';
+    expect(byokBarText).toContain('Anthropic / OpenAI / Google Gemini / OpenRouter');
+    expect(byokBarText).toContain('encrypted at rest');
+    expect(byokBarText).toContain('0% markup');
+    expect(byokBarText).toContain('Compliance / ZDR');
+    expect(byokBarText).toContain('Tier 4/5');
     expect(aiBar?.querySelector('[data-active="false"]')?.getAttribute('aria-hidden')).toBe('true');
 
     // Switch to Managed AI
@@ -601,10 +647,8 @@ describe('#pricing', () => {
     for (const el of managedCardActive) {
       expect(el.getAttribute('data-ai-variant')).toBe('managed-ai');
       expect(el.getAttribute('aria-hidden')).toBeNull();
-      expect(el.textContent).toContain(
-        'Prepaid AI Wallet (USD) · 1 consolidated invoice · No API keys needed',
-      );
-      expect(el.textContent).toContain('Provider API rates + 25%');
+      expect(el.textContent).toContain('60 s');
+      expect(el.textContent).toContain('Stripe');
     }
     for (const el of managedCardInactive) {
       expect(el.getAttribute('data-ai-variant')).toBe('byok');
@@ -612,17 +656,101 @@ describe('#pricing', () => {
     }
 
     const activeBarText = aiBar?.querySelector('[data-active="true"]')?.textContent ?? '';
-    expect(activeBarText).toContain('Provider API rates + 25%');
-    expect(activeBarText).toContain('~$2–$4');
-    expect(activeBarText).toContain('~$6–$10');
-    expect(activeBarText).toContain('$50 / $100 / $250');
+    expect(activeBarText).toContain('60 s');
+    expect(activeBarText).toContain('Stripe');
     expect(activeBarText).toContain('Auto-Topup');
-    expect(activeBarText).toContain('$20');
+    expect(activeBarText).toContain('$50 / $100 / $250');
+    expect(activeBarText).toContain('Hard pause at $0');
     expect(aiBar?.querySelector('[data-active="false"]')?.getAttribute('aria-hidden')).toBe('true');
 
-    // Plan prices, names, descriptions, points, and CTAs remain identical
-    expect(snapshotStableCardContent()).toEqual(beforeSwitch);
+    // Negative copy hygiene checks persist in Managed AI mode
+    const sectionTextAfter = section.textContent ?? '';
+    expect(sectionTextAfter).not.toContain('+25%');
+    expect(sectionTextAfter).not.toContain('$20');
+    expect(sectionTextAfter).not.toContain('Typical PR cost');
+    expect(sectionTextAfter).not.toContain('Platform Fee');
+    expect(sectionTextAfter).not.toContain('Provider API rates');
+    expect(sectionTextAfter).not.toMatch(/\bPro\b/);
+
+    // Plan cards and comparison table remain identical across billing mode toggle
+    expect(snapshotStableContent()).toEqual(beforeSwitch);
     expect(container.querySelectorAll('[style]').length).toBe(0);
+  });
+
+  it('renders an accessible 10-row comparison table with 4 plans, Team featured column, data-labels, and no inline styles or h4-h6', () => {
+    const compareBlock = container.querySelector('.pricing-compare');
+    expect(compareBlock).not.toBeNull();
+
+    const heading = compareBlock?.querySelector<HTMLHeadingElement>('h3#pricing-compare-heading');
+    expect(heading?.textContent?.trim()).toBe('Compare plans');
+
+    const table = compareBlock?.querySelector<HTMLTableElement>(
+      'table.pricing-compare-table[aria-labelledby="pricing-compare-heading"]',
+    );
+    expect(table).not.toBeNull();
+
+    const colHeaders = Array.from(table!.querySelectorAll<HTMLTableCellElement>('thead th[scope="col"]'));
+    expect(colHeaders).toHaveLength(5);
+    expect(colHeaders[0]?.querySelector('.visually-hidden')?.textContent?.trim()).toBe('Feature');
+
+    const expectedPlanNames = [
+      'Starter',
+      'Team',
+      'Agency / Scale',
+      'Enterprise / Self-Hosted',
+    ];
+    expect(colHeaders.slice(1).map((th) => th.textContent?.trim())).toEqual(expectedPlanNames);
+    expect(colHeaders.map((th) => th.classList.contains('pricing-compare-featured'))).toEqual([
+      false,
+      false,
+      true,
+      false,
+      false,
+    ]);
+
+    const bodyRows = Array.from(table!.querySelectorAll<HTMLTableRowElement>('tbody tr'));
+    expect(bodyRows).toHaveLength(10);
+
+    const rowLabels = bodyRows.map((row) =>
+      row.querySelector<HTMLTableCellElement>('th[scope="row"]')?.textContent?.trim(),
+    );
+    expect(rowLabels).toEqual([
+      'Price',
+      'Best for',
+      'Parallel agents',
+      'Projects',
+      'Users',
+      'SpecKit + Cross-Model Review',
+      'Preview environments',
+      'AI model routing',
+      'Access control',
+      'Support',
+    ]);
+
+    for (const row of bodyRows) {
+      const cells = Array.from(row.querySelectorAll<HTMLTableCellElement>('td'));
+      expect(cells).toHaveLength(4);
+      expect(cells.map((td) => td.getAttribute('data-label'))).toEqual(expectedPlanNames);
+      expect(cells.map((td) => td.classList.contains('pricing-compare-featured'))).toEqual([
+        false,
+        true,
+        false,
+        false,
+      ]);
+      for (const cell of cells) {
+        expect((cell.textContent ?? '').trim().length).toBeGreaterThan(0);
+      }
+    }
+
+    const tableText = table!.textContent ?? '';
+    expect(tableText).toContain('Up to 12');
+    expect(tableText).toContain('Unlimited');
+    expect(tableText).toContain('SSO / SAML');
+    expect(tableText).toContain('RBAC');
+    expect(tableText).toContain('from $999 / month (custom)');
+
+    expect(compareBlock?.querySelectorAll('[style]').length).toBe(0);
+    expect(compareBlock?.querySelectorAll('h4, h5, h6').length).toBe(0);
   });
 
   it('supports keyboard navigation (ArrowRight, ArrowLeft, Home, End) on the AI billing radiogroup and resolves next mode', () => {

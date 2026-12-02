@@ -2,20 +2,18 @@ Wdrożyłem rozwiązanie dla zadania „Pricing v2: model Flat Team Fee (Starter
 
 ### Co zostało naprawione i dodane
 
-1. **Dane cennika v2 i struktura porównania** (`src/components/Pricing.tsx`)
+1. **Dane i komponent sekcji `#pricing`** (`src/components/Pricing.tsx`)
+   - Przebudowano model planów (`PricingPlanId`, `PRICING_PLANS`) na 4 plany w modelu Flat Team Fee: `Starter` ($49 / month), wyróżniony `Team` ($149 / month, `featured: true`, badge „Most popular”), `Agency / Scale` ($399 / month) oraz `Enterprise / Self-Hosted` (from $999 / month) z przyrostowymi listami cech (`Everything in …, plus:`) renderowanymi bez ikony check dla wiersza wprowadzającego.
+   - Zaktualizowano lead sekcji i dodano stałą `PRICING_PRICE_NOTE` („Flat fee per organization, not per seat”) renderowaną jako `span.pricing-price-note` wewnątrz `p.pricing-price` na każdej karcie.
+   - Zaktualizowano treści przełącznika AI (`PRICING_AI_MODES`) dla BYOK (Anthropic / OpenAI / Google Gemini / OpenRouter, szyfrowanie at-rest, 0% narzutu, Compliance/ZDR, limity Tier 4/5) oraz Managed AI (Prepaid Credits przez Stripe, gotowe w 60 s, jedna faktura, Auto-Topup, pakiety $50 / $100 / $250, twarda pauza przy $0) bez publicznego procentu narzutu i bez starych haseł („Pro”, „+25%”, „$20”, „Typical PR cost”, „Platform Fee”).
+   - Dodano semantyczną tabelę porównawczą `PRICING_COMPARISON_ROWS` (10 wierszy × 4 plany) z `h3#pricing-compare-heading` („Compare plans”), `table.pricing-compare-table[aria-labelledby]`, ukrytym nagłówkiem „Feature”, atrybutami `data-label` oraz wyróżnieniem kolumny Team (`.pricing-compare-featured`).
 
-   - Zdefiniowano nowy model 4 planów (`starter`, `team`, `agency`, `enterprise`) z wyróżnieniem planu Team („Most popular”), nową treścią przełącznika AI (`BYOK` / `Managed AI`), stałą `PRICING_PRICE_NOTE` oraz 10-wierszową tablicą `PRICING_COMPARISON_ROWS` (T001).
+2. **Style tabeli porównawczej, notki ceny i paska AI** (`src/styles/sections.css`)
+   - Dodano style `.pricing-price-note` (`flex: 0 0 100%`), `.pricing-point--intro` oraz kompletny zestaw reguł dla `.pricing-compare*` oparty wyłącznie o istniejące tokeny `--color-*` (obsługa obu motywów dark/light bez nowych gradientów).
+   - Zapewniono responsywność tabeli bez poziomego scrolla strony: układ 5 kolumn z `table-layout: fixed` na desktopie i tablecie (`768–1023px` z mniejszym fontem/paddingiem) oraz układ kart-wierszy na mobile (`≤767px`) z etykietami planów z `data-label` (`td::before`) i wizualnie ukrytym `thead`.
+   - Usunięto stare reguły wyróżnień w pasku AI i kartach, wyrównując 2-kolumnową siatkę paska dla obu trybów (`BYOK` i `Managed AI`) z zachowaniem cross-fade i efektu odblasku (`usePricingGlow`).
 
-2. **Render leada, notki ceny, punktów przyrostowych i tabeli porównawczej** (`src/components/Pricing.tsx`)
-
-   - Zaktualizowano lead sekcji `.section-lead` na kanoniczny tekst z wyróżnieniem `<strong>Flat fee per organization, not per seat.</strong>` (FR-002).
-   - Dodano `span.pricing-price-note` z wartością `PRICING_PRICE_NOTE` wewnątrz `p.pricing-price` dla każdej z czterech kart (bez dodawania nowego wiersza subgridu).
-   - Zaimplementowano wariant `li.pricing-point.pricing-point--intro` (bez ikony check) dla punktów wprowadzających przyrost kończących się dwukropkiem (`Everything in …, plus:`) zgodnie z `ui-spec.md` §4.2.
-   - Dodano pod paskiem `div.pricing-ai-bar` semantyczną tabelę porównawczą (`div.pricing-compare` → `h3#pricing-compare-heading` „Compare plans” → `div.pricing-compare-wrap` → `table.pricing-compare-table[aria-labelledby="pricing-compare-heading"]`) z nagłówkiem `thead` (ukryta kolumna `Feature` + 4 kolumny planów), 10 wierszami `tbody` (`th[scope="row"]` + 4 × `td[data-label]`) oraz klasą `pricing-compare-featured` dla kolumny Team, zachowując bez zmian przełącznik AI, efekt odblasku (`usePricingGlow`) oraz brak inline `style` i nagłówków `h4`–`h6` (T002).
-
-3. **Style notki ceny, punktów przyrostowych, paska AI i tabeli porównawczej** (`src/styles/sections.css`)
-
-   - Dodano `.pricing-price-note` (`flex: 0 0 100%`, typografia `--text-small`, `--color-fg-subtle`) oraz `.pricing-point--intro` (`font-weight: 600`, `--color-fg`) zgodnie z `ui-spec.md` §4.1–§4.2.
-   - Zaktualizowano reguły paska AI i sekcji AI Usage w kartach: usunięto reguły zależne od starej treści (`.pricing-ai-usage .pricing-ai-swap [data-ai-variant='managed-ai'] p:nth-child(2)`, `.pricing-ai-bar [data-ai-variant='managed-ai'] li:last-child`, `.pricing-ai-bar .pricing-ai-swap > [data-ai-variant='byok']`), ustawiono `align-items: start` oraz dwukolumnową siatkę listy dla obu wariantów (`BYOK` i `Managed AI`) w `@media (min-width: 1024px)`.
-   - Dodano style tabeli porównawczej (`.pricing-compare`, `.pricing-compare-heading`, `.pricing-compare-wrap`, `.pricing-compare-table` wraz z `th`/`td`/`thead th`/`tbody th`, wyróżnieniem wiersza ceny i kolumny Team `.pricing-compare-featured` z akcentowym górnym paskiem `inset box-shadow` w nagłówku) w oparciu wyłącznie o istniejące tokeny `--color-*` bez gradientów.
-   - Dodano warianty responsywne: `@media (min-width: 768px) and (max-width: 1023px)` (mniejsza czcionka `--text-xs`, padding `12px 8px`, szerokość pierwszej kolumny `18%`), `@media (max-width: 767px)` (układ kart wierszowych z `display: block; width: 100%`, wizualnie ukrytym `thead` bez `display: none` oraz komórkami `td` jako dwukolumnowy grid `2fr / 3fr` z `td::before { content: attr(data-label) }`) oraz mniejszy odstęp `.pricing-compare` dla `@media (max-width: 639px)`, bez modyfikacji siatki 4/2/1, glow, przełącznika, `reduced-motion`, `forced-colors` i `.comparison-table*` (T003).
+3. **Testy kontraktowe i weryfikacja bramek** (`tests/sales-sections.test.tsx`, `tests/landing-page-ui.test.tsx`)
+   - Zaktualizowano testy w `describe('#pricing')` (`tests/sales-sections.test.tsx`): weryfikację 4 planów z wyróżnionym `Team`, nowego leada i notek `Flat fee per organization, not per seat`, nowych treści BYOK i Managed AI, higieny kopii (brak `Pro`, `+25%`, `$20`, `Typical PR cost`, `Platform Fee`, `Provider API rates`), niezmienności kart oraz tabeli po przełączeniu trybu AI oraz nowy test kontraktowy dla 10-wierszowej tabeli porównawczej.
+   - Zaktualizowano test sekcji Pricing w `tests/landing-page-ui.test.tsx` (nowy zestaw `expectedPlans`, notki cen, 5 linków CTA oraz asercje CSS dla `.pricing-compare-table` z `table-layout: fixed` i mobilnego `@media (max-width: 767px)` z `display: block`).
+   - Zweryfikowano bramki: `npm run typecheck`, `npm test` (15 plików, 218 testów — w tym niezmodyfikowany `tests/pricing-glow.test.tsx`) oraz `npm run build` — wszystkie zakończone sukcesem.
