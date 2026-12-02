@@ -145,6 +145,7 @@ describe('#speckit', () => {
     expect(grid).toContain('var(--hero-dot-field-color)');
     expect(grid).toContain('var(--hero-dot-field-alpha)');
     expect(grid).toContain('var(--audit-grid-line)');
+    expect(grid).toContain('color-mix(in srgb, var(--audit-grid-line) 50%, transparent)');
     expect(grid).toContain('background-size: var(--space-32) var(--space-32)');
     expect(grid).toContain('background-position: calc(50% - 1.5px) -1.5px, center top, center top');
     expect(grid).toMatch(verticalMaskPattern);
