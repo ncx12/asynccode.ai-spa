@@ -1,3 +1,4 @@
+import { useRef, useState, type KeyboardEvent } from 'react';
 import StrokeIcon from './icons/StrokeIcon';
 
 export type PricingPlanId = 'starter' | 'pro' | 'team' | 'enterprise';
@@ -179,12 +180,33 @@ export const PRICING_PLANS: readonly PricingPlan[] = [
 ];
 
 export default function Pricing() {
+  const [aiMode, setAiMode] = useState<PricingAiModeId>('byok');
+  const optionRefs = useRef<Partial<Record<PricingAiModeId, HTMLButtonElement | null>>>({});
+  const gridRef = useRef<HTMLUListElement | null>(null);
+  const activeAiMode =
+    PRICING_AI_MODES.find((mode) => mode.id === aiMode) ?? PRICING_AI_MODES[0];
+
+  function handleOptionKeyDown(
+    event: KeyboardEvent<HTMLButtonElement>,
+    currentMode: PricingAiModeId,
+  ) {
+    const nextMode = resolveNextAiMode(currentMode, event.key);
+    if (!nextMode) {
+      return;
+    }
+
+    event.preventDefault();
+    setAiMode(nextMode);
+    optionRefs.current[nextMode]?.focus();
+  }
+
   return (
     <section
       id="pricing"
       className="section-pricing section-pad section-fade"
       role="region"
       aria-labelledby="pricing-heading"
+      data-ai-mode={aiMode}
     >
       <div className="container">
         <header className="section-header pricing-header">
@@ -193,12 +215,50 @@ export default function Pricing() {
             Plans for every stage of your backlog.
           </h2>
           <p className="section-lead">
-            Every plan combines a Platform Fee with your choice of AI billing. Final pricing will
-            be announced.
+            Flat monthly Platform Fee. <strong>Zero hidden credits:</strong> pay your AI provider
+            directly with BYOK, or top up a transparent Managed AI wallet.
           </p>
         </header>
 
-        <ul className="pricing-grid">
+        <div className="pricing-ai-controls">
+          <div
+            className="pricing-ai-toggle"
+            role="radiogroup"
+            aria-label="AI billing"
+            aria-describedby="pricing-ai-hint"
+          >
+            {PRICING_AI_MODES.map((mode) => {
+              const isSelected = aiMode === mode.id;
+
+              return (
+                <button
+                  key={mode.id}
+                  ref={(node) => {
+                    optionRefs.current[mode.id] = node;
+                  }}
+                  type="button"
+                  role="radio"
+                  className="pricing-ai-option"
+                  aria-checked={isSelected}
+                  tabIndex={isSelected ? 0 : -1}
+                  onClick={() => {
+                    if (!isSelected) {
+                      setAiMode(mode.id);
+                    }
+                  }}
+                  onKeyDown={(event) => handleOptionKeyDown(event, mode.id)}
+                >
+                  {mode.label}
+                </button>
+              );
+            })}
+          </div>
+          <p id="pricing-ai-hint" className="pricing-ai-hint">
+            Plan prices stay the same. Only how you pay for AI changes.
+          </p>
+        </div>
+
+        <ul ref={gridRef} className="pricing-grid">
           {PRICING_PLANS.map((plan) => {
             const headingId = `pricing-plan-${plan.id}`;
 
@@ -207,9 +267,23 @@ export default function Pricing() {
                 key={plan.id}
                 className={`pricing-card${plan.featured ? ' pricing-card--featured' : ''}`}
               >
-                <h3 id={headingId} className="pricing-plan-name">
-                  {plan.name}
-                </h3>
+                <div className="pricing-card-head">
+                  <h3 id={headingId} className="pricing-plan-name">
+                    {plan.name}
+                  </h3>
+                  {plan.badge ? <span className="pricing-badge">{plan.badge}</span> : null}
+                </div>
+
+                <p className="pricing-price">
+                  <span className="pricing-price-amount">{plan.price}</span>
+                  {plan.pricePeriod ? (
+                    <>
+                      {' '}
+                      <span className="pricing-price-period">{plan.pricePeriod}</span>
+                    </>
+                  ) : null}
+                </p>
+
                 <p className="pricing-plan-description">{plan.description}</p>
 
                 <ul className="pricing-points">
@@ -225,7 +299,27 @@ export default function Pricing() {
                   ))}
                 </ul>
 
-                <p className="pricing-price">{plan.price}</p>
+                <div className="pricing-ai-usage">
+                  <span className="pricing-ai-usage-label">AI Usage</span>
+                  <div className="pricing-ai-swap">
+                    {PRICING_AI_MODES.map((mode) => {
+                      const isActive = aiMode === mode.id;
+
+                      return (
+                        <div
+                          key={mode.id}
+                          data-ai-variant={mode.id}
+                          data-active={isActive ? 'true' : 'false'}
+                          aria-hidden={isActive ? undefined : true}
+                        >
+                          {mode.cardLines.map((line) => (
+                            <p key={line}>{line}</p>
+                          ))}
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
 
                 <div className="pricing-actions">
                   {plan.ctas.map((cta) => (
@@ -247,6 +341,33 @@ export default function Pricing() {
             );
           })}
         </ul>
+
+        <div className="pricing-ai-bar" aria-live="polite">
+          <div className="pricing-ai-bar-label">
+            <span className="pricing-ai-usage-label">AI Usage</span>
+            <span className="pricing-ai-bar-mode">{activeAiMode.label}</span>
+          </div>
+          <div className="pricing-ai-swap">
+            {PRICING_AI_MODES.map((mode) => {
+              const isActive = aiMode === mode.id;
+
+              return (
+                <div
+                  key={mode.id}
+                  data-ai-variant={mode.id}
+                  data-active={isActive ? 'true' : 'false'}
+                  aria-hidden={isActive ? undefined : true}
+                >
+                  <ul>
+                    {mode.barLines.map((line) => (
+                      <li key={line}>{line}</li>
+                    ))}
+                  </ul>
+                </div>
+              );
+            })}
+          </div>
+        </div>
       </div>
     </section>
   );
