@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -192,6 +194,60 @@ function mockElementRect(
     toJSON: () => ({}),
   });
 }
+
+describe('pricing section ambient glow (CSS contract)', () => {
+  const css = readFileSync(resolve(__dirname, '../src/styles/sections.css'), 'utf-8')
+    .replace(/\/\*[\s\S]*?\*\//g, '');
+  const section = css.match(/(?:^|\n)\.section-pricing\s*\{([^{}]*)\}/)?.[1];
+  const ambient = css.match(/(?:^|\n)\.section-pricing::before\s*\{([^{}]*)\}/)?.[1];
+  const hoverMedia = css.match(
+    /@media\s*\(hover: hover\) and \(pointer: fine\) and \(prefers-reduced-motion: no-preference\)\s*\{((?:[^{}]|\{[^{}]*\})*)\}/,
+  );
+
+  it('places the gradient behind the content without affecting layout or pointer events', () => {
+    expect(section).toMatch(/position:\s*relative\s*;/);
+    expect(section).toMatch(/isolation:\s*isolate\s*;/);
+    expect(section).not.toMatch(/\boverflow(?:-[xy])?:[^;]*\bhidden\b/);
+    expect(ambient).toMatch(/content:\s*''\s*;/);
+    expect(ambient).toMatch(/position:\s*absolute\s*;/);
+    expect(ambient).toMatch(/inset:\s*0\s*;/);
+    expect(ambient).toMatch(/z-index:\s*-1\s*;/);
+    expect(ambient).toMatch(/pointer-events:\s*none\s*;/);
+    expect(ambient).toMatch(
+      /radial-gradient\([^;]*at 50% \d+px[^;]*var\(--color-accent-brand\)[^;]*var\(--color-accent-brand-soft\)[^;]*transparent 100%/,
+    );
+    expect(ambient).toMatch(/background-repeat:\s*no-repeat\s*;/);
+    expect(ambient).toMatch(/opacity:\s*var\(--pricing-ambient-strength\)\s*;/);
+  });
+
+  it('uses separate intensity values for dark and light themes', () => {
+    expect(section).toMatch(/--pricing-ambient-strength:\s*0\.55\s*;/);
+    expect(css).toMatch(
+      /:root\[data-theme='light'\]\s+\.section-pricing\s*\{[^{}]*--pricing-ambient-strength:\s*0\.4\s*;/,
+    );
+  });
+
+  it('fades out immediately and delays the return only for fine hover without reduced motion', () => {
+    expect(hoverMedia?.[1]).toMatch(
+      /\.section-pricing::before\s*\{[^{}]*transition:\s*opacity 400ms ease-out 120ms\s*;/,
+    );
+    expect(hoverMedia?.[1]).toMatch(
+      /\.section-pricing:has\(\.pricing-card:hover\)::before\s*\{[^{}]*opacity:\s*0\s*;[^{}]*transition:\s*opacity 240ms ease-out 0s\s*;/,
+    );
+
+    const cssOutsideHover = css.replace(hoverMedia?.[0] ?? '', '');
+    expect(cssOutsideHover).not.toMatch(/\.section-pricing:has\(\.pricing-card:hover\)::before/);
+    expect(cssOutsideHover).not.toMatch(
+      /\.section-pricing::before[^{}]*\{[^{}]*\b(?:transition|animation)(?:-[\w-]+)?\s*:/,
+    );
+  });
+
+  it('hides the ambient glow in forced colors', () => {
+    expect(css).toMatch(
+      /@media\s*\(forced-colors:\s*active\)\s*\{(?:[^{}]|\{[^{}]*\})*?\.section-pricing::before[^{}]*\{[^{}]*display:\s*none\s*;/,
+    );
+  });
+});
 
 describe('computePricingGlowPosition', () => {
   const rect = { left: 100, top: 200, width: 200, height: 400 };
