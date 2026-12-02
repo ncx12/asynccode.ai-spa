@@ -631,6 +631,54 @@ export const PRICING_ALL_PLANS_INCLUDE: readonly string[] = [
   'Zero charges for failed infrastructure runs',
 ];
 
+export interface PricingTokenSpendRange {
+  readonly amount: string;
+  readonly label: string;
+}
+
+export const PRICING_TYPICAL_TOKEN_SPEND: readonly PricingTokenSpendRange[] = [
+  {
+    amount: '~$0.35–$1',
+    label: 'Fast-Track / Lite fix',
+  },
+  {
+    amount: '~$1.50–$4.50',
+    label: 'Full feature with spec, tests & Cross-Model Review',
+  },
+];
+
+function renderCompareCell(value: string, plan: PricingPlan) {
+  const featuredClass = plan.featured ? 'pricing-compare-featured' : undefined;
+
+  if (value === PRICING_INCLUDED) {
+    return (
+      <td key={plan.id} data-value="yes" className={featuredClass}>
+        <span className="pricing-compare-check" aria-hidden="true">
+          <StrokeIcon size={16}>
+            <path d="M20 6 9 17l-5-5" />
+          </StrokeIcon>
+        </span>
+        {PRICING_INCLUDED}
+      </td>
+    );
+  }
+
+  if (value === PRICING_NOT_INCLUDED) {
+    return (
+      <td key={plan.id} data-value="none" className={featuredClass}>
+        <span aria-hidden="true">{PRICING_NOT_INCLUDED}</span>
+        <span className="visually-hidden">Not included</span>
+      </td>
+    );
+  }
+
+  return (
+    <td key={plan.id} data-value="text" className={featuredClass}>
+      {value}
+    </td>
+  );
+}
+
 export default function Pricing() {
   const [aiMode, setAiMode] = useState<PricingAiModeId>('byok');
   const optionRefs = useRef<Partial<Record<PricingAiModeId, HTMLButtonElement | null>>>({});
@@ -815,44 +863,62 @@ export default function Pricing() {
           <h3 id="pricing-compare-heading" className="pricing-compare-heading">
             Compare plans
           </h3>
-          <div className="pricing-compare-wrap">
+          <div
+            className="pricing-compare-wrap"
+            role="region"
+            aria-labelledby="pricing-compare-heading"
+            tabIndex={0}
+          >
             <table
               className="pricing-compare-table"
               aria-labelledby="pricing-compare-heading"
             >
               <thead>
                 <tr>
-                  <th scope="col">
-                    <span className="visually-hidden">Feature</span>
-                  </th>
+                  <th scope="col">Feature</th>
                   {PRICING_PLANS.map((plan) => (
                     <th
                       key={plan.id}
                       scope="col"
                       className={plan.featured ? 'pricing-compare-featured' : undefined}
                     >
-                      {plan.name}
+                      <span className="pricing-compare-plan">{plan.compareName}</span>{' '}
+                      <span className="pricing-compare-price">{plan.comparePrice}</span>
                     </th>
                   ))}
                 </tr>
               </thead>
-              <tbody>
-                {PRICING_COMPARISON_GROUPS.flatMap((group) => group.rows).map((row) => (
-                  <tr key={row.id}>
-                    <th scope="row">{row.label}</th>
-                    {PRICING_PLANS.map((plan) => (
-                      <td
-                        key={plan.id}
-                        data-label={plan.name}
-                        className={plan.featured ? 'pricing-compare-featured' : undefined}
-                      >
-                        {row.values[plan.id]}
-                      </td>
-                    ))}
+              {PRICING_COMPARISON_GROUPS.map((group) => (
+                <tbody key={group.id} className="pricing-compare-group">
+                  <tr className="pricing-compare-group-row">
+                    <th scope="rowgroup" colSpan={PRICING_PLANS.length + 1}>
+                      {group.title}
+                    </th>
                   </tr>
-                ))}
-              </tbody>
+                  {group.rows.map((row) => (
+                    <tr key={row.id}>
+                      <th scope="row">{row.label}</th>
+                      {PRICING_PLANS.map((plan) => renderCompareCell(row.values[plan.id], plan))}
+                    </tr>
+                  ))}
+                </tbody>
+              ))}
             </table>
+          </div>
+          <div className="pricing-compare-footnote">
+            <p className="pricing-compare-footnote-line">
+              <strong>All plans include:</strong> {PRICING_ALL_PLANS_INCLUDE.join(' · ')}.
+            </p>
+            <p className="pricing-compare-footnote-line">
+              <strong>Typical raw API token spend:</strong>{' '}
+              {PRICING_TYPICAL_TOKEN_SPEND.map((item, index) => (
+                <span key={item.label}>
+                  {index > 0 ? ' · ' : null}
+                  <span className="pricing-compare-spend-amount">{item.amount}</span> ({item.label})
+                </span>
+              ))}
+              .
+            </p>
           </div>
         </div>
       </div>
