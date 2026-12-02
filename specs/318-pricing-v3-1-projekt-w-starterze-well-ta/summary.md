@@ -2,28 +2,21 @@ Wdrożyłem rozwiązanie dla zadania „Pricing v3: 1 projekt w Starterze, Well-
 
 ### Co zostało naprawione i dodane
 
-1. **Dane i model cennika v3 (T001)** (`src/components/Pricing.tsx`)
+1. **Dane i komponent sekcji Pricing v3** (`src/components/Pricing.tsx`)
 
-   - Zaktualizowano `PricingAiMode` / `PRICING_AI_MODES` (usunięto `cardLines`, zachowano `barLines`, `label`, `id` i `resolveNextAiMode`).
-   - Rozszerzono `PricingPlan` o `priceNote`, `compareName`, `comparePrice` i zaktualizowano 4 plany w `PRICING_PLANS` (w tym `1 project` w Starterze, Well-Tailored Agents & Factory Constitutions, Full Agent Telemetry / Config Checkpoints Time Points i nowe CTA).
-   - Zastąpiono płaską tabelę 7-grupową strukturą `PRICING_COMPARISON_GROUPS` (36 wierszy) oraz dodano stałe `PRICING_INCLUDED`, `PRICING_NOT_INCLUDED` i `PRICING_ALL_PLANS_INCLUDE`.
+   - Zaktualizowano wszystkie cztery karty planów (`Starter`, wyróżniony `Team`, `Agency / Scale`, `Enterprise / Self-Hosted`) zgodnie ze specyfikacją v3: Starter ma jednoznacznie `1 project`, dodano pozycje **Well-Tailored Agents & Factory Constitutions** oraz **Full Agent Telemetry & Config Checkpoints (Time Points)**, zróżnicowano `priceNote` (`Flat team fee · never per-seat` vs. `Custom contract · flat team fee`) oraz zaktualizowano zestaw 6 linków CTA (`4× #contact`, `2× https://panel.asyncode.ai`).
+   - Usunięto powtarzany blok `AI Usage` z kart (pozostał wspólny przełącznik `BYOK | Managed AI` i pasek `pricing-ai-bar` z dwoma wariantami `[data-ai-variant]`, bez publicznego procentu narzutu i bez regresji efektu `usePricingGlow`).
+   - Zastąpiono 10-wierszową tabelę pełną, semantyczną, pogrupowaną tabelą porównawczą (7 grup `tbody.pricing-compare-group` z `th[scope="rowgroup"][colSpan="5"]`, 36 wierszy funkcji, 5 kolumn `Feature` + 4 plany, komórki `Yes` z ikoną `StrokeIcon`, `—` z ukrytym tekstem `Not included`, fokusowalny kontener scrolla `role="region"`).
+   - Dodano 2-liniowy pasek podsumowania `.pricing-compare-footnote` pod tabelą: gwarancje wspólne (`All plans include: ...`) oraz realne widełki tokenów (`Typical raw API token spend: ~$0.35–$1 ... · ~$1.50–$4.50 ...`) ze stylem mono / `tabular-nums`.
 
-2. **Render kart, pogrupowanej tabeli porównawczej i 2-liniowego paska podsumowania (T002)** (`src/components/Pricing.tsx`)
+2. **Style CSS i responsywność tabeli bez overflow strony** (`src/styles/sections.css`)
 
-   - Karty planów renderują `{plan.priceNote}` w `span.pricing-price-note` bez powtarzanego bloku `div.pricing-ai-usage`; zachowano przełącznik `BYOK | Managed AI`, wspólny pasek `pricing-ai-bar` oraz `usePricingGlow(gridRef)`.
-   - Przebudowano `div.pricing-compare`: dodano fokusowalny kontener przewijania `div.pricing-compare-wrap[role="region"][aria-labelledby="pricing-compare-heading"][tabIndex=0]`, widoczny nagłówek `th[scope="col"]` `Feature` oraz 4 kolumny planów (`span.pricing-compare-plan` + `span.pricing-compare-price`, z `pricing-compare-featured` dla `Team`).
-   - Zaimplementowano 7 semantycznych sekcji `tbody.pricing-compare-group` z wierszami nagłówkowymi `tr.pricing-compare-group-row > th[scope="rowgroup"][colSpan=5]` oraz wierszami funkcji `th[scope="row"]` + 4 × `td` renderowanymi lokalną funkcją `renderCompareCell` (`data-value="yes"` z ikoną `StrokeIcon` check, `data-value="none"` z `—` `aria-hidden="true"` i `.visually-hidden` `Not included`, `data-value="text"` dla pozostałych wartości, bez `data-label`, bez inline `style` i bez nagłówków `h4`–`h6`).
-   - Dodano 2-liniowy pasek podsumowania `div.pricing-compare-footnote` z linią gwarancji (`All plans include: Encrypted secrets at rest · Configurable per-FR cost cap · Zero charges for failed infrastructure runs.`) oraz linią orientacyjnych kosztów surowych tokenów API z uwagą użytkownika (`PRICING_TYPICAL_TOKEN_SPEND` i `span.pricing-compare-spend-amount` pod styl `mono`/`tabular-nums`: `~$0.35–$1` dla Fast-Track / Lite fix oraz `~$1.50–$4.50` dla Full feature — kwoty odtworzone z uwzględnieniem interpolacji powłoki `$0`→`bash` / `$N`→`""` w komunikacie).
+   - Usunięto nieużywane reguły `.pricing-ai-usage`, zaktualizowano wyrównanie subgrid kart (`grid-row: span 5`) oraz dodano `.pricing-actions { margin-top: auto }` dla fallbacku bez subgridu.
+   - Zastąpiono mobilny układ „wiersz jako karta” przewijaniem poziomym ograniczonym do `.pricing-compare-wrap` (`overflow-x: auto`) z przyklejoną pierwszą kolumną (`position: sticky; inset-inline-start: 0`), nieprzezroczystym tłem z tokenów i widocznym `:focus-visible`.
+   - Ostylowano nagłówki grup, komórki `data-value="yes"|"none"`, 2-liniowy pasek `.pricing-compare-footnote` oraz kwoty `.pricing-compare-spend-amount` (`--font-mono`, `tabular-nums`) wyłącznie przy użyciu istniejących tokenów `--color-*`.
 
-3. **Style sekcji Pricing v3 — karty bez AI Usage, pogrupowana tabela ze scrollem w kontenerze i 2-liniowy footnote (T003)** (`src/styles/sections.css`)
+3. **Testy kontraktowe i weryfikacja regresji** (`tests/sales-sections.test.tsx`, `tests/landing-page-ui.test.tsx`)
 
-   - Usunięto reguły `.pricing-ai-usage`, `.pricing-ai-usage .pricing-ai-swap > *` oraz `.pricing-ai-usage .pricing-ai-swap p` (zachowano `.pricing-ai-usage-label` i `.pricing-ai-swap` używane przez wspólny pasek `.pricing-ai-bar`).
-   - Zaktualizowano wyrównanie kart: dodano `margin-top: auto` na `.pricing-actions` (fallback bez subgridu), a w bloku `@supports (grid-template-rows: subgrid)` zmieniono `grid-row: span 6` → `span 5` i usunięto `.pricing-ai-usage` z selektora `align-self: end`.
-   - Usunięto stary mobilny układ kart tabeli (`@media (max-width: 767px)` z `display: block` i `td::before attr(data-label)`), stary blok `768–1023px` oraz regułę `tbody tr:first-child td`.
-   - Dodano style nowej pogrupowanej tabeli porównawczej: `.pricing-compare-wrap` z `overflow-x: auto`, `overscroll-behavior-x: contain` i `:focus-visible` (`outline-offset: -2px`), `.pricing-compare-table` z `min-width: 760px`, `border-collapse: separate`, `table-layout: fixed`, przyklejoną pierwszą kolumną (`position: sticky; inset-inline-start: 0`) z nieprzezroczystym tłem z tokenów i `border-right`, `.pricing-compare-plan` / `.pricing-compare-price`, wiersze grup `.pricing-compare-group-row th` (mono/uppercase, sticky-left, `--color-bg-soft` / `--color-fg`), stany komórek `td[data-value='yes']` / `td[data-value='none']` oraz `.pricing-compare-check`.
-   - Ostylowano 2-liniowy pasek pod tabelą (`.pricing-compare-footnote`, `.pricing-compare-footnote-line`, `.pricing-compare-spend-amount` z `--font-mono` i `tabular-nums`), dodano media queries `@media (max-width: 1023px)`, `@media (max-width: 767px)` (pierwsza kolumna `160px` na mobile) oraz usprawnienia `forced-colors` dla `.pricing-compare-wrap:focus-visible` i `thead th.pricing-compare-featured`.
-   - Zachowano bez zmian siatkę kart 4/2/1, efekt glow (`usePricingGlow`), przełącznik AI, `prefers-reduced-motion` oraz `.comparison-table*` — użyto wyłącznie istniejących tokenów CSS bez nowych gradientów i surowych hexów.
-
-4. **Weryfikacja cząstkowa (T003)**
-
-   - `npx vitest run tests/pricing-glow.test.tsx` — 10/10 testów przeszło bez regresji.
+   - Zaktualizowano testy `#pricing` w `tests/sales-sections.test.tsx`: weryfikacja 4 kart v3 (w tym `1 project` w Starterze, brak `.pricing-ai-usage`, 2 × `[data-ai-variant]`), higiena treści w obu trybach AI (brak `1–2`, `+25%`, `$20`, `/\bPro\b/`, wszystkie procenty = `0%`), przełączanie `BYOK ↔ Managed AI` bez modyfikacji kart/tabeli/footnote, pełna struktura 7 grup / 36 wierszy tabeli (AC-1…AC-3) oraz 2-liniowy pasek pod tabelą z kwotami `~$0.35–$1` i `~$1.50–$4.50`.
+   - Zaktualizowano test integracyjny sekcji `#pricing` w `tests/landing-page-ui.test.tsx` (nowe `expectedPlans`, 6 CTA, brak reguły `.pricing-ai-usage`, obecność `overflow-x: auto` na `.pricing-compare-wrap` i stylu mono/`tabular-nums` dla `.pricing-compare-spend-amount`).
+   - Zweryfikowano wszystkie bramki jakości bez modyfikacji `tests/pricing-glow.test.tsx`: `npm run typecheck`, `npm test` (15/15 plików, 218/218 testów) oraz `npm run build` zakończyły się sukcesem.

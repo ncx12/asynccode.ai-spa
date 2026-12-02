@@ -14,7 +14,7 @@ Konwencja: `[P]` = może iść równolegle; `[US*]` = user story ze `spec.md`; `
 
 ## Phase 3 — Testy kontraktowe i bramki
 
-- [ ] T004 [US1] [US2] [US3] [US4] [C:4] **Aktualizacja testów + bramki regresji** (`tests/sales-sections.test.tsx`, `tests/landing-page-ui.test.tsx`; zależy od T001–T003):
+- [X] T004 [US1] [US2] [US3] [US4] [C:4] **Aktualizacja testów + bramki regresji** (`tests/sales-sections.test.tsx`, `tests/landing-page-ui.test.tsx`; zależy od T001–T003):
   - `sales-sections` `describe('#pricing')`:
     - Test kart: `planSummary` z nowymi `note` (`Flat team fee · never per-seat` ×3, `Custom contract · flat team fee`), ceny bez zmian; lead bez zmian; brak `.pricing-ai-usage`; `section.querySelectorAll('[data-ai-variant]')` = 2 (oba w `.pricing-ai-bar`); punkt pierwszy Startera = `1 project · Up to 2 users · Up to 2 parallel agents`; Team zawiera punkty z `Well-tailored agents` i `Config Checkpoints (Time Points)`; Starter zawiera `Battle-tested Factory Constitutions`. Higiena (FR-006): brak `1–2`, `+25%`, `$20`, `Typical PR cost`, `Platform Fee`, `Provider API rates`, `Prepaid AI Wallet`, `/\bPro\b/`; wszystkie dopasowania `/\d+(?:\.\d+)?%/g` w tekście sekcji równe `0%` — sprawdzane w obu trybach AI.
     - Test przełącznika: zastąp asercje `.pricing-ai-usage [data-active]` asercjami wyłącznie na `.pricing-ai-bar` (BYOK: Anthropic / OpenAI / Google Gemini / OpenRouter, `encrypted at rest`, `0% markup`, `Compliance / ZDR`, `Tier 4/5`; Managed AI: `60 s`, `Stripe`, `Auto-Topup`, `$50 / $100 / $250`, `Hard pause at $0`; nieaktywny wariant `aria-hidden="true"`); ARIA/tabIndex bez zmian; snapshot kart (+ `priceNote`) i tabeli (nagłówki, wszystkie `tbody` z wierszami grup i komórkami, footnote) identyczny przed i po przełączeniu.
