@@ -63,6 +63,9 @@ export function usePricingGlow(gridRef: RefObject<HTMLElement | null>): void {
     }
 
     const glowQuery = window.matchMedia(PRICING_GLOW_MEDIA_QUERY);
+    if (!glowQuery) {
+      return;
+    }
     let activeCard: HTMLElement | null = null;
     let pendingCard: HTMLElement | null = null;
     let pendingClientX = 0;

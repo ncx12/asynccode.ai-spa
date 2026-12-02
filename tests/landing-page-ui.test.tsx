@@ -536,7 +536,7 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     expect(finalSecondaryCta?.getAttribute('href')).toBe('#how');
   });
 
-  it('renders the Pricing region, 3 plans with 4–6 points, non-numeric price placeholders, CTA destinations, and closes the mobile menu when Pricing is selected', () => {
+  it('renders the Pricing region, 4 plans with prices and featured Pro, CTA destinations, responsive/glow CSS, and closes the mobile menu when Pricing is selected', () => {
     const container = host!;
     const header = container.querySelector('header.topbar')!;
     const toggle = container.querySelector<HTMLButtonElement>('.topbar-menu-toggle')!;
@@ -565,19 +565,22 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     expect(pricingSection.nextElementSibling?.id).toBe('contact');
     expect(pricingSection.getAttribute('role')).toBe('region');
     expect(pricingSection.getAttribute('aria-labelledby')).toBe('pricing-heading');
+    expect(pricingSection.getAttribute('data-ai-mode')).toBe('byok');
 
     expect(pricingSection.querySelector('.section-eyebrow')?.textContent?.trim()).toBe('PRICING');
     const pricingHeading = pricingSection.querySelector<HTMLHeadingElement>('h2#pricing-heading');
     expect(pricingHeading).not.toBeNull();
     expect(pricingHeading?.textContent?.trim()).toBe('Plans for every stage of your backlog.');
-    expect(pricingSection.querySelector('.section-lead')?.textContent?.trim()).toBe(
-      'Every plan combines a Platform Fee with your choice of AI billing. Final pricing will be announced.',
+    expect(
+      pricingSection.querySelector('.section-lead')?.textContent?.replace(/\s+/g, ' ').trim(),
+    ).toBe(
+      'Flat monthly Platform Fee. Zero hidden credits: pay your AI provider directly with BYOK, or top up a transparent Managed AI wallet.',
     );
 
-    // 3 plans in canonical order: Starter, Pro, Enterprise
-    expect(PRICING_PLANS).toHaveLength(3);
+    // 4 plans in canonical order: Starter, Pro, Team, Enterprise
+    expect(PRICING_PLANS).toHaveLength(4);
     const cards = Array.from(pricingSection.querySelectorAll<HTMLLIElement>('.pricing-grid > .pricing-card'));
-    expect(cards).toHaveLength(3);
+    expect(cards).toHaveLength(4);
 
     const expectedPlans = [
       {
@@ -591,7 +594,10 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
           'Pull Requests ready for your review',
           'Cost, token and KV-Cache telemetry per step',
         ],
-        price: 'Price TBA',
+        price: '$49',
+        pricePeriod: '/ month',
+        featured: false,
+        badge: null,
         ctas: [
           {
             label: 'Get started',
@@ -617,7 +623,34 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
           'Tiered SpecKit with minModel–maxModel routing',
           'Code Graph and blast-radius awareness',
         ],
-        price: 'Price TBA',
+        price: '$149',
+        pricePeriod: '/ month',
+        featured: true,
+        badge: 'Most popular',
+        ctas: [
+          {
+            label: 'Book a live demo',
+            href: '#contact',
+            isPrimary: true,
+          },
+        ],
+      },
+      {
+        headingId: 'pricing-plan-team',
+        name: 'Team',
+        description:
+          'For teams running several repositories in parallel. Adds shared governance and higher throughput.',
+        points: [
+          'Everything in Pro',
+          'Higher parallel ticket capacity',
+          'Multiple projects under one organization',
+          'Role-based access control for your team',
+          'Priority support during onboarding',
+        ],
+        price: '$399',
+        pricePeriod: '/ month',
+        featured: false,
+        badge: null,
         ctas: [
           {
             label: 'Book a live demo',
@@ -639,6 +672,9 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
           'Per-project CLI-first execution with API fallback',
         ],
         price: 'Custom',
+        pricePeriod: null,
+        featured: false,
+        badge: null,
         ctas: [
           {
             label: 'Book a live demo',
@@ -654,6 +690,8 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
       const planHeading = card.querySelector<HTMLHeadingElement>('h3.pricing-plan-name');
       expect(planHeading?.id).toBe(expected.headingId);
       expect(planHeading?.textContent?.trim()).toBe(expected.name);
+      expect(card.classList.contains('pricing-card--featured')).toBe(expected.featured);
+      expect(card.querySelector('.pricing-badge')?.textContent?.trim() ?? null).toBe(expected.badge);
 
       expect(card.querySelector('.pricing-plan-description')?.textContent?.trim()).toBe(
         expected.description,
@@ -672,9 +710,10 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
         expect(svg.getAttribute('aria-hidden')).toBe('true');
       }
 
-      const priceText = card.querySelector('.pricing-price')?.textContent?.trim() ?? '';
-      expect(priceText).toBe(expected.price);
-      expect(priceText).not.toMatch(/[$€£¥\d]/);
+      expect(card.querySelector('.pricing-price-amount')?.textContent?.trim()).toBe(expected.price);
+      expect(card.querySelector('.pricing-price-period')?.textContent?.trim() ?? null).toBe(
+        expected.pricePeriod,
+      );
 
       const ctaLinks = Array.from(card.querySelectorAll<HTMLAnchorElement>('.pricing-actions a'));
       expect(ctaLinks).toHaveLength(expected.ctas.length);
@@ -695,18 +734,22 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
       });
     });
 
-    // Total CTAs across Pricing: 4 native links (3 #contact demo links + 1 same-tab panel link)
+    // Total CTAs across Pricing: 5 native links (4 #contact demo links + 1 same-tab panel link)
     const allPricingCtas = Array.from(pricingSection.querySelectorAll<HTMLAnchorElement>('.pricing-actions a'));
-    expect(allPricingCtas).toHaveLength(4);
-    expect(allPricingCtas.filter((a) => a.getAttribute('href') === '#contact')).toHaveLength(3);
+    expect(allPricingCtas).toHaveLength(5);
+    expect(allPricingCtas.filter((a) => a.getAttribute('href') === '#contact')).toHaveLength(4);
     expect(
       allPricingCtas.filter((a) => a.getAttribute('href') === 'https://panel.asyncode.ai'),
     ).toHaveLength(1);
 
-    // Responsive 3-column desktop / 1-column mobile CSS grid rules
+    // Responsive 4-column desktop / 2-column tablet / 1-column mobile CSS grid rules and hover/reduced-motion glow gating
     const sectionsCss = readFileSync(resolve(projectRoot, 'src/styles/sections.css'), 'utf-8');
-    expect(sectionsCss).toMatch(/\.pricing-grid\s*\{[\s\S]*?grid-template-columns:\s*repeat\(3,\s*minmax\(0,\s*1fr\)\)/);
-    expect(sectionsCss).toMatch(/@media\s*\(max-width:\s*1023px\)\s*\{[\s\S]*?\.pricing-grid\s*\{[\s\S]*?grid-template-columns:\s*minmax\(0,\s*1fr\)/);
+    expect(sectionsCss).toMatch(/\.pricing-grid\s*\{[\s\S]*?grid-template-columns:\s*repeat\(4,\s*minmax\(0,\s*1fr\)\)/);
+    expect(sectionsCss).toMatch(/@media\s*\(max-width:\s*1199px\)\s*\{[\s\S]*?\.pricing-grid\s*\{[\s\S]*?grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)/);
+    expect(sectionsCss).toMatch(/@media\s*\(max-width:\s*639px\)\s*\{[\s\S]*?\.pricing-grid\s*\{[\s\S]*?grid-template-columns:\s*minmax\(0,\s*1fr\)/);
+    expect(sectionsCss).toMatch(
+      /@media\s*\(hover:\s*hover\)\s*and\s*\(pointer:\s*fine\)\s*and\s*\(prefers-reduced-motion:\s*no-preference\)\s*\{[\s\S]*?\.section-pricing\s+\.pricing-card:hover::before\s*\{/,
+    );
   });
 
   it('exposes an accessible, network-free LiveChat FAB placeholder and English footer metadata', () => {
@@ -1114,7 +1157,7 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     expect(sectionsCss).toMatch(/\.hero-visual\s*\{[\s\S]*?position:\s*relative;[\s\S]*?z-index:\s*1;/);
     expect(sectionsCss).toMatch(/\.hero-board-frame\s*\{[\s\S]*?box-shadow:\s*var\(--shadow-visual\);/);
 
-    // Gradients are scoped to the hero, shift, audit, and Tiered SpecKit card backdrops.
+    // Gradients are scoped to the hero, shift, audit, Tiered SpecKit, and Pricing card backdrops.
     expect(globalsCss.toLowerCase()).not.toMatch(/\b(linear|radial|conic)-gradient\s*\(/);
     const cssBlocksWithGradients = Array.from(
       sectionsCss.matchAll(/([^{}]+)\{([^{}]*?(?:linear|radial|conic)-gradient\s*\([^{}]*?)\}/gi),
@@ -1127,6 +1170,7 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
           selector.startsWith('.section-shift') ||
           selector.startsWith('.section-audit') ||
           selector.startsWith('.section-speckit') ||
+          selector.startsWith('.section-pricing') ||
           selector === '.speckit-card::before' ||
           selector === '.speckit-card::after' ||
           selector.replace(/\s+/g, ' ') === '.how-panel-stack::before, .how-window-glow::before',

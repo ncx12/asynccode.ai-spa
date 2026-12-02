@@ -5,7 +5,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import App from '../src/App';
 import LiveAgentStream from '../src/components/LiveAgentStream';
-import Pricing from '../src/components/Pricing';
+import Pricing, { resolveNextAiMode } from '../src/components/Pricing';
 import ProductVisuals from '../src/components/ProductVisuals';
 import ReviewAudit from '../src/components/ReviewAudit';
 import TieredSpecKit from '../src/components/TieredSpecKit';
@@ -479,24 +479,194 @@ describe('#pricing', () => {
     container.remove();
   });
 
-  it('renders the 3 pricing model items (Platform Fee, BYOK, Managed AI) above the plan grid with no currency amounts', () => {
-    const modelList = container.querySelector('ul.pricing-model[aria-label="Pricing model"]');
-    expect(modelList).not.toBeNull();
+  it('renders 4 priced plans with Pro featured, Zero hidden credits lead, and no TBA placeholders or inline styles', () => {
+    const section = container.querySelector<HTMLElement>('section#pricing');
+    expect(section).not.toBeNull();
+    expect(section?.getAttribute('data-ai-mode')).toBe('byok');
+    expect(container.querySelector('ul.pricing-model')).toBeNull();
 
-    const modelTitles = Array.from(modelList?.querySelectorAll('h3') ?? []).map((h) =>
-      h.textContent?.trim(),
+    const leadText = container.querySelector('.section-lead')?.textContent?.replace(/\s+/g, ' ').trim() ?? '';
+    expect(leadText).toBe(
+      'Flat monthly Platform Fee. Zero hidden credits: pay your AI provider directly with BYOK, or top up a transparent Managed AI wallet.',
     );
-    expect(modelTitles).toEqual(['Platform Fee', 'BYOK', 'Managed AI']);
 
-    const leadText = container.querySelector('.section-lead')?.textContent ?? '';
-    expect(leadText).toContain('Platform Fee');
+    const cards = Array.from(container.querySelectorAll<HTMLLIElement>('.pricing-grid > .pricing-card'));
+    expect(cards).toHaveLength(4);
+
+    const planSummary = cards.map((card) => ({
+      name: card.querySelector('.pricing-plan-name')?.textContent?.trim(),
+      amount: card.querySelector('.pricing-price-amount')?.textContent?.trim(),
+      period: card.querySelector('.pricing-price-period')?.textContent?.trim() ?? null,
+      featured: card.classList.contains('pricing-card--featured'),
+      badge: card.querySelector('.pricing-badge')?.textContent?.trim() ?? null,
+    }));
+
+    expect(planSummary).toEqual([
+      { name: 'Starter', amount: '$49', period: '/ month', featured: false, badge: null },
+      { name: 'Pro', amount: '$149', period: '/ month', featured: true, badge: 'Most popular' },
+      { name: 'Team', amount: '$399', period: '/ month', featured: false, badge: null },
+      { name: 'Enterprise', amount: 'Custom', period: null, featured: false, badge: null },
+    ]);
 
     const sectionText = container.textContent ?? '';
+    expect(sectionText).not.toContain('Price TBA');
+    expect(sectionText).not.toContain('Final pricing will be announced');
     expect(sectionText).toContain('Cost, token and KV-Cache telemetry per step');
     expect(sectionText).toContain('Tiered SpecKit with minModel–maxModel routing');
-    expect(sectionText).not.toMatch(/[$€£]\s?\d/);
     expect(container.querySelectorAll('h4, h5, h6').length).toBe(0);
     expect(container.querySelectorAll('[style]').length).toBe(0);
+  });
+
+  it('switches BYOK and Managed AI billing modes via radiogroup without changing plan prices, names, or CTAs', () => {
+    const section = container.querySelector<HTMLElement>('section#pricing')!;
+    const radiogroup = container.querySelector<HTMLElement>('[role="radiogroup"]');
+    expect(radiogroup).not.toBeNull();
+    expect(radiogroup?.getAttribute('aria-label')).toBe('AI billing');
+    expect(radiogroup?.getAttribute('aria-describedby')).toBe('pricing-ai-hint');
+
+    const radios = Array.from(
+      radiogroup?.querySelectorAll<HTMLButtonElement>('button[role="radio"]') ?? [],
+    );
+    expect(radios).toHaveLength(2);
+    const [byokRadio, managedRadio] = radios;
+    expect(byokRadio?.textContent?.trim()).toBe('BYOK');
+    expect(managedRadio?.textContent?.trim()).toBe('Managed AI');
+    expect(byokRadio?.getAttribute('aria-checked')).toBe('true');
+    expect(byokRadio?.tabIndex).toBe(0);
+    expect(managedRadio?.getAttribute('aria-checked')).toBe('false');
+    expect(managedRadio?.tabIndex).toBe(-1);
+
+    const snapshotStableCardContent = () =>
+      Array.from(container.querySelectorAll('.pricing-card')).map((card) => ({
+        name: card.querySelector('.pricing-plan-name')?.textContent?.trim(),
+        price: card.querySelector('.pricing-price')?.textContent?.replace(/\s+/g, ' ').trim(),
+        description: card.querySelector('.pricing-plan-description')?.textContent?.trim(),
+        points: Array.from(card.querySelectorAll('.pricing-point-text')).map((el) =>
+          el.textContent?.trim(),
+        ),
+        ctas: Array.from(card.querySelectorAll<HTMLAnchorElement>('.pricing-actions a')).map(
+          (a) => ({ label: a.textContent?.trim(), href: a.getAttribute('href') }),
+        ),
+      }));
+
+    const beforeSwitch = snapshotStableCardContent();
+
+    // Default BYOK state: active variants show BYOK copy; inactive Managed AI variants are aria-hidden
+    const byokCardActive = Array.from(
+      container.querySelectorAll('.pricing-ai-usage [data-active="true"]'),
+    );
+    const byokCardInactive = Array.from(
+      container.querySelectorAll('.pricing-ai-usage [data-active="false"]'),
+    );
+    expect(byokCardActive).toHaveLength(4);
+    expect(byokCardInactive).toHaveLength(4);
+    for (const el of byokCardActive) {
+      expect(el.getAttribute('data-ai-variant')).toBe('byok');
+      expect(el.getAttribute('aria-hidden')).toBeNull();
+      expect(el.textContent).toContain(
+        'Your own API keys · 0% markup · billed directly by Anthropic / OpenAI / Google',
+      );
+    }
+    for (const el of byokCardInactive) {
+      expect(el.getAttribute('data-ai-variant')).toBe('managed-ai');
+      expect(el.getAttribute('aria-hidden')).toBe('true');
+    }
+
+    const aiBar = container.querySelector('.pricing-ai-bar');
+    expect(aiBar?.getAttribute('aria-live')).toBe('polite');
+    expect(aiBar?.querySelector('[data-active="true"]')?.textContent).toContain(
+      'Your own API keys · 0% markup · billed directly by Anthropic / OpenAI / Google',
+    );
+    expect(aiBar?.querySelector('[data-active="false"]')?.getAttribute('aria-hidden')).toBe('true');
+
+    // Switch to Managed AI
+    act(() => {
+      managedRadio?.click();
+    });
+
+    expect(section.getAttribute('data-ai-mode')).toBe('managed-ai');
+    expect(byokRadio?.getAttribute('aria-checked')).toBe('false');
+    expect(byokRadio?.tabIndex).toBe(-1);
+    expect(managedRadio?.getAttribute('aria-checked')).toBe('true');
+    expect(managedRadio?.tabIndex).toBe(0);
+
+    const managedCardActive = Array.from(
+      container.querySelectorAll('.pricing-ai-usage [data-active="true"]'),
+    );
+    const managedCardInactive = Array.from(
+      container.querySelectorAll('.pricing-ai-usage [data-active="false"]'),
+    );
+    expect(managedCardActive).toHaveLength(4);
+    expect(managedCardInactive).toHaveLength(4);
+    for (const el of managedCardActive) {
+      expect(el.getAttribute('data-ai-variant')).toBe('managed-ai');
+      expect(el.getAttribute('aria-hidden')).toBeNull();
+      expect(el.textContent).toContain(
+        'Prepaid AI Wallet (USD) · 1 consolidated invoice · No API keys needed',
+      );
+      expect(el.textContent).toContain('Provider API rates + 25%');
+    }
+    for (const el of managedCardInactive) {
+      expect(el.getAttribute('data-ai-variant')).toBe('byok');
+      expect(el.getAttribute('aria-hidden')).toBe('true');
+    }
+
+    const activeBarText = aiBar?.querySelector('[data-active="true"]')?.textContent ?? '';
+    expect(activeBarText).toContain('Provider API rates + 25%');
+    expect(activeBarText).toContain('~$2–$4');
+    expect(activeBarText).toContain('~$6–$10');
+    expect(activeBarText).toContain('$50 / $100 / $250');
+    expect(activeBarText).toContain('Auto-Topup');
+    expect(activeBarText).toContain('$20');
+    expect(aiBar?.querySelector('[data-active="false"]')?.getAttribute('aria-hidden')).toBe('true');
+
+    // Plan prices, names, descriptions, points, and CTAs remain identical
+    expect(snapshotStableCardContent()).toEqual(beforeSwitch);
+    expect(container.querySelectorAll('[style]').length).toBe(0);
+  });
+
+  it('supports keyboard navigation (ArrowRight, ArrowLeft, Home, End) on the AI billing radiogroup and resolves next mode', () => {
+    expect(resolveNextAiMode('byok', 'ArrowRight')).toBe('managed-ai');
+    expect(resolveNextAiMode('managed-ai', 'ArrowRight')).toBe('byok');
+    expect(resolveNextAiMode('byok', 'ArrowLeft')).toBe('managed-ai');
+    expect(resolveNextAiMode('managed-ai', 'ArrowLeft')).toBe('byok');
+    expect(resolveNextAiMode('byok', 'ArrowDown')).toBe('managed-ai');
+    expect(resolveNextAiMode('byok', 'ArrowUp')).toBe('managed-ai');
+    expect(resolveNextAiMode('managed-ai', 'Home')).toBe('byok');
+    expect(resolveNextAiMode('byok', 'End')).toBe('managed-ai');
+    expect(resolveNextAiMode('byok', 'Tab')).toBeNull();
+
+    const section = container.querySelector<HTMLElement>('section#pricing')!;
+    const [byokRadio, managedRadio] = Array.from(
+      container.querySelectorAll<HTMLButtonElement>('[role="radiogroup"] button[role="radio"]'),
+    );
+
+    act(() => {
+      byokRadio?.focus();
+      byokRadio?.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+    });
+    expect(section.getAttribute('data-ai-mode')).toBe('managed-ai');
+    expect(document.activeElement).toBe(managedRadio);
+
+    act(() => {
+      managedRadio?.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }),
+      );
+    });
+    expect(section.getAttribute('data-ai-mode')).toBe('byok');
+    expect(document.activeElement).toBe(byokRadio);
+
+    act(() => {
+      byokRadio?.dispatchEvent(new KeyboardEvent('keydown', { key: 'End', bubbles: true }));
+    });
+    expect(section.getAttribute('data-ai-mode')).toBe('managed-ai');
+    expect(document.activeElement).toBe(managedRadio);
+
+    act(() => {
+      managedRadio?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Home', bubbles: true }));
+    });
+    expect(section.getAttribute('data-ai-mode')).toBe('byok');
+    expect(document.activeElement).toBe(byokRadio);
   });
 });
 
