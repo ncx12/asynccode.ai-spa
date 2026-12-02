@@ -16,11 +16,15 @@ import TieredSpecKit from './components/TieredSpecKit';
 import UseCases from './components/UseCases';
 import USP from './components/USP';
 import { NAV_LINKS } from './constants/navigation';
+import { useActiveSection } from './hooks/useActiveSection';
+
+const NAV_SECTION_IDS = NAV_LINKS.map((link) => link.href.slice(1));
 
 export default function App() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
   const menuToggleRef = useRef<HTMLButtonElement>(null);
+  const activeSectionId = useActiveSection(NAV_SECTION_IDS);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -148,11 +152,21 @@ export default function App() {
             className={`topbar-nav${isMobileNavOpen ? ' is-open' : ''}`}
             aria-label="Primary navigation"
           >
-            {NAV_LINKS.map((link) => (
-              <a key={link.href} href={link.href} className="topbar-link" onClick={() => setIsMobileNavOpen(false)}>
-                {link.label}
-              </a>
-            ))}
+            {NAV_LINKS.map((link) => {
+              const isActive = link.href.slice(1) === activeSectionId;
+
+              return (
+                <a
+                  key={link.href}
+                  href={link.href}
+                  className={isActive ? 'topbar-link is-active' : 'topbar-link'}
+                  aria-current={isActive ? 'location' : undefined}
+                  onClick={() => setIsMobileNavOpen(false)}
+                >
+                  {link.label}
+                </a>
+              );
+            })}
           </nav>
 
           <div className="topbar-actions">
