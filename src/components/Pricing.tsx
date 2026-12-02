@@ -1,4 +1,5 @@
 import { useRef, useState, type KeyboardEvent } from 'react';
+import { usePricingGlow } from '../hooks/usePricingGlow';
 import StrokeIcon from './icons/StrokeIcon';
 
 export type PricingPlanId = 'starter' | 'pro' | 'team' | 'enterprise';
@@ -183,6 +184,7 @@ export default function Pricing() {
   const [aiMode, setAiMode] = useState<PricingAiModeId>('byok');
   const optionRefs = useRef<Partial<Record<PricingAiModeId, HTMLButtonElement | null>>>({});
   const gridRef = useRef<HTMLUListElement | null>(null);
+  usePricingGlow(gridRef);
   const activeAiMode =
     PRICING_AI_MODES.find((mode) => mode.id === aiMode) ?? PRICING_AI_MODES[0];
 
