@@ -4,7 +4,7 @@ Konwencja: `[P]` = może iść równolegle; `[US*]` = user story ze `spec.md`; `
 
 ## Phase 1 — Dane i logika (Pricing.tsx)
 
-- [ ] T001 [US1] [US2] [US4] [C:4] **Model danych cennika** (`src/components/Pricing.tsx`): rozszerz `PricingPlanId` o `'team'`, dodaj do `PricingPlan` pola `pricePeriod?: string` i `badge?: string`; ustaw ceny Starter `$49`, Pro `$149` (+ `badge: 'Most popular'`), dodaj plan Team `$399` (opis, 5 punktów i CTA dokładnie wg FR-003) między Pro i Enterprise, Enterprise `Custom` bez `pricePeriod`; `pricePeriod: '/ month'` dla planów z kwotą. Usuń `PRICING_MODEL`, `PricingModelItem`, `PricingModelId`. Dodaj `PricingAiModeId`, `PricingAiMode` i `PRICING_AI_MODES` (`cardLines`/`barLines` dosłownie wg FR-005/FR-007) oraz czystą funkcję `resolveNextAiMode(current, key)` (ArrowLeft/ArrowUp/ArrowRight/ArrowDown z zawijaniem, Home, End, inne → `null`).
+- [X] T001 [US1] [US2] [US4] [C:4] **Model danych cennika** (`src/components/Pricing.tsx`): rozszerz `PricingPlanId` o `'team'`, dodaj do `PricingPlan` pola `pricePeriod?: string` i `badge?: string`; ustaw ceny Starter `$49`, Pro `$149` (+ `badge: 'Most popular'`), dodaj plan Team `$399` (opis, 5 punktów i CTA dokładnie wg FR-003) między Pro i Enterprise, Enterprise `Custom` bez `pricePeriod`; `pricePeriod: '/ month'` dla planów z kwotą. Usuń `PRICING_MODEL`, `PricingModelItem`, `PricingModelId`. Dodaj `PricingAiModeId`, `PricingAiMode` i `PRICING_AI_MODES` (`cardLines`/`barLines` dosłownie wg FR-005/FR-007) oraz czystą funkcję `resolveNextAiMode(current, key)` (ArrowLeft/ArrowUp/ArrowRight/ArrowDown z zawijaniem, Home, End, inne → `null`).
 
 ## Phase 2 — UI komponentu
 

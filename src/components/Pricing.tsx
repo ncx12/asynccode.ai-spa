@@ -1,33 +1,68 @@
 import StrokeIcon from './icons/StrokeIcon';
 
-export type PricingPlanId = 'starter' | 'pro' | 'enterprise';
+export type PricingPlanId = 'starter' | 'pro' | 'team' | 'enterprise';
 export type PricingCtaVariant = 'primary' | 'secondary';
-export type PricingModelId = 'platform-fee' | 'byok' | 'managed-ai';
+export type PricingAiModeId = 'byok' | 'managed-ai';
 
-export interface PricingModelItem {
-  readonly id: PricingModelId;
-  readonly title: string;
-  readonly description: string;
+export interface PricingAiMode {
+  readonly id: PricingAiModeId;
+  readonly label: string;
+  readonly cardLines: readonly string[];
+  readonly barLines: readonly string[];
 }
 
-export const PRICING_MODEL: readonly PricingModelItem[] = [
-  {
-    id: 'platform-fee',
-    title: 'Platform Fee',
-    description: 'The orchestration platform: pipeline, reviews, previews, and telemetry.',
-  },
+export const PRICING_AI_MODES: readonly PricingAiMode[] = [
   {
     id: 'byok',
-    title: 'BYOK',
-    description:
-      'Bring your own provider keys or local CLI subscriptions; AI usage is billed by your provider.',
+    label: 'BYOK',
+    cardLines: [
+      'Your own API keys · 0% markup · billed directly by Anthropic / OpenAI / Google',
+    ],
+    barLines: [
+      'Your own API keys · 0% markup · billed directly by Anthropic / OpenAI / Google',
+    ],
   },
   {
     id: 'managed-ai',
-    title: 'Managed AI',
-    description: 'AI usage provisioned and billed through asyncode.ai.',
+    label: 'Managed AI',
+    cardLines: [
+      'Prepaid AI Wallet (USD) · 1 consolidated invoice · No API keys needed',
+      'Provider API rates + 25%',
+    ],
+    barLines: [
+      'Provider API rates + 25%',
+      'Typical PR cost: ~$2–$4 small fix · ~$6–$10 medium feature',
+      'Top-up packs: $50 / $100 / $250 · Funds never expire · Optional Auto-Topup',
+      '$20 in AI credits included with your first month',
+    ],
   },
 ];
+
+export function resolveNextAiMode(
+  current: PricingAiModeId,
+  key: string,
+): PricingAiModeId | null {
+  const count = PRICING_AI_MODES.length;
+  const currentIndex = PRICING_AI_MODES.findIndex((mode) => mode.id === current);
+  if (currentIndex === -1 || count === 0) {
+    return null;
+  }
+
+  switch (key) {
+    case 'ArrowLeft':
+    case 'ArrowUp':
+      return PRICING_AI_MODES[(currentIndex - 1 + count) % count].id;
+    case 'ArrowRight':
+    case 'ArrowDown':
+      return PRICING_AI_MODES[(currentIndex + 1) % count].id;
+    case 'Home':
+      return PRICING_AI_MODES[0].id;
+    case 'End':
+      return PRICING_AI_MODES[count - 1].id;
+    default:
+      return null;
+  }
+}
 
 export interface PricingCta {
   readonly label: string;
@@ -41,6 +76,8 @@ export interface PricingPlan {
   readonly description: string;
   readonly points: readonly string[];
   readonly price: string;
+  readonly pricePeriod?: string;
+  readonly badge?: string;
   readonly ctas: readonly PricingCta[];
   readonly featured?: boolean;
 }
@@ -57,7 +94,8 @@ export const PRICING_PLANS: readonly PricingPlan[] = [
       'Pull Requests ready for your review',
       'Cost, token and KV-Cache telemetry per step',
     ],
-    price: 'Price TBA',
+    price: '$49',
+    pricePeriod: '/ month',
     ctas: [
       {
         label: 'Get started',
@@ -75,6 +113,7 @@ export const PRICING_PLANS: readonly PricingPlan[] = [
     id: 'pro',
     name: 'Pro',
     featured: true,
+    badge: 'Most popular',
     description:
       'For product teams clearing a real backlog in parallel. Adds deeper verification before merge.',
     points: [
@@ -84,7 +123,30 @@ export const PRICING_PLANS: readonly PricingPlan[] = [
       'Tiered SpecKit with minModel–maxModel routing',
       'Code Graph and blast-radius awareness',
     ],
-    price: 'Price TBA',
+    price: '$149',
+    pricePeriod: '/ month',
+    ctas: [
+      {
+        label: 'Book a live demo',
+        href: '#contact',
+        variant: 'primary',
+      },
+    ],
+  },
+  {
+    id: 'team',
+    name: 'Team',
+    description:
+      'For teams running several repositories in parallel. Adds shared governance and higher throughput.',
+    points: [
+      'Everything in Pro',
+      'Higher parallel ticket capacity',
+      'Multiple projects under one organization',
+      'Role-based access control for your team',
+      'Priority support during onboarding',
+    ],
+    price: '$399',
+    pricePeriod: '/ month',
     ctas: [
       {
         label: 'Book a live demo',
@@ -135,15 +197,6 @@ export default function Pricing() {
             be announced.
           </p>
         </header>
-
-        <ul className="pricing-model" aria-label="Pricing model">
-          {PRICING_MODEL.map((item) => (
-            <li key={item.id} className="pricing-model-card">
-              <h3 className="pricing-model-title">{item.title}</h3>
-              <p className="pricing-model-desc">{item.description}</p>
-            </li>
-          ))}
-        </ul>
 
         <ul className="pricing-grid">
           {PRICING_PLANS.map((plan) => {
