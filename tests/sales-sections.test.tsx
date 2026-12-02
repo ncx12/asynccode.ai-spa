@@ -154,13 +154,13 @@ describe('#speckit', () => {
     expect(sweepContainer).toMatch(verticalMaskPattern);
     expect(sweepContainer).toContain('-webkit-mask-image: linear-gradient(180deg, transparent 0%,');
 
-    expect(sweepLayer).toMatch(/background-image:\s*radial-gradient\(circle at 1\.5px 1\.5px,/);
+    const sweepBackgroundImage = sweepLayer?.match(/background-image:\s*([^;]+);/)?.[1];
+    expect(sweepBackgroundImage).toMatch(/^radial-gradient\(circle at 1\.5px 1\.5px,/);
+    expect(sweepBackgroundImage).not.toContain('linear-gradient(');
     expect(sweepLayer).toContain('var(--color-accent-brand)');
     expect(sweepLayer).toContain('var(--hero-dot-field-color)');
     expect(sweepLayer).toContain('background-size: var(--space-32) var(--space-32)');
-    expect(sweepLayer).toContain(
-      'background-position: calc(50% - 1.5px) -1.5px, center top, center top',
-    );
+    expect(sweepLayer).toContain('background-position: calc(50% - 1.5px) -1.5px;');
     expect(sweepLayer).toContain('mask-size: 260% 100%');
     expect(sweepLayer).toMatch(/animation:\s*speckitGridSweep\s+7s\s+ease-in-out\s+infinite/);
     expect(sweepLayer).not.toMatch(/#|rgba\(/i);
