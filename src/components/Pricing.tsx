@@ -2,7 +2,7 @@ import { useRef, useState, type KeyboardEvent } from 'react';
 import { usePricingGlow } from '../hooks/usePricingGlow';
 import StrokeIcon from './icons/StrokeIcon';
 
-export type PricingPlanId = 'starter' | 'pro' | 'team' | 'enterprise';
+export type PricingPlanId = 'starter' | 'team' | 'agency' | 'enterprise';
 export type PricingCtaVariant = 'primary' | 'secondary';
 export type PricingAiModeId = 'byok' | 'managed-ai';
 
@@ -18,24 +18,28 @@ export const PRICING_AI_MODES: readonly PricingAiMode[] = [
     id: 'byok',
     label: 'BYOK',
     cardLines: [
-      'Your own API keys · 0% markup · billed directly by Anthropic / OpenAI / Google',
+      'Your own Anthropic / OpenAI / Google Gemini / OpenRouter keys · 0% markup',
     ],
     barLines: [
-      'Your own API keys · 0% markup · billed directly by Anthropic / OpenAI / Google',
+      'Bring your own Anthropic / OpenAI / Google Gemini / OpenRouter keys',
+      'Keys encrypted at rest, per organization',
+      '0% markup — you pay your AI provider directly',
+      'Keep your own Compliance / ZDR agreements and Tier 4/5 limits',
     ],
   },
   {
     id: 'managed-ai',
     label: 'Managed AI',
     cardLines: [
-      'Prepaid AI Wallet (USD) · 1 consolidated invoice · No API keys needed',
-      'Provider API rates + 25%',
+      'Platform keys: Claude + OpenAI + Gemini ready in 60 s',
+      'One invoice · zero key setup · prepaid via Stripe',
     ],
     barLines: [
-      'Provider API rates + 25%',
-      'Typical PR cost: ~$2–$4 small fix · ~$6–$10 medium feature',
-      'Top-up packs: $50 / $100 / $250 · Funds never expire · Optional Auto-Topup',
-      '$20 in AI credits included with your first month',
+      'Platform keys for Claude + OpenAI + Gemini — ready in 60 s, zero key setup',
+      'One invoice for plan and AI usage',
+      'Prepaid Credits via Stripe · Optional Auto-Topup',
+      'Top-up packs: $50 / $100 / $250 · Funds never expire',
+      'Hard pause at $0 balance — no surprise bills',
     ],
   },
 ];
@@ -89,12 +93,13 @@ export const PRICING_PLANS: readonly PricingPlan[] = [
     id: 'starter',
     name: 'Starter',
     description:
-      'Try the async pipeline on your own repository. Built for a first project and well-scoped tickets.',
+      'For solo founders and pilots on 1–2 repos. The full SpecKit pipeline, ready to run.',
     points: [
-      'Spec, plan and task artifacts before code',
+      'Up to 2 parallel agents · 1–2 projects · 2 users',
+      'Full SpecKit pipeline: Architect → Designer → Developer → Reviewer',
+      'Cross-Model Review',
       'Isolated git worktree per feature',
-      'Pull Requests ready for your review',
-      'Cost, token and KV-Cache telemetry per step',
+      'Basic preview on *.asyncode.dev',
     ],
     price: '$49',
     pricePeriod: '/ month',
@@ -112,18 +117,19 @@ export const PRICING_PLANS: readonly PricingPlan[] = [
     ],
   },
   {
-    id: 'pro',
-    name: 'Pro',
+    id: 'team',
+    name: 'Team',
     featured: true,
     badge: 'Most popular',
     description:
-      'For product teams clearing a real backlog in parallel. Adds deeper verification before merge.',
+      'For SaaS teams of 5–50 people. Adds capacity, visual verification and access control.',
     points: [
-      'Parallel tickets across isolated worktrees',
-      'Cross-model Code Review with fix loops',
-      'Visual UI audit and per-branch previews',
-      'Tiered SpecKit with minModel–maxModel routing',
-      'Code Graph and blast-radius awareness',
+      'Everything in Starter, plus:',
+      'Up to 5 parallel agents · 10 projects · 10 users',
+      'Visual UI Audit',
+      'Multi-DB preview: MySQL, PostgreSQL, SQLite, MongoDB',
+      '10-level Multi-LLM router',
+      'Role-based access control (RBAC)',
     ],
     price: '$149',
     pricePeriod: '/ month',
@@ -136,16 +142,17 @@ export const PRICING_PLANS: readonly PricingPlan[] = [
     ],
   },
   {
-    id: 'team',
-    name: 'Team',
+    id: 'agency',
+    name: 'Agency / Scale',
     description:
-      'For teams running several repositories in parallel. Adds shared governance and higher throughput.',
+      'For software houses. Everything in Team, plus client isolation and no limits on projects or users.',
     points: [
-      'Everything in Pro',
-      'Higher parallel ticket capacity',
-      'Multiple projects under one organization',
-      'Role-based access control for your team',
-      'Priority support during onboarding',
+      'Everything in Team, plus:',
+      'Up to 12 parallel agents',
+      'Unlimited projects and users',
+      'Multi-client / multi-organization isolation',
+      'Spectator and PO roles',
+      'Priority support',
     ],
     price: '$399',
     pricePeriod: '/ month',
@@ -159,17 +166,19 @@ export const PRICING_PLANS: readonly PricingPlan[] = [
   },
   {
     id: 'enterprise',
-    name: 'Enterprise',
+    name: 'Enterprise / Self-Hosted',
     description:
-      'For agencies and organizations running many codebases. Built around isolation and access control.',
+      'For organizations with strict infrastructure and compliance needs. Custom contract, self-hosted on your terms.',
     points: [
-      'Strict organization and project isolation',
-      'Role-based access control',
-      'Encrypted secrets',
-      'Epic splitting for multi-module requests',
-      'Per-project CLI-first execution with API fallback',
+      'Everything in Agency, plus:',
+      'Unlimited parallel agents',
+      'On-prem / VPC deployment',
+      'Custom CLI and your own keys',
+      'SSO / SAML',
+      'Custom constitutions and SLA',
     ],
-    price: 'Custom',
+    price: 'from $999',
+    pricePeriod: '/ month',
     ctas: [
       {
         label: 'Book a live demo',
@@ -177,6 +186,117 @@ export const PRICING_PLANS: readonly PricingPlan[] = [
         variant: 'primary',
       },
     ],
+  },
+];
+
+export const PRICING_PRICE_NOTE = 'Flat fee per organization, not per seat';
+
+export interface PricingComparisonRow {
+  readonly id: string;
+  readonly label: string;
+  readonly values: Record<PricingPlanId, string>;
+}
+
+export const PRICING_COMPARISON_ROWS: readonly PricingComparisonRow[] = [
+  {
+    id: 'price',
+    label: 'Price',
+    values: {
+      starter: '$49 / month',
+      team: '$149 / month',
+      agency: '$399 / month',
+      enterprise: 'from $999 / month (custom)',
+    },
+  },
+  {
+    id: 'best-for',
+    label: 'Best for',
+    values: {
+      starter: 'Solo founders and pilots on 1–2 repos',
+      team: 'SaaS teams of 5–50 people',
+      agency: 'Software houses',
+      enterprise: 'Organizations needing on-prem / VPC',
+    },
+  },
+  {
+    id: 'parallel-agents',
+    label: 'Parallel agents',
+    values: {
+      starter: 'Up to 2',
+      team: 'Up to 5',
+      agency: 'Up to 12',
+      enterprise: 'Unlimited',
+    },
+  },
+  {
+    id: 'projects',
+    label: 'Projects',
+    values: {
+      starter: '1–2',
+      team: '10',
+      agency: 'Unlimited',
+      enterprise: 'Unlimited',
+    },
+  },
+  {
+    id: 'users',
+    label: 'Users',
+    values: {
+      starter: 'Up to 2',
+      team: 'Up to 10',
+      agency: 'Unlimited',
+      enterprise: 'Unlimited',
+    },
+  },
+  {
+    id: 'speckit',
+    label: 'SpecKit + Cross-Model Review',
+    values: {
+      starter: 'Full pipeline + Cross-Model Review',
+      team: 'Full pipeline + Cross-Model Review',
+      agency: 'Full pipeline + Cross-Model Review',
+      enterprise: 'Full pipeline + Cross-Model Review, custom constitutions',
+    },
+  },
+  {
+    id: 'preview-environments',
+    label: 'Preview environments',
+    values: {
+      starter: 'Basic *.asyncode.dev preview',
+      team: 'Visual UI Audit + multi-DB preview (MySQL, PostgreSQL, SQLite, MongoDB)',
+      agency: 'Everything in Team',
+      enterprise: 'On-prem / VPC',
+    },
+  },
+  {
+    id: 'ai-model-routing',
+    label: 'AI model routing',
+    values: {
+      starter: 'Standard routing',
+      team: '10-level Multi-LLM router',
+      agency: '10-level Multi-LLM router',
+      enterprise: '10-level Multi-LLM router, custom CLI and own keys',
+    },
+  },
+  {
+    id: 'access-control',
+    label: 'Access control',
+    values: {
+      starter: 'Up to 2 users',
+      team: 'RBAC',
+      agency: 'RBAC, spectator / PO roles, multi-client isolation',
+      enterprise: 'RBAC, SSO / SAML',
+    },
+  },
+  {
+    id: 'support',
+    label: 'Support',
+    values: {
+      starter: 'Standard',
+      team: 'Standard',
+      agency: 'Priority',
+      enterprise: 'SLA',
+    },
   },
 ];
 
