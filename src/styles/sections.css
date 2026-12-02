@@ -3926,15 +3926,9 @@ html[data-theme='light'] .footer-logo {
   background-image:
     radial-gradient(circle at 1.5px 1.5px,
       color-mix(in srgb, color-mix(in srgb, var(--color-accent-brand) 45%, var(--hero-dot-field-color)) 72%, transparent) 1.5px,
-      transparent 2px),
-    linear-gradient(
-      color-mix(in srgb, color-mix(in srgb, var(--color-accent-brand) 45%, var(--hero-dot-field-color)) 24%, transparent) 1px,
-      transparent 1px),
-    linear-gradient(90deg,
-      color-mix(in srgb, color-mix(in srgb, var(--color-accent-brand) 45%, var(--hero-dot-field-color)) 24%, transparent) 1px,
-      transparent 1px);
+      transparent 2px);
   background-size: var(--space-32) var(--space-32);
-  background-position: calc(50% - 1.5px) -1.5px, center top, center top;
+  background-position: calc(50% - 1.5px) -1.5px;
   -webkit-mask-image: linear-gradient(105deg, transparent 40%, black 50%, transparent 60%);
   mask-image: linear-gradient(105deg, transparent 40%, black 50%, transparent 60%);
   -webkit-mask-size: 260% 100%;
