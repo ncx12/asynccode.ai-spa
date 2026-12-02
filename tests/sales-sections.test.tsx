@@ -480,11 +480,18 @@ describe('#pricing', () => {
     container.remove();
   });
 
-  it('renders 4 flat-fee plans with Team featured, flat fee lead and price notes, and no legacy Pro/markup copy or inline styles', () => {
+  it('renders 4 flat-fee v3 plans with Starter = 1 project, Team featured, no card AI Usage block, and strict copy hygiene', () => {
     const section = container.querySelector<HTMLElement>('section#pricing');
     expect(section).not.toBeNull();
     expect(section?.getAttribute('data-ai-mode')).toBe('byok');
     expect(container.querySelector('ul.pricing-model')).toBeNull();
+    expect(container.querySelector('.pricing-ai-usage')).toBeNull();
+
+    const aiVariants = Array.from(section!.querySelectorAll('[data-ai-variant]'));
+    expect(aiVariants).toHaveLength(2);
+    for (const variant of aiVariants) {
+      expect(variant.closest('.pricing-ai-bar')).not.toBeNull();
+    }
 
     const leadText =
       container.querySelector('.section-lead')?.textContent?.replace(/\s+/g, ' ').trim() ?? '';
@@ -509,7 +516,7 @@ describe('#pricing', () => {
         name: 'Starter',
         amount: '$49',
         period: '/ month',
-        note: 'Flat fee per organization, not per seat',
+        note: 'Flat team fee · never per-seat',
         featured: false,
         badge: null,
       },
@@ -517,7 +524,7 @@ describe('#pricing', () => {
         name: 'Team',
         amount: '$149',
         period: '/ month',
-        note: 'Flat fee per organization, not per seat',
+        note: 'Flat team fee · never per-seat',
         featured: true,
         badge: 'Most popular',
       },
@@ -525,7 +532,7 @@ describe('#pricing', () => {
         name: 'Agency / Scale',
         amount: '$399',
         period: '/ month',
-        note: 'Flat fee per organization, not per seat',
+        note: 'Flat team fee · never per-seat',
         featured: false,
         badge: null,
       },
@@ -533,27 +540,65 @@ describe('#pricing', () => {
         name: 'Enterprise / Self-Hosted',
         amount: 'from $999',
         period: '/ month',
-        note: 'Flat fee per organization, not per seat',
+        note: 'Custom contract · flat team fee',
         featured: false,
         badge: null,
       },
     ]);
 
-    const sectionText = section?.textContent ?? '';
-    expect(sectionText).not.toContain('Price TBA');
-    expect(sectionText).not.toContain('Final pricing will be announced');
-    expect(sectionText).not.toContain('+25%');
-    expect(sectionText).not.toContain('$20');
-    expect(sectionText).not.toContain('Typical PR cost');
-    expect(sectionText).not.toContain('Platform Fee');
-    expect(sectionText).not.toContain('Provider API rates');
-    expect(sectionText).not.toContain('Prepaid AI Wallet');
-    expect(sectionText).not.toMatch(/\bPro\b/);
+    const starterPoints = Array.from(cards[0]!.querySelectorAll('.pricing-point-text')).map((el) =>
+      el.textContent?.trim(),
+    );
+    expect(starterPoints[0]).toBe('1 project · Up to 2 users · Up to 2 parallel agents');
+    expect(starterPoints.some((point) => point?.includes('Battle-tested Factory Constitutions'))).toBe(
+      true,
+    );
+
+    const teamPoints = Array.from(cards[1]!.querySelectorAll('.pricing-point-text')).map((el) =>
+      el.textContent?.trim(),
+    );
+    expect(teamPoints.some((point) => point?.includes('Well-tailored agents'))).toBe(true);
+    expect(teamPoints.some((point) => point?.includes('Config Checkpoints (Time Points)'))).toBe(
+      true,
+    );
+
+    const assertCopyHygiene = (text: string) => {
+      expect(text).not.toContain('1–2');
+      expect(text).not.toContain('1–2 projects');
+      expect(text).not.toContain('1–2 repos');
+      expect(text).not.toContain('Price TBA');
+      expect(text).not.toContain('Final pricing will be announced');
+      expect(text).not.toContain('+25%');
+      expect(text).not.toContain('$20');
+      expect(text).not.toContain('Typical PR cost');
+      expect(text).not.toContain('Platform Fee');
+      expect(text).not.toContain('Provider API rates');
+      expect(text).not.toContain('Prepaid AI Wallet');
+      expect(text).not.toMatch(/\bPro\b/);
+
+      const percentageMatches = text.match(/\d+(?:\.\d+)?%/g) ?? [];
+      expect(percentageMatches.length).toBeGreaterThan(0);
+      for (const match of percentageMatches) {
+        expect(match).toBe('0%');
+      }
+    };
+
+    assertCopyHygiene(section?.textContent ?? '');
+
+    const managedRadio = container.querySelectorAll<HTMLButtonElement>(
+      '[role="radiogroup"] button[role="radio"]',
+    )[1];
+    act(() => {
+      managedRadio?.click();
+    });
+    expect(section?.getAttribute('data-ai-mode')).toBe('managed-ai');
+    assertCopyHygiene(section?.textContent ?? '');
+
     expect(container.querySelectorAll('h4, h5, h6').length).toBe(0);
     expect(container.querySelectorAll('[style]').length).toBe(0);
   });
 
-  it('switches BYOK and Managed AI billing modes via radiogroup without changing plan cards or comparison table', () => {
+  it('switches BYOK and Managed AI billing modes via radiogroup affecting only the shared AI bar', () => {
     const section = container.querySelector<HTMLElement>('section#pricing')!;
     const radiogroup = container.querySelector<HTMLElement>('[role="radiogroup"]');
     expect(radiogroup).not.toBeNull();
@@ -576,6 +621,7 @@ describe('#pricing', () => {
       cards: Array.from(container.querySelectorAll('.pricing-card')).map((card) => ({
         name: card.querySelector('.pricing-plan-name')?.textContent?.trim(),
         price: card.querySelector('.pricing-price')?.textContent?.replace(/\s+/g, ' ').trim(),
+        priceNote: card.querySelector('.pricing-price-note')?.textContent?.trim(),
         description: card.querySelector('.pricing-plan-description')?.textContent?.trim(),
         points: Array.from(card.querySelectorAll('.pricing-point-text')).map((el) =>
           el.textContent?.trim(),
@@ -586,45 +632,47 @@ describe('#pricing', () => {
       })),
       table: {
         headers: Array.from(container.querySelectorAll('.pricing-compare-table thead th')).map(
-          (th) => th.textContent?.trim(),
+          (th) => th.textContent?.replace(/\s+/g, ' ').trim(),
         ),
-        rows: Array.from(container.querySelectorAll('.pricing-compare-table tbody tr')).map((row) =>
-          Array.from(row.querySelectorAll('th, td')).map((cell) => cell.textContent?.trim()),
-        ),
+        groups: Array.from(
+          container.querySelectorAll('.pricing-compare-table tbody.pricing-compare-group'),
+        ).map((tbody) => ({
+          title: tbody.querySelector('.pricing-compare-group-row th')?.textContent?.trim(),
+          rows: Array.from(tbody.querySelectorAll('tr:not(.pricing-compare-group-row)')).map(
+            (row) =>
+              Array.from(row.querySelectorAll('th, td')).map((cell) =>
+                cell.textContent?.replace(/\s+/g, ' ').trim(),
+              ),
+          ),
+        })),
+        footnote: container
+          .querySelector('.pricing-compare-footnote')
+          ?.textContent?.replace(/\s+/g, ' ')
+          .trim(),
       },
     });
 
     const beforeSwitch = snapshotStableContent();
 
-    // Default BYOK state: active variants show BYOK copy; inactive Managed AI variants are aria-hidden
-    const byokCardActive = Array.from(
-      container.querySelectorAll('.pricing-ai-usage [data-active="true"]'),
-    );
-    const byokCardInactive = Array.from(
-      container.querySelectorAll('.pricing-ai-usage [data-active="false"]'),
-    );
-    expect(byokCardActive).toHaveLength(4);
-    expect(byokCardInactive).toHaveLength(4);
-    for (const el of byokCardActive) {
-      expect(el.getAttribute('data-ai-variant')).toBe('byok');
-      expect(el.getAttribute('aria-hidden')).toBeNull();
-      expect(el.textContent).toContain('Anthropic / OpenAI / Google Gemini / OpenRouter');
-      expect(el.textContent).toContain('0% markup');
-    }
-    for (const el of byokCardInactive) {
-      expect(el.getAttribute('data-ai-variant')).toBe('managed-ai');
-      expect(el.getAttribute('aria-hidden')).toBe('true');
-    }
+    // No card-level AI Usage blocks; only the 2 shared AI bar variants exist
+    expect(container.querySelectorAll('.pricing-ai-usage')).toHaveLength(0);
+    expect(container.querySelectorAll('[data-ai-variant]')).toHaveLength(2);
 
     const aiBar = container.querySelector('.pricing-ai-bar');
     expect(aiBar?.getAttribute('aria-live')).toBe('polite');
-    const byokBarText = aiBar?.querySelector('[data-active="true"]')?.textContent ?? '';
+    const byokBarActive = aiBar?.querySelector('[data-active="true"]');
+    const byokBarInactive = aiBar?.querySelector('[data-active="false"]');
+    expect(byokBarActive?.getAttribute('data-ai-variant')).toBe('byok');
+    expect(byokBarActive?.getAttribute('aria-hidden')).toBeNull();
+    expect(byokBarInactive?.getAttribute('data-ai-variant')).toBe('managed-ai');
+    expect(byokBarInactive?.getAttribute('aria-hidden')).toBe('true');
+
+    const byokBarText = byokBarActive?.textContent ?? '';
     expect(byokBarText).toContain('Anthropic / OpenAI / Google Gemini / OpenRouter');
     expect(byokBarText).toContain('encrypted at rest');
     expect(byokBarText).toContain('0% markup');
     expect(byokBarText).toContain('Compliance / ZDR');
     expect(byokBarText).toContain('Tier 4/5');
-    expect(aiBar?.querySelector('[data-active="false"]')?.getAttribute('aria-hidden')).toBe('true');
 
     // Switch to Managed AI
     act(() => {
@@ -637,70 +685,53 @@ describe('#pricing', () => {
     expect(managedRadio?.getAttribute('aria-checked')).toBe('true');
     expect(managedRadio?.tabIndex).toBe(0);
 
-    const managedCardActive = Array.from(
-      container.querySelectorAll('.pricing-ai-usage [data-active="true"]'),
-    );
-    const managedCardInactive = Array.from(
-      container.querySelectorAll('.pricing-ai-usage [data-active="false"]'),
-    );
-    expect(managedCardActive).toHaveLength(4);
-    expect(managedCardInactive).toHaveLength(4);
-    for (const el of managedCardActive) {
-      expect(el.getAttribute('data-ai-variant')).toBe('managed-ai');
-      expect(el.getAttribute('aria-hidden')).toBeNull();
-      expect(el.textContent).toContain('60 s');
-      expect(el.textContent).toContain('Stripe');
-    }
-    for (const el of managedCardInactive) {
-      expect(el.getAttribute('data-ai-variant')).toBe('byok');
-      expect(el.getAttribute('aria-hidden')).toBe('true');
-    }
+    const managedBarActive = aiBar?.querySelector('[data-active="true"]');
+    const managedBarInactive = aiBar?.querySelector('[data-active="false"]');
+    expect(managedBarActive?.getAttribute('data-ai-variant')).toBe('managed-ai');
+    expect(managedBarActive?.getAttribute('aria-hidden')).toBeNull();
+    expect(managedBarInactive?.getAttribute('data-ai-variant')).toBe('byok');
+    expect(managedBarInactive?.getAttribute('aria-hidden')).toBe('true');
 
-    const activeBarText = aiBar?.querySelector('[data-active="true"]')?.textContent ?? '';
+    const activeBarText = managedBarActive?.textContent ?? '';
     expect(activeBarText).toContain('60 s');
     expect(activeBarText).toContain('Stripe');
     expect(activeBarText).toContain('Auto-Topup');
     expect(activeBarText).toContain('$50 / $100 / $250');
     expect(activeBarText).toContain('Hard pause at $0');
-    expect(aiBar?.querySelector('[data-active="false"]')?.getAttribute('aria-hidden')).toBe('true');
 
-    // Negative copy hygiene checks persist in Managed AI mode
-    const sectionTextAfter = section.textContent ?? '';
-    expect(sectionTextAfter).not.toContain('+25%');
-    expect(sectionTextAfter).not.toContain('$20');
-    expect(sectionTextAfter).not.toContain('Typical PR cost');
-    expect(sectionTextAfter).not.toContain('Platform Fee');
-    expect(sectionTextAfter).not.toContain('Provider API rates');
-    expect(sectionTextAfter).not.toMatch(/\bPro\b/);
-
-    // Plan cards and comparison table remain identical across billing mode toggle
+    // Plan cards, comparison table, and footnote remain identical across billing mode toggle
     expect(snapshotStableContent()).toEqual(beforeSwitch);
     expect(container.querySelectorAll('[style]').length).toBe(0);
   });
 
-  it('renders an accessible 10-row comparison table with 4 plans, Team featured column, data-labels, and no inline styles or h4-h6', () => {
+  it('renders the full grouped 7-group / 36-row comparison table, accessible scroll region, and 2-line footnote without inline styles or h4-h6', () => {
     const compareBlock = container.querySelector('.pricing-compare');
     expect(compareBlock).not.toBeNull();
 
     const heading = compareBlock?.querySelector<HTMLHeadingElement>('h3#pricing-compare-heading');
     expect(heading?.textContent?.trim()).toBe('Compare plans');
 
-    const table = compareBlock?.querySelector<HTMLTableElement>(
+    const wrap = compareBlock?.querySelector<HTMLDivElement>(
+      'div.pricing-compare-wrap[role="region"][tabindex="0"][aria-labelledby="pricing-compare-heading"]',
+    );
+    expect(wrap).not.toBeNull();
+
+    const table = wrap?.querySelector<HTMLTableElement>(
       'table.pricing-compare-table[aria-labelledby="pricing-compare-heading"]',
     );
     expect(table).not.toBeNull();
 
     const colHeaders = Array.from(table!.querySelectorAll<HTMLTableCellElement>('thead th[scope="col"]'));
     expect(colHeaders).toHaveLength(5);
-    expect(colHeaders[0]?.querySelector('.visually-hidden')?.textContent?.trim()).toBe('Feature');
-
-    const expectedPlanNames = [
-      'Starter',
-      'Team',
-      'Agency / Scale',
-      'Enterprise / Self-Hosted',
-    ];
-    expect(colHeaders.slice(1).map((th) => th.textContent?.trim())).toEqual(expectedPlanNames);
+    expect(
+      colHeaders.map((th) => th.textContent?.replace(/\s+/g, ' ').trim()),
+    ).toEqual([
+      'Feature',
+      'Starter ($49)',
+      'Team ($149)',
+      'Agency / Scale ($399)',
+      'Enterprise (Custom)',
+    ]);
     expect(colHeaders.map((th) => th.classList.contains('pricing-compare-featured'))).toEqual([
       false,
       false,
@@ -709,46 +740,142 @@ describe('#pricing', () => {
       false,
     ]);
 
-    const bodyRows = Array.from(table!.querySelectorAll<HTMLTableRowElement>('tbody tr'));
-    expect(bodyRows).toHaveLength(10);
-
-    const rowLabels = bodyRows.map((row) =>
-      row.querySelector<HTMLTableCellElement>('th[scope="row"]')?.textContent?.trim(),
+    const groups = Array.from(
+      table!.querySelectorAll<HTMLTableSectionElement>('tbody.pricing-compare-group'),
     );
-    expect(rowLabels).toEqual([
-      'Price',
-      'Best for',
-      'Parallel agents',
-      'Projects',
-      'Users',
-      'SpecKit + Cross-Model Review',
-      'Preview environments',
-      'AI model routing',
-      'Access control',
-      'Support',
+    expect(groups).toHaveLength(7);
+
+    const groupTitles = groups.map((group) => {
+      const groupHeader = group.querySelector<HTMLTableCellElement>(
+        'tr.pricing-compare-group-row > th[scope="rowgroup"][colspan="5"]',
+      );
+      expect(groupHeader).not.toBeNull();
+      return groupHeader?.textContent?.trim();
+    });
+    expect(groupTitles).toEqual([
+      'Scale & Limits',
+      'Autonomous Spec-to-PR Pipeline',
+      'Well-Tailored Agents & Factory Constitutions',
+      'Verification & Preview Environments',
+      'Multi-LLM Routing & Cost Optimization',
+      'Telemetry & Full Optimization (AI FinOps)',
+      'Governance, Security & Support',
     ]);
 
-    for (const row of bodyRows) {
-      const cells = Array.from(row.querySelectorAll<HTMLTableCellElement>('td'));
+    const groupRowCounts = groups.map(
+      (group) => group.querySelectorAll('tr:not(.pricing-compare-group-row)').length,
+    );
+    expect(groupRowCounts).toEqual([4, 6, 4, 3, 7, 5, 7]);
+
+    const featureRows = Array.from(
+      table!.querySelectorAll<HTMLTableRowElement>(
+        'tbody.pricing-compare-group tr:not(.pricing-compare-group-row)',
+      ),
+    );
+    expect(featureRows).toHaveLength(36);
+
+    const rowMap = new Map<string, string[]>();
+
+    for (const row of featureRows) {
+      const rowHeader = row.querySelector<HTMLTableCellElement>('th[scope="row"]');
+      expect(rowHeader).not.toBeNull();
+      const label = rowHeader!.textContent?.replace(/\s+/g, ' ').trim() ?? '';
+
+      const cells = Array.from(row.querySelectorAll<HTMLTableCellElement>('td[data-value]'));
       expect(cells).toHaveLength(4);
-      expect(cells.map((td) => td.getAttribute('data-label'))).toEqual(expectedPlanNames);
       expect(cells.map((td) => td.classList.contains('pricing-compare-featured'))).toEqual([
         false,
         true,
         false,
         false,
       ]);
-      for (const cell of cells) {
-        expect((cell.textContent ?? '').trim().length).toBeGreaterThan(0);
-      }
+
+      const cellValues = cells.map((cell) => {
+        expect(cell.hasAttribute('data-label')).toBe(false);
+        const valueKind = cell.getAttribute('data-value');
+
+        if (valueKind === 'none') {
+          expect(cell.querySelector('.visually-hidden')?.textContent?.trim()).toBe('Not included');
+          return cell.querySelector('span[aria-hidden="true"]')?.textContent?.trim() ?? '';
+        }
+
+        if (valueKind === 'yes') {
+          expect(cell.querySelector('svg[aria-hidden="true"]')).not.toBeNull();
+          return cell.textContent?.replace(/\s+/g, ' ').trim() ?? '';
+        }
+
+        expect(valueKind).toBe('text');
+        const textValue = cell.textContent?.replace(/\s+/g, ' ').trim() ?? '';
+        expect(textValue.length).toBeGreaterThan(0);
+        return textValue;
+      });
+
+      rowMap.set(label, cellValues);
     }
 
-    const tableText = table!.textContent ?? '';
-    expect(tableText).toContain('Up to 12');
-    expect(tableText).toContain('Unlimited');
-    expect(tableText).toContain('SSO / SAML');
-    expect(tableText).toContain('RBAC');
-    expect(tableText).toContain('from $999 / month (custom)');
+    // AC-1: Starter has 1 project everywhere
+    expect(rowMap.get('Projects (repositories)')).toEqual([
+      '1',
+      'Up to 10',
+      'Unlimited',
+      'Unlimited',
+    ]);
+    // AC-2: Well-Tailored Agents & Factory Constitutions + Full Telemetry (Time Points)
+    expect(
+      rowMap.get('Battle-tested Factory Constitutions (4 roles + .specify/memory/constitution.md)'),
+    ).toEqual(['Built-in', 'Customizable', 'Per-client', 'Org-wide']);
+    expect(rowMap.get('Config Checkpoints (Time Points) — Before vs. After diff')).toEqual([
+      '—',
+      'Yes',
+      'Yes',
+      'Yes',
+    ]);
+    // AC-3: Encrypted secrets at rest = Yes across all 4 plans
+    expect(rowMap.get('Encrypted secrets at rest (API keys & Git tokens)')).toEqual([
+      'Yes',
+      'Yes',
+      'Yes',
+      'Yes',
+    ]);
+    expect(rowMap.get('RBAC')).toEqual([
+      'Basic',
+      'Team RBAC',
+      'Multi-client + Spectator / PO',
+      'Full RBAC + SSO / SAML',
+    ]);
+    expect(rowMap.get('Per-project CLI-first execution + API fallback (own licenses)')).toEqual([
+      '—',
+      '—',
+      '—',
+      'Self-Hosted',
+    ]);
+    expect(rowMap.get('Support')).toEqual(['Standard', 'Standard', 'Priority', 'Dedicated + SLA']);
+
+    // 2-line summary footnote under the table (guarantees + typical raw API token spend)
+    const footnote = compareBlock?.querySelector('.pricing-compare-footnote');
+    expect(footnote).not.toBeNull();
+    const footnoteLines = Array.from(
+      footnote?.querySelectorAll<HTMLParagraphElement>('p.pricing-compare-footnote-line') ?? [],
+    );
+    expect(footnoteLines).toHaveLength(2);
+
+    expect(footnoteLines[0]?.querySelector('strong')?.textContent?.trim()).toBe(
+      'All plans include:',
+    );
+    expect(footnoteLines[0]?.textContent?.replace(/\s+/g, ' ').trim()).toBe(
+      'All plans include: Encrypted secrets at rest · Configurable per-FR cost cap · Zero charges for failed infrastructure runs.',
+    );
+
+    expect(footnoteLines[1]?.querySelector('strong')?.textContent?.trim()).toBe(
+      'Typical raw API token spend:',
+    );
+    expect(footnoteLines[1]?.textContent?.replace(/\s+/g, ' ').trim()).toBe(
+      'Typical raw API token spend: ~$0.35–$1 (Fast-Track / Lite fix) · ~$1.50–$4.50 (Full feature with spec, tests & Cross-Model Review).',
+    );
+    const spendAmounts = Array.from(
+      footnoteLines[1]?.querySelectorAll('.pricing-compare-spend-amount') ?? [],
+    ).map((el) => el.textContent?.trim());
+    expect(spendAmounts).toEqual(['~$0.35–$1', '~$1.50–$4.50']);
 
     expect(compareBlock?.querySelectorAll('[style]').length).toBe(0);
     expect(compareBlock?.querySelectorAll('h4, h5, h6').length).toBe(0);
