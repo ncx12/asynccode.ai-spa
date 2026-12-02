@@ -22,7 +22,7 @@ Konwencja: `[P]` = może iść równolegle; `[US*]` = user story ze `spec.md`; `
 
 ## Phase 3 — Testy i bramki
 
-- [ ] T004 [US1] [US2] [US3] [US4] [US5] [C:4] **Testy kontraktowe + bramki regresji** (`tests/topbar-navigation.test.tsx` nowy, `tests/landing-page-ui.test.tsx`; zależy od T001–T003):
+- [X] T004 [US1] [US2] [US3] [US4] [US5] [C:4] **Testy kontraktowe + bramki regresji** (`tests/topbar-navigation.test.tsx` nowy, `tests/landing-page-ui.test.tsx`; zależy od T001–T003):
   - `tests/landing-page-ui.test.tsx`, test „mounts ThemeToggle first in .topbar-actions…”: zamień asercje `width: 32px` / `height: 32px` / `background: var(--color-bg-card)` / `not.toContain('min-height: 44px')` na `width: var(--topbar-control-h);`, `height: var(--topbar-control-h);`, `border-radius: var(--radius-pill);`, `background: transparent;`, `not.toContain('32px')`, `not.toContain('--radius-sm')`; asercje `border`, `color`, `:hover`, `:focus-visible` i kolejności akcji — bez zmian. Kontrakt `NAV_LINKS`, akcji i menu mobilnego — bez zmian (muszą przechodzić).
   - `tests/topbar-navigation.test.tsx`:
     - `resolveActiveSection`: pusty set → `null`; `{pricing}` → `pricing`; `{speckit, how}` → `how`; id spoza listy ignorowane.

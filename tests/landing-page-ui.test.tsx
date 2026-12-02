@@ -1189,9 +1189,10 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     );
     expect(cssBlocksWithGradients.length).toBeGreaterThan(0);
     for (const match of cssBlocksWithGradients) {
-      const selector = match[1]?.trim() ?? '';
+      const selector = (match[1] ?? '').replace(/\/\*[\s\S]*?\*\//g, '').trim();
       expect(
-        selector.startsWith('.section-hero') ||
+        selector === '.topbar' ||
+          selector.startsWith('.section-hero') ||
           selector.startsWith('.section-shift') ||
           selector.startsWith('.section-audit') ||
           selector.startsWith('.section-speckit') ||
@@ -1343,12 +1344,14 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
 
     const themeToggleRule = sectionsCss.match(/\.theme-toggle\s*\{([\s\S]*?)\}/);
     expect(themeToggleRule).not.toBeNull();
-    expect(themeToggleRule![1]).toContain('width: 32px;');
-    expect(themeToggleRule![1]).toContain('height: 32px;');
+    expect(themeToggleRule![1]).toContain('width: var(--topbar-control-h);');
+    expect(themeToggleRule![1]).toContain('height: var(--topbar-control-h);');
     expect(themeToggleRule![1]).toContain('border: 1px solid var(--color-border);');
-    expect(themeToggleRule![1]).toContain('background: var(--color-bg-card);');
+    expect(themeToggleRule![1]).toContain('border-radius: var(--radius-pill);');
+    expect(themeToggleRule![1]).toContain('background: transparent;');
     expect(themeToggleRule![1]).toContain('color: var(--color-fg);');
-    expect(themeToggleRule![1]).not.toContain('min-height: 44px');
+    expect(themeToggleRule![1]).not.toContain('32px');
+    expect(themeToggleRule![1]).not.toContain('--radius-sm');
     expect(sectionsCss).toMatch(
       /\.theme-toggle:hover\s*\{[\s\S]*?background:\s*var\(--color-bg-card-hover\);[\s\S]*?border-color:\s*var\(--color-border-hover\);[\s\S]*?\}/,
     );
