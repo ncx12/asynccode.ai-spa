@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
@@ -347,6 +347,30 @@ describe('#telemetry', () => {
     expect(container.querySelector('.showcase-credibility')?.textContent).toContain(
       'Asyncode builds Asyncode.',
     );
+  });
+
+  it('renders the telemetry decisions screenshot as a clean graphic tile without text overlay', () => {
+    const assetPath = resolve(process.cwd(), 'public/assets/img/telemetry-decisions.png');
+    expect(existsSync(assetPath)).toBe(true);
+
+    const figure = container.querySelector('section#telemetry figure.visuals-figure');
+    expect(figure).not.toBeNull();
+    expect(figure?.getAttribute('aria-label')).toBe(
+      'Podgląd szczegółowej historii decyzji i rozliczeń AI w asyncode.ai',
+    );
+    expect(figure?.querySelector('figcaption')).toBeNull();
+    expect(figure?.textContent?.trim()).toBe('');
+
+    const img = figure?.querySelector('.visuals-frame > img.visuals-img');
+    expect(img).not.toBeNull();
+    expect(img?.getAttribute('src')).toBe('/assets/img/telemetry-decisions.png');
+    expect(img?.getAttribute('alt')).toBe(
+      'Podgląd szczegółowej historii decyzji i rozliczeń AI w asyncode.ai',
+    );
+    expect(img?.getAttribute('width')).toBe('2588');
+    expect(img?.getAttribute('height')).toBe('1774');
+    expect(img?.getAttribute('loading')).toBe('lazy');
+    expect(img?.getAttribute('decoding')).toBe('async');
   });
 
   it('renders the Time Points card with a visible Roadmap badge and accessible status description', () => {
