@@ -3079,6 +3079,7 @@ html[data-theme='light'] .topbar-logo-mobile {
   .section-shift .shift-grid::before,
   .section-speckit::before,
   .section-speckit::after,
+  .section-speckit .speckit-grid-sweep,
   .speckit-card::before,
   .speckit-card::after {
     display: none;
@@ -3886,12 +3887,17 @@ html[data-theme='light'] .footer-logo {
 }
 
 .section-speckit::before,
-.section-speckit::after {
-  content: '';
+.section-speckit::after,
+.section-speckit .speckit-grid-sweep {
   position: absolute;
-  inset: 50% 0 0 0;
+  inset: 0;
   z-index: -1;
   pointer-events: none;
+}
+
+.section-speckit::before,
+.section-speckit::after {
+  content: '';
 }
 
 .section-speckit::before {
@@ -3903,13 +3909,78 @@ html[data-theme='light'] .footer-logo {
     linear-gradient(90deg, var(--audit-grid-line) 1px, transparent 1px);
   background-size: var(--space-32) var(--space-32);
   background-position: calc(50% - 1.5px) -1.5px, center top, center top;
-  -webkit-mask-image: linear-gradient(180deg, black 0%, transparent 100%);
-  mask-image: linear-gradient(180deg, black 0%, transparent 100%);
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, black 22%, black 76%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0%, black 22%, black 76%, transparent 100%);
+}
+
+.section-speckit .speckit-grid-sweep {
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, black 22%, black 76%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0%, black 22%, black 76%, transparent 100%);
+}
+
+.section-speckit .speckit-grid-sweep::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(circle at 1.5px 1.5px,
+      color-mix(in srgb, color-mix(in srgb, var(--color-accent-brand) 45%, var(--hero-dot-field-color)) 72%, transparent) 1.5px,
+      transparent 2px),
+    linear-gradient(
+      color-mix(in srgb, color-mix(in srgb, var(--color-accent-brand) 45%, var(--hero-dot-field-color)) 24%, transparent) 1px,
+      transparent 1px),
+    linear-gradient(90deg,
+      color-mix(in srgb, color-mix(in srgb, var(--color-accent-brand) 45%, var(--hero-dot-field-color)) 24%, transparent) 1px,
+      transparent 1px);
+  background-size: var(--space-32) var(--space-32);
+  background-position: calc(50% - 1.5px) -1.5px, center top, center top;
+  -webkit-mask-image: linear-gradient(105deg, transparent 40%, black 50%, transparent 60%);
+  mask-image: linear-gradient(105deg, transparent 40%, black 50%, transparent 60%);
+  -webkit-mask-size: 260% 100%;
+  mask-size: 260% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: 100% 0;
+  mask-position: 100% 0;
+  animation: speckitGridSweep 7s ease-in-out infinite;
+}
+
+@keyframes speckitGridSweep {
+  0% {
+    -webkit-mask-position: 100% 0;
+    mask-position: 100% 0;
+    opacity: 0;
+  }
+  5% {
+    opacity: 1;
+  }
+  31% {
+    opacity: 1;
+  }
+  36% {
+    -webkit-mask-position: 0% 0;
+    mask-position: 0% 0;
+    opacity: 0;
+  }
+  100% {
+    -webkit-mask-position: 0% 0;
+    mask-position: 0% 0;
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .section-speckit .speckit-grid-sweep,
+  .section-speckit .speckit-grid-sweep::before {
+    animation: none;
+    display: none;
+  }
 }
 
 .section-speckit::after {
   background-image: radial-gradient(
-    ellipse 80% 45% at 50% 0%,
+    ellipse 80% 45% at 50% 28%,
     var(--color-accent-brand-soft),
     transparent 72%
   );

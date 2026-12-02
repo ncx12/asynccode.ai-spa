@@ -57,6 +57,7 @@ export default function TieredSpecKit() {
       className="section-speckit section-pad section-fade"
       aria-labelledby="speckit-heading"
     >
+      <div className="speckit-grid-sweep" aria-hidden="true" />
       <div className="container">
         <header className="section-header">
           <span className="section-eyebrow speckit-eyebrow">TIERED SPECKIT</span>

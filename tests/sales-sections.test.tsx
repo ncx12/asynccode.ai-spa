@@ -109,33 +109,75 @@ describe('#speckit', () => {
     );
   });
 
-  it('adds a static half-height grid and glow backdrop on .section-speckit', () => {
+  it('adds a full-height grid backdrop with top/bottom fade and reduced-motion-safe light sweep on .section-speckit', () => {
+    const sectionEl = container.querySelector('section#speckit');
+    const sweepEl = sectionEl?.querySelector(':scope > .speckit-grid-sweep');
+    expect(sweepEl).not.toBeNull();
+    expect(sweepEl?.getAttribute('aria-hidden')).toBe('true');
+
     const css = readFileSync(resolve(__dirname, '../src/styles/sections.css'), 'utf-8');
     const section = css.match(/\.section-speckit\s*\{([^}]+)\}/)?.[1];
-    const shared = css.match(/\.section-speckit::before,\s*\.section-speckit::after\s*\{([^}]+)\}/)?.[1];
+    const shared = css.match(
+      /\.section-speckit::before,\s*\.section-speckit::after,\s*\.section-speckit\s+\.speckit-grid-sweep\s*\{([^}]+)\}/,
+    )?.[1];
     const grid = css.match(/\.section-speckit::before\s*\{([^}]+)\}/)?.[1];
+    const sweepContainer = css.match(
+      /\}\s*\.section-speckit\s+\.speckit-grid-sweep\s*\{([^}]+)\}/,
+    )?.[1];
+    const sweepLayer = css.match(
+      /\.section-speckit\s+\.speckit-grid-sweep::before\s*\{([^}]+)\}/,
+    )?.[1];
     const glow = css.match(/\.section-speckit::after\s*\{([^}]*radial-gradient[^}]+)\}/)?.[1];
+    const keyframes = css.match(/@keyframes\s+speckitGridSweep\s*\{([\s\S]*?\n\})/)?.[1];
 
     expect(section).toContain('position: relative');
     expect(section).toContain('isolation: isolate');
     expect(section).toContain('overflow: hidden');
     expect(section).toContain('background-color: var(--color-bg)');
-    expect(shared).toContain('inset: 50% 0 0 0');
+
+    expect(shared).toContain('inset: 0');
     expect(shared).toContain('z-index: -1');
     expect(shared).toContain('pointer-events: none');
+
+    const verticalMaskPattern =
+      /mask-image:\s*linear-gradient\(180deg,\s*transparent 0%,\s*black \d+%,\s*black \d+%,\s*transparent 100%\)/;
     expect(grid).toMatch(/background-image:\s*radial-gradient\(circle at 1\.5px 1\.5px,/);
     expect(grid).toContain('var(--hero-dot-field-color)');
     expect(grid).toContain('var(--hero-dot-field-alpha)');
     expect(grid).toContain('var(--audit-grid-line)');
     expect(grid).toContain('background-size: var(--space-32) var(--space-32)');
     expect(grid).toContain('background-position: calc(50% - 1.5px) -1.5px, center top, center top');
+    expect(grid).toMatch(verticalMaskPattern);
+    expect(grid).toContain('-webkit-mask-image: linear-gradient(180deg, transparent 0%,');
     expect(grid).not.toMatch(/#|rgba\(/i);
-    expect(grid).toMatch(/mask-image:\s*linear-gradient\(/);
+
+    expect(sweepContainer).toMatch(verticalMaskPattern);
+    expect(sweepContainer).toContain('-webkit-mask-image: linear-gradient(180deg, transparent 0%,');
+
+    expect(sweepLayer).toMatch(/background-image:\s*radial-gradient\(circle at 1\.5px 1\.5px,/);
+    expect(sweepLayer).toContain('var(--color-accent-brand)');
+    expect(sweepLayer).toContain('var(--hero-dot-field-color)');
+    expect(sweepLayer).toContain('background-size: var(--space-32) var(--space-32)');
+    expect(sweepLayer).toContain(
+      'background-position: calc(50% - 1.5px) -1.5px, center top, center top',
+    );
+    expect(sweepLayer).toContain('mask-size: 260% 100%');
+    expect(sweepLayer).toMatch(/animation:\s*speckitGridSweep\s+7s\s+ease-in-out\s+infinite/);
+    expect(sweepLayer).not.toMatch(/#|rgba\(/i);
+
+    expect(keyframes).toBeDefined();
+    expect(keyframes).toContain('mask-position: 100% 0');
+    expect(keyframes).toContain('mask-position: 0% 0');
+
     expect(glow).toContain('radial-gradient(');
+    expect(glow).toContain('at 50% 28%');
     expect(glow).toContain('var(--color-accent-brand-soft)');
-    expect([section, shared, grid, glow].join(' ')).not.toMatch(/\b(?:animation|transition)(?:-|:)/);
+
     expect(css).toMatch(
-      /@media\s*\(forced-colors:\s*active\)\s*\{[^{}]*\.section-speckit::before,\s*\.section-speckit::after,[\s\S]*?display:\s*none;/,
+      /@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{[^}]*\.section-speckit\s+\.speckit-grid-sweep,\s*\.section-speckit\s+\.speckit-grid-sweep::before\s*\{[^}]*animation:\s*none;[^}]*display:\s*none;/,
+    );
+    expect(css).toMatch(
+      /@media\s*\(forced-colors:\s*active\)\s*\{[^{}]*\.section-speckit::before,\s*\.section-speckit::after,\s*\.section-speckit\s+\.speckit-grid-sweep,[\s\S]*?display:\s*none;/,
     );
   });
 
