@@ -94,6 +94,23 @@ export default function ProductVisuals() {
           </p>
         </header>
 
+        <figure
+          className="visuals-figure"
+          aria-label="Podgląd szczegółowej historii decyzji i rozliczeń AI w asyncode.ai"
+        >
+          <div className="visuals-frame">
+            <img
+              src="/assets/img/telemetry-decisions.png"
+              alt="Podgląd szczegółowej historii decyzji i rozliczeń AI w asyncode.ai"
+              width={2588}
+              height={1774}
+              className="visuals-img"
+              loading="lazy"
+              decoding="async"
+            />
+          </div>
+        </figure>
+
         <ul className="telemetry-grid" aria-label="Tracked telemetry metrics">
           {TELEMETRY_METRICS.map((metric) => (
             <li key={metric.id} className="telemetry-metric">
