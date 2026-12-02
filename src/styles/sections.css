@@ -4456,8 +4456,8 @@ html[data-theme='light'] .footer-logo {
     radial-gradient(circle at 1.5px 1.5px,
       color-mix(in srgb, var(--hero-dot-field-color) calc(var(--hero-dot-field-alpha) * 100%), transparent) 1.25px,
       transparent 1.75px),
-    linear-gradient(var(--audit-grid-line) 1px, transparent 1px),
-    linear-gradient(90deg, var(--audit-grid-line) 1px, transparent 1px);
+    linear-gradient(color-mix(in srgb, var(--audit-grid-line) 50%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--audit-grid-line) 50%, transparent) 1px, transparent 1px);
   background-size: var(--space-32) var(--space-32);
   background-position: calc(50% - 1.5px) -1.5px, center top, center top;
   -webkit-mask-image: linear-gradient(180deg, transparent 0%, black 22%, black 76%, transparent 100%);
