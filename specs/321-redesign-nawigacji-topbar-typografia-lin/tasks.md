@@ -4,7 +4,7 @@ Konwencja: `[P]` = może iść równolegle; `[US*]` = user story ze `spec.md`; `
 
 ## Phase 1 — Style i tokeny
 
-- [ ] T001 [P] [US1] [US2] [US3] [US5] [C:5] **Redesign CSS topbara + tokeny separacji** (`src/styles/tokens.css`, `src/styles/sections.css` blok „Top-Bar” ~1228–1398 i reguły `.topbar*` w media queries ~4105–4198, ~4410–4422): wg `plan.md` „Projekt — CSS” i „Projekt — tokeny”:
+- [X] T001 [P] [US1] [US2] [US3] [US5] [C:5] **Redesign CSS topbara + tokeny separacji** (`src/styles/tokens.css`, `src/styles/sections.css` blok „Top-Bar” ~1228–1398 i reguły `.topbar*` w media queries ~4105–4198, ~4410–4422): wg `plan.md` „Projekt — CSS” i „Projekt — tokeny”:
   - `tokens.css`: `--color-topbar-rest-border` i `--color-topbar-rest-scrim` w `:root` i `:root[data-theme='light']` (wartości z FR-006).
   - `.topbar`: `--topbar-control-h: 44px`, scrim `background-image` + `border-bottom` z tokenów rest; `.topbar.is-scrolled, .topbar.is-menu-open` + `background-image: none`.
   - `.topbar-nav` (`flex: 1 1 auto`, `justify-content: center`, `min-width: 0`, `gap: var(--space-4)`); `.topbar-link` sentence case (usunąć `text-transform: uppercase`, `letter-spacing: normal`), 14px, pill, hover/active, `::after` wskaźnik + `.is-active` (FR-001).
