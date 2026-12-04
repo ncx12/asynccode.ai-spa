@@ -13,7 +13,7 @@ Kolejność: T001 → T002 → T003 → T004 → T005 → T006 → T007. Jedynie
 
 ## US3 — Telemetry bez „Roadmap”
 
-- [ ] T004 [US3] [C:2] **Config Checkpoints (Time Points) + angielskie alt/aria-label**: W `src/components/ProductVisuals.tsx` zastąpić `article.telemetry-roadmap` przez `article.telemetry-checkpoints` z `h3` `Config Checkpoints (Time Points)` i opisem „Before vs. After Config Checkpoints — measure exact Δ cost, P95 latency, success rate, and review loops after every settings change.” (bez badge, `aria-describedby` i `visually-hidden`); `alt` obrazu i `aria-label` figury po angielsku wg `spec.md` US3.3. W `src/styles/sections.css` przemianować selektory `.telemetry-roadmap*` → `.telemetry-checkpoints*` i usunąć `.roadmap-badge`. Testy: `tests/sales-sections.test.tsx` (~306–390) — brak `Roadmap`/`Planned feature`/`.roadmap-badge`, nowy tytuł i opis, angielskie atrybuty bez polskich znaków.
+- [X] T004 [US3] [C:2] **Config Checkpoints (Time Points) + angielskie alt/aria-label**: W `src/components/ProductVisuals.tsx` zastąpić `article.telemetry-roadmap` przez `article.telemetry-checkpoints` z `h3` `Config Checkpoints (Time Points)` i opisem „Before vs. After Config Checkpoints — measure exact Δ cost, P95 latency, success rate, and review loops after every settings change.” (bez badge, `aria-describedby` i `visually-hidden`); `alt` obrazu i `aria-label` figury po angielsku wg `spec.md` US3.3. W `src/styles/sections.css` przemianować selektory `.telemetry-roadmap*` → `.telemetry-checkpoints*` i usunąć `.roadmap-badge`. Testy: `tests/sales-sections.test.tsx` (~306–390) — brak `Roadmap`/`Planned feature`/`.roadmap-badge`, nowy tytuł i opis, angielskie atrybuty bez polskich znaków.
 
 ## US4 — Strony prawne /terms i /privacy
 
