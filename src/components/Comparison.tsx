@@ -28,11 +28,11 @@ const COMPARISON_ROWS: readonly ComparisonRow[] = [
     ),
   },
   {
-    capability: 'Independent cross-model Code Review',
+    capability: 'Deterministic Code Test Gate + Cross-Model Review',
     ide: 'No',
     agents: 'Single-stack',
     reviewBots: 'Comments only',
-    asyncode: 'Yes + automated fix loops',
+    asyncode: 'Yes (typecheck & tests first, short-circuit on FAIL, then cross-model review + fix loops)',
   },
   {
     capability: 'Live Visual UI Audit + Preview URLs',
@@ -58,6 +58,20 @@ const COMPARISON_ROWS: readonly ComparisonRow[] = [
     agents: 'Opaque credits',
     reviewBots: 'Flat fee',
     asyncode: 'KV-Cache + 2-loop cap + CLI/API hybrid',
+  },
+  {
+    capability: 'Controlled Telemetry, Time Points & AI Telemetry Analyst',
+    ide: 'No',
+    agents: 'Opaque credits',
+    reviewBots: 'No',
+    asyncode: 'Yes (per-step cost & KV-Cache, Before vs. After Time Points, plain-language analyst)',
+  },
+  {
+    capability: 'Built-in Factory Constitutions (start immediately without prompt engineering)',
+    ide: 'Manual rules files',
+    agents: 'Opaque',
+    reviewBots: 'Manual review instructions',
+    asyncode: 'Yes (SOLID / DRY / KISS / Zero Placeholder, editable on Team+)',
   },
   {
     capability: 'Built for POs, CTOs & Agencies (RBAC)',

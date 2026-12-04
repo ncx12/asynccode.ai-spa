@@ -495,11 +495,11 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
         'Yes (spec.md + ui-spec.md)',
       ],
       [
-        'Independent cross-model Code Review',
+        'Deterministic Code Test Gate + Cross-Model Review',
         'No',
         'Single-stack',
         'Comments only',
-        'Yes + automated fix loops',
+        'Yes (typecheck & tests first, short-circuit on FAIL, then cross-model review + fix loops)',
       ],
       [
         'Live Visual UI Audit + Preview URLs',
@@ -523,6 +523,20 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
         'KV-Cache + 2-loop cap + CLI/API hybrid',
       ],
       [
+        'Controlled Telemetry, Time Points & AI Telemetry Analyst',
+        'No',
+        'Opaque credits',
+        'No',
+        'Yes (per-step cost & KV-Cache, Before vs. After Time Points, plain-language analyst)',
+      ],
+      [
+        'Built-in Factory Constitutions (start immediately without prompt engineering)',
+        'Manual rules files',
+        'Opaque',
+        'Manual review instructions',
+        'Yes (SOLID / DRY / KISS / Zero Placeholder, editable on Team+)',
+      ],
+      [
         'Built for POs, CTOs & Agencies (RBAC)',
         'Dev-only',
         'Dev-focused',
@@ -532,7 +546,7 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     ];
 
     const bodyRows = Array.from(table.querySelectorAll('tbody tr'));
-    expect(bodyRows).toHaveLength(7);
+    expect(bodyRows).toHaveLength(9);
     expect(
       bodyRows.map((row) =>
         Array.from(row.querySelectorAll('th[scope="row"], td')).map((cell) =>
@@ -670,7 +684,7 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
           '1 project · Up to 2 users · Up to 2 parallel agents',
           'Full 4-role SpecKit pipeline (spec.md, plan.md, tasks.md) in isolated git worktrees',
           'Battle-tested Factory Constitutions out of the box (SOLID, DRY, zero placeholders, .specify/memory/constitution.md)',
-          'Cross-Model Code Review with automated fix loops & 2-iteration cap',
+          'Deterministic Code Test Gate + Cross-Model Code Review with automated fix loops & 2-iteration cap',
           'Per-branch live preview URLs (*.asyncode.dev)',
           'Live Agent Stream, in-flight task chat & per-step token, USD & KV-Cache telemetry',
         ],
@@ -705,6 +719,7 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
           'Tiered SpecKit (Fast-Track / Lite / Full), 10-level Multi-LLM router & min–max model guardrails',
           'Code Graph & blast-radius awareness',
           'Full Agent Telemetry & Config Checkpoints (Time Points) — Before vs. After cost, latency & quality impact comparison',
+          'AI Telemetry Analyst — plain-language (EN/PL) answers on exact telemetry, Post-Checkpoint Insights & 1-click Recommendation → Feature Request',
           'Team RBAC',
         ],
         price: '$149',

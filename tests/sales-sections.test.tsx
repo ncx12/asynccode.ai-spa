@@ -797,7 +797,7 @@ describe('#pricing', () => {
     expect(container.querySelectorAll('[style]').length).toBe(0);
   });
 
-  it('renders the full grouped 7-group / 36-row comparison table, accessible scroll region, and 2-line footnote without inline styles or h4-h6', () => {
+  it('renders the full grouped 7-group / 38-row comparison table, accessible scroll region, and 2-line footnote without inline styles or h4-h6', () => {
     const compareBlock = container.querySelector('.pricing-compare');
     expect(compareBlock).not.toBeNull();
 
@@ -858,14 +858,14 @@ describe('#pricing', () => {
     const groupRowCounts = groups.map(
       (group) => group.querySelectorAll('tr:not(.pricing-compare-group-row)').length,
     );
-    expect(groupRowCounts).toEqual([4, 6, 4, 3, 7, 5, 7]);
+    expect(groupRowCounts).toEqual([4, 6, 4, 4, 7, 6, 7]);
 
     const featureRows = Array.from(
       table!.querySelectorAll<HTMLTableRowElement>(
         'tbody.pricing-compare-group tr:not(.pricing-compare-group-row)',
       ),
     );
-    expect(featureRows).toHaveLength(36);
+    expect(featureRows).toHaveLength(38);
 
     const rowMap = new Map<string, string[]>();
 
@@ -923,6 +923,19 @@ describe('#pricing', () => {
       'Yes',
       'Yes',
     ]);
+    // Deterministic Code Test Gate (all plans) + AI Telemetry Analyst (hasFullTelemetry: Team+)
+    expect(
+      rowMap.get('Deterministic Code Test Gate (typecheck & tests before LLM review, short-circuit on FAIL)'),
+    ).toEqual(['Yes', 'Yes', 'Yes', 'Yes']);
+    expect(
+      rowMap.get('AI Telemetry Analyst (natural-language EN/PL, read-only tools, Post-Checkpoint Insights)'),
+    ).toEqual(['—', 'Yes', 'Yes', 'Yes']);
+    const starterPoints = Array.from(
+      container.querySelectorAll('.pricing-grid > .pricing-card:first-child li'),
+    ).map((li) => li.textContent?.replace(/\s+/g, ' ').trim());
+    expect(starterPoints).toContain(
+      'Deterministic Code Test Gate + Cross-Model Code Review with automated fix loops & 2-iteration cap',
+    );
     // AC-3: Encrypted secrets at rest = Yes across all 4 plans
     expect(rowMap.get('Encrypted secrets at rest (API keys & Git tokens)')).toEqual([
       'Yes',
