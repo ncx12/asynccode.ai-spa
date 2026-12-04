@@ -82,6 +82,7 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
       'multi-llm',
       'review',
       'telemetry',
+      'proof',
       'live-stream',
       'comparison',
       'use-cases',
@@ -108,7 +109,7 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     // Zero inline style attributes
     expect(container.querySelectorAll('[style]')).toHaveLength(0);
 
-    // Single H1 and 12 H2 section headings in document order
+    // Single H1 and 13 H2 section headings in document order
     const h1s = Array.from(container.querySelectorAll('h1'));
     const h2s = Array.from(container.querySelectorAll('h2'));
     expect(h1s).toHaveLength(1);
@@ -123,6 +124,7 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
       'Right model for every role. Built to cut AI spend—not burn it.',
       'A second model hunts defects. A real browser checks the UI.',
       'Every decision, diff, and cent accounted for.',
+      'asyncode.ai built itself in 1 day.',
       'Watch agents work—and step in mid-flight.',
       'Why teams choose an async factory over single-agent tools.',
       'Designed for teams shipping across real production backlogs.',
@@ -425,6 +427,7 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
       '10-LEVEL COMPLEXITY SCALE',
       'TIERED ESCALATION & LOOP CAPS',
       'KV-CACHE + CLI-FIRST HYBRID',
+      'DETERMINISTIC TEST GATE',
     ]);
     expect(multiLlmSection.textContent).toContain('awaiting_user_input');
     expect(multiLlmSection.textContent).toContain('cli:openai');

@@ -8,6 +8,7 @@ import LiveAgentStream from './components/LiveAgentStream';
 import MultiLlmCostControl from './components/MultiLlmCostControl';
 import Pricing from './components/Pricing';
 import ProductVisuals from './components/ProductVisuals';
+import RealProof from './components/RealProof';
 import ReviewAudit from './components/ReviewAudit';
 import ThemeToggle from './components/ThemeToggle';
 import TheShift from './components/TheShift';
@@ -196,6 +197,7 @@ function LandingPage() {
         <MultiLlmCostControl />
         <ReviewAudit />
         <ProductVisuals />
+        <RealProof />
         <LiveAgentStream />
         <Comparison />
         <UseCases />
