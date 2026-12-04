@@ -87,7 +87,7 @@ export const HOW_STAGES: readonly HowStage[] = [
       'Connect your GitHub or local Git repository, set model and budget guardrails, and submit a feature request—optionally refining scope and attaching screenshots with the built-in AI intake assistant.',
     contract: {
       you: 'Describe the ticket in plain language, attach a screenshot, and set model & budget guardrails.',
-      factory: 'AI Intake clarifies scope, flags gaps, and scores complexity 1–10.',
+      factory: 'AI Intake clarifies scope, flags gaps, and scores complexity 1–10, then drafts either a single Feature Request or a stacked set of FRs when the scope warrants it.',
       artifacts: ['scoped ticket'],
     },
     roles: [],
