@@ -266,8 +266,8 @@ export const COST_CONTROL_MECHANISMS: readonly CostControlMechanism[] = [
     description: (
       <>
         Before any LLM review, <code>typecheck</code> and your stack&apos;s test suites run in an
-        isolated worktree. A <code>FAIL</code> short-circuits straight back to the Developer; only a{' '}
-        <code>PASS</code> — with its proof — reaches the cross-model Reviewer.
+        isolated worktree. A <code>FAIL</code> short-circuits straight back to the Developer, while a{' '}
+        <code>PASS</code> hands its proof to the cross-model Reviewer.
       </>
     ),
   },
