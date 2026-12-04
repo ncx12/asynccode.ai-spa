@@ -488,21 +488,24 @@ describe('AdaptiveCostEngine interactive control plane', () => {
       const renderedRoutes = Array.from(section.querySelectorAll<HTMLElement>('.cost-route')).map(
         (row) => ({
           role: row.dataset.role,
-          modelClass: row.dataset.modelClass,
+          modelClass: row.querySelector('.cost-model')?.textContent,
         }),
       );
       expect(renderedRoutes).toEqual(
         expected.routes.map(({ role, modelClass }) => ({ role, modelClass })),
       );
 
-      expect(section.querySelector('.cost-kv-value')?.textContent).toBe(
-        `KV cache hit rate: ${expected.kvCachePct}%`,
+      expect(section.querySelector('.cost-kv .cost-heading')?.textContent).toBe(
+        'Input-token savings',
       );
-      expect(section.querySelector<HTMLElement>('.cost-kv-fill')?.dataset.kv).toBe(
-        String(expected.kvCachePct),
+      expect(section.querySelector('.cost-kv-value')?.textContent).toBe(
+        `≈${expected.inputSavingsPct}%`,
       );
       expect(section.querySelector('.cost-kv-impact')?.textContent).toBe(
-        `≈ −${expected.inputSavingsPct}% input token cost vs. uncached`,
+        'Uncached-token equivalent',
+      );
+      expect(section.querySelector('.cost-kv-label')?.textContent).toBe(
+        `KV cache hit rate: ${expected.kvCachePct}%`,
       );
 
       const reportRows = Array.from(
