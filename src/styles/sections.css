@@ -1175,6 +1175,11 @@
   background: var(--color-bg-card-hover);
 }
 
+/* Odd card count: the last card spans the full row so the 2-column grid stays closed. */
+.multi-llm-card:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
 .multi-llm-label {
   display: inline-block;
   margin-bottom: var(--space-16);

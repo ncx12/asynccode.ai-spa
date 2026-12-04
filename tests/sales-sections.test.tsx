@@ -284,6 +284,40 @@ describe('#review', () => {
     );
     expect(previewCodes).toContain('*.asyncode.dev');
   });
+
+  it('renders the Deterministic Code Test Gate card before the review grid with 6 checks and FAIL/PASS outcomes', () => {
+    const section = container.querySelector('section#review');
+    const gate = section?.querySelector('.review-card.review-gate-card');
+    const grid = section?.querySelector('.review-grid');
+    expect(gate).not.toBeNull();
+    expect(grid).not.toBeNull();
+    expect(gate!.compareDocumentPosition(grid!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(gate?.querySelector('h3.review-subhead')?.textContent).toBe('Deterministic Code Test Gate');
+    expect(section?.querySelector('.section-lead')?.textContent).toContain(
+      'Deterministic build & test checks',
+    );
+
+    const checks = gate?.querySelector('ul.review-gate-checks');
+    expect(checks?.getAttribute('aria-label')).toBe('Deterministic checks run before review');
+    expect(
+      Array.from(checks?.querySelectorAll('li.review-gate-check > code') ?? [], (el) => el.textContent),
+    ).toEqual(['typecheck', 'i18n:check', 'Vitest', 'PHPUnit', 'go test', 'pytest']);
+
+    const outcomes = Array.from(gate?.querySelectorAll('ul.review-gate-outcomes > li') ?? []);
+    expect(outcomes).toHaveLength(2);
+    const [fail, pass] = outcomes;
+    expect(fail?.classList.contains('is-fail')).toBe(true);
+    expect(fail?.querySelector('.review-gate-verdict code')?.textContent).toBe('FAIL');
+    expect(fail?.textContent).toContain('Short-circuit');
+    expect(fail?.textContent).toContain('without burning a single Reviewer token');
+    expect(pass?.classList.contains('is-pass')).toBe(true);
+    expect(pass?.querySelector('.review-gate-verdict code')?.textContent).toBe('PASS');
+    expect(pass?.textContent).toContain('Read-Only Reviewer');
+    expect(pass?.textContent).toContain('different model family');
+    expect(pass?.textContent).toContain('100%');
+
+    expect(container.querySelectorAll('ol.review-loop > li')).toHaveLength(4);
+  });
 });
 
 describe('#telemetry', () => {
