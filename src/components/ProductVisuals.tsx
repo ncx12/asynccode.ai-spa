@@ -1,5 +1,34 @@
-import type { ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import StrokeIcon from './icons/StrokeIcon';
 import TelemetryAnalyst from './telemetry/TelemetryAnalyst';
+
+export const TIME_POINTS_VIDEO_SRC = '/assets/video/time-points-demo.webm';
+export const TIME_POINTS_POSTER_SRC = '/assets/video/time-points-poster.png';
+
+function PlayIcon({ size }: { readonly size: number }) {
+  return (
+    <StrokeIcon size={size}>
+      <polygon points="6 4 20 12 6 20 6 4" />
+    </StrokeIcon>
+  );
+}
+
+function PauseIcon({ size }: { readonly size: number }) {
+  return (
+    <StrokeIcon size={size}>
+      <rect x="6" y="4" width="4" height="16" />
+      <rect x="14" y="4" width="4" height="16" />
+    </StrokeIcon>
+  );
+}
+
+function prefersReducedMotionNow(): boolean {
+  return Boolean(
+    typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)')?.matches,
+  );
+}
 
 export interface ShowcaseCallout {
   readonly id: string;
@@ -80,6 +109,34 @@ const SHOWCASE_CALLOUTS: readonly ShowcaseCallout[] = [
 ];
 
 export default function ProductVisuals() {
+  const checkpointVideoRef = useRef<HTMLVideoElement | null>(null);
+  const [isPlaying, setIsPlaying] = useState<boolean>(() => !prefersReducedMotionNow());
+
+  useEffect(() => {
+    const video = checkpointVideoRef.current;
+    if (!video || !prefersReducedMotionNow()) return;
+
+    video.pause?.();
+    setIsPlaying(false);
+  }, []);
+
+  function handleTogglePlayback() {
+    const video = checkpointVideoRef.current;
+    if (!video) return;
+    if (isPlaying) {
+      video.pause?.();
+      setIsPlaying(false);
+    } else {
+      const playPromise = video.play?.();
+      setIsPlaying(true);
+      if (playPromise && typeof playPromise.catch === 'function') {
+        playPromise.catch(() => {
+          setIsPlaying(false);
+        });
+      }
+    }
+  }
+
   return (
     <section
       id="telemetry"
@@ -151,6 +208,66 @@ export default function ProductVisuals() {
               Before vs. After Config Checkpoints — measure exact Δ cost, P95 latency, success rate,
               and review loops after every settings change.
             </p>
+            <figure className="how-window telemetry-checkpoints-window">
+              <div className="how-window-bar">
+                <span className="how-window-dots" aria-hidden="true">
+                  <span className="how-window-dot" />
+                  <span className="how-window-dot" />
+                  <span className="how-window-dot" />
+                </span>
+                <span className="how-window-title">config-checkpoints</span>
+                <span className="how-window-note">Live panel UI</span>
+              </div>
+              <div className="how-window-body how-window-body--media telemetry-checkpoints-media">
+                <video
+                  ref={checkpointVideoRef}
+                  className="telemetry-checkpoints-video"
+                  autoPlay={!prefersReducedMotionNow()}
+                  muted
+                  loop
+                  playsInline
+                  preload="metadata"
+                  poster={TIME_POINTS_POSTER_SRC}
+                  width={1200}
+                  height={750}
+                  aria-label="Live asyncode.ai panel recording of Config Checkpoints comparing Before vs. After cost, duration, review loops, and AI impact analysis across comparison windows"
+                >
+                  <source src={TIME_POINTS_VIDEO_SRC} type="video/webm" />
+                </video>
+                <button
+                  type="button"
+                  className="hero-product-playback-btn"
+                  onClick={handleTogglePlayback}
+                  aria-label={
+                    isPlaying
+                      ? 'Pause Config Checkpoints walkthrough'
+                      : 'Play Config Checkpoints walkthrough'
+                  }
+                  aria-pressed={!isPlaying}
+                >
+                  {isPlaying ? <PauseIcon size={12} /> : <PlayIcon size={12} />}
+                  <span>{isPlaying ? 'Pause' : 'Play'}</span>
+                </button>
+              </div>
+              <figcaption className="stream-caption">
+                Before vs. After deltas, config diff, and post-checkpoint AI analysis
+              </figcaption>
+            </figure>
+
+            <ul className="telemetry-checkpoints-points" aria-label="Config Checkpoints highlights">
+              <li>
+                <strong>Auto &amp; manual markers</strong> — recorded automatically on every model
+                pool, role, or rate change, or dropped manually before an experiment.
+              </li>
+              <li>
+                <strong>Exact config diff &amp; windows</strong> — inspect every changed key side by
+                side with Before vs. After deltas across Adjacent, ±24 h, ±3 d, and ±7 d windows.
+              </li>
+              <li>
+                <strong>Post-checkpoint AI analysis</strong> — deterministic verdict citing sample
+                size, median vs. mean shifts, and review-loop cost reduction.
+              </li>
+            </ul>
           </article>
 
           <TelemetryAnalyst />

@@ -280,6 +280,33 @@ describe('#telemetry', () => {
     expect(description?.replace(/\s+/g, ' ').trim()).toBe(
       'Before vs. After Config Checkpoints — measure exact Δ cost, P95 latency, success rate, and review loops after every settings change.',
     );
+
+    const videoPath = resolve(process.cwd(), 'public/assets/video/time-points-demo.webm');
+    const posterPath = resolve(process.cwd(), 'public/assets/video/time-points-poster.png');
+    expect(existsSync(videoPath)).toBe(true);
+    expect(existsSync(posterPath)).toBe(true);
+
+    const figure = card?.querySelector('figure.how-window.telemetry-checkpoints-window');
+    expect(figure).not.toBeNull();
+    expect(figure?.querySelector('.how-window-note')?.textContent?.trim()).toBe('Live panel UI');
+
+    const video = figure?.querySelector<HTMLVideoElement>('video.telemetry-checkpoints-video');
+    expect(video).not.toBeNull();
+    expect(video?.getAttribute('poster')).toBe('/assets/video/time-points-poster.png');
+    expect(video?.getAttribute('width')).toBe('1200');
+    expect(video?.getAttribute('height')).toBe('750');
+    expect(video?.getAttribute('aria-label')).not.toMatch(/[ąćęłńóśźżĄĆĘŁŃÓŚŹŻ]/);
+    expect(video?.querySelector('source')?.getAttribute('src')).toBe(
+      '/assets/video/time-points-demo.webm',
+    );
+
+    const toggleBtn = figure?.querySelector<HTMLButtonElement>('button.hero-product-playback-btn');
+    expect(toggleBtn).not.toBeNull();
+    expect(toggleBtn?.getAttribute('aria-label')).toBe('Pause Config Checkpoints walkthrough');
+    act(() => {
+      toggleBtn?.click();
+    });
+    expect(toggleBtn?.getAttribute('aria-label')).toBe('Play Config Checkpoints walkthrough');
   });
 
   it('renders AI Telemetry Analyst card alongside Config Checkpoints (Time Points)', () => {
