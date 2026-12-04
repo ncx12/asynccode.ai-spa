@@ -143,18 +143,24 @@ export default function ProductVisuals() {
           ))}
         </ul>
 
-        <article className="telemetry-checkpoints">
-          <h3 className="telemetry-checkpoints-title">Config Checkpoints (Time Points)</h3>
-          <p className="telemetry-checkpoints-desc">
-            Before vs. After Config Checkpoints — measure exact Δ cost, P95 latency, success rate,
-            and review loops after every settings change.
-          </p>
-        </article>
+        <div className="telemetry-insights">
+          <article className="telemetry-checkpoints">
+            <h3 className="telemetry-checkpoints-title">Config Checkpoints (Time Points)</h3>
+            <p className="telemetry-checkpoints-desc">
+              Before vs. After Config Checkpoints — measure exact Δ cost, P95 latency, success rate,
+              and review loops after every settings change.
+            </p>
+          </article>
 
-        <p className="showcase-credibility">
-          <em>Asyncode builds Asyncode.</em> Built and battle-tested daily on production
-          Next.js/TypeScript and Laravel/PHP repositories—not toy demos.
-        </p>
+          <article className="telemetry-analyst">
+            <h3 className="telemetry-analyst-title">AI Telemetry Analyst</h3>
+            <p className="telemetry-analyst-desc">
+              Ask plain-language questions about cost, latency, and review loops—the analyst answers
+              from your own telemetry and Time Points and points to the config change that moved the
+              numbers.
+            </p>
+          </article>
+        </div>
       </div>
     </section>
   );

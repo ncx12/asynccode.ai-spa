@@ -1,17 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
-import Footer from './components/Footer';
+import AdaptiveCostEngine from './components/AdaptiveCostEngine';
 import Comparison from './components/Comparison';
 import FinalCta from './components/FinalCta';
+import Footer from './components/Footer';
 import Hero from './components/Hero';
 import HowItWorks from './components/HowItWorks';
-import MultiLlmCostControl from './components/MultiLlmCostControl';
 import Pricing from './components/Pricing';
 import ProductVisuals from './components/ProductVisuals';
 import QualityGate from './components/QualityGate';
+import RealProof from './components/RealProof';
 import ThemeToggle from './components/ThemeToggle';
 import TheShift from './components/TheShift';
-import TieredSpecKit from './components/TieredSpecKit';
-import UseCases from './components/UseCases';
 import { PRIVACY_POLICY, TERMS_OF_SERVICE } from './constants/legal';
 import { NAV_LINKS, PANEL_LOGIN_URL, PANEL_REGISTER_URL } from './constants/navigation';
 import { useActiveSection } from './hooks/useActiveSection';
@@ -190,11 +189,10 @@ function LandingPage() {
         <TheShift />
         <HowItWorks />
         <QualityGate />
-        <TieredSpecKit />
-        <MultiLlmCostControl />
+        <AdaptiveCostEngine />
         <ProductVisuals />
+        <RealProof />
         <Comparison />
-        <UseCases />
         <Pricing />
         <FinalCta />
       </main>
