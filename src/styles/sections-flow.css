@@ -90,6 +90,15 @@
   border-inline-start: 2px solid var(--color-accent-success);
 }
 
+.quality-hitl-card {
+  display: grid;
+  gap: var(--space-12);
+}
+
+.quality-diff-window {
+  margin: var(--space-4) 0 0;
+}
+
 .quality-gate-kicker {
   font-family: var(--font-mono);
 }

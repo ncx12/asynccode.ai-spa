@@ -12,15 +12,6 @@ interface StreamFeaturePoint {
   readonly description: ReactNode;
 }
 
-type StreamRole = 'architect' | 'developer' | 'you' | 'reviewer';
-
-interface StreamLogEntry {
-  readonly id: string;
-  readonly role: StreamRole;
-  readonly roleLabel: string;
-  readonly text: string;
-}
-
 const DETERMINISTIC_CHECKS: readonly string[] = [
   'typecheck',
   'lint',
@@ -69,6 +60,13 @@ const EPHEMERAL_DB_ENGINES: readonly string[] = [
   'MongoDB',
 ];
 
+const HUMAN_REVIEW_CHECKS: readonly string[] = [
+  'Unified file diff',
+  'App code vs. Spec filters',
+  'Per-commit history',
+  'Manual or Auto-merge',
+];
+
 const STREAM_FEATURE_POINTS: readonly StreamFeaturePoint[] = [
   {
     id: 'realtime',
@@ -91,44 +89,8 @@ const STREAM_FEATURE_POINTS: readonly StreamFeaturePoint[] = [
   },
 ];
 
-const STREAM_LOG_ENTRIES: readonly StreamLogEntry[] = [
-  {
-    id: 'architect-graph',
-    role: 'architect',
-    roleLabel: 'Architect',
-    text: 'Reading Code Graph and mapping touched modules before implementation.',
-  },
-  {
-    id: 'developer-start',
-    role: 'developer',
-    roleLabel: 'Developer',
-    text: 'Implementing validation update in isolated git worktree.',
-  },
-  {
-    id: 'user-guidance',
-    role: 'you',
-    roleLabel: 'You',
-    text: '→ Developer: reuse the existing validator',
-  },
-  {
-    id: 'developer-apply',
-    role: 'developer',
-    roleLabel: 'Developer',
-    text: 'Guidance applied. Reusing canonical validator and running unit tests.',
-  },
-  {
-    id: 'reviewer-audit',
-    role: 'reviewer',
-    roleLabel: 'Reviewer',
-    text: 'Cross-model diff audit started from an independent LLM family.',
-  },
-  {
-    id: 'reviewer-pass',
-    role: 'reviewer',
-    roleLabel: 'Reviewer',
-    text: 'No blocking defects found. Ready for visual audit and pull request.',
-  },
-];
+export const QUALITY_LIVE_STREAM_IMG = '/assets/img/quality/live-agent-stream.png';
+export const QUALITY_CODE_DIFF_IMG = '/assets/img/quality/code-diff-review.png';
 
 export default function QualityGate() {
   return (
@@ -144,8 +106,9 @@ export default function QualityGate() {
             Deterministic tests first. A second model next. You stay in control throughout.
           </h2>
           <p className="section-lead">
-            Every diff passes hard tests, an independent model review, and a real-browser audit on
-            its own preview—while you can watch and steer the agents live.
+            Every diff passes hard tests, an independent model review, a real-browser audit on its
+            own preview, and optional human-in-the-loop code review—while you watch and steer agents
+            live.
           </p>
         </header>
 
@@ -238,6 +201,63 @@ export default function QualityGate() {
                 </div>
               </div>
             </li>
+
+            <li className="quality-gate-step">
+              <span className="quality-gate-num" aria-hidden="true">
+                04
+              </span>
+              <div className="review-card quality-hitl-card">
+                <h3 className="quality-gate-title">Human-in-the-Loop Code Review</h3>
+                <p className="review-verdict-desc">
+                  Inspect every modified file, unified Git diff, and commit directly in the panel
+                  before merging—or request targeted adjustments from the agent without opening an
+                  IDE.
+                </p>
+                <ul
+                  className="db-chips quality-gate-checks"
+                  aria-label="Human-in-the-loop review capabilities"
+                >
+                  {HUMAN_REVIEW_CHECKS.map((check) => (
+                    <li key={check} className="db-chip">
+                      <span className="audit-check-icon" aria-hidden="true">
+                        <StrokeIcon size={16}>
+                          <polyline points="20 6 9 17 4 12" />
+                        </StrokeIcon>
+                      </span>
+                      <span>{check}</span>
+                    </li>
+                  ))}
+                </ul>
+
+                <figure className="how-window quality-diff-window">
+                  <div className="how-window-bar">
+                    <span className="how-window-dots" aria-hidden="true">
+                      <span className="how-window-dot" />
+                      <span className="how-window-dot" />
+                      <span className="how-window-dot" />
+                    </span>
+                    <span className="how-window-title">changed-files-diff</span>
+                    <span className="how-window-note">Live panel UI</span>
+                  </div>
+
+                  <div className="how-window-body how-window-body--media">
+                    <img
+                      src={QUALITY_CODE_DIFF_IMG}
+                      alt="asyncode.ai changed files diff viewer showing modified application code, unified red and green Git diff lines, and per-task commit history for human-in-the-loop code review"
+                      width={1200}
+                      height={750}
+                      loading="lazy"
+                      decoding="async"
+                      className="how-screenshot-img"
+                    />
+                  </div>
+
+                  <figcaption className="stream-caption">
+                    Built-in changed-code diff viewer — human-in-the-loop review before merge
+                  </figcaption>
+                </figure>
+              </div>
+            </li>
           </ol>
 
           <div className="quality-live">
@@ -259,23 +279,24 @@ export default function QualityGate() {
                   <span className="how-window-dot" />
                 </span>
                 <span className="how-window-title">live-agent-stream</span>
-                <span className="how-window-note">Live channel</span>
+                <span className="how-window-note">Live panel UI</span>
               </div>
 
-              <div className="how-window-body">
-                <ol className="stream-log">
-                  {STREAM_LOG_ENTRIES.map((entry) => (
-                    <li key={entry.id} className="stream-log-line" data-role={entry.role}>
-                      <span className="stream-role" data-role={entry.role}>
-                        {entry.roleLabel}
-                      </span>{' '}
-                      <span className="stream-message">{entry.text}</span>
-                    </li>
-                  ))}
-                </ol>
+              <div className="how-window-body how-window-body--media">
+                <img
+                  src={QUALITY_LIVE_STREAM_IMG}
+                  alt="asyncode.ai Live Agent Stream showing Developer-1 applying mid-flight user guidance and passing the Deterministic Code Test Gate in real time"
+                  width={1200}
+                  height={750}
+                  loading="lazy"
+                  decoding="async"
+                  className="how-screenshot-img"
+                />
               </div>
 
-              <figcaption className="stream-caption">Illustrative stream</figcaption>
+              <figcaption className="stream-caption">
+                Live agent stream &amp; mid-flight steering in the panel
+              </figcaption>
             </figure>
           </div>
         </div>

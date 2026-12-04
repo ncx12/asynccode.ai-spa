@@ -54,21 +54,36 @@ describe('#quality', () => {
     expect(section?.querySelectorAll('[style]').length).toBe(0);
   });
 
-  it('renders the 3 quality gate steps in canonical order with Deterministic Code Test Gate first', () => {
+  it('renders the 4 quality gate steps in canonical order with Deterministic Code Test Gate first and Human-in-the-Loop Code Review with real diff screenshot', () => {
     const gateSteps = Array.from(container.querySelectorAll('ol.quality-gate > li.quality-gate-step'));
-    expect(gateSteps).toHaveLength(3);
+    expect(gateSteps).toHaveLength(4);
 
     const stepTitles = gateSteps.map((step) => step.querySelector('h3')?.textContent?.trim());
     expect(stepTitles).toEqual([
       'Deterministic Code Test Gate',
       'Cross-Model Review',
       'Visual UI Audit & Multi-DB Previews',
+      'Human-in-the-Loop Code Review',
     ]);
 
     const deterministicText = gateSteps[0]?.textContent ?? '';
     expect(deterministicText).toContain(
       'Typecheck, linters, and unit & integration tests must exit green before any model reviews the diff—no LLM opinion can override a failing test.',
     );
+
+    const diffAsset = resolve(process.cwd(), 'public/assets/img/quality/code-diff-review.png');
+    expect(existsSync(diffAsset)).toBe(true);
+
+    const diffFigure = gateSteps[3]?.querySelector('figure.how-window.quality-diff-window');
+    expect(diffFigure).not.toBeNull();
+    const diffImg = diffFigure?.querySelector<HTMLImageElement>('img.how-screenshot-img');
+    expect(diffImg?.getAttribute('src')).toBe('/assets/img/quality/code-diff-review.png');
+    expect(diffImg?.getAttribute('width')).toBe('1200');
+    expect(diffImg?.getAttribute('height')).toBe('750');
+    expect(diffFigure?.querySelector('figcaption')?.textContent?.trim()).toContain(
+      'human-in-the-loop review before merge',
+    );
+    expect(diffFigure?.querySelectorAll('a, button, form, input').length).toBe(0);
   });
 
   it('renders the 4-step self-healing review loop with different LLM family, awaiting_user_input, and Cross-Model Verdict', () => {
@@ -111,7 +126,7 @@ describe('#quality', () => {
     expect(previewCodes).toContain('*.asyncode.dev');
   });
 
-  it('renders Live Agent Stream with 3 feature points (H4), awaiting_user_input, and an illustrative stream log of 5-6 entries without interactive controls', () => {
+  it('renders Live Agent Stream with 3 feature points (H4), awaiting_user_input, and real panel live-stream screenshot without interactive controls', () => {
     const liveCol = container.querySelector('.quality-live');
     expect(liveCol).not.toBeNull();
     expect(liveCol?.querySelector('h3')?.textContent?.trim()).toBe(
@@ -129,23 +144,22 @@ describe('#quality', () => {
     );
     expect(codeTokens).toContain('awaiting_user_input');
 
+    const streamAsset = resolve(process.cwd(), 'public/assets/img/quality/live-agent-stream.png');
+    expect(existsSync(streamAsset)).toBe(true);
+
     const figure = liveCol?.querySelector('figure.how-window.stream-window');
     expect(figure).not.toBeNull();
-    expect(figure?.querySelector('figcaption')?.textContent?.trim()).toBe('Illustrative stream');
-
-    const logItems = Array.from(figure?.querySelectorAll('ol.stream-log > li') ?? []);
-    expect(logItems.length).toBeGreaterThanOrEqual(5);
-    expect(logItems.length).toBeLessThanOrEqual(6);
-
-    logItems.forEach((item) => {
-      const roleEl = item.querySelector('.stream-role[data-role]');
-      expect(roleEl).not.toBeNull();
-    });
-
-    const guidanceLine = logItems.find((item) =>
-      (item.textContent ?? '').includes('You → Developer: reuse the existing validator'),
+    expect(figure?.querySelector('.how-window-note')?.textContent?.trim()).toBe('Live panel UI');
+    expect(figure?.querySelector('figcaption')?.textContent?.trim()).toBe(
+      'Live agent stream & mid-flight steering in the panel',
     );
-    expect(guidanceLine).toBeDefined();
+
+    const img = figure?.querySelector<HTMLImageElement>('img.how-screenshot-img');
+    expect(img).not.toBeNull();
+    expect(img?.getAttribute('src')).toBe('/assets/img/quality/live-agent-stream.png');
+    expect(img?.getAttribute('width')).toBe('1200');
+    expect(img?.getAttribute('height')).toBe('750');
+    expect(img?.getAttribute('alt')).not.toMatch(/[ąćęłńóśźżĄĆĘŁŃÓŚŹŻ]/);
 
     expect(figure?.querySelectorAll('a, button, form, input').length).toBe(0);
   });
