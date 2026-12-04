@@ -471,9 +471,11 @@ describe('AdaptiveCostEngine interactive control plane', () => {
       expect(section.querySelector('.cost-kv-impact')?.textContent).toBe(
         'Uncached-token equivalent',
       );
-      expect(section.querySelector('.cost-kv-label')?.textContent).toBe(
-        `KV cache hit rate: ${expected.kvCachePct}%`,
-      );
+      expect(plane.querySelector('.cost-kv')?.textContent?.match(/\d+%/g)).toEqual([
+        `${expected.inputSavingsPct}%`,
+      ]);
+      expect(section.querySelector('.cost-details:last-of-type .multi-llm-grid')?.textContent)
+        .toContain('Token counts stay the same.');
 
       const reportRows = Array.from(
         section.querySelectorAll('.how-window .cost-report .cost-report-row'),

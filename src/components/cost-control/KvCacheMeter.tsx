@@ -1,9 +1,8 @@
 export interface KvCacheMeterProps {
-  readonly kvCachePct: number;
   readonly inputSavingsPct: number;
 }
 
-export default function KvCacheMeter({ kvCachePct, inputSavingsPct }: KvCacheMeterProps) {
+export default function KvCacheMeter({ inputSavingsPct }: KvCacheMeterProps) {
   return (
     <div className="cost-card cost-kv">
       <h3 className="cost-heading">Input-token savings</h3>
@@ -11,7 +10,6 @@ export default function KvCacheMeter({ kvCachePct, inputSavingsPct }: KvCacheMet
         <p className="cost-kv-value">≈{inputSavingsPct}%</p>
         <p className="cost-kv-impact">Uncached-token equivalent</p>
       </div>
-      <p className="cost-kv-label">KV cache hit rate: {kvCachePct}%</p>
     </div>
   );
 }

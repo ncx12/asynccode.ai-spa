@@ -252,7 +252,8 @@ export const COST_CONTROL_MECHANISMS: readonly CostControlMechanism[] = [
     description: (
       <>
         Static repository prefixes are reused across steps. The savings estimate treats cached input
-        reads as {CACHED_INPUT_PRICE_RATIO * 100}% of the uncached input cost. Optional local CLI
+        reads as {CACHED_INPUT_PRICE_RATIO * 100}% of the uncached input cost. Token counts stay the
+        same. Optional local CLI
         providers include <code>cli:openai</code> and <code>cli:anthropic</code>.
       </>
     ),

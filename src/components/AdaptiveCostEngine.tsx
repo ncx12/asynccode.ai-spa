@@ -56,10 +56,7 @@ export default function AdaptiveCostEngine() {
               <p>{profile.track.label}</p>
             </div>
             <RoleRoutingList routes={profile.routes} />
-            <KvCacheMeter
-              kvCachePct={profile.kvCachePct}
-              inputSavingsPct={profile.inputSavingsPct}
-            />
+            <KvCacheMeter inputSavingsPct={profile.inputSavingsPct} />
           </div>
         </div>
 
