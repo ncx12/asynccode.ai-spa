@@ -1948,24 +1948,6 @@ html[data-theme='light'] .topbar-logo-mobile {
   transform: none;
 }
 
-.section-shift::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: var(--section-blend-height);
-  z-index: -1;
-  pointer-events: none;
-  background-image: var(--hero-dots);
-  background-size: var(--hero-dots-size);
-  background-repeat: repeat;
-  mix-blend-mode: var(--hero-dots-blend);
-  opacity: var(--section-blend-dots-opacity);
-  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000000 50%, transparent 100%);
-  mask-image: linear-gradient(180deg, transparent 0%, #000000 50%, transparent 100%);
-}
-
 .shift-header {
   max-width: 720px;
 }
@@ -2162,7 +2144,6 @@ html[data-theme='light'] .topbar-logo-mobile {
 
 @media (forced-colors: active) {
   .section-hero .hero-section-blend,
-  .section-shift::before,
   .section-shift .shift-grid::before {
     display: none;
   }
