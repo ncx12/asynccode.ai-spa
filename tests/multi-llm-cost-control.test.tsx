@@ -302,7 +302,7 @@ describe('AdaptiveCostEngine interactive control plane', () => {
     document.body.innerHTML = '';
   });
 
-  it('renders default tier 5 (Spec Lite) with preserved heading, range controls, mode selection rules, scope examples, annotation, and 5 mechanism cards', () => {
+  it('renders default tier 5 (Spec Lite) with preserved heading, range controls, mode selection rules and 5 mechanism cards', () => {
     const section = renderSection();
 
     expect(section.className).toBe('section-cost-engine section-pad section-fade');
@@ -324,29 +324,20 @@ describe('AdaptiveCostEngine interactive control plane', () => {
     expect(input?.max).toBe('10');
     expect(input?.step).toBe('1');
     expect(input?.value).toBe('5');
-    expect(input?.getAttribute('aria-valuetext')).toBe('Tier 5 of 10 — Spec Lite (2–8 files)');
+    expect(input?.getAttribute('aria-valuetext')).toBe('Tier 5 of 10, Spec Lite');
 
-    expect(section.querySelector('.cost-annotation')?.textContent).toBe(
-      'Illustrative demo.',
-    );
+    expect(Array.from(section.querySelectorAll('.cost-ticks span'), (tick) => tick.textContent))
+      .toEqual(['1', '10']);
+    expect(section.querySelector('.cost-range-readout')?.textContent).toBe('5 / 10');
 
     expect(Array.from(section.querySelectorAll('.cost-modes-list > li .cost-modes-title'), (rule) => rule.textContent)).toEqual([
       'Auto classifier', 'Step 0 Escape Hatch', 'Manual override',
     ]);
     expect(section.querySelector('.cost-modes')?.textContent).toContain('Code Graph & blast radius');
     expect(section.querySelectorAll('.cost-modes-graph li')).toHaveLength(3);
-    expect(Array.from(section.querySelectorAll('.cost-track-examples'), (example) => example.textContent))
-      .toEqual(SPEC_TRACKS.map((track) => track.scopeExamples));
-
     const label = section.querySelector<HTMLLabelElement>('label');
     expect(label?.textContent).toBe('Complexity Tier');
     expect(label?.htmlFor).toBe(input?.id);
-
-    const describedById = input?.getAttribute('aria-describedby');
-    expect(describedById).toBeTruthy();
-    expect(document.getElementById(describedById!)?.textContent).toContain(
-      'Move the slider to see how the pipeline adapts.',
-    );
 
     const mechanisms = Array.from(
       section.querySelectorAll('.multi-llm-card .multi-llm-label'),
@@ -372,12 +363,6 @@ describe('AdaptiveCostEngine interactive control plane', () => {
         'cli:anthropic',
       ]),
     );
-
-    const trackExamples = Array.from(
-      section.querySelectorAll('.cost-track .cost-track-examples'),
-      (el) => el.textContent,
-    );
-    expect(trackExamples).toEqual(SPEC_TRACKS.map((track) => track.scopeExamples));
 
     const modeCard = section.querySelector('.cost-plane-intake > .cost-card.cost-modes');
     expect(modeCard).not.toBeNull();
@@ -456,34 +441,16 @@ describe('AdaptiveCostEngine interactive control plane', () => {
       expect(plane.dataset.track).toBe(expected.track.id);
       expect(input.value).toBe(String(expected.tier));
       expect(input.getAttribute('aria-valuetext')).toBe(
-        `Tier ${expected.tier} of 10 — ${expected.track.label} (${expected.track.fileScope})`,
+        `Tier ${expected.tier} of 10, ${expected.track.label}`,
       );
 
       expect(section.querySelector('.cost-intake-result')?.textContent).toBe(
         `Complexity Tier assigned: ${expected.tier}/10`,
       );
 
-      const activeTicks = Array.from(
-        section.querySelectorAll('.cost-ticks span[data-active="true"]'),
-        (el) => el.textContent,
+      expect(section.querySelector('.cost-range-readout')?.textContent).toBe(
+        `${expected.tier} / 10`,
       );
-      expect(activeTicks).toEqual([String(expected.tier)]);
-
-      const activeBands = Array.from(
-        section.querySelectorAll('.cost-band[data-active="true"]'),
-        (el) => el.textContent,
-      );
-      expect(activeBands).toEqual([`${expected.track.label} · ${expected.track.fileScope}`]);
-
-      const activeTracks = section.querySelectorAll('.cost-track[data-active="true"]');
-      expect(activeTracks).toHaveLength(1);
-      expect(activeTracks[0]?.querySelector('.cost-track-name')?.textContent).toBe(
-        `${expected.track.label} (active)`,
-      );
-      expect(activeTracks[0]?.querySelector('.cost-track-range')?.textContent).toBe(
-        `Tiers ${expected.track.tierRange[0]}–${expected.track.tierRange[1]} · ${expected.track.fileScope}`,
-      );
-      expect(activeTracks[0]?.querySelector('.visually-hidden')?.textContent).toBe(' (active)');
 
       const renderedRoutes = Array.from(section.querySelectorAll<HTMLElement>('.cost-route')).map(
         (row) => ({
