@@ -16,7 +16,7 @@ Kolejność: T001 najpierw (wspólny plik stylów + import). T002–T005 mogą i
 
 ## US3 — Factory Constitutions w narracji
 
-- [ ] T004 [P] [US3] [C:3] **Panel Factory Constitutions w #how**: W `src/constants/howItWorks.tsx` dodać `ConstitutionPrinciple` i `FACTORY_CONSTITUTION_PRINCIPLES` (6 pozycji wg `spec.md` 3.2; `.specify/memory/constitution.md` z `isCode: true`). W `src/components/HowItWorks.tsx` pod stepperem/listą (niezależnie od `layoutMode`) renderować `article.how-constitutions` (h3, lead, `ul.how-constitutions-principles`, `p.how-constitutions-plan` z `span.plan-tag` „Team+” i tekstem spec 3.3). Style `.how-constitutions*` w `src/styles/differentiators.css`. Testy w `tests/how-it-works.test.tsx`: panel obecny w trybie `tabs` i `list`, 6 zasad w kolejności, `code` dla ścieżki konstytucji, tekst „zero tedious system-prompt writing”, „complexity bands 1–10”; istniejące asercje nagłówka i steppera bez zmian.
+- [X] T004 [P] [US3] [C:3] **Panel Factory Constitutions w #how**: W `src/constants/howItWorks.tsx` dodać `ConstitutionPrinciple` i `FACTORY_CONSTITUTION_PRINCIPLES` (6 pozycji wg `spec.md` 3.2; `.specify/memory/constitution.md` z `isCode: true`). W `src/components/HowItWorks.tsx` pod stepperem/listą (niezależnie od `layoutMode`) renderować `article.how-constitutions` (h3, lead, `ul.how-constitutions-principles`, `p.how-constitutions-plan` z `span.plan-tag` „Team+” i tekstem spec 3.3). Style `.how-constitutions*` w `src/styles/differentiators.css`. Testy w `tests/how-it-works.test.tsx`: panel obecny w trybie `tabs` i `list`, 6 zasad w kolejności, `code` dla ścieżki konstytucji, tekst „zero tedious system-prompt writing”, „complexity bands 1–10”; istniejące asercje nagłówka i steppera bez zmian.
 
 ## US4 — Real Proof
 

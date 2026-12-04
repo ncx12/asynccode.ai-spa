@@ -280,3 +280,116 @@
     transition: none;
   }
 }
+
+/* ── Battle-tested Factory Constitutions (#how) ────────────────────────── */
+.how-constitutions {
+  margin-top: var(--space-32);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-16);
+  padding: var(--space-24);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-bg-card);
+  min-width: 0;
+}
+
+.how-constitutions-title {
+  font-size: var(--text-h3);
+  font-weight: 600;
+  line-height: var(--lh-subhead);
+  color: var(--color-fg);
+  text-wrap: balance;
+}
+
+.how-constitutions-lead {
+  max-width: 60ch;
+  font-size: var(--text-body);
+  line-height: var(--lh-body);
+  color: var(--color-fg-muted);
+}
+
+.how-constitutions-principles {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+  min-width: 0;
+}
+
+.how-constitutions-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  max-width: 100%;
+  padding: var(--space-4) var(--space-12);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background-color: var(--color-bg-soft);
+  color: var(--color-fg);
+  font-size: var(--text-small);
+  font-weight: 500;
+}
+
+.how-constitutions-chip svg {
+  flex-shrink: 0;
+  color: var(--color-accent-success);
+}
+
+.how-constitutions-chip code {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: var(--text-xs);
+  overflow-wrap: anywhere;
+}
+
+.how-constitutions-plan {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8) var(--space-12);
+  padding-top: var(--space-16);
+  border-top: 1px solid var(--color-border);
+  font-size: var(--text-small);
+  line-height: var(--lh-body);
+  color: var(--color-fg-muted);
+}
+
+@media (min-width: 768px) {
+  .how-constitutions {
+    margin-top: var(--space-48);
+    padding: var(--space-32);
+  }
+}
+
+@media (min-width: 1024px) {
+  .how-constitutions {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      'title chips'
+      'lead chips'
+      'plan plan';
+    column-gap: var(--space-32);
+  }
+
+  .how-constitutions-title {
+    grid-area: title;
+  }
+
+  .how-constitutions-lead {
+    grid-area: lead;
+  }
+
+  .how-constitutions-principles {
+    grid-area: chips;
+    align-self: center;
+  }
+
+  .how-constitutions-plan {
+    grid-area: plan;
+  }
+}
