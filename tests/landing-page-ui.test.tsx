@@ -312,6 +312,46 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     expect(productWindow?.querySelectorAll('a, button, [tabindex]')).toHaveLength(0);
   });
 
+  it('keeps Hero Live/APPROVED status text at WCAG AA (>= 4.5:1) on the tinted success background in both themes', () => {
+    const heroCss = readFileSync(resolve(projectRoot, 'src/styles/hero-product.css'), 'utf-8');
+    for (const selector of ['.hero-product-live', '.hero-product-status']) {
+      const body = heroCss.match(new RegExp(`${selector.replace('.', '\\.')}\\s*\\{([^}]*)\\}`))?.[1] ?? '';
+      expect(body).toContain('background-color: var(--color-accent-success-soft)');
+      expect(body).toMatch(/[^-]color: var\(--color-accent-success-on-soft\)/);
+    }
+
+    const tokensCss = readFileSync(resolve(projectRoot, 'src/styles/tokens.css'), 'utf-8');
+    const lightStart = tokensCss.indexOf('--color-bg: #ffffff');
+    const themes = [tokensCss.slice(0, lightStart), tokensCss.slice(lightStart)];
+    const read = (block: string, name: string): string =>
+      block.match(new RegExp(`${name}:\\s*([^;]+);`))?.[1].trim() ?? '';
+    const parse = (value: string): { rgb: number[]; alpha: number } => {
+      const hex = value.match(/^#([0-9a-f]{6})$/i)?.[1];
+      if (hex) return { rgb: [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16)), alpha: 1 };
+      const parts = value.match(/rgba\(([^)]+)\)/)?.[1].split(',').map(Number) ?? [];
+      return { rgb: parts.slice(0, 3), alpha: parts[3] };
+    };
+    const luminance = (rgb: number[]): number => {
+      const [r, g, b] = rgb.map((c) => {
+        const v = c / 255;
+        return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+      });
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+
+    for (const block of themes) {
+      const text = parse(read(block, '--color-accent-success-on-soft')).rgb;
+      const tint = parse(read(block, '--color-accent-success-soft'));
+      expect(text).toHaveLength(3);
+      for (const baseName of ['--color-bg-card', '--color-bg-soft']) {
+        const base = parse(read(block, baseName)).rgb;
+        const surface = base.map((c, i) => tint.rgb[i] * tint.alpha + c * (1 - tint.alpha));
+        const [hi, lo] = [luminance(text), luminance(surface)].sort((a, b) => b - a);
+        expect((hi + 0.05) / (lo + 0.05)).toBeGreaterThanOrEqual(4.5);
+      }
+    }
+  });
+
   it('enforces exact section item counts, Capabilities/Comparison headings, and Multi-LLM cost-control labels', () => {
     const container = host!;
 
@@ -1038,6 +1078,7 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
       '#0369a1',
       '#0f172a',
       '#15803d',
+      '#166534',
       '#2f5bff',
       '#334155',
       '#38bdf8',

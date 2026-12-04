@@ -64,7 +64,7 @@
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--color-accent-success);
+  color: var(--color-accent-success-on-soft);
 }
 
 .hero-product-live-dot {
@@ -176,7 +176,7 @@
   font-size: var(--text-xs);
   font-weight: 700;
   letter-spacing: 0.06em;
-  color: var(--color-accent-success);
+  color: var(--color-accent-success-on-soft);
 }
 
 .hero-product-meta {
