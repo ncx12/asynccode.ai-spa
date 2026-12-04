@@ -384,12 +384,23 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
       'Visual Audit, Cross-Model Review & Merge',
     ]);
 
-    // Section 4B: Multi-LLM & Cost Control (4 mechanism blocks + exact labels)
+    // Section 4B: Adaptive Cost Engine and optional details
     const multiLlmSection = container.querySelector('section#cost-control')!;
     expect(multiLlmSection.querySelector('.section-eyebrow')?.textContent?.trim()).toBe(
       'ADAPTIVE COST ENGINE',
     );
-    const multiLlmLabels = Array.from(multiLlmSection.querySelectorAll('.multi-llm-label')).map(
+    const disclosures = Array.from(multiLlmSection.querySelectorAll('details'));
+    expect(disclosures.map((details) => ({
+      label: details.querySelector('summary')?.textContent,
+      open: details.open,
+    }))).toEqual([
+      { label: 'Full Agents Report', open: false },
+      { label: 'How it works', open: false },
+    ]);
+    const [report, mechanisms] = disclosures;
+    expect(report.querySelector('.cost-report')).not.toBeNull();
+    expect(multiLlmSection.querySelector('.cost-results')?.textContent).toContain('Input-token savings');
+    const multiLlmLabels = Array.from(mechanisms.querySelectorAll('.multi-llm-label')).map(
       (el) => el.textContent?.trim(),
     );
     expect(multiLlmLabels).toEqual([
@@ -399,9 +410,9 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
       'KV-CACHE + CLI-FIRST HYBRID',
       'DETERMINISTIC TEST GATE',
     ]);
-    expect(multiLlmSection.textContent).toContain('awaiting_user_input');
-    expect(multiLlmSection.textContent).toContain('cli:openai');
-    expect(multiLlmSection.textContent).toContain('cli:anthropic');
+    expect(report.textContent).toContain('awaiting_user_input');
+    expect(mechanisms.textContent).toContain('cli:openai');
+    expect(mechanisms.textContent).toContain('cli:anthropic');
     expect(multiLlmSection.textContent).not.toContain('60–75%');
     const allowedPercentages = [
       '10%', '70%', '72%', '74%', '75%', '77%',
