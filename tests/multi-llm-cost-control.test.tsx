@@ -5,11 +5,12 @@ import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import MultiLlmCostControl from '../src/components/MultiLlmCostControl';
+import AdaptiveCostEngine from '../src/components/AdaptiveCostEngine';
 import IntakeAssistantCard from '../src/components/cost-control/IntakeAssistantCard';
 import {
   CACHED_INPUT_PRICE_RATIO,
   clampTier,
+  CODE_GRAPH_POINTS,
   COMPLEXITY_TIER_DEFAULT,
   COMPLEXITY_TIER_MAX,
   COMPLEXITY_TIER_MIN,
@@ -20,6 +21,7 @@ import {
   INTAKE_STEPS,
   KV_CACHE_MAX_PCT,
   KV_CACHE_MIN_PCT,
+  MODE_SELECTION_RULES,
   resolveInputSavingsPct,
   resolveKvCachePct,
   resolveRoleRoutes,
@@ -56,6 +58,12 @@ describe('costControl pure tier functions and constants', () => {
       'KV-CACHE + CLI-FIRST HYBRID',
       'DETERMINISTIC TEST GATE',
     ]);
+    expect(MODE_SELECTION_RULES.map((rule) => rule.title)).toEqual([
+      'Auto classifier',
+      'Step 0 Escape Hatch',
+      'Manual override',
+    ]);
+    expect(CODE_GRAPH_POINTS).toHaveLength(3);
   });
 
   describe('clampTier', () => {
@@ -244,7 +252,7 @@ describe('IntakeAssistantCard', () => {
   });
 });
 
-describe('MultiLlmCostControl interactive control plane', () => {
+describe('AdaptiveCostEngine interactive control plane', () => {
   let host: HTMLDivElement | null = null;
   let root: Root | null = null;
 
@@ -258,12 +266,12 @@ describe('MultiLlmCostControl interactive control plane', () => {
     document.body.appendChild(host);
     root = createRoot(host);
     act(() => {
-      root?.render(<MultiLlmCostControl />);
+      root?.render(<AdaptiveCostEngine />);
     });
 
-    const section = host.querySelector<HTMLElement>('section#multi-llm');
+    const section = host.querySelector<HTMLElement>('section#cost-control');
     if (!section) {
-      throw new Error('Expected section#multi-llm to render');
+      throw new Error('Expected section#cost-control to render');
     }
     return section;
   }
@@ -294,14 +302,14 @@ describe('MultiLlmCostControl interactive control plane', () => {
     document.body.innerHTML = '';
   });
 
-  it('renders default tier 5 (Spec Lite) with preserved heading, range controls, annotation, and 5 mechanism cards', () => {
+  it('renders default tier 5 (Spec Lite) with preserved heading, range controls, mode selection rules, scope examples, annotation, and 5 mechanism cards', () => {
     const section = renderSection();
 
-    expect(section.className).toBe('section-multi-llm section-pad section-fade');
-    expect(section.getAttribute('aria-labelledby')).toBe('multi-llm-heading');
-    expect(section.querySelector('.section-eyebrow')?.textContent).toBe('MULTI-LLM & COST CONTROL');
-    expect(section.querySelector('#multi-llm-heading')?.textContent).toBe(
-      'Right model for every role. Built to cut AI spend—not burn it.',
+    expect(section.className).toBe('section-cost-engine section-pad section-fade');
+    expect(section.getAttribute('aria-labelledby')).toBe('cost-control-heading');
+    expect(section.querySelector('.section-eyebrow')?.textContent).toBe('ADAPTIVE COST ENGINE');
+    expect(section.querySelector('#cost-control-heading')?.textContent).toBe(
+      'One complexity slider sizes the process, the models, and the spend.',
     );
     expect(section.querySelector('.section-lead')?.textContent).not.toContain('60–75%');
 
@@ -319,8 +327,16 @@ describe('MultiLlmCostControl interactive control plane', () => {
     expect(input?.getAttribute('aria-valuetext')).toBe('Tier 5 of 10 — Spec Lite (2–8 files)');
 
     expect(section.querySelector('.cost-annotation')?.textContent).toBe(
-      'Illustrative demo. In production, a fast classifier picks the mode from the scope of changes; the Architect can escalate and you can force a mode manually.',
+      'Illustrative demo.',
     );
+
+    expect(Array.from(section.querySelectorAll('.cost-modes-list > li .cost-modes-title'), (rule) => rule.textContent)).toEqual([
+      'Auto classifier', 'Step 0 Escape Hatch', 'Manual override',
+    ]);
+    expect(section.querySelector('.cost-modes')?.textContent).toContain('Code Graph & blast radius');
+    expect(section.querySelectorAll('.cost-modes-graph li')).toHaveLength(3);
+    expect(Array.from(section.querySelectorAll('.cost-track-examples'), (example) => example.textContent))
+      .toEqual(SPEC_TRACKS.map((track) => track.scopeExamples));
 
     const label = section.querySelector<HTMLLabelElement>('label');
     expect(label?.textContent).toBe('Complexity Tier');
@@ -357,7 +373,27 @@ describe('MultiLlmCostControl interactive control plane', () => {
       ]),
     );
 
-    expect(section.querySelector('form, button, a, [style], h4, h5, h6')).toBeNull();
+    const trackExamples = Array.from(
+      section.querySelectorAll('.cost-track .cost-track-examples'),
+      (el) => el.textContent,
+    );
+    expect(trackExamples).toEqual(SPEC_TRACKS.map((track) => track.scopeExamples));
+
+    const modeCard = section.querySelector('.cost-plane-intake > .cost-card.cost-modes');
+    expect(modeCard).not.toBeNull();
+    expect(modeCard?.querySelector('h3')?.textContent).toBe('How the mode is chosen');
+    expect(
+      Array.from(modeCard?.querySelectorAll('.cost-modes-list > li .cost-modes-title') ?? [], (el) => el.textContent),
+    ).toEqual(['Auto classifier', 'Step 0 Escape Hatch', 'Manual override']);
+    expect(modeCard?.querySelector('h4.cost-modes-subhead')?.textContent).toBe(
+      'Code Graph & blast radius',
+    );
+    const graphItems = Array.from(modeCard?.querySelectorAll('.cost-graph-list > li') ?? []);
+    expect(graphItems).toHaveLength(3);
+    expect(modeCard?.textContent).toContain('DRY');
+    expect(modeCard?.textContent).toContain('Full Spec');
+
+    expect(section.querySelector('form, button, a, [style], h5, h6')).toBeNull();
   });
 
   it('updates all linked indicators consistently when changing tier to 1, 4, 7, and 10', () => {
@@ -604,7 +640,7 @@ function readSectionsCss(): string {
   return stripCssComments(readFileSync(resolve(projectRoot, 'src/styles/sections.css'), 'utf-8'));
 }
 
-describe('MultiLlmCostControl CSS contract (T007)', () => {
+describe('AdaptiveCostEngine CSS contract (T007)', () => {
   it('restricts .cost-* transitions strictly to @media (prefers-reduced-motion: no-preference)', () => {
     const css = readSectionsCss();
     const { inside, outside } = splitMediaBlocks(

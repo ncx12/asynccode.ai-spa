@@ -144,15 +144,17 @@ export default function ProductVisuals() {
           ))}
         </ul>
 
-        <article className="telemetry-checkpoints">
-          <h3 className="telemetry-checkpoints-title">Config Checkpoints (Time Points)</h3>
-          <p className="telemetry-checkpoints-desc">
-            Before vs. After Config Checkpoints — measure exact Δ cost, P95 latency, success rate,
-            and review loops after every settings change.
-          </p>
-        </article>
+        <div className="telemetry-insights">
+          <article className="telemetry-checkpoints">
+            <h3 className="telemetry-checkpoints-title">Config Checkpoints (Time Points)</h3>
+            <p className="telemetry-checkpoints-desc">
+              Before vs. After Config Checkpoints — measure exact Δ cost, P95 latency, success rate,
+              and review loops after every settings change.
+            </p>
+          </article>
 
-        <TelemetryAnalyst />
+          <TelemetryAnalyst />
+        </div>
       </div>
     </section>
   );

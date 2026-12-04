@@ -4,19 +4,18 @@ import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import App from '../src/App';
-import LiveAgentStream from '../src/components/LiveAgentStream';
+import Comparison from '../src/components/Comparison';
 import Pricing, { resolveNextAiMode } from '../src/components/Pricing';
 import ProductVisuals from '../src/components/ProductVisuals';
-import ReviewAudit from '../src/components/ReviewAudit';
-import TieredSpecKit from '../src/components/TieredSpecKit';
-import { SPEC_TRACKS } from '../src/constants/costControl';
+import QualityGate from '../src/components/QualityGate';
+import RealProof from '../src/components/RealProof';
 
 const TELEMETRY_SCREENSHOT_LABEL =
   'asyncode.ai telemetry dashboard showing the detailed history of AI decisions with per-step token and cost accounting';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
-describe('#speckit', () => {
+describe('#quality', () => {
   let container: HTMLDivElement;
   let root: Root;
 
@@ -25,7 +24,7 @@ describe('#speckit', () => {
     document.body.appendChild(container);
     root = createRoot(container);
     act(() => {
-      root.render(<TieredSpecKit />);
+      root.render(<QualityGate />);
     });
   });
 
@@ -36,213 +35,40 @@ describe('#speckit', () => {
     container.remove();
   });
 
-  it('renders the section shell, eyebrow, and H2 without h4-h6 or inline styles', () => {
-    const section = container.querySelector('section#speckit');
+  it('renders the section shell, eyebrow, and H2 without h5-h6 or inline styles', () => {
+    const section = container.querySelector('section#quality');
     expect(section).not.toBeNull();
-    expect(section?.getAttribute('aria-labelledby')).toBe('speckit-heading');
-    expect(section?.classList.contains('section-speckit')).toBe(true);
-    expect(section?.classList.contains('section-pad')).toBe(true);
-    expect(section?.classList.contains('section-fade')).toBe(true);
-
-    expect(section?.querySelector('.section-eyebrow')?.textContent).toBe('TIERED SPECKIT');
-    expect(section?.querySelector('h2#speckit-heading')?.textContent).toBe(
-      'Process sized to the change—not one heavyweight ritual for every ticket.',
-    );
-
-    expect(section?.querySelectorAll('h4, h5, h6').length).toBe(0);
-    expect(section?.querySelectorAll('[style]').length).toBe(0);
-  });
-
-  it('renders 3 mode cards directly from SPEC_TRACKS with matching labels, file scopes, artifacts, and summaries', () => {
-    const cards = Array.from(container.querySelectorAll<HTMLLIElement>('.speckit-card'));
-    expect(cards).toHaveLength(SPEC_TRACKS.length);
-    expect(cards).toHaveLength(3);
-
-    cards.forEach((card, index) => {
-      const track = SPEC_TRACKS[index];
-      expect(card.dataset.track).toBe(track.id);
-      expect(card.querySelector('h3')?.textContent).toBe(track.label);
-      expect(card.querySelector('.speckit-scope')?.textContent).toBe(track.fileScope);
-      expect(card.querySelector('.speckit-examples')?.textContent).toBe(track.scopeExamples);
-
-      const artifactTexts = Array.from(card.querySelectorAll('code')).map(
-        (code) => code.textContent,
-      );
-      expect(artifactTexts).toEqual([...track.artifacts]);
-      expect(card.querySelector('.speckit-summary')?.textContent).toBe(track.summary);
-    });
-
-    const fastTrackCard = container.querySelector('.speckit-card[data-track="fast-track"]');
-    const fastTrackSummary = fastTrackCard?.querySelector('.speckit-summary')?.textContent ?? '';
-    expect(fastTrackSummary).toContain('T001');
-    expect(fastTrackSummary).toContain('no ui-spec');
-
-    const fullSpecCard = container.querySelector('.speckit-card[data-track="full-spec"]');
-    const fullSpecSummary = fullSpecCard?.querySelector('.speckit-summary')?.textContent ?? '';
-    expect(fullSpecSummary).toContain('Plan Gate');
-  });
-
-  it('renders distinct decorative mode icons and a static card backdrop that respects forced colors', () => {
-    const cards = Array.from(container.querySelectorAll('.speckit-card'));
-    expect(cards).toHaveLength(3);
-    const iconShapes = cards.map((card) => {
-      const titleGroup = card.querySelector('.speckit-card-head .speckit-card-title-group');
-      expect(titleGroup?.querySelector('h3')).not.toBeNull();
-      const icons = titleGroup?.querySelectorAll('.speckit-card-icon svg');
-      expect(icons).toHaveLength(1);
-      const icon = icons?.[0];
-      expect(icon?.getAttribute('aria-hidden')).toBe('true');
-      expect(icon?.getAttribute('stroke')).toBe('currentColor');
-      expect(icon?.childElementCount).toBeGreaterThan(0);
-      return icon?.innerHTML;
-    });
-    expect(new Set(iconShapes).size).toBe(3);
-
-    const css = readFileSync(resolve(__dirname, '../src/styles/sections.css'), 'utf-8');
-    const dots = css.match(/\.speckit-card::before\s*\{([^}]+)\}/)?.[1];
-    const glow = css.match(/\.speckit-card::after\s*\{([^}]*radial-gradient[^}]+)\}/)?.[1];
-    expect(dots).toContain('background-image: var(--hero-dots)');
-    expect(dots).toContain('background-size: var(--hero-dots-size)');
-    expect(dots).toContain('mix-blend-mode: var(--hero-dots-blend)');
-    expect(dots).toMatch(/mask-image:\s*radial-gradient\(/);
-    expect(glow).toContain('var(--speckit-accent-soft)');
-    expect([dots, glow].join(' ')).not.toMatch(/\b(?:animation|transition)(?:-|:)/);
-    expect(css).toMatch(
-      /@media\s*\(forced-colors:\s*active\)\s*\{[^{}]*\.speckit-card::before,\s*\.speckit-card::after\s*\{\s*display:\s*none;/,
-    );
-  });
-
-  it('adds a full-height grid backdrop with top/bottom fade and reduced-motion-safe light sweep on .section-speckit', () => {
-    const sectionEl = container.querySelector('section#speckit');
-    const sweepEl = sectionEl?.querySelector(':scope > .speckit-grid-sweep');
-    expect(sweepEl).not.toBeNull();
-    expect(sweepEl?.getAttribute('aria-hidden')).toBe('true');
-
-    const css = readFileSync(resolve(__dirname, '../src/styles/sections.css'), 'utf-8');
-    const section = css.match(/\.section-speckit\s*\{([^}]+)\}/)?.[1];
-    const shared = css.match(
-      /\.section-speckit::before,\s*\.section-speckit::after,\s*\.section-speckit\s+\.speckit-grid-sweep\s*\{([^}]+)\}/,
-    )?.[1];
-    const grid = css.match(/\.section-speckit::before\s*\{([^}]+)\}/)?.[1];
-    const sweepContainer = css.match(
-      /\}\s*\.section-speckit\s+\.speckit-grid-sweep\s*\{([^}]+)\}/,
-    )?.[1];
-    const sweepLayer = css.match(
-      /\.section-speckit\s+\.speckit-grid-sweep::before\s*\{([^}]+)\}/,
-    )?.[1];
-    const glow = css.match(/\.section-speckit::after\s*\{([^}]*radial-gradient[^}]+)\}/)?.[1];
-    const keyframes = css.match(/@keyframes\s+speckitGridSweep\s*\{([\s\S]*?\n\})/)?.[1];
-
-    expect(section).toContain('position: relative');
-    expect(section).toContain('isolation: isolate');
-    expect(section).toContain('overflow: hidden');
-    expect(section).toContain('background-color: var(--color-bg)');
-
-    expect(shared).toContain('inset: 0');
-    expect(shared).toContain('z-index: -1');
-    expect(shared).toContain('pointer-events: none');
-
-    const verticalMaskPattern =
-      /mask-image:\s*linear-gradient\(180deg,\s*transparent 0%,\s*black \d+%,\s*black \d+%,\s*transparent 100%\)/;
-    expect(grid).toMatch(/background-image:\s*radial-gradient\(circle at 1\.5px 1\.5px,/);
-    expect(grid).toContain('var(--hero-dot-field-color)');
-    expect(grid).toContain('var(--hero-dot-field-alpha)');
-    expect(grid).toContain('var(--audit-grid-line)');
-    expect(grid).toContain('color-mix(in srgb, var(--audit-grid-line) 50%, transparent)');
-    expect(grid).toContain('background-size: var(--space-32) var(--space-32)');
-    expect(grid).toContain('background-position: calc(50% - 1.5px) -1.5px, center top, center top');
-    expect(grid).toMatch(verticalMaskPattern);
-    expect(grid).toContain('-webkit-mask-image: linear-gradient(180deg, transparent 0%,');
-    expect(grid).not.toMatch(/#|rgba\(/i);
-
-    expect(sweepContainer).toMatch(verticalMaskPattern);
-    expect(sweepContainer).toContain('-webkit-mask-image: linear-gradient(180deg, transparent 0%,');
-
-    const sweepBackgroundImage = sweepLayer?.match(/background-image:\s*([^;]+);/)?.[1];
-    expect(sweepBackgroundImage).toMatch(/^radial-gradient\(circle at 1\.5px 1\.5px,/);
-    expect(sweepBackgroundImage).not.toContain('linear-gradient(');
-    expect(sweepLayer).toContain('var(--color-accent-brand)');
-    expect(sweepLayer).toContain('var(--hero-dot-field-color)');
-    expect(sweepLayer).toContain('background-size: var(--space-32) var(--space-32)');
-    expect(sweepLayer).toContain('background-position: calc(50% - 1.5px) -1.5px;');
-    expect(sweepLayer).toContain('mask-size: 260% 100%');
-    expect(sweepLayer).toMatch(/animation:\s*speckitGridSweep\s+7s\s+ease-in-out\s+infinite/);
-    expect(sweepLayer).not.toMatch(/#|rgba\(/i);
-
-    expect(keyframes).toBeDefined();
-    expect(keyframes).toContain('mask-position: 100% 0');
-    expect(keyframes).toContain('mask-position: 0% 0');
-
-    expect(glow).toContain('radial-gradient(');
-    expect(glow).toContain('at 50% 28%');
-    expect(glow).toContain('var(--color-accent-brand-soft)');
-
-    expect(css).toMatch(
-      /@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{[^}]*\.section-speckit\s+\.speckit-grid-sweep,\s*\.section-speckit\s+\.speckit-grid-sweep::before\s*\{[^}]*animation:\s*none;[^}]*display:\s*none;/,
-    );
-    expect(css).toMatch(
-      /@media\s*\(forced-colors:\s*active\)\s*\{[^{}]*\.section-speckit::before,\s*\.section-speckit::after,\s*\.section-speckit\s+\.speckit-grid-sweep,[\s\S]*?display:\s*none;/,
-    );
-  });
-
-  it('renders the 3 mode-selection rules and the Code Graph & blast radius block', () => {
-    const modeItems = Array.from(container.querySelectorAll('.speckit-modes > li'));
-    expect(modeItems).toHaveLength(3);
-    expect(modeItems.map((item) => item.querySelector('strong')?.textContent)).toEqual([
-      'Auto classifier',
-      'Step 0 Escape Hatch',
-      'Manual override',
-    ]);
-
-    const graphBlock = container.querySelector('.speckit-graph');
-    expect(graphBlock).not.toBeNull();
-    expect(graphBlock?.querySelector('h3')?.textContent).toBe('Code Graph & blast radius');
-
-    const graphPoints = Array.from(graphBlock?.querySelectorAll('li') ?? []);
-    expect(graphPoints).toHaveLength(3);
-    const graphText = graphBlock?.textContent ?? '';
-    expect(graphText).toContain('DRY');
-    expect(graphText).toContain('Full Spec');
-  });
-});
-
-describe('#review', () => {
-  let container: HTMLDivElement;
-  let root: Root;
-
-  beforeEach(() => {
-    container = document.createElement('div');
-    document.body.appendChild(container);
-    root = createRoot(container);
-    act(() => {
-      root.render(<ReviewAudit />);
-    });
-  });
-
-  afterEach(() => {
-    act(() => {
-      root.unmount();
-    });
-    container.remove();
-  });
-
-  it('renders the section shell, eyebrow, and H2 without h4-h6 or inline styles', () => {
-    const section = container.querySelector('section#review');
-    expect(section).not.toBeNull();
-    expect(section?.getAttribute('aria-labelledby')).toBe('review-heading');
-    expect(section?.classList.contains('section-review')).toBe(true);
+    expect(section?.getAttribute('aria-labelledby')).toBe('quality-heading');
+    expect(section?.classList.contains('section-quality')).toBe(true);
     expect(section?.classList.contains('section-pad')).toBe(true);
     expect(section?.classList.contains('section-fade')).toBe(true);
 
     expect(section?.querySelector('.section-eyebrow')?.textContent).toBe(
-      'CROSS-MODEL REVIEW & VISUAL AUDIT',
+      'QUALITY GATE & LIVE CONTROL',
     );
-    expect(section?.querySelector('h2#review-heading')?.textContent).toBe(
-      'A second model hunts defects. A real browser checks the UI.',
+    expect(section?.querySelector('h2#quality-heading')?.textContent).toBe(
+      'Deterministic tests first. A second model next. You stay in control throughout.',
     );
 
-    expect(section?.querySelectorAll('h4, h5, h6').length).toBe(0);
+    expect(section?.querySelectorAll('h5, h6').length).toBe(0);
     expect(section?.querySelectorAll('[style]').length).toBe(0);
+  });
+
+  it('renders the 3 quality gate steps in canonical order with Deterministic Code Test Gate first', () => {
+    const gateSteps = Array.from(container.querySelectorAll('ol.quality-gate > li.quality-gate-step'));
+    expect(gateSteps).toHaveLength(3);
+
+    const stepTitles = gateSteps.map((step) => step.querySelector('h3')?.textContent?.trim());
+    expect(stepTitles).toEqual([
+      'Deterministic Code Test Gate',
+      'Cross-Model Review',
+      'Visual UI Audit & Multi-DB Previews',
+    ]);
+
+    const deterministicText = gateSteps[0]?.textContent ?? '';
+    expect(deterministicText).toContain(
+      'Typecheck, linters, and unit & integration tests must exit green before any model reviews the diff—no LLM opinion can override a failing test.',
+    );
   });
 
   it('renders the 4-step self-healing review loop with different LLM family, awaiting_user_input, and Cross-Model Verdict', () => {
@@ -274,7 +100,7 @@ describe('#review', () => {
       'Console errors',
     ]);
 
-    const dbChips = Array.from(container.querySelectorAll('.db-chip')).map((el) =>
+    const dbChips = Array.from(container.querySelectorAll('.preview-envs .db-chip')).map((el) =>
       el.textContent?.trim(),
     );
     expect(dbChips).toEqual(['MySQL', 'PostgreSQL', 'SQLite', 'MongoDB']);
@@ -285,38 +111,43 @@ describe('#review', () => {
     expect(previewCodes).toContain('*.asyncode.dev');
   });
 
-  it('renders the Deterministic Code Test Gate card before the review grid with 6 checks and FAIL/PASS outcomes', () => {
-    const section = container.querySelector('section#review');
-    const gate = section?.querySelector('.review-card.review-gate-card');
-    const grid = section?.querySelector('.review-grid');
-    expect(gate).not.toBeNull();
-    expect(grid).not.toBeNull();
-    expect(gate!.compareDocumentPosition(grid!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(gate?.querySelector('h3.review-subhead')?.textContent).toBe('Deterministic Code Test Gate');
-    expect(section?.querySelector('.section-lead')?.textContent).toContain(
-      'Deterministic build & test checks',
+  it('renders Live Agent Stream with 3 feature points (H4), awaiting_user_input, and an illustrative stream log of 5-6 entries without interactive controls', () => {
+    const liveCol = container.querySelector('.quality-live');
+    expect(liveCol).not.toBeNull();
+    expect(liveCol?.querySelector('h3')?.textContent?.trim()).toBe(
+      'Live Agent Stream & Mid-Flight Steering',
     );
 
-    const checks = gate?.querySelector('ul.review-gate-checks');
-    expect(checks?.getAttribute('aria-label')).toBe('Deterministic checks run before review');
-    expect(
-      Array.from(checks?.querySelectorAll('li.review-gate-check > code') ?? [], (el) => el.textContent),
-    ).toEqual(['typecheck', 'i18n:check', 'Vitest', 'PHPUnit', 'go test', 'pytest']);
+    const points = Array.from(liveCol?.querySelectorAll('.stream-points > li') ?? []);
+    expect(points).toHaveLength(3);
+    for (const point of points) {
+      expect(point.querySelector('h4.stream-point-title')).not.toBeNull();
+    }
 
-    const outcomes = Array.from(gate?.querySelectorAll('ul.review-gate-outcomes > li') ?? []);
-    expect(outcomes).toHaveLength(2);
-    const [fail, pass] = outcomes;
-    expect(fail?.classList.contains('is-fail')).toBe(true);
-    expect(fail?.querySelector('.review-gate-verdict code')?.textContent).toBe('FAIL');
-    expect(fail?.textContent).toContain('Short-circuit');
-    expect(fail?.textContent).toContain('without burning a single Reviewer token');
-    expect(pass?.classList.contains('is-pass')).toBe(true);
-    expect(pass?.querySelector('.review-gate-verdict code')?.textContent).toBe('PASS');
-    expect(pass?.textContent).toContain('Read-Only Reviewer');
-    expect(pass?.textContent).toContain('different model family');
-    expect(pass?.textContent).toContain('100%');
+    const codeTokens = Array.from(liveCol?.querySelectorAll('.stream-points code') ?? []).map(
+      (code) => code.textContent,
+    );
+    expect(codeTokens).toContain('awaiting_user_input');
 
-    expect(container.querySelectorAll('ol.review-loop > li')).toHaveLength(4);
+    const figure = liveCol?.querySelector('figure.how-window.stream-window');
+    expect(figure).not.toBeNull();
+    expect(figure?.querySelector('figcaption')?.textContent?.trim()).toBe('Illustrative stream');
+
+    const logItems = Array.from(figure?.querySelectorAll('ol.stream-log > li') ?? []);
+    expect(logItems.length).toBeGreaterThanOrEqual(5);
+    expect(logItems.length).toBeLessThanOrEqual(6);
+
+    logItems.forEach((item) => {
+      const roleEl = item.querySelector('.stream-role[data-role]');
+      expect(roleEl).not.toBeNull();
+    });
+
+    const guidanceLine = logItems.find((item) =>
+      (item.textContent ?? '').includes('You → Developer: reuse the existing validator'),
+    );
+    expect(guidanceLine).toBeDefined();
+
+    expect(figure?.querySelectorAll('a, button, form, input').length).toBe(0);
   });
 });
 
@@ -386,45 +217,6 @@ describe('#telemetry', () => {
     expect(container.textContent).not.toContain('Asyncode builds Asyncode.');
   });
 
-  it('renders the AI Telemetry Analyst block as static, Team+ gated content after Time Points', () => {
-    const analyst = container.querySelector('section#telemetry article.telemetry-analyst');
-    expect(analyst).not.toBeNull();
-    expect(analyst!.previousElementSibling?.classList.contains('telemetry-checkpoints')).toBe(true);
-
-    const heading = analyst!.querySelector('h3#telemetry-analyst-heading');
-    expect(heading?.textContent?.trim()).toBe('AI Telemetry Analyst');
-    expect(analyst!.getAttribute('aria-labelledby')).toBe('telemetry-analyst-heading');
-    expect(analyst!.querySelector('.plan-tag')?.textContent?.trim()).toBe('Team+');
-
-    const lead = analyst!.querySelector('.telemetry-analyst-lead')?.textContent ?? '';
-    expect(lead).toContain('plain language (EN/PL)');
-    expect(lead).toContain('P95');
-    expect(lead).toContain('KV-Cache');
-    expect(lead).toContain('outliers');
-
-    const featureTitles = Array.from(
-      analyst!.querySelectorAll('ul.telemetry-analyst-features > li strong'),
-    ).map((el) => el.textContent?.trim());
-    expect(featureTitles).toEqual([
-      'Zero hallucinations',
-      'Post-Checkpoint Insights',
-      'Saved Analysis Threads',
-      '1-Click Recommendation → Feature Request',
-    ]);
-
-    const answer = analyst!.querySelector('.analyst-msg.is-answer');
-    expect(answer).not.toBeNull();
-    const answerCodes = Array.from(answer!.querySelectorAll('code')).map((el) => el.textContent);
-    expect(answerCodes).toEqual(expect.arrayContaining(['exact', 'n']));
-    expect(answer!.textContent).toContain('median vs. mean');
-    expect(answer!.querySelector('span.analyst-evidence')?.textContent).toContain('FR evidence');
-    expect((answer!.textContent ?? '').replace(/P95/g, '')).not.toMatch(/\d/);
-
-    expect(analyst!.querySelectorAll('input, button, textarea')).toHaveLength(0);
-    expect(analyst!.querySelectorAll('h4, h5, h6')).toHaveLength(0);
-    expect(analyst!.querySelectorAll('[style]')).toHaveLength(0);
-  });
-
   it('renders the telemetry decisions screenshot as a clean graphic tile without text overlay', () => {
     const assetPath = resolve(process.cwd(), 'public/assets/img/telemetry-decisions.png');
     expect(existsSync(assetPath)).toBe(true);
@@ -476,6 +268,17 @@ describe('#telemetry', () => {
     );
   });
 
+  it('renders AI Telemetry Analyst card alongside Config Checkpoints (Time Points)', () => {
+    const section = container.querySelector('section#telemetry');
+    const analystCard = section?.querySelector('article.telemetry-analyst');
+    expect(analystCard).not.toBeNull();
+    expect(analystCard?.querySelector('h3')?.textContent).toBe('AI Telemetry Analyst');
+    expect(analystCard?.querySelector('.plan-tag')?.textContent).toBe('Team+');
+    expect(analystCard?.querySelector('.analyst-msg.is-answer')?.textContent).toContain('FR evidence');
+    expect(analystCard?.textContent).toContain('Saved Analysis Threads');
+    expect(analystCard?.textContent).toContain('1-Click Recommendation → Feature Request');
+  });
+
   it('drops the roadmap selectors from the section stylesheet', () => {
     const css = readFileSync(resolve(process.cwd(), 'src/styles/sections.css'), 'utf8');
     expect(css).not.toMatch(/\.roadmap-badge|\.telemetry-roadmap/);
@@ -483,7 +286,7 @@ describe('#telemetry', () => {
   });
 });
 
-describe('#live-stream', () => {
+describe('#proof', () => {
   let container: HTMLDivElement;
   let root: Root;
 
@@ -492,7 +295,7 @@ describe('#live-stream', () => {
     document.body.appendChild(container);
     root = createRoot(container);
     act(() => {
-      root.render(<LiveAgentStream />);
+      root.render(<RealProof />);
     });
   });
 
@@ -503,53 +306,76 @@ describe('#live-stream', () => {
     container.remove();
   });
 
-  it('renders the section shell, eyebrow, and H2 without h4-h6 or inline styles', () => {
-    const section = container.querySelector('section#live-stream');
+  it('renders the Real Proof section with 8 PRs in 1 day, 3 facts, and Asyncode builds Asyncode credibility note', () => {
+    const section = container.querySelector('section#proof');
     expect(section).not.toBeNull();
-    expect(section?.getAttribute('aria-labelledby')).toBe('live-stream-heading');
-    expect(section?.classList.contains('section-live-stream')).toBe(true);
+    expect(section?.getAttribute('aria-labelledby')).toBe('proof-heading');
+    expect(section?.classList.contains('section-proof')).toBe(true);
     expect(section?.classList.contains('section-pad')).toBe(true);
     expect(section?.classList.contains('section-fade')).toBe(true);
 
-    expect(section?.querySelector('.section-eyebrow')?.textContent).toBe('LIVE AGENT STREAM');
-    expect(section?.querySelector('h2#live-stream-heading')?.textContent).toBe(
-      'Watch agents work—and step in mid-flight.',
+    expect(section?.querySelector('.section-eyebrow')?.textContent).toBe('REAL PROOF');
+    expect(section?.querySelector('h2#proof-heading')?.textContent).toBe(
+      'Asyncode built asyncode.ai in 1 day.',
+    );
+    expect(section?.querySelector('.proof-stat-value')?.textContent?.replace(/\s+/g, ' ').trim()).toBe(
+      '8 PRs in 1 day',
+    );
+    expect(section?.querySelector('.proof-credibility')?.textContent).toContain(
+      'Asyncode builds Asyncode.',
     );
 
+    const facts = Array.from(section?.querySelectorAll('ul.proof-facts > li') ?? []).map((li) =>
+      li.textContent?.replace(/\s+/g, ' ').trim(),
+    );
+    expect(facts).toEqual([
+      'Every PR went through spec → deterministic tests → cross-model review → *.asyncode.dev preview.',
+      'Hero, pricing, legal pages, and this page’s layout were all shipped as reviewed tickets.',
+      'The same pipeline runs daily on production Next.js/TypeScript and Laravel/PHP repositories—not toy demos.',
+    ]);
+    expect(section?.querySelector('.proof-facts code')?.textContent).toBe('*.asyncode.dev');
     expect(section?.querySelectorAll('h4, h5, h6').length).toBe(0);
     expect(section?.querySelectorAll('[style]').length).toBe(0);
   });
+});
 
-  it('renders 3 stream feature points including awaiting_user_input', () => {
-    const points = Array.from(container.querySelectorAll('.stream-points > li'));
-    expect(points).toHaveLength(3);
+describe('#comparison Who It\'s For block', () => {
+  let container: HTMLDivElement;
+  let root: Root;
 
-    const codeTokens = Array.from(container.querySelectorAll('.stream-points code')).map(
-      (code) => code.textContent,
-    );
-    expect(codeTokens).toContain('awaiting_user_input');
+  beforeEach(() => {
+    container = document.createElement('div');
+    document.body.appendChild(container);
+    root = createRoot(container);
+    act(() => {
+      root.render(<Comparison />);
+    });
   });
 
-  it('renders an illustrative stream figure with 5-6 log entries, You → Developer guidance, and no interactive controls', () => {
-    const figure = container.querySelector('figure.how-window.stream-window');
-    expect(figure).not.toBeNull();
-    expect(figure?.querySelector('figcaption')?.textContent?.trim()).toBe('Illustrative stream');
-
-    const logItems = Array.from(figure?.querySelectorAll('ol.stream-log > li') ?? []);
-    expect(logItems.length).toBeGreaterThanOrEqual(5);
-    expect(logItems.length).toBeLessThanOrEqual(6);
-
-    logItems.forEach((item) => {
-      const roleEl = item.querySelector('.stream-role[data-role]');
-      expect(roleEl).not.toBeNull();
+  afterEach(() => {
+    act(() => {
+      root.unmount();
     });
+    container.remove();
+  });
 
-    const guidanceLine = logItems.find((item) =>
-      (item.textContent ?? '').includes('You → Developer: reuse the existing validator'),
+  it('renders the embedded .use-cases group with H3 heading and 3 ICP cards with H4 titles', () => {
+    const group = container.querySelector('section#comparison .use-cases[role="group"]');
+    expect(group).not.toBeNull();
+    expect(group?.getAttribute('aria-labelledby')).toBe('use-cases-heading');
+    expect(group?.querySelector('h3#use-cases-heading')?.textContent).toBe(
+      'Designed for teams shipping across real production backlogs.',
     );
-    expect(guidanceLine).toBeDefined();
 
-    expect(figure?.querySelectorAll('a, button, form, input').length).toBe(0);
+    const cardTitles = Array.from(group?.querySelectorAll('h4.use-case-title') ?? []).map((el) =>
+      el.textContent?.trim(),
+    );
+    expect(cardTitles).toEqual([
+      'Software Houses & Agencies',
+      'SaaS Product Teams (5–50)',
+      'Technical Founders & CTOs',
+    ]);
+    expect(container.querySelectorAll('[style]').length).toBe(0);
   });
 });
 
@@ -1055,12 +881,12 @@ describe('global sales landing guards', () => {
     container.remove();
   });
 
-  it('enforces KV-Cache copy hygiene, zero inline styles, no h4-h6, and resolving internal anchors across the full App', () => {
+  it('enforces KV-Cache copy hygiene, zero inline styles, no h5-h6, and resolving internal anchors across the full App', () => {
     const pageText = container.textContent ?? '';
     expect(pageText).not.toMatch(/85%\+|85–90/);
 
     expect(container.querySelectorAll('[style]')).toHaveLength(0);
-    expect(container.querySelectorAll('h4, h5, h6')).toHaveLength(0);
+    expect(container.querySelectorAll('h5, h6')).toHaveLength(0);
 
     const internalLinks = Array.from(container.querySelectorAll<HTMLAnchorElement>('a[href^="#"]'));
     expect(internalLinks.length).toBeGreaterThan(0);

@@ -24,14 +24,14 @@ export default function HowItWorks() {
       <div ref={backdropRef} className="how-backdrop" aria-hidden="true" />
       <div className="container">
         <header className="section-header">
-          <span className="section-eyebrow">WORKFLOW</span>
+          <span className="section-eyebrow">0-TO-PR WORKFLOW</span>
           <h2 id="how-heading" className="section-heading">
-            From plain-language ticket to reviewed Pull Request in four stages.
+            From plain-language ticket to a previewed, reviewed PR in four steps.
           </h2>
           <p className="section-lead">
-            Every ticket advances through dedicated roles—
-            <code>Architect → Designer → Developer → Reviewer</code>—with verifiable artifacts at
-            every stage.
+            Four specialised agents—<code>Architect → Designer → Developer → Reviewer</code>—carry
+            every ticket through the same governed pipeline, with built-in{' '}
+            <strong>Factory Constitutions</strong> enforcing SOLID, DRY, and zero placeholders.
           </p>
         </header>
 

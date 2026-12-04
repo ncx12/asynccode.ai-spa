@@ -1,27 +1,23 @@
 import { useEffect, useRef, useState } from 'react';
-import Footer from './components/Footer';
+import AdaptiveCostEngine from './components/AdaptiveCostEngine';
 import Comparison from './components/Comparison';
 import FinalCta from './components/FinalCta';
+import Footer from './components/Footer';
 import Hero from './components/Hero';
 import HowItWorks from './components/HowItWorks';
-import LiveAgentStream from './components/LiveAgentStream';
-import MultiLlmCostControl from './components/MultiLlmCostControl';
 import Pricing from './components/Pricing';
 import ProductVisuals from './components/ProductVisuals';
+import QualityGate from './components/QualityGate';
 import RealProof from './components/RealProof';
-import ReviewAudit from './components/ReviewAudit';
 import ThemeToggle from './components/ThemeToggle';
 import TheShift from './components/TheShift';
-import TieredSpecKit from './components/TieredSpecKit';
-import UseCases from './components/UseCases';
-import USP from './components/USP';
 import { PRIVACY_POLICY, TERMS_OF_SERVICE } from './constants/legal';
 import { NAV_LINKS, PANEL_LOGIN_URL, PANEL_REGISTER_URL } from './constants/navigation';
 import { useActiveSection } from './hooks/useActiveSection';
 import { resolveRoute } from './lib/route';
 import LegalPage from './pages/LegalPage';
 
-const NAV_SECTION_IDS = NAV_LINKS.map((link) => link.href.slice(1));
+const NAV_SECTION_IDS = NAV_LINKS.flatMap((link) => link.sectionIds);
 
 function LandingPage() {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -156,7 +152,7 @@ function LandingPage() {
             aria-label="Primary navigation"
           >
             {NAV_LINKS.map((link) => {
-              const isActive = link.href.slice(1) === activeSectionId;
+              const isActive = activeSectionId !== null && link.sectionIds.includes(activeSectionId);
 
               return (
                 <a
@@ -191,16 +187,12 @@ function LandingPage() {
       <main id="main-content">
         <Hero />
         <TheShift />
-        <USP />
         <HowItWorks />
-        <TieredSpecKit />
-        <MultiLlmCostControl />
-        <ReviewAudit />
+        <QualityGate />
+        <AdaptiveCostEngine />
         <ProductVisuals />
         <RealProof />
-        <LiveAgentStream />
         <Comparison />
-        <UseCases />
         <Pricing />
         <FinalCta />
       </main>

@@ -95,7 +95,7 @@ describe('realProof constants', () => {
 });
 
 describe('#proof section', () => {
-  it('renders the section shell, eyebrow, heading and lead', () => {
+  it('renders the section shell, eyebrow, heading, credibility note, 8 PRs stat, and 3 facts', () => {
     const host = mount(<RealProof />);
     const section = host.querySelector('section#proof');
     expect(section).not.toBeNull();
@@ -105,105 +105,59 @@ describe('#proof section', () => {
     }
     expect(section?.querySelector('.section-eyebrow')?.textContent).toBe('REAL PROOF');
     expect(section?.querySelector('h2#proof-heading')?.textContent).toBe(
-      'asyncode.ai built itself in 1 day.',
+      'Asyncode built asyncode.ai in 1 day.',
     );
-    expect(section?.querySelector('.section-lead')?.textContent).toBe(
-      'From an empty repository to a production-ready SPA — this very website was specified, built, reviewed, and merged by the asyncode.ai factory.',
+    expect(section?.querySelector('.proof-credibility')?.textContent).toContain(
+      'Asyncode builds Asyncode.',
     );
+    expect(section?.querySelector('.proof-stat-value')?.textContent?.replace(/\s+/g, ' ').trim()).toBe(
+      '8 PRs in 1 day',
+    );
+    expect(section?.querySelectorAll('ul.proof-facts > li')).toHaveLength(3);
     expect(section?.querySelectorAll('h4, h5, h6')).toHaveLength(0);
     expect(section?.querySelectorAll('[style]')).toHaveLength(0);
   });
 
-  it('renders exactly three build statistics', () => {
+  it('renders the production measurements for each selected PR and the build summary', () => {
     const host = mount(<RealProof />);
-    const stats = host.querySelector('ul.proof-stats[aria-label="Build statistics"]');
-    expect(stats).not.toBeNull();
-    const items = Array.from(stats!.querySelectorAll(':scope > li.proof-stat'));
-    expect(
-      items.map((li) => [
-        li.querySelector('.proof-stat-value')?.textContent,
-        li.querySelector('.proof-stat-label')?.textContent,
-      ]),
-    ).toEqual([
-      ['8', 'merged PRs in 1 day'],
-      ['68', 'subtasks'],
-      ['177', 'agent runs'],
-    ]);
+    const entries = Array.from(host.querySelectorAll('#proof .proof-timeline > li'));
+    expect(entries).toHaveLength(PROOF_TIMELINE.length);
+    PROOF_TIMELINE.forEach((entry, index) => {
+      const row = entries[index];
+      expect(row.querySelector('code')?.textContent).toBe(entry.pr);
+      const metrics = `${entry.subtasks} subtasks · ${entry.durationMin} min · ${entry.costUsd} API cost`;
+      const cache = entry.kvCachePct ? ` · ${entry.kvCachePct} KV-Cache` : '';
+      expect(row.querySelector('p')?.textContent?.replace(/\s+/g, ' ').trim()).toBe(metrics + cache);
+    });
+    const summary = host.querySelector('#proof .proof-summary')?.textContent;
+    expect(summary).toContain(PROOF_TYPICAL_ITERATION_COST);
+    expect(summary).toContain(PROOF_TYPICAL_ITERATION_TIME);
+    expect(summary).toContain(PROOF_TOTAL_COST);
+    expect(summary).toContain(`${PROOF_POLISH_ROUNDS} rounds`);
   });
 
-  it('renders the 5-entry timeline in PR order with KV-Cache only where measured', () => {
+  it('renders the 3 proof facts with the *.asyncode.dev code token', () => {
     const host = mount(<RealProof />);
-    const timeline = host.querySelector('ol.proof-timeline[aria-label="Selected pull requests"]');
-    expect(timeline).not.toBeNull();
-    const entries = Array.from(timeline!.querySelectorAll(':scope > li.proof-entry'));
-    expect(entries.map((li) => li.querySelector('.proof-entry-pr')?.textContent)).toEqual([
-      '#242',
-      '#250',
-      '#251',
-      '#254',
-      '#255',
+    const facts = Array.from(host.querySelectorAll('ul.proof-facts > li')).map((li) =>
+      li.textContent?.replace(/\s+/g, ' ').trim(),
+    );
+    expect(facts).toEqual([
+      'Every PR went through spec → deterministic tests → cross-model review → *.asyncode.dev preview.',
+      'Hero, pricing, legal pages, and this page\u2019s layout were all shipped as reviewed tickets.',
+      'The same pipeline runs daily on production Next.js/TypeScript and Laravel/PHP repositories—not toy demos.',
     ]);
-
-    const kvByPr = new Map(
-      entries.map((li) => [
-        li.querySelector('.proof-entry-pr')?.textContent,
-        li.querySelector('.proof-entry-kv dd')?.textContent ?? null,
-      ]),
-    );
-    expect(kvByPr.get('#242')).toBe('79.1%');
-    expect(kvByPr.get('#250')).toBeNull();
-    expect(kvByPr.get('#251')).toBeNull();
-    expect(kvByPr.get('#254')).toBe('87.5%');
-    expect(kvByPr.get('#255')).toBe('89.6%');
-
-    for (const li of entries.slice(1, 3)) {
-      expect(li.textContent).not.toMatch(/KV-Cache|—|n\/a/);
-    }
-
-    const first = entries[0]!;
-    expect(first.querySelector('h3.proof-entry-title')?.textContent).toBe(
-      'First working SPA from scratch',
-    );
-    expect(
-      Array.from(first.querySelectorAll('.proof-entry-metric')).map((m) => [
-        m.querySelector('dt')?.textContent,
-        m.querySelector('dd')?.textContent,
-      ]),
-    ).toEqual([
-      ['Subtasks', '4'],
-      ['Time', '56 min'],
-      ['API cost', '$10.49'],
-      ['KV-Cache', '79.1%'],
-    ]);
-  });
-
-  it('renders the cost summary and the register CTA', () => {
-    const host = mount(<RealProof />);
-    const summary = host.querySelector('p.proof-summary')?.textContent ?? '';
-    expect(summary).toContain('$3.41–$6.89');
-    expect(summary).toContain('24–33');
-    expect(summary).toContain('7 rounds');
-    expect(summary).toContain('$105');
-    expect(summary).toBe(
-      'A typical UI iteration costs $3.41–$6.89 in 24–33 minutes, running in the background without opening an IDE. The whole site from scratch plus 7 rounds of UX polish ≈ $105 in raw API tokens.',
-    );
-
-    const cta = host.querySelector<HTMLAnchorElement>('.proof-cta a.cta-btn');
-    expect(cta?.textContent).toBe('Start building your first PR →');
-    expect(cta?.querySelector('span[aria-hidden="true"]')?.textContent).toBe('→');
-    expect(cta?.getAttribute('href')).toBe('https://panel.asyncode.ai/register');
+    expect(host.querySelector('ul.proof-facts code')?.textContent).toBe('*.asyncode.dev');
   });
 });
 
 describe('#proof placement in App', () => {
-  it('renders #proof after #telemetry and before #live-stream', () => {
+  it('renders #proof after #telemetry and before #comparison', () => {
     const host = mount(<App />);
     const ids = Array.from(host.querySelectorAll('main > section')).map((s) => s.id);
     const proofIndex = ids.indexOf('proof');
     expect(proofIndex).toBeGreaterThan(-1);
     expect(ids[proofIndex - 1]).toBe('telemetry');
-    expect(ids[proofIndex + 1]).toBe('live-stream');
-    expect(host.querySelectorAll('h4, h5, h6')).toHaveLength(0);
+    expect(ids[proofIndex + 1]).toBe('comparison');
     expect(host.querySelectorAll('[style]')).toHaveLength(0);
   });
 });
@@ -217,29 +171,6 @@ describe('#proof and analyst evidence styles', () => {
     expect(match, `missing rule for ${selector}`).not.toBeNull();
     return match![1];
   }
-
-  it('lays the timeline out as a single vertical column (no auto-fit wrapping into orphan cards)', () => {
-    expect(css).not.toMatch(/proof-timeline[^{]*\{[^}]*auto-fit/);
-    const timeline = ruleBody('.proof-timeline');
-    expect(timeline).toMatch(/flex-direction:\s*column/);
-    expect(ruleBody('.proof-entry-title')).toMatch(/font-size:\s*var\(--text-body\)/);
-    expect(ruleBody('.proof-entry-metric dd')).toMatch(/tabular-nums/);
-    expect(ruleBody('.proof-summary strong')).toMatch(/white-space:\s*nowrap/);
-  });
-
-  it('defines grid-template-areas on the base .proof-entry whenever its children use grid-area', () => {
-    const base = ruleBody('.proof-entry');
-    const childrenUseAreas = ['.proof-entry-pr', '.proof-entry-title', '.proof-entry-metrics'].some(
-      (selector) => /grid-area:/.test(ruleBody(selector)),
-    );
-    if (childrenUseAreas) {
-      const areas = base.match(/grid-template-areas:\s*([^;]*);/);
-      expect(areas, 'base .proof-entry must define grid-template-areas').not.toBeNull();
-      for (const name of ['pr', 'title', 'metrics']) {
-        expect(areas![1]).toMatch(new RegExp(`\\b${name}\\b`));
-      }
-    }
-  });
 
   it('styles the non-interactive FR evidence marker as a pill, never as an underlined link', () => {
     const evidence = ruleBody('.analyst-evidence');

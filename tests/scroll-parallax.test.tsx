@@ -10,10 +10,7 @@ import {
   computeScrollParallaxOffset,
   useScrollParallax,
 } from '../src/hooks/useScrollParallax';
-import {
-  AUDIT_GRID_SCROLL_PARALLAX_PX,
-  SHIFT_GLOW_SCROLL_PARALLAX_PX,
-} from '../src/lib/parallax';
+import { SHIFT_GLOW_SCROLL_PARALLAX_PX } from '../src/lib/parallax';
 
 const projectRoot = resolve(__dirname, '..');
 
@@ -1045,16 +1042,6 @@ describe('Section 2 (#shift) scroll parallax — useScrollParallax & TheShift in
         expect(rule.declarations).not.toMatch(/\bbackground-attachment\s*:/);
         expect(rule.declarations).not.toMatch(/\btransform\s*:/);
       }
-
-      const auditBackdropRule = rules.find(
-        (rule) => rule.mediaQuery === null && rule.selector === '.section-audit .audit-grid-backdrop',
-      );
-      expect(auditBackdropRule).toBeDefined();
-      expect(auditBackdropRule!.declarations).toContain(
-        'transform: translate3d(0, calc(var(--scroll-parallax-y, 0px) * -1), 0);',
-      );
-      expect(AUDIT_GRID_SCROLL_PARALLAX_PX).toBe(96);
-      expect(AUDIT_GRID_SCROLL_PARALLAX_PX).toBeLessThanOrEqual(128);
     });
   });
 });

@@ -361,7 +361,7 @@ function activeRoleLabels(container: HTMLElement): string[] {
 }
 
 describe('HowItWorks section structure and copy (#281 T010)', () => {
-  it('renders the #how section with the unchanged header and labelled landmark', () => {
+  it('renders the #how section with the 0-to-PR header, Factory Constitutions lead, and labelled landmark', () => {
     arrange();
     const container = mountHowItWorks();
 
@@ -370,12 +370,15 @@ describe('HowItWorks section structure and copy (#281 T010)', () => {
     expect(section!.classList.contains('section-fade')).toBe(true);
     expect(section!.getAttribute('aria-labelledby')).toBe('how-heading');
 
-    expect(section!.querySelector('.section-eyebrow')?.textContent).toBe('WORKFLOW');
+    expect(section!.querySelector('.section-eyebrow')?.textContent).toBe('0-TO-PR WORKFLOW');
     expect(section!.querySelector('#how-heading')?.textContent).toBe(
-      'From plain-language ticket to reviewed Pull Request in four stages.',
+      'From plain-language ticket to a previewed, reviewed PR in four steps.',
     );
     expect(section!.querySelector('.section-lead code')?.textContent).toBe(
       'Architect → Designer → Developer → Reviewer',
+    );
+    expect(section!.querySelector('.section-lead strong')?.textContent).toBe(
+      'Factory Constitutions',
     );
   });
 
@@ -441,6 +444,30 @@ describe('HowItWorks section structure and copy (#281 T010)', () => {
     expect(merge).toContain('.asyncode.dev');
     expect(merge).toContain('Merge Pull Request');
     expect(merge).toContain('Or let auto-merge close the loop.');
+  });
+
+  it('renders the You / Factory / Artifacts stage contract in every tabpanel', () => {
+    arrange();
+    const container = mountHowItWorks();
+    const panels = getPanels(container);
+
+    expect(panels).toHaveLength(4);
+    panels.forEach((panel, index) => {
+      const stage = HOW_STAGES[index]!;
+      const contract = panel.querySelector('dl.how-contract');
+      expect(contract).not.toBeNull();
+      const terms = Array.from(contract!.querySelectorAll('dt')).map((dt) => dt.textContent?.trim());
+      expect(terms).toEqual(['You', 'Factory', 'Artifacts']);
+
+      const descs = Array.from(contract!.querySelectorAll('dd'));
+      expect(descs).toHaveLength(3);
+      expect(descs[0]?.textContent).toBe(stage.contract.you);
+
+      const artifactCodes = Array.from(descs[2]!.querySelectorAll('code')).map(
+        (code) => code.textContent,
+      );
+      expect(artifactCodes).toEqual([...stage.contract.artifacts]);
+    });
   });
 
   it('marks the Architect → Designer → Developer → Reviewer role chip per active stage', () => {
@@ -767,6 +794,7 @@ describe('HowItWorks mobile layout and breakpoint switch (#281 T010)', () => {
     expect(items).toHaveLength(4);
     for (const item of items) {
       expect(item.querySelectorAll('ul.how-roles > li.how-role')).toHaveLength(4);
+      expect(item.querySelector('dl.how-contract')).not.toBeNull();
       expect(item.querySelectorAll('.how-window')).toHaveLength(1);
     }
   });

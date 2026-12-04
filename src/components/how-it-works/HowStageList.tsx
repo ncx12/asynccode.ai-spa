@@ -2,6 +2,7 @@ import { HOW_STAGES } from '../../constants/howItWorks';
 import StrokeIcon from '../icons/StrokeIcon';
 import ArtifactPanel from './ArtifactPanel';
 import RoleChips from './RoleChips';
+import StageContract from './StageContract';
 
 export default function HowStageList() {
   return (
@@ -19,6 +20,7 @@ export default function HowStageList() {
           <h3 className="how-stage-title">{stage.title}</h3>
           <p className="how-stage-desc">{stage.description}</p>
           <RoleChips activeRoles={stage.roles} />
+          <StageContract contract={stage.contract} />
           <div className="how-window-glow">
             <ArtifactPanel windowTitle={stage.windowTitle} artifact={stage.artifact} />
           </div>

@@ -3,6 +3,7 @@ import { HOW_STAGES } from '../../constants/howItWorks';
 import StrokeIcon from '../icons/StrokeIcon';
 import ArtifactPanel from './ArtifactPanel';
 import RoleChips from './RoleChips';
+import StageContract from './StageContract';
 import { useStageScroll } from './useStageScroll';
 
 export function resolveNextStageIndex(
@@ -169,6 +170,7 @@ export default function HowStepper() {
                 data-active={isActive ? 'true' : 'false'}
                 className="how-panel"
               >
+                <StageContract contract={stage.contract} />
                 <ArtifactPanel windowTitle={stage.windowTitle} artifact={stage.artifact} />
               </div>
             );

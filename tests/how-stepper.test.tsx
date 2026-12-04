@@ -247,6 +247,9 @@ describe('HowStepper ARIA, roving tabIndex, keyboard focus, and scroll sync (#28
 
     const panels = Array.from(container.querySelectorAll<HTMLDivElement>('[role="tabpanel"]'));
     expect(panels).toHaveLength(4);
+    for (const panel of panels) {
+      expect(panel.querySelector('dl.how-contract')).not.toBeNull();
+    }
 
     // Default active stage: 01 (delegate)
     expect(tabs.map((t) => t.getAttribute('aria-selected'))).toEqual([
@@ -398,6 +401,7 @@ describe('HowStepper ARIA, roving tabIndex, keyboard focus, and scroll sync (#28
     expect(container.querySelector('[role="tablist"]')).toBeNull();
     const stageItems = Array.from(container.querySelectorAll('ol.how-list > li.how-stage'));
     expect(stageItems).toHaveLength(4);
+    expect(container.querySelectorAll('ol.how-list dl.how-contract')).toHaveLength(4);
     expect(container.querySelectorAll('ol.how-list .how-window')).toHaveLength(4);
     expect(track.style.getPropertyValue(HOW_PROGRESS_CSS_VAR)).toBe('');
   });
