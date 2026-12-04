@@ -56,6 +56,7 @@ describe('costControl pure tier functions and constants', () => {
       '10-LEVEL COMPLEXITY SCALE',
       'TIERED ESCALATION & LOOP CAPS',
       'KV-CACHE + CLI-FIRST HYBRID',
+      'DETERMINISTIC TEST GATE',
     ]);
     expect(MODE_SELECTION_RULES.map((rule) => rule.title)).toEqual([
       'Auto classifier',
@@ -301,7 +302,7 @@ describe('AdaptiveCostEngine interactive control plane', () => {
     document.body.innerHTML = '';
   });
 
-  it('renders default tier 5 (Spec Lite) with preserved heading, range controls, mode selection rules, scope examples, annotation, and 4 mechanism cards', () => {
+  it('renders default tier 5 (Spec Lite) with preserved heading, range controls, mode selection rules, scope examples, annotation, and 5 mechanism cards', () => {
     const section = renderSection();
 
     expect(section.className).toBe('section-cost-engine section-pad section-fade');
@@ -356,7 +357,10 @@ describe('AdaptiveCostEngine interactive control plane', () => {
       '10-LEVEL COMPLEXITY SCALE',
       'TIERED ESCALATION & LOOP CAPS',
       'KV-CACHE + CLI-FIRST HYBRID',
+      'DETERMINISTIC TEST GATE',
     ]);
+
+    expect(section.querySelectorAll('.multi-llm-card')).toHaveLength(5);
 
     const codeTokens = Array.from(section.querySelectorAll('.multi-llm-grid code'), (el) => el.textContent);
     expect(codeTokens).toEqual(
@@ -698,6 +702,14 @@ describe('AdaptiveCostEngine CSS contract (T007)', () => {
         /--(?:brand|audit|hero)-/,
       );
     }
+  });
+
+  it('spans an odd last .multi-llm-card across the full 2-column grid row', () => {
+    const rule = parseCssRules(readSectionsCss()).find(
+      (entry) => entry.selector === '.multi-llm-card:last-child:nth-child(odd)',
+    );
+    expect(rule).toBeDefined();
+    expect(rule?.body).toMatch(/grid-column:\s*1\s*\/\s*-1/);
   });
 
   it('covers slider touch target, 2-column desktop layout, mobile <=639px, and forced-colors', () => {

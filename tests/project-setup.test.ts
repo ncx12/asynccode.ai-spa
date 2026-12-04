@@ -128,6 +128,21 @@ describe('Project setup & static assets', () => {
     expect(robots).not.toMatch(/^Disallow: \/$/m);
   });
 
+  it('loads the dedicated differentiators stylesheet after hero-product.css', () => {
+    const stylesheetPath = resolve(projectRoot, 'src/styles/differentiators.css');
+    expect(existsSync(stylesheetPath)).toBe(true);
+
+    const stylesheet = readFileSync(stylesheetPath, 'utf-8');
+    expect(stylesheet).toMatch(/\.plan-tag\s*\{/);
+    expect(stylesheet).toContain('@media (prefers-reduced-motion: reduce)');
+
+    const entry = readFileSync(resolve(projectRoot, 'src/main.tsx'), 'utf-8');
+    const heroProductImport = entry.indexOf("import './styles/hero-product.css';");
+    const differentiatorsImport = entry.indexOf("import './styles/differentiators.css';");
+    expect(heroProductImport).toBeGreaterThan(-1);
+    expect(differentiatorsImport).toBeGreaterThan(heroProductImport);
+  });
+
   it('mounts the React application entry point into #app without errors', async () => {
     (globalThis as unknown as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT =
       true;

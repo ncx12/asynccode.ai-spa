@@ -244,3 +244,18 @@ export const HOW_STAGES: readonly HowStage[] = [
     },
   },
 ];
+
+export interface ConstitutionPrinciple {
+  readonly id: string;
+  readonly label: string;
+  readonly isCode?: boolean;
+}
+
+export const FACTORY_CONSTITUTION_PRINCIPLES: readonly ConstitutionPrinciple[] = [
+  { id: 'solid', label: 'SOLID' },
+  { id: 'dry', label: 'DRY' },
+  { id: 'kiss', label: 'KISS' },
+  { id: 'zero-placeholder', label: 'Zero Placeholder Policy' },
+  { id: 'regression-tests', label: 'Regression tests' },
+  { id: 'project-constitution', label: '.specify/memory/constitution.md', isCode: true },
+];
