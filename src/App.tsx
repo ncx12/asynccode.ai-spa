@@ -17,7 +17,7 @@ import { useActiveSection } from './hooks/useActiveSection';
 import { resolveRoute } from './lib/route';
 import LegalPage from './pages/LegalPage';
 
-const NAV_SECTION_IDS = NAV_LINKS.map((link) => link.href.slice(1));
+const NAV_SECTION_IDS = NAV_LINKS.flatMap((link) => link.sectionIds);
 
 function LandingPage() {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -152,7 +152,7 @@ function LandingPage() {
             aria-label="Primary navigation"
           >
             {NAV_LINKS.map((link) => {
-              const isActive = link.href.slice(1) === activeSectionId;
+              const isActive = activeSectionId !== null && link.sectionIds.includes(activeSectionId);
 
               return (
                 <a

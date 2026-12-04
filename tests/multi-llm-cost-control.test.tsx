@@ -326,8 +326,16 @@ describe('AdaptiveCostEngine interactive control plane', () => {
     expect(input?.getAttribute('aria-valuetext')).toBe('Tier 5 of 10 — Spec Lite (2–8 files)');
 
     expect(section.querySelector('.cost-annotation')?.textContent).toBe(
-      'Illustrative demo. In production, a fast classifier picks the mode from the scope of changes; the Architect can escalate and you can force a mode manually.',
+      'Illustrative demo.',
     );
+
+    expect(Array.from(section.querySelectorAll('.cost-modes-list > li .cost-modes-title'), (rule) => rule.textContent)).toEqual([
+      'Auto classifier', 'Step 0 Escape Hatch', 'Manual override',
+    ]);
+    expect(section.querySelector('.cost-modes')?.textContent).toContain('Code Graph & blast radius');
+    expect(section.querySelectorAll('.cost-modes-graph li')).toHaveLength(3);
+    expect(Array.from(section.querySelectorAll('.cost-track-examples'), (example) => example.textContent))
+      .toEqual(SPEC_TRACKS.map((track) => track.scopeExamples));
 
     const label = section.querySelector<HTMLLabelElement>('label');
     expect(label?.textContent).toBe('Complexity Tier');
@@ -628,7 +636,7 @@ function readSectionsCss(): string {
   return stripCssComments(readFileSync(resolve(projectRoot, 'src/styles/sections.css'), 'utf-8'));
 }
 
-describe('MultiLlmCostControl CSS contract (T007)', () => {
+describe('AdaptiveCostEngine CSS contract (T007)', () => {
   it('restricts .cost-* transitions strictly to @media (prefers-reduced-motion: no-preference)', () => {
     const css = readSectionsCss();
     const { inside, outside } = splitMediaBlocks(

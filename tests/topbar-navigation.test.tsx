@@ -4,7 +4,6 @@ import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from '../src/App';
-import { NAV_LINKS } from '../src/constants/navigation';
 import { ACTIVE_SECTION_ROOT_MARGIN, resolveActiveSection } from '../src/hooks/useActiveSection';
 
 const projectRoot = resolve(__dirname, '..');
@@ -139,7 +138,7 @@ function installIntersectionObserverMock() {
 }
 
 describe('resolveActiveSection', () => {
-  const orderedIds = NAV_LINKS.map((link) => link.href.slice(1));
+  const orderedIds = ['how', 'quality', 'cost-control', 'telemetry', 'proof', 'comparison', 'pricing'];
 
   it('returns null for an empty intersecting set', () => {
     expect(resolveActiveSection(orderedIds, new Set())).toBeNull();
@@ -150,7 +149,7 @@ describe('resolveActiveSection', () => {
   });
 
   it('returns the first section according to orderedIds when multiple sections intersect', () => {
-    expect(resolveActiveSection(orderedIds, new Set(['speckit', 'how']))).toBe('how');
+    expect(resolveActiveSection(orderedIds, new Set(['cost-control', 'how']))).toBe('how');
   });
 
   it('ignores section ids that are not in orderedIds', () => {
@@ -207,13 +206,13 @@ describe('Topbar active-section scroll-spy integration', () => {
     expect(activeObserver).toBeDefined();
     expect(activeObserver!.observedElements).toHaveLength(7);
     expect(activeObserver!.observedElements.map((el) => el.id)).toEqual(
-      NAV_LINKS.map((link) => link.href.slice(1)),
+      ['how', 'quality', 'cost-control', 'telemetry', 'proof', 'comparison', 'pricing'],
     );
 
     const nav = container.querySelector<HTMLElement>('.topbar-nav')!;
     const pricingSection = container.querySelector<HTMLElement>('section#pricing')!;
     const howSection = container.querySelector<HTMLElement>('section#how')!;
-    const speckitSection = container.querySelector<HTMLElement>('section#speckit')!;
+    const costSection = container.querySelector<HTMLElement>('section#cost-control')!;
 
     // 1. Intersecting #pricing -> only a[href="#pricing"] is active
     act(() => {
@@ -228,11 +227,11 @@ describe('Topbar active-section scroll-spy integration', () => {
     expect(currentLinksAfterPricing[0]?.getAttribute('href')).toBe('#pricing');
     expect(currentLinksAfterPricing[0]?.getAttribute('aria-current')).toBe('location');
 
-    // 2. #pricing leaves; #how and #speckit intersect simultaneously -> #how wins (earlier in NAV_LINKS)
+    // 2. #pricing leaves; #how and #cost-control intersect simultaneously -> #how wins (earlier in NAV_LINKS)
     act(() => {
       activeObserver!.triggerEntries([
         { target: pricingSection, isIntersecting: false },
-        { target: speckitSection, isIntersecting: true },
+        { target: costSection, isIntersecting: true },
         { target: howSection, isIntersecting: true },
       ]);
     });
@@ -245,11 +244,28 @@ describe('Topbar active-section scroll-spy integration', () => {
     expect(currentLinksAfterDual[0]?.getAttribute('href')).toBe('#how');
     expect(currentLinksAfterDual[0]?.getAttribute('aria-current')).toBe('location');
 
-    // 3. Both leave -> no link has .is-active or aria-current
+    function expectActiveLink(href: string, label: string) {
+      const activeLinks = nav.querySelectorAll('a.is-active, a[aria-current]');
+      expect(activeLinks).toHaveLength(1);
+      expect(activeLinks[0]?.getAttribute('href')).toBe(href);
+      expect(activeLinks[0]?.getAttribute('aria-current')).toBe('location');
+      expect(activeLinks[0]?.textContent).toBe(label);
+    }
+
+    act(() => activeObserver!.triggerEntries([{ target: howSection, isIntersecting: false }]));
+    expectActiveLink('#quality', 'Quality & Cost');
+
+    const proofSection = container.querySelector('section#proof')!;
+    act(() => activeObserver!.triggerEntries([
+      { target: costSection, isIntersecting: false },
+      { target: proofSection, isIntersecting: true },
+    ]));
+    expectActiveLink('#telemetry', 'Telemetry & Proof');
+
+    // Leaving the last observed section clears the active state.
     act(() => {
       activeObserver!.triggerEntries([
-        { target: howSection, isIntersecting: false },
-        { target: speckitSection, isIntersecting: false },
+        { target: proofSection, isIntersecting: false },
       ]);
     });
 
@@ -270,7 +286,7 @@ describe('Topbar active-section scroll-spy integration', () => {
 
     const container = mountApp();
     const nav = container.querySelector<HTMLElement>('.topbar-nav')!;
-    expect(nav.querySelectorAll('a.topbar-link')).toHaveLength(7);
+    expect(nav.querySelectorAll('a.topbar-link')).toHaveLength(5);
     expect(nav.querySelectorAll('[aria-current]')).toHaveLength(0);
     expect(nav.querySelectorAll('a.is-active')).toHaveLength(0);
   });

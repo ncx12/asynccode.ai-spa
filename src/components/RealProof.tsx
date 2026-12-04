@@ -6,7 +6,7 @@ const PROOF_FACTS: readonly ReactNode[] = [
     Every PR went through spec → deterministic tests → cross-model review →{' '}
     <code>*.asyncode.dev</code> preview.
   </>,
-  'Hero, pricing, legal pages, and this page’s layout were all shipped as reviewed tickets.',
+  'Hero, pricing, legal pages, and this page\u2019s layout were all shipped as reviewed tickets.',
   'The same pipeline runs daily on production Next.js/TypeScript and Laravel/PHP repositories—not toy demos.',
 ];
 

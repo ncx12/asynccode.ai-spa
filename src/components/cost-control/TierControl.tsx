@@ -69,8 +69,7 @@ export default function TierControl({
         ))}
       </div>
       <p className="cost-annotation">
-        Illustrative demo. In production, a fast classifier picks the mode from the scope of
-        changes; the Architect can escalate and you can force a mode manually.
+        Illustrative demo.
       </p>
       {summary ? (
         <output className="cost-summary" htmlFor={rangeId} aria-live="polite">

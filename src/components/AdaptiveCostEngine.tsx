@@ -4,7 +4,6 @@ import {
   COST_CONTROL_MECHANISMS,
   resolveTierProfile,
   type ComplexityTier,
-  type CostControlMechanism,
   type TierProfile,
 } from '../constants/costControl';
 import AgentsReportPreview from './cost-control/AgentsReportPreview';
@@ -14,8 +13,6 @@ import ModeSelectionCard from './cost-control/ModeSelectionCard';
 import ModelRangeCard from './cost-control/ModelRangeCard';
 import RoleRoutingList from './cost-control/RoleRoutingList';
 import TierControl from './cost-control/TierControl';
-
-export type { CostControlMechanism };
 
 function formatCostSummary(profile: TierProfile): string {
   const architectRoute = profile.routes.find((route) => route.role === 'Architect');
