@@ -7,7 +7,7 @@ export interface KvCacheMeterProps {
 
 export default function KvCacheMeter({ kvCachePct, inputSavingsPct }: KvCacheMeterProps) {
   return (
-    <div className="cost-kv">
+    <div className="cost-card cost-kv">
       <h3 className="cost-heading">KV cache efficiency</h3>
       <div className="cost-kv-head">
         <div className="cost-kv-metric">

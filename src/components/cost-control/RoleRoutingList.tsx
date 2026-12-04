@@ -15,7 +15,7 @@ const LEVEL_SLOTS = [0, 1, 2] as const;
 
 export default function RoleRoutingList({ routes }: RoleRoutingListProps) {
   return (
-    <div className="cost-routing">
+    <div className="cost-card cost-routing">
       <h3 className="cost-heading">Model routing per role</h3>
       <p className="cost-text">
         Claude, OpenAI and Gemini are routed by role and tier, so you pay for flagship reasoning

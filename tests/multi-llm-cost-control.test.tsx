@@ -396,6 +396,33 @@ describe('AdaptiveCostEngine interactive control plane', () => {
     expect(section.querySelector('form, button, a, [style], h5, h6')).toBeNull();
   });
 
+  it('places one tier control before the six cards in their process and metrics groups', () => {
+    const section = renderSection();
+    const plane = section.querySelector('.cost-plane')!;
+    const groups = Array.from(plane.children, (child) => child.className);
+
+    expect(plane.previousElementSibling).toBe(section.querySelector('.section-header'));
+    expect(groups).toEqual(['cost-card cost-control', 'cost-plane-intake', 'cost-plane-metrics']);
+    expect(section.querySelectorAll('.cost-control')).toHaveLength(1);
+    expect(plane.firstElementChild?.querySelector('input.cost-range')).toBe(
+      section.querySelector('input.cost-range'),
+    );
+    expect(plane.firstElementChild?.querySelector('output.cost-summary')).toBe(
+      section.querySelector('output.cost-summary'),
+    );
+    expect(Array.from(plane.children[1].children, (card) => card.className)).toEqual([
+      'cost-card cost-intake',
+      'cost-card cost-modes',
+      'cost-card cost-routing',
+    ]);
+    expect(Array.from(plane.children[2].children, (card) => card.className)).toEqual([
+      'cost-card cost-kv',
+      'cost-card cost-report-block',
+      'cost-card cost-range-guard',
+    ]);
+    expect(plane.nextElementSibling).toBe(section.querySelector('.multi-llm-grid'));
+  });
+
   it('updates all linked indicators consistently when changing tier to 1, 4, 7, and 10', () => {
     const section = renderSection();
     const plane = section.querySelector<HTMLElement>('.cost-plane')!;
@@ -712,18 +739,35 @@ describe('AdaptiveCostEngine CSS contract (T007)', () => {
     expect(rule?.body).toMatch(/grid-column:\s*1\s*\/\s*-1/);
   });
 
-  it('covers slider touch target, 2-column desktop layout, mobile <=639px, and forced-colors', () => {
+  it('spans the tier control across the grid and uses equal gaps at the 768px breakpoint', () => {
+    const { inside, outside } = splitMediaBlocks(readSectionsCss(), '@media (min-width: 768px)');
+    const rules = parseCssRules(outside);
+    const plane = rules.find((rule) => rule.selector === '.cost-plane');
+    const control = rules.find((rule) => rule.selector === '.cost-plane > .cost-control');
+    const stacks = rules.find((rule) =>
+      rule.selector.split(',').map((selector) => selector.trim()).join(' ') ===
+      '.cost-plane-intake .cost-plane-metrics',
+    );
+    const twoColumns = parseCssRules(inside.join('\n')).find(
+      (rule) => rule.selector === '.cost-plane',
+    );
+
+    expect(plane?.body).toContain('grid-template-columns: minmax(0, 1fr);');
+    expect(plane?.body).toContain('align-items: start;');
+    expect(plane?.body).toContain('gap: var(--space-24);');
+    expect(control?.body).toContain('grid-column: 1 / -1;');
+    expect(stacks?.body).toContain('flex-direction: column;');
+    expect(stacks?.body).toContain('gap: var(--space-24);');
+    expect(twoColumns?.body).toContain('grid-template-columns: repeat(2, minmax(0, 1fr));');
+  });
+
+  it('covers slider touch target, mobile <=639px, and forced-colors', () => {
     const css = readSectionsCss();
     const allRules = parseCssRules(css);
 
     const rangeRule = allRules.find((rule) => rule.selector === '.cost-range');
     expect(rangeRule?.body).toContain('block-size: 44px');
     expect(rangeRule?.body).toContain('accent-color: var(--color-fg)');
-
-    const desktopMedia = splitMediaBlocks(css, '@media (min-width: 1024px)').inside.join('\n');
-    expect(desktopMedia).toMatch(
-      /\.cost-plane\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*5fr\)\s+minmax\(0,\s*7fr\)/,
-    );
 
     const mobileMedia = splitMediaBlocks(css, '@media (max-width: 639px)').inside.join('\n');
     expect(mobileMedia).toMatch(/\.cost-card\s*\{[^}]*padding:\s*var\(--space-20\)/);
