@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -188,6 +190,7 @@ describe('#proof section', () => {
 
     const cta = host.querySelector<HTMLAnchorElement>('.proof-cta a.cta-btn');
     expect(cta?.textContent).toBe('Start building your first PR →');
+    expect(cta?.querySelector('span[aria-hidden="true"]')?.textContent).toBe('→');
     expect(cta?.getAttribute('href')).toBe('https://panel.asyncode.ai/register');
   });
 });
@@ -202,5 +205,33 @@ describe('#proof placement in App', () => {
     expect(ids[proofIndex + 1]).toBe('live-stream');
     expect(host.querySelectorAll('h4, h5, h6')).toHaveLength(0);
     expect(host.querySelectorAll('[style]')).toHaveLength(0);
+  });
+});
+
+describe('#proof and analyst evidence styles', () => {
+  const css = readFileSync(resolve(process.cwd(), 'src/styles/differentiators.css'), 'utf-8');
+
+  function ruleBody(selector: string): string {
+    const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const match = css.match(new RegExp(`(?:^|\\n)\\s*${escaped}\\s*\\{([^}]*)\\}`));
+    expect(match, `missing rule for ${selector}`).not.toBeNull();
+    return match![1];
+  }
+
+  it('lays the timeline out as a single vertical column (no auto-fit wrapping into orphan cards)', () => {
+    expect(css).not.toMatch(/proof-timeline[^{]*\{[^}]*auto-fit/);
+    const timeline = ruleBody('.proof-timeline');
+    expect(timeline).toMatch(/flex-direction:\s*column/);
+    expect(ruleBody('.proof-entry-title')).toMatch(/font-size:\s*var\(--text-body\)/);
+    expect(ruleBody('.proof-entry-metric dd')).toMatch(/tabular-nums/);
+    expect(ruleBody('.proof-summary strong')).toMatch(/white-space:\s*nowrap/);
+  });
+
+  it('styles the non-interactive FR evidence marker as a pill, never as an underlined link', () => {
+    const evidence = ruleBody('.analyst-evidence');
+    expect(evidence).not.toMatch(/text-decoration/);
+    expect(evidence).not.toMatch(/cursor:\s*pointer/);
+    expect(evidence).toMatch(/border-radius:\s*var\(--radius-pill\)/);
+    expect(evidence).toMatch(/white-space:\s*nowrap/);
   });
 });

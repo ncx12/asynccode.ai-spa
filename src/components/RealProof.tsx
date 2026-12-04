@@ -17,7 +17,7 @@ export default function RealProof() {
     >
       <div className="container">
         <header className="section-header">
-          <span className="section-eyebrow">REAL PROOF</span>
+          <span className="section-eyebrow proof-eyebrow">REAL PROOF</span>
           <h2 id="proof-heading" className="section-heading">
             asyncode.ai built itself in 1 day.
           </h2>
@@ -52,7 +52,7 @@ export default function RealProof() {
                   <dt>Time</dt>
                   <dd>{entry.durationMin} min</dd>
                 </div>
-                <div className="proof-entry-metric">
+                <div className="proof-entry-metric is-cost">
                   <dt>API cost</dt>
                   <dd>{entry.costUsd}</dd>
                 </div>
@@ -76,7 +76,7 @@ export default function RealProof() {
 
         <div className="proof-cta">
           <a href={PANEL_REGISTER_URL} className="cta-btn">
-            Start building your first PR →
+            Start building your first PR <span aria-hidden="true">→</span>
           </a>
         </div>
       </div>

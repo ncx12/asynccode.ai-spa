@@ -101,6 +101,9 @@ export default function ReviewAudit() {
             Before the costly LLM Reviewer is ever called, the orchestrator runs your
             repository&apos;s own deterministic checks in an isolated worktree.
           </p>
+          <span className="review-gate-caption" aria-hidden="true">
+            Runs before LLM review
+          </span>
           <ul className="review-gate-checks" aria-label="Deterministic checks run before review">
             {TEST_GATE_CHECKS.map((check) => (
               <li key={check} className="review-gate-check">

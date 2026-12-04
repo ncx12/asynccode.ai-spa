@@ -56,6 +56,9 @@ export default function TelemetryAnalyst() {
           role="group"
           aria-label="Example AI Telemetry Analyst exchange"
         >
+          <span className="analyst-exchange-caption" aria-hidden="true">
+            Example exchange
+          </span>
           <p className="analyst-msg is-question">
             <span className="analyst-msg-label">You</span>
             Why did P95 grow after the last Time Point?
@@ -65,7 +68,9 @@ export default function TelemetryAnalyst() {
             Based on <code>exact</code> step telemetry (sample size <code>n</code> shown per role),
             P95 grew on the Reviewer stage; median vs. mean shows the median staying flat while the
             mean is skewed by a few outliers. Open the{' '}
-            <span className="analyst-evidence">FR evidence ↗</span> to inspect them.
+            <span className="analyst-evidence">
+              FR evidence <span aria-hidden="true">↗</span>
+            </span> to inspect them.
           </p>
         </div>
 
