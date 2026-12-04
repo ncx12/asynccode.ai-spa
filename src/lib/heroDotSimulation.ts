@@ -1,4 +1,5 @@
 import { HERO_DOTS_PARALLAX_MAX_OFFSET_PX, HERO_TILT_MAX_DEG } from './parallax';
+import { applyLocalDotBulge } from './heroDotBulge';
 
 export const MAX_DOTS = 4000;
 export const MICRO_MOTION_MAX_PX = 6;
@@ -10,6 +11,7 @@ export const WAVE_MAX_AMPLITUDE_PX = 10;
 export const WAVE_ELEVATION_NEUTRAL = 0.5;
 
 export type DotFieldMode = 'jitter' | 'grid';
+export type DotInteractionMode = 'wave' | 'bulge';
 
 export const DEFAULT_WAVE = {
   amplitudePx: 8,
@@ -839,11 +841,31 @@ export function stepDots(
   dtSeconds: number,
   rng: () => number = Math.random,
   interaction?: Readonly<WaveInteraction> | null,
+  interactionMode: DotInteractionMode = 'wave',
 ): void {
   const dt = Math.max(0, Math.min(MAX_DT_SECONDS, Number.isFinite(dtSeconds) ? dtSeconds : 0));
   if (dt === 0) return;
   if (field.mode === 'grid') {
     field.wavePhase = ((((field.wavePhase + field.waveOmega * dt) % TWO_PI) + TWO_PI) % TWO_PI) || 0;
+
+    if (interactionMode === 'bulge') {
+      applyWave(field);
+      field.phaseSettled = true;
+      if (interaction != null) {
+        applyLocalDotBulge(
+          field.count,
+          field.baseX,
+          field.baseY,
+          field.offsetX,
+          field.offsetY,
+          field.waveElevation,
+          interaction.focusX,
+          interaction.focusY,
+          interaction.engagement,
+        );
+      }
+      return;
+    }
 
     sanitizeInteraction(field, interaction, SANITIZED_INTERACTION_SCRATCH);
     const idle = SANITIZED_INTERACTION_SCRATCH.idle;

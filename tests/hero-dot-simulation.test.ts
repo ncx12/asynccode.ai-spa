@@ -22,9 +22,11 @@ import {
 import {
   createPointerFollower,
   POINTER_FOLLOWER_DEFAULTS,
+  releasePointer,
   setPointerTarget,
   stepPointerFollower,
 } from '../src/lib/heroPointerFollower';
+import { LOCAL_DOT_BULGE_DEFAULTS } from '../src/lib/heroDotBulge';
 
 function seededRandom(seed: number): () => number {
   let state = seed >>> 0;
@@ -2024,5 +2026,127 @@ describe('waveElevation (normalized fold height modulation)', () => {
       if (diff > maxOddElevDiff) maxOddElevDiff = diff;
     }
     expect(maxOddElevDiff).toBeLessThanOrEqual(0.02);
+  });
+});
+
+describe('local dot bulge mode', () => {
+  it('deforms dots strictly within lensRadiusPx relative to a control planar wave without accumulating offsets', () => {
+    const config = {
+      width: 800,
+      height: 480,
+      gap: 24,
+      mode: 'grid' as const,
+      devicePixelRatio: 1,
+      ...DEFAULT_WAVE,
+    };
+    const bulgeField = createDotField(config, seededRandom(77));
+    const controlField = createDotField(config, seededRandom(77));
+    const focusX = 400;
+    const focusY = 240;
+    const interaction: WaveInteraction = {
+      focusX,
+      focusY,
+      engagement: POINTER_FOLLOWER_DEFAULTS.maxEngagement,
+      steerX: bulgeField.waveDirX,
+      steerY: bulgeField.waveDirY,
+    };
+
+    const dt = 1 / 60;
+    for (let f = 0; f < 30; f += 1) {
+      stepDots(bulgeField, dt, undefined, interaction, 'bulge');
+      stepDots(controlField, dt);
+    }
+
+    const radius = LOCAL_DOT_BULGE_DEFAULTS.lensRadiusPx;
+    let insideCount = 0;
+    let insideDeformed = 0;
+    let outsideCount = 0;
+    let radialDotProductSum = 0;
+    let maxOffsetMag = 0;
+
+    for (let i = 0; i < bulgeField.count; i += 1) {
+      const dx = bulgeField.baseX[i]! - focusX;
+      const dy = bulgeField.baseY[i]! - focusY;
+      const dist = Math.hypot(dx, dy);
+      const diffX = bulgeField.offsetX[i]! - controlField.offsetX[i]!;
+      const diffY = bulgeField.offsetY[i]! - controlField.offsetY[i]!;
+      const diffMag = Math.hypot(diffX, diffY);
+
+      expect(bulgeField.waveElevation[i]!).toBeGreaterThanOrEqual(0);
+      expect(bulgeField.waveElevation[i]!).toBeLessThanOrEqual(1);
+
+      const offsetMag = Math.hypot(bulgeField.offsetX[i]!, bulgeField.offsetY[i]!);
+      if (offsetMag > maxOffsetMag) maxOffsetMag = offsetMag;
+
+      if (dist >= radius) {
+        outsideCount += 1;
+        expect(bulgeField.offsetX[i]).toBe(controlField.offsetX[i]);
+        expect(bulgeField.offsetY[i]).toBe(controlField.offsetY[i]);
+        expect(bulgeField.waveElevation[i]).toBe(controlField.waveElevation[i]);
+      } else {
+        insideCount += 1;
+        if (diffMag > 0.1) {
+          insideDeformed += 1;
+        }
+        if (dist > 1) {
+          radialDotProductSum += (diffX * dx + diffY * dy) / dist;
+        }
+      }
+    }
+
+    expect(outsideCount).toBeGreaterThan(50);
+    expect(insideCount).toBeGreaterThan(30);
+    expect(insideDeformed).toBeGreaterThan(20);
+    // Net radial deformation is outward (convex bulge)
+    expect(radialDotProductSum).toBeGreaterThan(0);
+    // Offsets do not accumulate across 30 frames
+    expect(maxOffsetMag).toBeLessThanOrEqual(
+      DEFAULT_WAVE.amplitudePx * (1 + LOCAL_DOT_BULGE_DEFAULTS.amplitudeSwell) +
+        LOCAL_DOT_BULGE_DEFAULTS.pullPx +
+        0.05,
+    );
+  });
+
+  it('returns cleanly to the control planar wave after pointer release and preserves default wave mode', () => {
+    const config = {
+      width: 640,
+      height: 360,
+      gap: 24,
+      mode: 'grid' as const,
+      devicePixelRatio: 1,
+      ...DEFAULT_WAVE,
+    };
+    const bulgeField = createDotField(config, seededRandom(19));
+    const controlField = createDotField(config, seededRandom(19));
+    const waveModeField = createDotField(config, seededRandom(19));
+
+    const follower = createPointerFollower(bulgeField.waveDirX, bulgeField.waveDirY);
+    setPointerTarget(follower, 320, 180, 'mouse');
+
+    const dt = 0.02;
+    for (let f = 0; f < 40; f += 1) {
+      stepPointerFollower(follower, dt);
+      stepDots(bulgeField, dt, undefined, follower, 'bulge');
+      stepDots(controlField, dt);
+      stepDots(waveModeField, dt, undefined, follower);
+    }
+
+    // Default wave mode still uses phase-steered interactive wave (phaseSettled becomes false)
+    expect(waveModeField.phaseSettled).toBe(false);
+    // Bulge mode keeps planar phase settled so release returns immediately without phase drift
+    expect(bulgeField.phaseSettled).toBe(true);
+
+    releasePointer(follower);
+    const releaseSteps = Math.ceil((10 * POINTER_FOLLOWER_DEFAULTS.releaseTauMs) / (dt * 1000));
+    for (let f = 0; f < releaseSteps; f += 1) {
+      stepPointerFollower(follower, dt);
+      stepDots(bulgeField, dt, undefined, follower, 'bulge');
+      stepDots(controlField, dt);
+    }
+
+    expect(follower.engagement).toBe(0);
+    expect(bulgeField.offsetX).toEqual(controlField.offsetX);
+    expect(bulgeField.offsetY).toEqual(controlField.offsetY);
+    expect(bulgeField.waveElevation).toEqual(controlField.waveElevation);
   });
 });
