@@ -288,38 +288,34 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
 
     const productWindow = heroVisual?.querySelector('.hero-product-window');
     expect(productWindow).not.toBeNull();
-    expect(productWindow?.querySelector('.hero-product-label')?.textContent?.trim()).toBe(
-      'AI Intake',
-    );
-    expect(
-      productWindow?.querySelector('blockquote.hero-product-intake')?.textContent?.trim().length,
-    ).toBeGreaterThan(0);
 
-    const pipeline = productWindow?.querySelector('ol.hero-product-pipeline');
-    expect(pipeline?.getAttribute('aria-label')).toBe('Agent pipeline');
-    const roles = Array.from(pipeline?.querySelectorAll('li.hero-product-role') ?? []);
-    expect(roles.map((role) => role.querySelector('.hero-product-role-chip')?.textContent?.trim())).toEqual([
-      'Architect',
-      'Designer',
-      'Developer',
-      'Reviewer',
-    ]);
-    for (const role of roles) {
-      expect(role.getAttribute('data-state')).toBe('done');
-      expect(role.querySelector('svg[aria-hidden="true"]')).not.toBeNull();
-    }
-    expect(pipeline?.querySelectorAll('.hero-product-arrow[aria-hidden="true"]')).toHaveLength(3);
+    const video = productWindow?.querySelector<HTMLVideoElement>('video.hero-product-video');
+    expect(video).not.toBeNull();
+    expect(video?.getAttribute('poster')).toBe('/assets/video/hero-demo-poster.png');
+    expect(video?.getAttribute('width')).toBe('1200');
+    expect(video?.getAttribute('height')).toBe('750');
+    expect(video?.muted).toBe(true);
+    expect(video?.loop).toBe(true);
+    expect(video?.playsInline).toBe(true);
+    const source = video?.querySelector('source');
+    expect(source?.getAttribute('src')).toBe('/assets/video/hero-demo.webm');
+    expect(source?.getAttribute('type')).toBe('video/webm');
+
+    const playbackBtn = productWindow?.querySelector<HTMLButtonElement>(
+      'button.hero-product-playback-btn',
+    );
+    expect(playbackBtn).not.toBeNull();
+    expect(playbackBtn?.getAttribute('aria-label')).toMatch(/product walkthrough/i);
 
     expect(productWindow?.querySelector('.hero-product-status')?.textContent?.trim()).toBe(
       'APPROVED',
     );
     const previewUrl = productWindow?.querySelector('code.hero-product-url');
-    expect(previewUrl?.textContent).toBe('https://app--feat.asyncode.dev');
+    expect(previewUrl?.textContent).toBe('https://acme--42.asyncode.dev');
     expect(previewUrl?.closest('a')).toBeNull();
     expect(productWindow?.querySelector('.hero-product-cost')?.textContent).toBe(
-      '$3.85 · 86% KV-Cache',
+      '$2.84 · 89% KV-Cache',
     );
-    expect(productWindow?.querySelectorAll('a, button, [tabindex]')).toHaveLength(0);
   });
 
   it('keeps Hero Live/APPROVED status text at WCAG AA (>= 4.5:1) on the tinted success background in both themes', () => {
