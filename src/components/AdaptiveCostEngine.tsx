@@ -13,6 +13,7 @@ import ModeSelectionCard from './cost-control/ModeSelectionCard';
 import ModelRangeCard from './cost-control/ModelRangeCard';
 import RoleRoutingList from './cost-control/RoleRoutingList';
 import TierControl from './cost-control/TierControl';
+import '../styles/cost-engine.css';
 
 function formatCostSummary(profile: TierProfile): string {
   const routing = profile.routes.map(({ role, modelClass }) => `${role}: ${modelClass}`).join(', ');
