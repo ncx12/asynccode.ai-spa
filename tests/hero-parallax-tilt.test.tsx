@@ -19,27 +19,13 @@ import {
 } from '../src/hooks/useHeroTilt';
 import {
   DEFAULT_WAVE,
-  type DotField,
-  type DotFieldConfig,
   PARALLAX_PX_PER_DEG,
   createDotField,
   stepDots,
 } from '../src/lib/heroDotSimulation';
 import { HERO_DOTS_PARALLAX_MAX_OFFSET_PX } from '../src/lib/parallax';
 
-let lastCreatedField: DotField | null = null;
-
-vi.mock('../src/lib/heroDotSimulation', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../src/lib/heroDotSimulation')>();
-  return {
-    ...actual,
-    createDotField: (config: DotFieldConfig, rng?: () => number) => {
-      const created = actual.createDotField(config, rng);
-      lastCreatedField = created;
-      return created;
-    },
-  };
-});
+import { createLoginDotSimulation, drawLoginDots, stepLoginDots } from '../src/lib/loginDotSimulation';
 
 const projectRoot = resolve(__dirname, '..');
 
@@ -478,6 +464,7 @@ function renderHero(inStrictMode = true): {
 }
 
 beforeEach(() => {
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
   (globalThis as unknown as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
   snapshots = [
     snapshotProperty(window, 'matchMedia'),
@@ -489,7 +476,6 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  lastCreatedField = null;
   if (root) {
     act(() => {
       root?.unmount();
@@ -617,7 +603,7 @@ describe('Hero parallax & subtle 3D tilt (FR #251)', () => {
       expect(productWindow.style.getPropertyValue('--hero-tilt-y')).toBe('');
     });
 
-    it('keeps mockup tilt (--hero-tilt-x/y) gated strictly by HERO_TILT_MEDIA_QUERY and unresponsive to touch events even when HERO_DOT_FIELD_MEDIA_QUERY is active', () => {
+    it('keeps mockup tilt (--hero-tilt-x/y) gated strictly by HERO_TILT_MEDIA_QUERY and unresponsive to touch events', () => {
       // 1. Mobile viewport: HERO_DOT_FIELD_MEDIA_QUERY matches, HERO_TILT_MEDIA_QUERY does not
       installMatchMediaMock(true, [HERO_DOT_FIELD_MEDIA_QUERY]);
       const mobileObserverCtrl = installIntersectionObserverMock();
@@ -900,7 +886,7 @@ describe('Hero parallax & subtle 3D tilt (FR #251)', () => {
       expect(tokensCss).toMatch(/--hero-dots-speed-parallax:\s*56s;/);
     });
 
-    it('keeps the CSS dot background attached to the hero and scopes mockup styles to desktop', () => {
+    it('keeps the hero canvas independent of desktop mockup styles', () => {
       const tokensCss = readFileSync(resolve(projectRoot, 'src/styles/tokens.css'), 'utf-8');
       const globalsCss = readFileSync(resolve(projectRoot, 'src/styles/globals.css'), 'utf-8');
       const sectionsCss = readFileSync(resolve(projectRoot, 'src/styles/sections.css'), 'utf-8');
@@ -918,12 +904,9 @@ describe('Hero parallax & subtle 3D tilt (FR #251)', () => {
       const heroProductRules = parseCssRules(heroProductCss);
       const sectionsRules = parseCssRules(sectionsCss);
 
-      const heroBackgroundRules = allRules.filter((rule) =>
+      expect(allRules.some((rule) =>
         rule.selector.includes('.section-hero') && rule.selector.includes('::after'),
-      );
-      for (const rule of heroBackgroundRules) {
-        expect(rule.declarations).not.toMatch(/\bbackground(?:-attachment)?\s*:[^;]*\bfixed\b/);
-      }
+      )).toBe(false);
       const perspectiveRules = allRules.filter((rule) =>
         /\bperspective\s*:/.test(rule.declarations),
       );
@@ -937,30 +920,6 @@ describe('Hero parallax & subtle 3D tilt (FR #251)', () => {
       for (const rule of [...perspectiveRules, ...willChangeRules]) {
         expect(rule.mediaQuery).toBe(HERO_TILT_MEDIA_QUERY);
       }
-
-      // Base and reduced-motion ::after rules precede the desktop animation-duration override
-      const baseAfterRule = sectionsRules.find(
-        (rule) => rule.mediaQuery === null && rule.selector === '.section-hero.has-gradient::after',
-      );
-      const reducedMotionAfterRule = sectionsRules.find(
-        (rule) =>
-          rule.mediaQuery === '(prefers-reduced-motion: reduce)' &&
-          rule.selector === '.section-hero.has-gradient::after',
-      );
-      const desktopAfterRule = sectionsRules.find(
-        (rule) =>
-          rule.mediaQuery === HERO_TILT_MEDIA_QUERY &&
-          rule.selector === '.section-hero.has-gradient::after',
-      );
-
-      expect(baseAfterRule).toBeDefined();
-      expect(reducedMotionAfterRule).toBeDefined();
-      expect(desktopAfterRule).toBeDefined();
-      expect(desktopAfterRule!.startIndex).toBeGreaterThan(baseAfterRule!.startIndex);
-      expect(desktopAfterRule!.startIndex).toBeGreaterThan(reducedMotionAfterRule!.startIndex);
-      expect(desktopAfterRule!.declarations).toContain(
-        'animation-duration: var(--hero-dots-speed-parallax);',
-      );
 
       const heroTransformOverride = sectionsRules.find(
         (rule) =>
@@ -1062,31 +1021,33 @@ describe('Hero parallax & subtle 3D tilt (FR #251)', () => {
         setTransform: vi.fn(),
         clearRect: vi.fn(),
         beginPath: vi.fn(),
-        moveTo: vi.fn(),
         arc,
         fill: vi.fn(),
         fillStyle: '#ffffff',
-        globalAlpha: 1,
       };
-      vi.spyOn(HTMLCanvasElement.prototype, 'getContext')
+      vi.mocked(HTMLCanvasElement.prototype.getContext)
         .mockReturnValue(canvas2dStub as unknown as CanvasRenderingContext2D);
 
       const desktop = device === 'desktop';
-      installMatchMediaMock(true, desktop
-        ? [HERO_DOT_FIELD_MEDIA_QUERY, HERO_TILT_MEDIA_QUERY]
-        : [HERO_DOT_FIELD_MEDIA_QUERY]);
+      installMatchMediaMock(true, desktop ? [HERO_TILT_MEDIA_QUERY] : []);
       const observer = installIntersectionObserverMock();
       const raf = installRafMock();
-      const { section, productWindow } = renderHero(false);
       const bounds = desktop
         ? { left: 100, top: 200, width: 800, height: 400 }
         : { left: 0, top: 0, width: 390, height: 844 };
+      vi.spyOn(HTMLCanvasElement.prototype, 'getBoundingClientRect').mockReturnValue(
+        DOMRect.fromRect({ x: bounds.left, y: bounds.top, width: bounds.width, height: bounds.height }),
+      );
+      const { section, productWindow } = renderHero(false);
       mockHeroBounds(section, bounds);
 
       act(() => {
         for (const instance of observer.instances) instance.trigger(true);
       });
-      expect(section.dataset['dotField']).toBe('active');
+      const simulation = createLoginDotSimulation(bounds.width, bounds.height);
+      const referenceArc = vi.fn<(x: number, y: number) => void>();
+      const referenceContext = { ...canvas2dStub, arc: referenceArc } as unknown as CanvasRenderingContext2D;
+      const inactivePointer = { x: 0, y: 0, active: false };
 
       let timestamp = 0;
       const expectSimulatedFrames = (frameCount: number) => {
@@ -1100,16 +1061,11 @@ describe('Hero parallax & subtle 3D tilt (FR #251)', () => {
             }
           });
 
-          const field = lastCreatedField;
-          expect(field?.count).toBeGreaterThan(0);
-          const expected = Array.from({ length: field!.count }, (_, index) => [
-            field!.baseX[index]! + field!.offsetX[index]!,
-            field!.baseY[index]! + field!.offsetY[index]!,
-          ]);
-          const actual = arc.mock.calls.map(([x, y]) => [x, y]);
-          // Canvas draws in elevation buckets, so compare points independently of draw order.
-          const comparePoints = (a: number[], b: number[]) => a[0]! - b[0]! || a[1]! - b[1]!;
-          expect(actual.sort(comparePoints)).toEqual(expected.sort(comparePoints));
+          if (timestamp > 20) stepLoginDots(simulation, 0.02, inactivePointer);
+          referenceArc.mockClear();
+          drawLoginDots(referenceContext, simulation, false);
+          expect(referenceArc.mock.calls.length).toBeGreaterThan(0);
+          expect(arc.mock.calls).toEqual(referenceArc.mock.calls);
         }
       };
 

@@ -3,14 +3,12 @@ import { resolve } from 'node:path';
 import { act, StrictMode, useRef } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import Hero from '../src/components/Hero';
 import HeroDotField, {
   HERO_DOT_ELEVATION_BUCKETS,
   HERO_DOT_FIELD_MEDIA_QUERY,
   HERO_DOT_TROUGH_BAND_END,
   type HeroDotFieldProps,
 } from '../src/components/HeroDotField';
-import { LOCAL_DOT_BULGE_DEFAULTS } from '../src/lib/heroDotBulge';
 import {
   HERO_TILT_MAX_DEG,
   HERO_TILT_MEDIA_QUERY,
@@ -1264,7 +1262,7 @@ describe('HeroDotField – deactivation and fallback scenarios', () => {
 });
 
 describe('HeroDotField – CSS and DOM contract assertions', () => {
-  it('verifies .hero-dot-field has pointer-events: none, top 96px mask, reduced-motion display: none, and no will-change outside HERO_TILT_MEDIA_QUERY', () => {
+  it('keeps the login canvas below content and visible in reduced motion', () => {
     const tokensCss = readFileSync(resolve(projectRoot, 'src/styles/tokens.css'), 'utf-8');
     const sectionsCss = readFileSync(resolve(projectRoot, 'src/styles/sections.css'), 'utf-8');
     const rules = parseCssRules(sectionsCss);
@@ -1298,43 +1296,9 @@ describe('HeroDotField – CSS and DOM contract assertions', () => {
     expect(dotFieldRule!.declarations).toContain('inset: 0;');
     expect(dotFieldRule!.declarations).toContain('z-index: -1;');
     expect(dotFieldRule!.declarations).toContain('pointer-events: none;');
-    expect(dotFieldRule!.declarations).toContain(
-      'mask-image: linear-gradient(180deg, transparent 0%, #000000 96px, #000000 calc(100% - var(--section-blend-height)), transparent 100%);',
-    );
-    expect(dotFieldRule!.declarations).not.toContain('will-change');
-
-    const activeBlendAfterRule = rules.find(
-      (r) =>
-        r.mediaQuery === null &&
-        r.selector === ".section-hero[data-dot-field='active'] .hero-section-blend::after",
-    );
-    expect(activeBlendAfterRule).toBeDefined();
-    expect(activeBlendAfterRule!.declarations).toContain('display: none;');
-
-    const shiftBeforeRule = rules.find(
-      (r) => r.mediaQuery === null && r.selector === '.section-shift::before',
-    );
-    expect(shiftBeforeRule).toBeDefined();
-    expect(shiftBeforeRule!.declarations).toContain(
-      'mask-image: linear-gradient(180deg, transparent 0%, #000000 50%, transparent 100%);',
-    );
-
-    const reducedMotionDotFieldRule = rules.find(
-      (r) =>
-        r.mediaQuery === '(prefers-reduced-motion: reduce)' &&
-        r.selector === '.section-hero .hero-dot-field',
-    );
-    expect(reducedMotionDotFieldRule).toBeDefined();
-    expect(reducedMotionDotFieldRule!.declarations).toContain('display: none;');
-
-    const reducedMotionAfterRule = rules.find(
-      (r) =>
-        r.mediaQuery === '(prefers-reduced-motion: reduce)' &&
-        r.selector === '.section-hero.has-gradient::after',
-    );
-    expect(reducedMotionAfterRule).toBeDefined();
-    expect(reducedMotionAfterRule!.declarations).toContain('animation: none;');
-    expect(reducedMotionAfterRule!.declarations).toContain('opacity: 0.4;');
+    expect(dotFieldRule!.declarations).toContain('display: block;');
+    expect(dotFieldRule!.declarations).not.toMatch(/mask-image|will-change|transform|animation/);
+    expect(rules.filter((rule) => rule.selector.includes('.hero-dot-field'))).toEqual([dotFieldRule]);
 
     const willChangeRules = rules.filter((r) => /\bwill-change\s*:/.test(r.declarations));
     const bgAttachmentRules = rules.filter((r) => /\bbackground-attachment\s*:/.test(r.declarations));
@@ -1343,31 +1307,9 @@ describe('HeroDotField – CSS and DOM contract assertions', () => {
     }
   });
 
-  it('verifies .section-hero[data-dot-field="active"]::after hides the CSS dot fallback after base and desktop ::after rules', () => {
+  it('uses the canvas as the only dot layer in the hero and its transition', () => {
     const sectionsCss = readFileSync(resolve(projectRoot, 'src/styles/sections.css'), 'utf-8');
-    const rules = parseCssRules(sectionsCss);
-
-    const baseAfterRule = rules.find(
-      (r) => r.mediaQuery === null && r.selector === '.section-hero.has-gradient::after',
-    );
-    const desktopAfterRule = rules.find(
-      (r) =>
-        r.mediaQuery === HERO_TILT_MEDIA_QUERY &&
-        r.selector === '.section-hero.has-gradient::after',
-    );
-    const activeAfterRule = rules.find(
-      (r) =>
-        r.mediaQuery === null &&
-        r.selector === ".section-hero[data-dot-field='active']::after",
-    );
-
-    expect(baseAfterRule).toBeDefined();
-    expect(desktopAfterRule).toBeDefined();
-    expect(activeAfterRule).toBeDefined();
-    expect(activeAfterRule!.startIndex).toBeGreaterThan(baseAfterRule!.startIndex);
-    expect(activeAfterRule!.startIndex).toBeGreaterThan(desktopAfterRule!.startIndex);
-    expect(activeAfterRule!.declarations).toContain('opacity: 0;');
-    expect(activeAfterRule!.declarations).toContain('animation: none;');
+    expect(sectionsCss).not.toMatch(/heroDotsDrift|data-dot-field|\.hero-section-blend::after|\.section-shift::before/);
   });
 });
 
@@ -3500,266 +3442,5 @@ describe('HeroDotField – 2D parallax integration, enableParallax prop & mobile
     const oriRemoved = winRemove.mock.calls.filter(([n]) => n === 'deviceorientation');
     expect(oriAdded.length).toBeGreaterThan(0);
     expect(oriRemoved.map((c) => c[1])).toEqual(oriAdded.map((c) => c[1]));
-  });
-});
-
-describe('Hero local cursor bulge integration', () => {
-  function renderHeroComponent(): { section: HTMLElement; canvas: HTMLCanvasElement } {
-    if (root) {
-      act(() => {
-        root?.unmount();
-      });
-    }
-    host = document.createElement('div');
-    document.body.innerHTML = '';
-    document.body.appendChild(host);
-    root = createRoot(host);
-    act(() => {
-      root?.render(<Hero />);
-    });
-    const section = host.querySelector<HTMLElement>('section#hero');
-    const canvas = host.querySelector<HTMLCanvasElement>('canvas.hero-dot-field');
-    if (!section || !canvas) {
-      throw new Error('Expected Hero section#hero and canvas.hero-dot-field to render');
-    }
-    return { section, canvas };
-  }
-
-  function readArcPoints(ctx: Canvas2dStub): Array<{ x: number; y: number }> {
-    return ctx.arc.mock.calls.map(([x, y]) => ({ x: x as number, y: y as number }));
-  }
-
-  function flushTimestamps(
-    rafCtrl: RafController,
-    ctx: Canvas2dStub,
-    timestamps: readonly number[],
-  ): Array<{ x: number; y: number }> {
-    let points: Array<{ x: number; y: number }> = [];
-    for (const ts of timestamps) {
-      ctx.arc.mockClear();
-      act(() => {
-        rafCtrl.flushNext(ts);
-      });
-      points = readArcPoints(ctx);
-    }
-    return points;
-  }
-
-  function sortPoints(points: readonly { x: number; y: number }[]): Array<{ x: number; y: number }> {
-    return [...points].sort((a, b) => (a.x !== b.x ? a.x - b.x : a.y - b.y));
-  }
-
-  function expectArcMatchesFieldZeroGlobalOffset(
-    arcPoints: readonly { x: number; y: number }[],
-    field: DotField,
-  ): void {
-    const expected: Array<{ x: number; y: number }> = [];
-    for (let i = 0; i < field.count; i += 1) {
-      expected.push({
-        x: field.baseX[i]! + field.offsetX[i]!,
-        y: field.baseY[i]! + field.offsetY[i]!,
-      });
-    }
-    const sortedActual = sortPoints(arcPoints);
-    const sortedExpected = sortPoints(expected);
-    expect(sortedActual.length).toBe(sortedExpected.length);
-    for (let i = 0; i < sortedActual.length; i += 1) {
-      expect(Math.abs(sortedActual[i]!.x - sortedExpected[i]!.x)).toBeLessThanOrEqual(1e-4);
-      expect(Math.abs(sortedActual[i]!.y - sortedExpected[i]!.y)).toBeLessThanOrEqual(1e-4);
-    }
-  }
-
-  function snapshotFieldCoords(field: DotField): Array<{ x: number; y: number }> {
-    const out: Array<{ x: number; y: number }> = [];
-    for (let i = 0; i < field.count; i += 1) {
-      out.push({
-        x: field.baseX[i]! + field.offsetX[i]!,
-        y: field.baseY[i]! + field.offsetY[i]!,
-      });
-    }
-    return out;
-  }
-
-  it('follows the cursor locally on Hero, stays visible while stationary, decays on leave, and keeps zero global field offset', () => {
-    const width = 640;
-    const height = 360;
-    const pointA = { x: 160, y: 180 };
-    const pointB = { x: 480, y: 180 };
-    const radius = LOCAL_DOT_BULGE_DEFAULTS.lensRadiusPx;
-
-    const moveATimestamps = Array.from({ length: 30 }, (_, i) => 16 + (i + 1) * 20);
-    const tAfterA = moveATimestamps[moveATimestamps.length - 1]!;
-    const moveBTimestamps = Array.from({ length: 35 }, (_, i) => tAfterA + (i + 1) * 20);
-    const tAfterB = moveBTimestamps[moveBTimestamps.length - 1]!;
-    // Stationary hold for ~2 seconds with no mousemove events
-    const holdTimestamps = Array.from({ length: 40 }, (_, i) => tAfterB + (i + 1) * 50);
-    const tAfterHold = holdTimestamps[holdTimestamps.length - 1]!;
-    const releaseFrames = Math.ceil((10 * POINTER_FOLLOWER_DEFAULTS.releaseTauMs) / 50);
-    const releaseTimestamps = Array.from({ length: releaseFrames }, (_, i) => tAfterHold + (i + 1) * 50);
-
-    installMatchMediaMock(true);
-    installIntersectionObserverMock(true);
-    const roCtrl = installResizeObserverMock();
-    const rafCtrl = installRafMock();
-    const { ctx } = installCanvas2dStub();
-
-    let capturedField: DotField | null = null;
-    createDotFieldOverride = (cfg, rng, actualCreate) => {
-      const created = actualCreate(cfg, rng);
-      capturedField = created;
-      return created;
-    };
-
-    // 1. Reference Hero run without cursor interaction
-    const refMount = renderHeroComponent();
-    mockSectionBounds(refMount.section, width, height);
-    act(() => {
-      roCtrl.triggerAll();
-    });
-    const refField = capturedField!;
-    expect(refField).not.toBeNull();
-    flushTimestamps(rafCtrl, ctx, [16]);
-    flushTimestamps(rafCtrl, ctx, moveATimestamps);
-    const refAtA = snapshotFieldCoords(refField);
-    flushTimestamps(rafCtrl, ctx, moveBTimestamps);
-    const refAtB = snapshotFieldCoords(refField);
-    flushTimestamps(rafCtrl, ctx, holdTimestamps);
-    const refAfterHold = snapshotFieldCoords(refField);
-    flushTimestamps(rafCtrl, ctx, releaseTimestamps);
-    const refAfterRelease = snapshotFieldCoords(refField);
-
-    // 2. Interactive Hero run
-    const liveMount = renderHeroComponent();
-    mockSectionBounds(liveMount.section, width, height);
-    act(() => {
-      roCtrl.triggerAll();
-    });
-    const liveField = capturedField!;
-    expect(liveField).not.toBeNull();
-    flushTimestamps(rafCtrl, ctx, [16]);
-
-    // Move cursor to point A
-    act(() => {
-      liveMount.section.dispatchEvent(
-        new MouseEvent('mousemove', { bubbles: true, clientX: pointA.x, clientY: pointA.y }),
-      );
-    });
-    const arcAtA = flushTimestamps(rafCtrl, ctx, moveATimestamps);
-    expectArcMatchesFieldZeroGlobalOffset(arcAtA, liveField);
-    const liveAtA = snapshotFieldCoords(liveField);
-
-    expect(liveAtA.length).toBe(refField.count);
-    let nearADeformed = 0;
-    let farFromAChecked = 0;
-    let maxFarFromADiff = 0;
-    for (let i = 0; i < refField.count; i += 1) {
-      const distA = Math.hypot(refField.baseX[i]! - pointA.x, refField.baseY[i]! - pointA.y);
-      const diff = Math.hypot(liveAtA[i]!.x - refAtA[i]!.x, liveAtA[i]!.y - refAtA[i]!.y);
-      if (distA < radius - 10) {
-        if (diff > 0.25) nearADeformed += 1;
-      } else if (distA >= radius + 1) {
-        farFromAChecked += 1;
-        if (diff > maxFarFromADiff) maxFarFromADiff = diff;
-      }
-    }
-    expect(nearADeformed).toBeGreaterThan(20);
-    expect(farFromAChecked).toBeGreaterThan(40);
-    // Zero global parallax/shift offset outside the local bulge radius
-    expect(maxFarFromADiff).toBeLessThanOrEqual(1e-4);
-
-    // Move cursor to point B -> bulge follows to B
-    act(() => {
-      liveMount.section.dispatchEvent(
-        new MouseEvent('mousemove', { bubbles: true, clientX: pointB.x, clientY: pointB.y }),
-      );
-    });
-    const arcAtB = flushTimestamps(rafCtrl, ctx, moveBTimestamps);
-    expectArcMatchesFieldZeroGlobalOffset(arcAtB, liveField);
-    const liveAtB = snapshotFieldCoords(liveField);
-
-    let nearBDeformed = 0;
-    let maxFarFromBDiff = 0;
-    for (let i = 0; i < refField.count; i += 1) {
-      const distB = Math.hypot(refField.baseX[i]! - pointB.x, refField.baseY[i]! - pointB.y);
-      const diff = Math.hypot(liveAtB[i]!.x - refAtB[i]!.x, liveAtB[i]!.y - refAtB[i]!.y);
-      if (distB < radius - 10) {
-        if (diff > 0.25) nearBDeformed += 1;
-      } else if (distB >= radius + 1) {
-        if (diff > maxFarFromBDiff) maxFarFromBDiff = diff;
-      }
-    }
-    expect(nearBDeformed).toBeGreaterThan(20);
-    expect(maxFarFromBDiff).toBeLessThanOrEqual(1e-4);
-
-    // Keep cursor stationary at point B for ~2s (no further events) -> bulge persists
-    const arcAfterHold = flushTimestamps(rafCtrl, ctx, holdTimestamps);
-    expectArcMatchesFieldZeroGlobalOffset(arcAfterHold, liveField);
-    const liveAfterHold = snapshotFieldCoords(liveField);
-
-    let nearBStillDeformed = 0;
-    for (let i = 0; i < refField.count; i += 1) {
-      const distB = Math.hypot(refField.baseX[i]! - pointB.x, refField.baseY[i]! - pointB.y);
-      if (distB < radius - 10) {
-        const diff = Math.hypot(
-          liveAfterHold[i]!.x - refAfterHold[i]!.x,
-          liveAfterHold[i]!.y - refAfterHold[i]!.y,
-        );
-        if (diff > 0.25) nearBStillDeformed += 1;
-      }
-    }
-    expect(nearBStillDeformed).toBeGreaterThan(20);
-
-    // Leave section -> smoothly decays back to exact planar reference
-    act(() => {
-      liveMount.section.dispatchEvent(new MouseEvent('mouseleave', { bubbles: false }));
-    });
-    const arcAfterRelease = flushTimestamps(rafCtrl, ctx, releaseTimestamps);
-    expectArcMatchesFieldZeroGlobalOffset(arcAfterRelease, liveField);
-    const liveAfterRelease = snapshotFieldCoords(liveField);
-
-    for (let i = 0; i < refField.count; i += 1) {
-      expect(Math.abs(liveAfterRelease[i]!.x - refAfterRelease[i]!.x)).toBeLessThanOrEqual(0.05);
-      expect(Math.abs(liveAfterRelease[i]!.y - refAfterRelease[i]!.y)).toBeLessThanOrEqual(0.05);
-    }
-  }, 15_000);
-
-  it('switches Hero dot field to static immediately when prefers-reduced-motion is enabled mid-interaction', () => {
-    const mqCtrl = installMatchMediaMock(true);
-    installIntersectionObserverMock(true);
-    const roCtrl = installResizeObserverMock();
-    const rafCtrl = installRafMock();
-    const { ctx } = installCanvas2dStub();
-
-    const { section } = renderHeroComponent();
-    mockSectionBounds(section, 640, 360);
-    act(() => {
-      roCtrl.triggerAll();
-    });
-    flushTimestamps(rafCtrl, ctx, [16]);
-    expect(section.dataset['dotField']).toBe('active');
-
-    act(() => {
-      section.dispatchEvent(new MouseEvent('mousemove', { bubbles: true, clientX: 320, clientY: 180 }));
-    });
-    flushTimestamps(rafCtrl, ctx, [36, 56]);
-    expect(rafCtrl.pendingCount()).toBeGreaterThan(0);
-
-    // Enable prefers-reduced-motion: reduce dynamically
-    ctx.arc.mockClear();
-    ctx.clearRect.mockClear();
-    act(() => {
-      mqCtrl.setMatches(false);
-    });
-
-    expect(section.dataset['dotField']).toBeUndefined();
-    expect(rafCtrl.pendingCount()).toBe(0);
-    expect(ctx.clearRect).toHaveBeenCalled();
-
-    // Subsequent pointer movement does not restart animation or draw dots
-    act(() => {
-      section.dispatchEvent(new MouseEvent('mousemove', { bubbles: true, clientX: 120, clientY: 120 }));
-    });
-    expect(rafCtrl.pendingCount()).toBe(0);
-    expect(ctx.arc).not.toHaveBeenCalled();
   });
 });
