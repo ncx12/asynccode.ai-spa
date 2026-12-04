@@ -95,6 +95,7 @@ export default function TierControl({
               <span className="cost-track-range">
                 Tiers {specTrack.tierRange[0]}–{specTrack.tierRange[1]} · {specTrack.fileScope}
               </span>
+              <span className="cost-track-examples">{specTrack.scopeExamples}</span>
               <div className="cost-track-artifacts">
                 {specTrack.artifacts.map((artifact) => (
                   <code key={artifact}>{artifact}</code>
