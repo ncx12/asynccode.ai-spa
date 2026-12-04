@@ -260,4 +260,15 @@ export const COST_CONTROL_MECHANISMS: readonly CostControlMechanism[] = [
       </>
     ),
   },
+  {
+    label: 'DETERMINISTIC TEST GATE',
+    title: 'Zero Reviewer Tokens on Broken Builds',
+    description: (
+      <>
+        Before any LLM review, <code>typecheck</code> and your stack&apos;s test suites run in an
+        isolated worktree. A <code>FAIL</code> short-circuits straight back to the Developer, while a{' '}
+        <code>PASS</code> hands its proof to the cross-model Reviewer.
+      </>
+    ),
+  },
 ];

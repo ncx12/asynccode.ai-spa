@@ -284,6 +284,40 @@ describe('#review', () => {
     );
     expect(previewCodes).toContain('*.asyncode.dev');
   });
+
+  it('renders the Deterministic Code Test Gate card before the review grid with 6 checks and FAIL/PASS outcomes', () => {
+    const section = container.querySelector('section#review');
+    const gate = section?.querySelector('.review-card.review-gate-card');
+    const grid = section?.querySelector('.review-grid');
+    expect(gate).not.toBeNull();
+    expect(grid).not.toBeNull();
+    expect(gate!.compareDocumentPosition(grid!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(gate?.querySelector('h3.review-subhead')?.textContent).toBe('Deterministic Code Test Gate');
+    expect(section?.querySelector('.section-lead')?.textContent).toContain(
+      'Deterministic build & test checks',
+    );
+
+    const checks = gate?.querySelector('ul.review-gate-checks');
+    expect(checks?.getAttribute('aria-label')).toBe('Deterministic checks run before review');
+    expect(
+      Array.from(checks?.querySelectorAll('li.review-gate-check > code') ?? [], (el) => el.textContent),
+    ).toEqual(['typecheck', 'i18n:check', 'Vitest', 'PHPUnit', 'go test', 'pytest']);
+
+    const outcomes = Array.from(gate?.querySelectorAll('ul.review-gate-outcomes > li') ?? []);
+    expect(outcomes).toHaveLength(2);
+    const [fail, pass] = outcomes;
+    expect(fail?.classList.contains('is-fail')).toBe(true);
+    expect(fail?.querySelector('.review-gate-verdict code')?.textContent).toBe('FAIL');
+    expect(fail?.textContent).toContain('Short-circuit');
+    expect(fail?.textContent).toContain('without burning a single Reviewer token');
+    expect(pass?.classList.contains('is-pass')).toBe(true);
+    expect(pass?.querySelector('.review-gate-verdict code')?.textContent).toBe('PASS');
+    expect(pass?.textContent).toContain('Read-Only Reviewer');
+    expect(pass?.textContent).toContain('different model family');
+    expect(pass?.textContent).toContain('100%');
+
+    expect(container.querySelectorAll('ol.review-loop > li')).toHaveLength(4);
+  });
 });
 
 describe('#telemetry', () => {
@@ -348,9 +382,47 @@ describe('#telemetry', () => {
     );
     expect(calloutTitles).toEqual(['Lifecycle Timeline', 'Token & Cost Ledger']);
 
-    expect(container.querySelector('.showcase-credibility')?.textContent).toContain(
-      'Asyncode builds Asyncode.',
-    );
+    expect(container.querySelector('.showcase-credibility')).toBeNull();
+    expect(container.textContent).not.toContain('Asyncode builds Asyncode.');
+  });
+
+  it('renders the AI Telemetry Analyst block as static, Team+ gated content after Time Points', () => {
+    const analyst = container.querySelector('section#telemetry article.telemetry-analyst');
+    expect(analyst).not.toBeNull();
+    expect(analyst!.previousElementSibling?.classList.contains('telemetry-checkpoints')).toBe(true);
+
+    const heading = analyst!.querySelector('h3#telemetry-analyst-heading');
+    expect(heading?.textContent?.trim()).toBe('AI Telemetry Analyst');
+    expect(analyst!.getAttribute('aria-labelledby')).toBe('telemetry-analyst-heading');
+    expect(analyst!.querySelector('.plan-tag')?.textContent?.trim()).toBe('Team+');
+
+    const lead = analyst!.querySelector('.telemetry-analyst-lead')?.textContent ?? '';
+    expect(lead).toContain('plain language (EN/PL)');
+    expect(lead).toContain('P95');
+    expect(lead).toContain('KV-Cache');
+    expect(lead).toContain('outliers');
+
+    const featureTitles = Array.from(
+      analyst!.querySelectorAll('ul.telemetry-analyst-features > li strong'),
+    ).map((el) => el.textContent?.trim());
+    expect(featureTitles).toEqual([
+      'Zero hallucinations',
+      'Post-Checkpoint Insights',
+      'Saved Analysis Threads',
+      '1-Click Recommendation → Feature Request',
+    ]);
+
+    const answer = analyst!.querySelector('.analyst-msg.is-answer');
+    expect(answer).not.toBeNull();
+    const answerCodes = Array.from(answer!.querySelectorAll('code')).map((el) => el.textContent);
+    expect(answerCodes).toEqual(expect.arrayContaining(['exact', 'n']));
+    expect(answer!.textContent).toContain('median vs. mean');
+    expect(answer!.querySelector('span.analyst-evidence')?.textContent).toContain('FR evidence');
+    expect((answer!.textContent ?? '').replace(/P95/g, '')).not.toMatch(/\d/);
+
+    expect(analyst!.querySelectorAll('input, button, textarea')).toHaveLength(0);
+    expect(analyst!.querySelectorAll('h4, h5, h6')).toHaveLength(0);
+    expect(analyst!.querySelectorAll('[style]')).toHaveLength(0);
   });
 
   it('renders the telemetry decisions screenshot as a clean graphic tile without text overlay', () => {
@@ -725,7 +797,7 @@ describe('#pricing', () => {
     expect(container.querySelectorAll('[style]').length).toBe(0);
   });
 
-  it('renders the full grouped 7-group / 36-row comparison table, accessible scroll region, and 2-line footnote without inline styles or h4-h6', () => {
+  it('renders the full grouped 7-group / 38-row comparison table, accessible scroll region, and 2-line footnote without inline styles or h4-h6', () => {
     const compareBlock = container.querySelector('.pricing-compare');
     expect(compareBlock).not.toBeNull();
 
@@ -786,14 +858,14 @@ describe('#pricing', () => {
     const groupRowCounts = groups.map(
       (group) => group.querySelectorAll('tr:not(.pricing-compare-group-row)').length,
     );
-    expect(groupRowCounts).toEqual([4, 6, 4, 3, 7, 5, 7]);
+    expect(groupRowCounts).toEqual([4, 6, 4, 4, 7, 6, 7]);
 
     const featureRows = Array.from(
       table!.querySelectorAll<HTMLTableRowElement>(
         'tbody.pricing-compare-group tr:not(.pricing-compare-group-row)',
       ),
     );
-    expect(featureRows).toHaveLength(36);
+    expect(featureRows).toHaveLength(38);
 
     const rowMap = new Map<string, string[]>();
 
@@ -851,6 +923,19 @@ describe('#pricing', () => {
       'Yes',
       'Yes',
     ]);
+    // Deterministic Code Test Gate (all plans) + AI Telemetry Analyst (hasFullTelemetry: Team+)
+    expect(
+      rowMap.get('Deterministic Code Test Gate (typecheck & tests before LLM review, short-circuit on FAIL)'),
+    ).toEqual(['Yes', 'Yes', 'Yes', 'Yes']);
+    expect(
+      rowMap.get('AI Telemetry Analyst (natural-language EN/PL, read-only tools, Post-Checkpoint Insights)'),
+    ).toEqual(['—', 'Yes', 'Yes', 'Yes']);
+    const starterPoints = Array.from(
+      container.querySelectorAll('.pricing-grid > .pricing-card:first-child li'),
+    ).map((li) => li.textContent?.replace(/\s+/g, ' ').trim());
+    expect(starterPoints).toContain(
+      'Deterministic Code Test Gate + Cross-Model Code Review with automated fix loops & 2-iteration cap',
+    );
     // AC-3: Encrypted secrets at rest = Yes across all 4 plans
     expect(rowMap.get('Encrypted secrets at rest (API keys & Git tokens)')).toEqual([
       'Yes',

@@ -10,7 +10,7 @@ import {
   computeStageProgress,
   computeStageRootMargin,
 } from '../src/components/how-it-works/useStageScroll';
-import { HOW_STAGES } from '../src/constants/howItWorks';
+import { FACTORY_CONSTITUTION_PRINCIPLES, HOW_STAGES } from '../src/constants/howItWorks';
 import { SCROLL_PARALLAX_CSS_VAR, SCROLL_PARALLAX_MEDIA_QUERY } from '../src/hooks/useScrollParallax';
 import { HOW_GRID_SCROLL_PARALLAX_PX } from '../src/lib/parallax';
 
@@ -461,6 +461,82 @@ describe('HowItWorks section structure and copy (#281 T010)', () => {
       });
       expect(activeRoleLabels(container)).toEqual(roles);
     });
+  });
+});
+
+describe('HowItWorks Factory Constitutions panel (#337 T004)', () => {
+  const EXPECTED_PRINCIPLES = [
+    'SOLID',
+    'DRY',
+    'KISS',
+    'Zero Placeholder Policy',
+    'Regression tests',
+    '.specify/memory/constitution.md',
+  ];
+
+  function assertConstitutionsPanel(container: HTMLElement): void {
+    const section = container.querySelector<HTMLElement>('section#how');
+    const panel = section!.querySelector<HTMLElement>('.container > article.how-constitutions');
+    expect(panel).not.toBeNull();
+    expect(panel!.getAttribute('aria-labelledby')).toBe('how-constitutions-heading');
+
+    const heading = panel!.querySelector('h3#how-constitutions-heading');
+    expect(heading?.textContent).toBe(
+      'Battle-tested Factory Constitutions — start building immediately',
+    );
+    const lead = panel!.querySelector('.how-constitutions-lead')?.textContent ?? '';
+    expect(lead).toContain('built-in engineering constitutions from minute one');
+    expect(lead).toContain('zero tedious system-prompt writing');
+
+    const list = panel!.querySelector('ul.how-constitutions-principles');
+    expect(list?.getAttribute('aria-label')).toBe('Built-in engineering principles');
+    const chips = Array.from(list!.querySelectorAll<HTMLLIElement>(':scope > li.how-constitutions-chip'));
+    expect(chips.map((chip) => chip.textContent?.trim())).toEqual(EXPECTED_PRINCIPLES);
+    chips.forEach((chip, index) => {
+      expect(chip.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true');
+      expect(chip.querySelector('code')?.textContent ?? null).toBe(
+        index === EXPECTED_PRINCIPLES.length - 1 ? '.specify/memory/constitution.md' : null,
+      );
+    });
+
+    const plan = panel!.querySelector('p.how-constitutions-plan');
+    expect(plan?.querySelector('span.plan-tag')?.textContent).toBe('Team+');
+    expect(plan?.textContent).toContain(
+      'Team and above: fully edit constitutions per role and per project, and tune complexity bands 1–10.',
+    );
+    expect(plan?.textContent).toContain('complexity bands 1–10');
+
+    // Rendered after the stepper / stage list, never inside it.
+    expect(panel!.closest('[role="tabpanel"], ol.how-list')).toBeNull();
+    expect(panel!.previousElementSibling?.classList.contains('section-header')).toBe(false);
+  }
+
+  it('keeps the principle data in the specified order with the constitution path flagged as code', () => {
+    expect(FACTORY_CONSTITUTION_PRINCIPLES.map((principle) => principle.label)).toEqual(
+      EXPECTED_PRINCIPLES,
+    );
+    expect(
+      FACTORY_CONSTITUTION_PRINCIPLES.filter((principle) => principle.isCode).map((p) => p.label),
+    ).toEqual(['.specify/memory/constitution.md']);
+    expect(new Set(FACTORY_CONSTITUTION_PRINCIPLES.map((p) => p.id)).size).toBe(6);
+  });
+
+  it('renders the panel below the stepper in tabs mode', () => {
+    arrange({ desktop: true });
+    const container = mountHowItWorks();
+
+    expect(container.querySelector('[role="tablist"]')).not.toBeNull();
+    assertConstitutionsPanel(container);
+    expect(container.querySelectorAll('article.how-constitutions')).toHaveLength(1);
+  });
+
+  it('renders the same panel below the stage list in list mode', () => {
+    arrange({ desktop: false });
+    const container = mountHowItWorks();
+
+    expect(container.querySelector('ol.how-list')).not.toBeNull();
+    assertConstitutionsPanel(container);
+    expect(container.querySelectorAll('article.how-constitutions')).toHaveLength(1);
   });
 });
 

@@ -1175,6 +1175,11 @@
   background: var(--color-bg-card-hover);
 }
 
+/* Odd card count: the last card spans the full row so the 2-column grid stays closed. */
+.multi-llm-card:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
 .multi-llm-label {
   display: inline-block;
   margin-bottom: var(--space-16);
@@ -2900,21 +2905,6 @@ html[data-theme='light'] .topbar-logo-mobile {
   line-height: var(--lh-body);
   color: var(--color-fg-muted);
   overflow-wrap: anywhere;
-}
-
-.showcase-credibility {
-  margin-top: var(--space-24);
-  padding-top: var(--space-20);
-  border-top: 1px solid var(--color-border);
-  font-size: var(--text-small);
-  line-height: var(--lh-body);
-  color: var(--color-fg-muted);
-}
-
-.showcase-credibility em {
-  color: var(--color-fg);
-  font-style: italic;
-  font-weight: 600;
 }
 
 /* ── Section 2: The Shift (#shift) ─────────────────────────────────────── */

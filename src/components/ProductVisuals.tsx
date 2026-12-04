@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import TelemetryAnalyst from './telemetry/TelemetryAnalyst';
 
 export interface ShowcaseCallout {
   readonly id: string;
@@ -151,10 +152,7 @@ export default function ProductVisuals() {
           </p>
         </article>
 
-        <p className="showcase-credibility">
-          <em>Asyncode builds Asyncode.</em> Built and battle-tested daily on production
-          Next.js/TypeScript and Laravel/PHP repositories—not toy demos.
-        </p>
+        <TelemetryAnalyst />
       </div>
     </section>
   );

@@ -82,6 +82,7 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
       'multi-llm',
       'review',
       'telemetry',
+      'proof',
       'live-stream',
       'comparison',
       'use-cases',
@@ -108,7 +109,7 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     // Zero inline style attributes
     expect(container.querySelectorAll('[style]')).toHaveLength(0);
 
-    // Single H1 and 12 H2 section headings in document order
+    // Single H1 and 13 H2 section headings in document order
     const h1s = Array.from(container.querySelectorAll('h1'));
     const h2s = Array.from(container.querySelectorAll('h2'));
     expect(h1s).toHaveLength(1);
@@ -123,6 +124,7 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
       'Right model for every role. Built to cut AI spend—not burn it.',
       'A second model hunts defects. A real browser checks the UI.',
       'Every decision, diff, and cent accounted for.',
+      'asyncode.ai built itself in 1 day.',
       'Watch agents work—and step in mid-flight.',
       'Why teams choose an async factory over single-agent tools.',
       'Designed for teams shipping across real production backlogs.',
@@ -425,6 +427,7 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
       '10-LEVEL COMPLEXITY SCALE',
       'TIERED ESCALATION & LOOP CAPS',
       'KV-CACHE + CLI-FIRST HYBRID',
+      'DETERMINISTIC TEST GATE',
     ]);
     expect(multiLlmSection.textContent).toContain('awaiting_user_input');
     expect(multiLlmSection.textContent).toContain('cli:openai');
@@ -441,7 +444,7 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
       expect(allowedPercentages).toContain(percentage);
     }
 
-    // Controlled Telemetry (2 telemetry callouts + credibility note)
+    // Controlled Telemetry (2 telemetry callouts + AI Telemetry Analyst block)
     const telemetrySection = container.querySelector('section#telemetry')!;
     const calloutTitles = Array.from(
       telemetrySection.querySelectorAll('.showcase-callout-title'),
@@ -450,11 +453,10 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
       'Lifecycle Timeline',
       'Token & Cost Ledger',
     ]);
-    expect(telemetrySection.querySelector('.showcase-credibility')?.textContent).toContain(
-      'Asyncode builds Asyncode.',
-    );
+    expect(telemetrySection.querySelector('article.telemetry-analyst')).not.toBeNull();
+    expect(telemetrySection.querySelector('.showcase-credibility')).toBeNull();
 
-    // Section 6: Comparison table (4 tool columns + 7 capability rows + accessible table headers)
+    // Section 6: Comparison table (4 tool columns + 9 capability rows + accessible table headers)
     const comparisonSection = container.querySelector('section#comparison')!;
     expect(comparisonSection.querySelector('.section-eyebrow')?.textContent?.trim()).toBe(
       'HOW WE COMPARE',
@@ -493,11 +495,11 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
         'Yes (spec.md + ui-spec.md)',
       ],
       [
-        'Independent cross-model Code Review',
+        'Deterministic Code Test Gate + Cross-Model Review',
         'No',
         'Single-stack',
         'Comments only',
-        'Yes + automated fix loops',
+        'Yes (typecheck & tests first, short-circuit on FAIL, then cross-model review + fix loops)',
       ],
       [
         'Live Visual UI Audit + Preview URLs',
@@ -521,6 +523,20 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
         'KV-Cache + 2-loop cap + CLI/API hybrid',
       ],
       [
+        'Controlled Telemetry, Time Points & AI Telemetry Analyst',
+        'No',
+        'Opaque credits',
+        'No',
+        'Yes (per-step cost & KV-Cache, Before vs. After Time Points, plain-language analyst)',
+      ],
+      [
+        'Built-in Factory Constitutions (start immediately without prompt engineering)',
+        'Manual rules files',
+        'Opaque',
+        'Manual review instructions',
+        'Yes (SOLID / DRY / KISS / Zero Placeholder, editable on Team+)',
+      ],
+      [
         'Built for POs, CTOs & Agencies (RBAC)',
         'Dev-only',
         'Dev-focused',
@@ -530,7 +546,7 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     ];
 
     const bodyRows = Array.from(table.querySelectorAll('tbody tr'));
-    expect(bodyRows).toHaveLength(7);
+    expect(bodyRows).toHaveLength(9);
     expect(
       bodyRows.map((row) =>
         Array.from(row.querySelectorAll('th[scope="row"], td')).map((cell) =>
@@ -668,7 +684,7 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
           '1 project · Up to 2 users · Up to 2 parallel agents',
           'Full 4-role SpecKit pipeline (spec.md, plan.md, tasks.md) in isolated git worktrees',
           'Battle-tested Factory Constitutions out of the box (SOLID, DRY, zero placeholders, .specify/memory/constitution.md)',
-          'Cross-Model Code Review with automated fix loops & 2-iteration cap',
+          'Deterministic Code Test Gate + Cross-Model Code Review with automated fix loops & 2-iteration cap',
           'Per-branch live preview URLs (*.asyncode.dev)',
           'Live Agent Stream, in-flight task chat & per-step token, USD & KV-Cache telemetry',
         ],
@@ -703,6 +719,7 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
           'Tiered SpecKit (Fast-Track / Lite / Full), 10-level Multi-LLM router & min–max model guardrails',
           'Code Graph & blast-radius awareness',
           'Full Agent Telemetry & Config Checkpoints (Time Points) — Before vs. After cost, latency & quality impact comparison',
+          'AI Telemetry Analyst — plain-language (EN/PL) answers on exact telemetry, Post-Checkpoint Insights & 1-click Recommendation → Feature Request',
           'Team RBAC',
         ],
         price: '$149',

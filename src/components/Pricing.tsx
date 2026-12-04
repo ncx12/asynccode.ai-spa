@@ -94,7 +94,7 @@ export const PRICING_PLANS: readonly PricingPlan[] = [
       '1 project · Up to 2 users · Up to 2 parallel agents',
       'Full 4-role SpecKit pipeline (spec.md, plan.md, tasks.md) in isolated git worktrees',
       'Battle-tested Factory Constitutions out of the box (SOLID, DRY, zero placeholders, .specify/memory/constitution.md)',
-      'Cross-Model Code Review with automated fix loops & 2-iteration cap',
+      'Deterministic Code Test Gate + Cross-Model Code Review with automated fix loops & 2-iteration cap',
       'Per-branch live preview URLs (*.asyncode.dev)',
       'Live Agent Stream, in-flight task chat & per-step token, USD & KV-Cache telemetry',
     ],
@@ -131,6 +131,7 @@ export const PRICING_PLANS: readonly PricingPlan[] = [
       'Tiered SpecKit (Fast-Track / Lite / Full), 10-level Multi-LLM router & min–max model guardrails',
       'Code Graph & blast-radius awareness',
       'Full Agent Telemetry & Config Checkpoints (Time Points) — Before vs. After cost, latency & quality impact comparison',
+      'AI Telemetry Analyst — plain-language (EN/PL) answers on exact telemetry, Post-Checkpoint Insights & 1-click Recommendation → Feature Request',
       'Team RBAC',
     ],
     price: '$149',
@@ -400,6 +401,16 @@ export const PRICING_COMPARISON_GROUPS: readonly PricingComparisonGroup[] = [
         },
       },
       {
+        id: 'test-gate',
+        label: 'Deterministic Code Test Gate (typecheck & tests before LLM review, short-circuit on FAIL)',
+        values: {
+          starter: PRICING_INCLUDED,
+          team: PRICING_INCLUDED,
+          agency: PRICING_INCLUDED,
+          enterprise: PRICING_INCLUDED,
+        },
+      },
+      {
         id: 'branch-previews',
         label: 'Per-branch password-gated previews (*.asyncode.dev)',
         values: {
@@ -524,6 +535,16 @@ export const PRICING_COMPARISON_GROUPS: readonly PricingComparisonGroup[] = [
       {
         id: 'time-points',
         label: 'Config Checkpoints (Time Points) — Before vs. After diff',
+        values: {
+          starter: PRICING_NOT_INCLUDED,
+          team: PRICING_INCLUDED,
+          agency: PRICING_INCLUDED,
+          enterprise: PRICING_INCLUDED,
+        },
+      },
+      {
+        id: 'ai-telemetry-analyst',
+        label: 'AI Telemetry Analyst (natural-language EN/PL, read-only tools, Post-Checkpoint Insights)',
         values: {
           starter: PRICING_NOT_INCLUDED,
           team: PRICING_INCLUDED,

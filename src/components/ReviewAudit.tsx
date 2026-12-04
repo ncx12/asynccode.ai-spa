@@ -34,6 +34,32 @@ const REVIEW_LOOP_STEPS: readonly ReviewStep[] = [
   },
 ];
 
+interface GateOutcome {
+  readonly id: 'fail' | 'pass';
+  readonly verdict: 'FAIL' | 'PASS';
+  readonly title: string;
+  readonly description: ReactNode;
+}
+
+const TEST_GATE_CHECKS = ['typecheck', 'i18n:check', 'Vitest', 'PHPUnit', 'go test', 'pytest'] as const;
+
+const TEST_GATE_OUTCOMES: readonly GateOutcome[] = [
+  {
+    id: 'fail',
+    verdict: 'FAIL',
+    title: 'Short-circuit',
+    description:
+      'A broken build goes straight back to the Developer — without burning a single Reviewer token.',
+  },
+  {
+    id: 'pass',
+    verdict: 'PASS',
+    title: 'Read-Only Reviewer',
+    description:
+      'Proof of a passing build and tests lands in the context of an independent Reviewer from a different model family, which spends 100% of its window on logic, architecture, and regressions.',
+  },
+];
+
 const VISUAL_AUDIT_CHECKS: readonly string[] = [
   'Layout',
   'Responsiveness',
@@ -64,10 +90,49 @@ export default function ReviewAudit() {
             A second model hunts defects. A real browser checks the UI.
           </h2>
           <p className="section-lead">
-            Independent model review, bounded self-healing, and automated browser checks run on
+            Deterministic build &amp; test checks, independent model review, bounded self-healing, and automated browser checks run on
             ephemeral per-branch environments before any pull request reaches your team.
           </p>
         </header>
+
+        <div className="review-card review-gate-card">
+          <h3 className="review-subhead">Deterministic Code Test Gate</h3>
+          <p className="review-gate-desc">
+            Before the costly LLM Reviewer is ever called, the orchestrator runs your
+            repository&apos;s own deterministic checks in an isolated worktree.
+          </p>
+          <span className="review-gate-caption" aria-hidden="true">
+            Runs before LLM review
+          </span>
+          <ul className="review-gate-checks" aria-label="Deterministic checks run before review">
+            {TEST_GATE_CHECKS.map((check) => (
+              <li key={check} className="review-gate-check">
+                <code>{check}</code>
+              </li>
+            ))}
+          </ul>
+          <ul className="review-gate-outcomes" aria-label="Test gate outcomes">
+            {TEST_GATE_OUTCOMES.map((outcome) => (
+              <li key={outcome.id} className={`review-gate-outcome is-${outcome.id}`}>
+                <span className="review-gate-verdict">
+                  <code>{outcome.verdict}</code>
+                  <StrokeIcon size={16}>
+                    {outcome.id === 'fail' ? (
+                      <>
+                        <line x1="18" y1="6" x2="6" y2="18" />
+                        <line x1="6" y1="6" x2="18" y2="18" />
+                      </>
+                    ) : (
+                      <polyline points="20 6 9 17 4 12" />
+                    )}
+                  </StrokeIcon>
+                </span>
+                <strong className="review-gate-outcome-title">{outcome.title}</strong>
+                <p className="review-gate-outcome-desc">{outcome.description}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
 
         <div className="review-grid">
           <div className="review-card review-loop-card">
