@@ -171,24 +171,25 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     expect(pricingNavLink?.previousElementSibling?.getAttribute('href')).toBe('#comparison');
     expect(container.querySelectorAll('section#pricing')).toHaveLength(1);
 
-    // Persistent login link to https://panel.asyncode.ai opening in the same tab
+    // Persistent login link to https://panel.asyncode.ai/login opening in the same tab
     const loginLink = container.querySelector<HTMLAnchorElement>('a.topbar-login');
     expect(loginLink).not.toBeNull();
     expect(loginLink?.textContent?.trim()).toBe('Log in');
-    expect(loginLink?.getAttribute('href')).toBe('https://panel.asyncode.ai');
+    expect(loginLink?.getAttribute('href')).toBe('https://panel.asyncode.ai/login');
     expect(loginLink?.getAttribute('target')).toBeNull();
     expect(loginLink?.getAttribute('rel')).toBeNull();
 
     // Primary topbar CTA and desktop action order (secondary Log in before primary CTA)
     const topbarCta = container.querySelector<HTMLAnchorElement>('a.topbar-cta');
     expect(topbarCta).not.toBeNull();
-    expect(topbarCta?.textContent?.trim()).toBe('Book a live demo');
-    expect(topbarCta?.getAttribute('href')).toBe('#contact');
+    expect(topbarCta?.textContent?.trim()).toBe('Start building');
+    expect(topbarCta?.getAttribute('href')).toBe('https://panel.asyncode.ai/register');
+    expect(topbarCta?.getAttribute('target')).toBeNull();
 
     const topbarActionLabels = Array.from(
       container.querySelectorAll('.topbar-actions a'),
     ).map((a) => a.textContent?.trim());
-    expect(topbarActionLabels).toEqual(['Log in', 'Book a live demo']);
+    expect(topbarActionLabels).toEqual(['Log in', 'Start building']);
   });
 
   it('renders Hero copy, self-serve CTAs, 4 value items, and the product window instead of board.png', () => {
@@ -810,28 +811,13 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     );
   });
 
-  it('exposes an accessible, network-free LiveChat FAB placeholder and English footer metadata', () => {
+  it('renders no dead LiveChat placeholder and exposes English footer metadata', () => {
     const container = host!;
-    const fetchSpy = vi.fn();
-    vi.stubGlobal('fetch', fetchSpy);
 
-    const fab = container.querySelector<HTMLButtonElement>('button.livechat-fab')!;
-    expect(fab).not.toBeNull();
-    expect(fab.getAttribute('type')).toBe('button');
-    expect(fab.getAttribute('aria-label')).toBe('Live chat (coming soon)');
-    expect(fab.getAttribute('aria-disabled')).toBe('true');
-    expect(fab.hasAttribute('title')).toBe(false);
-    expect(fab.querySelector('.livechat-fab-tooltip')?.textContent?.trim()).toBe(
-      'Live chat coming soon',
-    );
-
-    const scriptCountBefore = document.querySelectorAll('script').length;
-    act(() => {
-      fab.focus();
-      fab.click();
-    });
-    expect(fetchSpy).not.toHaveBeenCalled();
-    expect(document.querySelectorAll('script').length).toBe(scriptCountBefore);
+    expect(container.querySelector('button.livechat-fab')).toBeNull();
+    expect(container.querySelector('.livechat-fab-tooltip')).toBeNull();
+    const sectionsCss = readFileSync(resolve(projectRoot, 'src/styles/sections.css'), 'utf-8');
+    expect(sectionsCss).not.toMatch(/\.livechat-fab/);
 
     // Footer tagline, 2026 copyright, zero unverified external social destinations by default,
     // and accessible icon rendering when verified HTTPS social destinations are configured
