@@ -68,16 +68,10 @@ describe('landing page architecture', () => {
     }
   });
 
-  it('renders one set of spec tracks in the cost engine', () => {
-    const tracks = Array.from(host.querySelectorAll('.cost-track'));
-    expect(tracks).toHaveLength(3);
-    const names = tracks.map((track) =>
-      track.querySelector('.cost-track-name')?.textContent?.replace(/\s+\(active\)$/, ''),
-    );
-    expect(names).toEqual([
-      'Fast-Track', 'Spec Lite', 'Full Spec',
-    ]);
-    expect(tracks.every((track) => track.closest('#cost-control'))).toBe(true);
+  it('renders a single compact tier control inside the cost engine', () => {
+    const controls = host.querySelectorAll('#cost-control input[type="range"]');
+    expect(controls).toHaveLength(1);
+    expect(controls[0].closest('.cost-control')?.querySelector('.cost-tracks')).toBeNull();
   });
 
   it('renders the three onboarding steps and workspace registration link', () => {
