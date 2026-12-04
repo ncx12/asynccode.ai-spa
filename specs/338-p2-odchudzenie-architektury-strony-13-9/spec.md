@@ -66,7 +66,7 @@ Jako odbiorca nietechniczny chcę 5 zrozumiałych pozycji menu, które zawsze tr
 Jako zdecydowany odwiedzający chcę zobaczyć 3 kroki startu i od razu założyć workspace.
 
 **Acceptance scenarios**
-1. Sekcja `#contact` (`FinalCta`) zawiera przed panelem Final CTA poziomy pasek `.start-steps` (`role="group"`, `aria-labelledby` → H3 `Start in 2 minutes`) z listą `ol` 3 kroków: `01 · Connect GitHub or local repo`, `02 · Pick BYOK (0% markup) or Managed AI (ready in 60s)`, `03 · Describe your first ticket & watch agents ship a previewed PR` (numer w osobnym `span`, separator `·` dekoracyjny) oraz przyciskiem `a.cta-btn` `Create your workspace →` (strzałka `aria-hidden`) → `https://panel.asyncode.ai/register` w tej samej karcie.
+1. Sekcja `#contact` (`FinalCta`) zawiera przed panelem Final CTA poziomy pasek `.start-steps` (`role="group"`, `aria-labelledby` → H3 `Start in 2 minutes`) z listą `ol` 3 kroków: `01 · Connect GitHub, GitLab or local repo`, `02 · Pick BYOK (0% markup) or Managed AI (ready in 60s)`, `03 · Describe your first ticket & watch agents ship a previewed PR` (numer w osobnym `span`, separator `·` dekoracyjny) oraz przyciskiem `a.cta-btn` `Create your workspace →` (strzałka `aria-hidden`) → `https://panel.asyncode.ai/register` w tej samej karcie.
 2. ≥ 1024 px: 3 kroki w jednym rzędzie + przycisk; < 1024 px: kroki pionowo, przycisk pełnej szerokości; brak poziomego scrolla od 320 px; kontrast AA w Dark i Light.
 3. Panel Final CTA bez zmian (H2, `Start building now`, `Book a live demo` mailto).
 
