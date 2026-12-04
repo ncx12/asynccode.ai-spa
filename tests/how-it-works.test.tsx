@@ -15,6 +15,8 @@ import { SCROLL_PARALLAX_CSS_VAR, SCROLL_PARALLAX_MEDIA_QUERY } from '../src/hoo
 import { HOW_GRID_SCROLL_PARALLAX_PX } from '../src/lib/parallax';
 
 const projectRoot = resolve(__dirname, '..');
+const expectedIntakeFactoryDescription =
+  'AI Intake clarifies scope, flags gaps, and scores complexity 1–10, then drafts either a single Feature Request or a stacked set of FRs when the scope warrants it.';
 
 type PropertySnapshot = {
   target: object;
@@ -462,6 +464,9 @@ describe('HowItWorks section structure and copy (#281 T010)', () => {
     const panels = getPanels(container);
 
     expect(panels).toHaveLength(4);
+    expect(panels[0]?.querySelectorAll('dl.how-contract dd')[1]?.textContent).toBe(
+      expectedIntakeFactoryDescription,
+    );
     panels.forEach((panel, index) => {
       const stage = HOW_STAGES[index]!;
       const contract = panel.querySelector('dl.how-contract');
@@ -805,6 +810,9 @@ describe('HowItWorks mobile layout and breakpoint switch (#281 T010)', () => {
     expect(items).toHaveLength(4);
     expect(items[0]?.querySelector('.how-stage-desc')?.textContent?.trim()).toMatch(
       /^Connect your GitHub, GitLab or local Git repository,/,
+    );
+    expect(items[0]?.querySelectorAll('dl.how-contract dd')[1]?.textContent).toBe(
+      expectedIntakeFactoryDescription,
     );
     for (const item of items) {
       expect(item.querySelectorAll('ul.how-roles > li.how-role')).toHaveLength(4);

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import AdaptiveCostEngine from './components/AdaptiveCostEngine';
+import AiAssistantShowcase from './components/AiAssistantShowcase';
 import Comparison from './components/Comparison';
 import FinalCta from './components/FinalCta';
 import Footer from './components/Footer';
@@ -187,6 +188,7 @@ function LandingPage() {
       <main id="main-content">
         <Hero />
         <TheShift />
+        <AiAssistantShowcase />
         <HowItWorks />
         <QualityGate />
         <AdaptiveCostEngine />

@@ -25,7 +25,7 @@ export default function Hero() {
       className="section-hero has-gradient section-fade"
       aria-labelledby="hero-heading"
     >
-      <HeroDotField areaRef={sectionRef} />
+      <HeroDotField areaRef={sectionRef} enableParallax={false} mouseInteractionMode="bulge" />
       <div className="hero-section-blend" aria-hidden="true" />
       <div className="container hero-grid">
         <div className="hero-copy">

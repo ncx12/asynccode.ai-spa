@@ -1023,7 +1023,6 @@ html[data-theme='light'] .topbar-logo-mobile {
 
 @media (min-width: 1024px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .section-hero.has-gradient::after {
-    background-attachment: fixed;
     animation-duration: var(--hero-dots-speed-parallax);
   }
 
