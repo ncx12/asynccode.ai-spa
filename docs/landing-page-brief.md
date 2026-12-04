@@ -129,7 +129,7 @@ Agents implementing the landing page should use the copy below as the canonical 
   > From plain-language ticket to reviewed Pull Request in four stages.
 
 1. **`01` — Connect Repo & Delegate**  
-   Connect your GitHub or local Git repository, set model/budget guardrails, and submit a feature request—optionally refining scope and attaching screenshots with the built-in AI intake assistant.
+   Connect your GitHub, GitLab or local Git repository, set model/budget guardrails, and submit a feature request—optionally refining scope and attaching screenshots with the built-in AI intake assistant.
 2. **`02` — Architecture, Spec & UI Contract**  
    Using your repository's Code Graph, the Architect generates `spec.md`, `plan.md`, and atomic `tasks.md` (plus `ui-spec.md` for UI scope). Large multi-module requests can split into an Epic automatically.
 3. **`03` — Parallel Implementation in Isolated Worktrees**  

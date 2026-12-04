@@ -390,6 +390,9 @@ describe('HowItWorks section structure and copy (#281 T010)', () => {
     const panels = getPanels(container);
     expect(tabs).toHaveLength(4);
     expect(panels).toHaveLength(4);
+    expect(tabs[0]?.querySelector('.how-step-desc')?.textContent?.trim()).toMatch(
+      /^Connect your GitHub, GitLab or local Git repository,/,
+    );
 
     tabs.forEach((tab, index) => {
       const stage = HOW_STAGES[index]!;
@@ -800,6 +803,9 @@ describe('HowItWorks mobile layout and breakpoint switch (#281 T010)', () => {
 
     const items = Array.from(container.querySelectorAll('ol.how-list > li.how-stage'));
     expect(items).toHaveLength(4);
+    expect(items[0]?.querySelector('.how-stage-desc')?.textContent?.trim()).toMatch(
+      /^Connect your GitHub, GitLab or local Git repository,/,
+    );
     for (const item of items) {
       expect(item.querySelectorAll('ul.how-roles > li.how-role')).toHaveLength(4);
       expect(item.querySelector('dl.how-contract')).not.toBeNull();

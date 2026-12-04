@@ -191,7 +191,7 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     expect(start?.nextElementSibling?.classList.contains('final-cta-panel')).toBe(true);
     expect(Array.from(start!.querySelectorAll('ol > li > span:last-child'), (step) => step.textContent))
       .toEqual([
-        'Connect GitHub or local repo',
+        'Connect GitHub, GitLab or local repo',
         'Pick BYOK (0% markup) or Managed AI (ready in 60s)',
         'Describe your first ticket & watch agents ship a previewed PR',
       ]);

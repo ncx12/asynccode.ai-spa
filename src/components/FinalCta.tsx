@@ -1,7 +1,7 @@
 import { PANEL_REGISTER_URL } from '../constants/navigation';
 
 const START_STEPS = [
-  'Connect GitHub or local repo',
+  'Connect GitHub, GitLab or local repo',
   'Pick BYOK (0% markup) or Managed AI (ready in 60s)',
   'Describe your first ticket & watch agents ship a previewed PR',
 ] as const;

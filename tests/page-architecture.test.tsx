@@ -79,7 +79,7 @@ describe('landing page architecture', () => {
     expect(onboarding?.querySelector('h3')?.textContent).toBe('Start in 2 minutes');
     const steps = onboarding?.querySelectorAll('ol > li');
     expect(steps).toHaveLength(3);
-    expect(steps?.[0]?.textContent).toContain('Connect GitHub or local repo');
+    expect(steps?.[0]?.textContent).toContain('Connect GitHub, GitLab or local repo');
     expect(steps?.[1]?.textContent).toContain('Pick BYOK (0% markup) or Managed AI (ready in 60s)');
     expect(steps?.[2]?.textContent).toContain('Describe your first ticket & watch agents ship a previewed PR');
     expect(onboarding?.querySelector(`a[href="${registerUrl}"]`)?.textContent).toContain('Create your workspace');
