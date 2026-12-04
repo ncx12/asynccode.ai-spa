@@ -503,6 +503,7 @@ describe('HowItWorks Factory Constitutions panel (#337 T004)', () => {
     'SOLID',
     'DRY',
     'KISS',
+    'YAGNI',
     'Zero Placeholder Policy',
     'Regression tests',
     '.specify/memory/constitution.md',
@@ -552,7 +553,7 @@ describe('HowItWorks Factory Constitutions panel (#337 T004)', () => {
     expect(
       FACTORY_CONSTITUTION_PRINCIPLES.filter((principle) => principle.isCode).map((p) => p.label),
     ).toEqual(['.specify/memory/constitution.md']);
-    expect(new Set(FACTORY_CONSTITUTION_PRINCIPLES.map((p) => p.id)).size).toBe(6);
+    expect(new Set(FACTORY_CONSTITUTION_PRINCIPLES.map((p) => p.id)).size).toBe(7);
   });
 
   it('renders the panel below the stepper in tabs mode', () => {

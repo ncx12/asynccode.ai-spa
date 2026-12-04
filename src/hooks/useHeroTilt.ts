@@ -247,8 +247,8 @@ export function useHeroTiltController(): HeroTiltController {
 }
 
 export function useHeroTilt(
-  areaRef: RefObject<HTMLElement>,
-  targetRef: RefObject<HTMLElement>,
+  areaRef: RefObject<HTMLElement | null>,
+  targetRef: RefObject<HTMLElement | null>,
 ): void {
   useEffect(() => {
     const area = areaRef.current;
