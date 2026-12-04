@@ -11,6 +11,8 @@ export interface SocialLinkItem {
   readonly ariaLabel: string;
 }
 
+export const PANEL_REGISTER_URL = 'https://panel.asyncode.ai/register';
+
 export const NAV_LINKS: readonly NavLinkItem[] = [
   { href: '#how', label: 'How it works' },
   { href: '#speckit', label: 'SpecKit' },

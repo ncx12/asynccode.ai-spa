@@ -1,20 +1,21 @@
 import { useRef } from 'react';
 import HeroDotField from './HeroDotField';
+import HeroProductWindow from './HeroProductWindow';
 import { useHeroTilt } from '../hooks/useHeroTilt';
+import { PANEL_REGISTER_URL } from '../constants/navigation';
 
-export const HERO_ARCHITECTURE_ITEMS: readonly string[] = [
-  'Architect → Designer → Developer → Reviewer',
-  'Multi-LLM: Claude · OpenAI · Gemini',
-  'Tiered SpecKit: Fast-Track · Spec Lite · Full Spec',
-  'Isolated git worktrees',
-  'Per-branch *.asyncode.dev previews',
+export const HERO_VALUE_ITEMS: readonly string[] = [
+  'Start in 2 minutes',
+  'Built-in Factory Constitutions',
+  'Run 5+ tickets in parallel',
+  'BYOK (0% markup) or Managed AI',
 ];
 
 export default function Hero() {
   const sectionRef = useRef<HTMLElement>(null);
-  const boardImgRef = useRef<HTMLImageElement>(null);
+  const productWindowRef = useRef<HTMLDivElement>(null);
 
-  useHeroTilt(sectionRef, boardImgRef);
+  useHeroTilt(sectionRef, productWindowRef);
 
   return (
     <section
@@ -27,29 +28,29 @@ export default function Hero() {
       <div className="hero-section-blend" aria-hidden="true" />
       <div className="container hero-grid">
         <div className="hero-copy">
-          <span className="hero-eyebrow">CONTROLLED, AUDITABLE SPEC-TO-PR FACTORY</span>
+          <span className="hero-eyebrow">SELF-SERVE SPEC-TO-PR FACTORY</span>
           <h1 id="hero-heading" className="hero-title">
-            Stop babysitting AI in your IDE.{' '}
-            <span className="hero-title-line">Delegate tickets. Ship reviewed PRs.</span>
+            Describe a feature.{' '}
+            <span className="hero-title-line">
+              Ship a tested, previewed PR—without opening an IDE.
+            </span>
           </h1>
           <p className="hero-lead">
-            <strong>asyncode.ai</strong> is an asynchronous software factory for product and
-            engineering teams. Describe a feature in plain language—our multi-LLM pipeline routes
-            every step across <strong>Claude, OpenAI, and Gemini</strong> to balance quality and
-            cost, writes code in an isolated <code>git worktree</code>,
-            runs visual &amp; cross-model code review, and delivers a merge-ready Pull Request with
-            a live preview.
+            <strong>asyncode.ai</strong> turns plain-language tickets into merge-ready Pull
+            Requests. A multi-LLM pipeline across <strong>Claude, OpenAI, and Gemini</strong> writes
+            the code in an isolated <code>git worktree</code>, runs cross-model and visual review,
+            and hands you a live preview.
           </p>
           <div className="hero-actions">
-            <a href="#contact" className="cta-btn">
-              See it on your backlog
+            <a href={PANEL_REGISTER_URL} className="cta-btn">
+              Start building now
             </a>
-            <a href="#how" className="cta-btn-secondary">
-              Explore the pipeline
+            <a href="#contact" className="cta-btn-secondary">
+              Book a live demo
             </a>
           </div>
-          <ul className="hero-arch-strip" aria-label="Platform architecture highlights">
-            {HERO_ARCHITECTURE_ITEMS.map((item) => (
+          <ul className="hero-arch-strip" aria-label="Why teams start today">
+            {HERO_VALUE_ITEMS.map((item) => (
               <li key={item} className="hero-arch-item">
                 {item}
               </li>
@@ -57,23 +58,11 @@ export default function Hero() {
           </ul>
         </div>
 
-        <figure className="hero-visual">
-          <div className="hero-board-frame">
-            <img
-              ref={boardImgRef}
-              src="/assets/img/board.png"
-              alt="Supplied asyncode.ai brand identity board showing light and dark wordmark variants, app icon scaling, spinner-and-cursor mark construction, color palette swatches, and alternative mark concepts"
-              width={1600}
-              height={1530}
-              className="hero-board-img"
-              loading="eager"
-              decoding="async"
-            />
-          </div>
-          <figcaption className="hero-board-caption">
-            Supplied asyncode.ai brand identity board — wordmark variants, icon scaling, mark
-            construction, and palette swatches
-          </figcaption>
+        <figure
+          className="hero-visual"
+          aria-label="asyncode.ai product preview: a plain-language ticket flows through Architect, Designer, Developer and Reviewer to an approved, previewed pull request"
+        >
+          <HeroProductWindow ref={productWindowRef} />
         </figure>
       </div>
     </section>

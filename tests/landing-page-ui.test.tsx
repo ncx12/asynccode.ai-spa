@@ -6,9 +6,9 @@ import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from '../src/App';
 import Footer from '../src/components/Footer';
-import { HERO_ARCHITECTURE_ITEMS } from '../src/components/Hero';
+import { HERO_VALUE_ITEMS } from '../src/components/Hero';
 import { PRICING_PLANS } from '../src/components/Pricing';
-import { NAV_LINKS, SOCIAL_LINKS } from '../src/constants/navigation';
+import { NAV_LINKS, PANEL_REGISTER_URL, SOCIAL_LINKS } from '../src/constants/navigation';
 
 const projectRoot = resolve(__dirname, '..');
 
@@ -112,8 +112,8 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     const h1s = Array.from(container.querySelectorAll('h1'));
     const h2s = Array.from(container.querySelectorAll('h2'));
     expect(h1s).toHaveLength(1);
-    expect(h1s[0]?.textContent).toContain('Stop babysitting AI in your IDE.');
-    expect(h1s[0]?.textContent).toContain('Delegate tickets. Ship reviewed PRs.');
+    expect(h1s[0]?.textContent).toContain('Describe a feature.');
+    expect(h1s[0]?.textContent).toContain('Ship a tested, previewed PR—without opening an IDE.');
 
     expect(h2s.map((h) => h.textContent?.trim())).toEqual([
       'IDE copilots speed up typing. They still bottleneck on one human per terminal.',
@@ -191,7 +191,7 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     expect(topbarActionLabels).toEqual(['Log in', 'Book a live demo']);
   });
 
-  it('renders Hero copy, CTAs, 5 architecture strip items, and truthful board.png alt text in Hero', () => {
+  it('renders Hero copy, self-serve CTAs, 4 value items, and the product window instead of board.png', () => {
     const container = host!;
     const heroSection = container.querySelector('section#hero')!;
     const header = container.querySelector('header.topbar')!;
@@ -208,28 +208,31 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     expect(heroSection.firstElementChild).toBe(heroDotFieldCanvases[0]);
     expect(heroDotFieldCanvases[0]?.getAttribute('style')).toBeNull();
 
-    expect(heroSection.querySelector('.hero-eyebrow')?.textContent?.trim()).toBe(
-      'CONTROLLED, AUDITABLE SPEC-TO-PR FACTORY',
-    );
-    expect(heroSection.querySelector('h1#hero-heading')?.textContent).toContain(
-      'Stop babysitting AI in your IDE.',
-    );
-    expect(heroSection.querySelector('h1#hero-heading')?.textContent).toContain(
-      'Delegate tickets. Ship reviewed PRs.',
-    );
+    expect(
+      heroSection.querySelector('h1#hero-heading')?.textContent?.replace(/\s+/g, ' ').trim(),
+    ).toBe('Describe a feature. Ship a tested, previewed PR—without opening an IDE.');
 
-    const heroPrimaryCta = heroSection.querySelector<HTMLAnchorElement>('a.cta-btn');
+    const heroPrimaryCtas = heroSection.querySelectorAll<HTMLAnchorElement>('a.cta-btn');
     const heroSecondaryCta = heroSection.querySelector<HTMLAnchorElement>('a.cta-btn-secondary');
-    expect(heroPrimaryCta?.textContent?.trim()).toBe('See it on your backlog');
-    expect(heroPrimaryCta?.getAttribute('href')).toBe('#contact');
-    expect(heroSecondaryCta?.textContent?.trim()).toBe('Explore the pipeline');
-    expect(heroSecondaryCta?.getAttribute('href')).toBe('#how');
+    expect(heroPrimaryCtas).toHaveLength(1);
+    expect(PANEL_REGISTER_URL).toBe('https://panel.asyncode.ai/register');
+    expect(heroPrimaryCtas[0]?.textContent?.trim()).toBe('Start building now');
+    expect(heroPrimaryCtas[0]?.getAttribute('href')).toBe('https://panel.asyncode.ai/register');
+    expect(heroSecondaryCta?.textContent?.trim()).toBe('Book a live demo');
+    expect(heroSecondaryCta?.getAttribute('href')).toBe('#contact');
 
-    const archItems = Array.from(heroSection.querySelectorAll('.hero-arch-item')).map((el) =>
+    const valueStrip = heroSection.querySelector('ul.hero-arch-strip');
+    expect(valueStrip?.getAttribute('aria-label')).toBe('Why teams start today');
+    const valueItems = Array.from(heroSection.querySelectorAll('.hero-arch-item')).map((el) =>
       el.textContent?.trim(),
     );
-    expect(archItems).toHaveLength(5);
-    expect(archItems).toEqual([...HERO_ARCHITECTURE_ITEMS]);
+    expect(HERO_VALUE_ITEMS).toEqual([
+      'Start in 2 minutes',
+      'Built-in Factory Constitutions',
+      'Run 5+ tickets in parallel',
+      'BYOK (0% markup) or Managed AI',
+    ]);
+    expect(valueItems).toEqual([...HERO_VALUE_ITEMS]);
 
     // Brand logos with explicit dimensions and alt text (color in header, monochrome in footer)
     const brandLink = header.querySelector<HTMLAnchorElement>('a.topbar-brand');
@@ -263,19 +266,49 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     expect(footerLogo?.getAttribute('height')).toBe('24');
     expect(footer.querySelector('img[src*="-color.svg"]')).toBeNull();
 
-    // Hero & Showcase supplied board.png visuals with truthful brand-board captions & alt text
-    const heroBoard = heroSection.querySelector<HTMLImageElement>(
-      'img[src="/assets/img/board.png"]',
+    // Hero shows the product in action instead of the internal brand board
+    expect(heroSection.querySelector('img[src*="board.png"]')).toBeNull();
+    expect(heroSection.querySelector('figcaption')).toBeNull();
+    expect(heroSection.textContent).not.toContain('brand identity board');
+
+    const heroVisual = heroSection.querySelector('figure.hero-visual');
+    expect(heroVisual?.getAttribute('role')).toBeNull();
+    expect(heroVisual?.getAttribute('aria-label')).toMatch(/^asyncode\.ai product preview:/);
+
+    const productWindow = heroVisual?.querySelector('.hero-product-window');
+    expect(productWindow).not.toBeNull();
+    expect(productWindow?.querySelector('.hero-product-label')?.textContent?.trim()).toBe(
+      'AI Intake',
     );
-    expect(heroBoard).not.toBeNull();
-    expect(heroBoard?.getAttribute('width')).toBe('1600');
-    expect(heroBoard?.getAttribute('height')).toBe('1530');
-    expect(heroBoard?.getAttribute('loading')).toBe('eager');
-    expect(heroBoard?.alt.toLowerCase()).toContain('brand identity board');
-    expect(heroBoard?.alt.toLowerCase()).not.toContain('mockup');
-    expect(heroSection.querySelector('.hero-board-caption')?.textContent?.replace(/\s+/g, ' ').trim()).toBe(
-      'Supplied asyncode.ai brand identity board — wordmark variants, icon scaling, mark construction, and palette swatches',
+    expect(
+      productWindow?.querySelector('blockquote.hero-product-intake')?.textContent?.trim().length,
+    ).toBeGreaterThan(0);
+
+    const pipeline = productWindow?.querySelector('ol.hero-product-pipeline');
+    expect(pipeline?.getAttribute('aria-label')).toBe('Agent pipeline');
+    const roles = Array.from(pipeline?.querySelectorAll('li.hero-product-role') ?? []);
+    expect(roles.map((role) => role.querySelector('.hero-product-role-chip')?.textContent?.trim())).toEqual([
+      'Architect',
+      'Designer',
+      'Developer',
+      'Reviewer',
+    ]);
+    for (const role of roles) {
+      expect(role.getAttribute('data-state')).toBe('done');
+      expect(role.querySelector('svg[aria-hidden="true"]')).not.toBeNull();
+    }
+    expect(pipeline?.querySelectorAll('.hero-product-arrow[aria-hidden="true"]')).toHaveLength(3);
+
+    expect(productWindow?.querySelector('.hero-product-status')?.textContent?.trim()).toBe(
+      'APPROVED',
     );
+    const previewUrl = productWindow?.querySelector('code.hero-product-url');
+    expect(previewUrl?.textContent).toBe('https://app--feat.asyncode.dev');
+    expect(previewUrl?.closest('a')).toBeNull();
+    expect(productWindow?.querySelector('.hero-product-cost')?.textContent).toBe(
+      '$3.85 · 86% KV-Cache',
+    );
+    expect(productWindow?.querySelectorAll('a, button, [tabindex]')).toHaveLength(0);
   });
 
   it('enforces exact section item counts, Capabilities/Comparison headings, and Multi-LLM cost-control labels', () => {
@@ -1180,7 +1213,11 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     expect(heroDotsReducedMotionBody).toContain('opacity: 0.4;');
 
     expect(sectionsCss).toMatch(/\.hero-visual\s*\{[\s\S]*?position:\s*relative;[\s\S]*?z-index:\s*1;/);
-    expect(sectionsCss).toMatch(/\.hero-board-frame\s*\{[\s\S]*?box-shadow:\s*var\(--shadow-visual\);/);
+    const heroProductCss = readFileSync(resolve(projectRoot, 'src/styles/hero-product.css'), 'utf-8');
+    expect(heroProductCss).toMatch(
+      /\.hero-product-window\s*\{[\s\S]*?box-shadow:\s*var\(--shadow-visual\);/,
+    );
+    expect(sectionsCss).not.toMatch(/\.hero-board-/);
 
     // Gradients are scoped to the hero, shift, audit, Tiered SpecKit, and Pricing card backdrops.
     expect(globalsCss.toLowerCase()).not.toMatch(/\b(linear|radial|conic)-gradient\s*\(/);
