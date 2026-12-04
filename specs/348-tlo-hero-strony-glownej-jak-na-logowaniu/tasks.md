@@ -1,0 +1,6 @@
+# Zadania — tło hero bez paralaksy
+
+## US1 (P1) — spokojne tło punktowe
+
+- [ ] T001 [US1] [C:2] **Odłącz paralaksę tła hero.** W `src/components/Hero.tsx` przekaż `enableParallax={false}` do `HeroDotField`. W `src/styles/sections.css` usuń `background-attachment: fixed` z desktopowej reguły `.section-hero.has-gradient::after`, zachowując jej czas animacji i sąsiednią regułę transformacji sekcji. Zachowaj przechył makiety, falę, lokalną reakcję kropek i statyczny fallback (FR-001–FR-004).
+- [ ] T002 [US1] [C:4] **Zaktualizuj regresje i zweryfikuj zmianę.** Po T001 w `tests/hero-parallax-tilt.test.tsx` zaktualizuj istniejący test integracji `Hero` i asercje CSS. Z istniejącymi atrapami Canvas i rAF sprawdź na kolejnych klatkach zerową różnicę między współrzędnymi łuków i pozycjami po symulacji przy ruchu myszy na desktopie oraz dotyku, orientacji i przewijaniu na mobile. Zachowaj sprawdzenie przechyłu makiety. Zastąp oczekiwanie `fixed` asercją jego braku dla tła hero, z zachowaniem testów animacji CSS i stylów makiety. Wykorzystaj regresje trybu ograniczonego ruchu, fali i fallbacku w `tests/hero-dot-field.test.tsx` oraz regresje sekcji w `tests/scroll-parallax.test.tsx`. Uruchom `npm run typecheck`, `npm test` i `npm run build` (FR-001–FR-004).
