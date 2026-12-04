@@ -1,5 +1,6 @@
 import { useRef, useState, type KeyboardEvent } from 'react';
 import { usePricingGlow } from '../hooks/usePricingGlow';
+import { PANEL_REGISTER_URL } from '../constants/navigation';
 import StrokeIcon from './icons/StrokeIcon';
 
 export type PricingPlanId = 'starter' | 'team' | 'agency' | 'enterprise';
@@ -105,7 +106,7 @@ export const PRICING_PLANS: readonly PricingPlan[] = [
     ctas: [
       {
         label: 'Get started',
-        href: 'https://panel.asyncode.ai',
+        href: `${PANEL_REGISTER_URL}?plan=starter`,
         variant: 'primary',
       },
       {
@@ -140,7 +141,7 @@ export const PRICING_PLANS: readonly PricingPlan[] = [
     ctas: [
       {
         label: 'Get started',
-        href: 'https://panel.asyncode.ai',
+        href: `${PANEL_REGISTER_URL}?plan=team`,
         variant: 'primary',
       },
       {
@@ -171,9 +172,14 @@ export const PRICING_PLANS: readonly PricingPlan[] = [
     comparePrice: '($399)',
     ctas: [
       {
+        label: 'Get started',
+        href: `${PANEL_REGISTER_URL}?plan=agency`,
+        variant: 'primary',
+      },
+      {
         label: 'Book a live demo',
         href: '#contact',
-        variant: 'primary',
+        variant: 'secondary',
       },
     ],
   },
@@ -638,14 +644,16 @@ export interface PricingTokenSpendRange {
 
 export const PRICING_TYPICAL_TOKEN_SPEND: readonly PricingTokenSpendRange[] = [
   {
-    amount: '~$0.35–$1',
+    amount: '~$0.35–$2',
     label: 'Fast-Track / Lite fix',
   },
   {
-    amount: '~$1.50–$4.50',
+    amount: '~$3.50–$5.50',
     label: 'Full feature with spec, tests & Cross-Model Review',
   },
 ];
+
+export const PRICING_TOKEN_SPEND_ROI = '~20 shipped PRs/month ≈ $45–$75 in raw API tokens';
 
 function renderCompareCell(value: string, plan: PricingPlan) {
   const featuredClass = plan.featured ? 'pricing-compare-featured' : undefined;
@@ -917,7 +925,7 @@ export default function Pricing() {
                   <span className="pricing-compare-spend-amount">{item.amount}</span> ({item.label})
                 </span>
               ))}
-              .
+              . <span className="pricing-compare-roi">{PRICING_TOKEN_SPEND_ROI}.</span>
             </p>
           </div>
         </div>

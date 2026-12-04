@@ -870,12 +870,15 @@ describe('#pricing', () => {
       'Typical raw API token spend:',
     );
     expect(footnoteLines[1]?.textContent?.replace(/\s+/g, ' ').trim()).toBe(
-      'Typical raw API token spend: ~$0.35–$1 (Fast-Track / Lite fix) · ~$1.50–$4.50 (Full feature with spec, tests & Cross-Model Review).',
+      'Typical raw API token spend: ~$0.35–$2 (Fast-Track / Lite fix) · ~$3.50–$5.50 (Full feature with spec, tests & Cross-Model Review). ~20 shipped PRs/month ≈ $45–$75 in raw API tokens.',
     );
     const spendAmounts = Array.from(
       footnoteLines[1]?.querySelectorAll('.pricing-compare-spend-amount') ?? [],
     ).map((el) => el.textContent?.trim());
-    expect(spendAmounts).toEqual(['~$0.35–$1', '~$1.50–$4.50']);
+    expect(spendAmounts).toEqual(['~$0.35–$2', '~$3.50–$5.50']);
+    expect(footnoteLines[1]?.querySelector('.pricing-compare-roi')?.textContent?.trim()).toBe(
+      '~20 shipped PRs/month ≈ $45–$75 in raw API tokens.',
+    );
 
     expect(compareBlock?.querySelectorAll('[style]').length).toBe(0);
     expect(compareBlock?.querySelectorAll('h4, h5, h6').length).toBe(0);

@@ -558,19 +558,21 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
       expect.arrayContaining(['spec.md', 'ui-spec.md', '*.asyncode.dev']),
     );
 
-    // Section 9: Final CTA (static mailto + workflow anchor, zero backend forms)
+    // Section 9: Final CTA (self-serve register + static demo mailto, zero backend forms)
     const contactSection = container.querySelector('section#contact')!;
     expect(container.querySelectorAll('form')).toHaveLength(0);
     const finalPrimaryCta = contactSection.querySelector<HTMLAnchorElement>('a.cta-btn');
     const finalSecondaryCta =
       contactSection.querySelector<HTMLAnchorElement>('a.cta-btn-secondary');
-    expect(finalPrimaryCta?.textContent?.trim()).toBe('Book a live demo');
-    expect(finalPrimaryCta?.getAttribute('href')).toMatch(/^mailto:/);
-    expect(finalSecondaryCta?.textContent?.trim()).toBe('View sample workflow');
-    expect(finalSecondaryCta?.getAttribute('href')).toBe('#how');
+    expect(finalPrimaryCta?.textContent?.trim()).toBe('Start building now');
+    expect(finalPrimaryCta?.getAttribute('href')).toBe('https://panel.asyncode.ai/register');
+    expect(finalSecondaryCta?.textContent?.trim()).toBe('Book a live demo');
+    expect(finalSecondaryCta?.getAttribute('href')).toBe(
+      'mailto:hello@asyncode.ai?subject=asyncode.ai%20Live%20Demo%20Request',
+    );
   });
 
-  it('renders the Pricing v3 region, 4 flat-fee plans with Starter = 1 project and featured Team, 6 CTA destinations, container-scroll table CSS, and closes the mobile menu when Pricing is selected', () => {
+  it('renders the Pricing v3 region, 4 flat-fee plans with Starter = 1 project and featured Team, 7 CTA destinations, container-scroll table CSS, and closes the mobile menu when Pricing is selected', () => {
     const container = host!;
     const header = container.querySelector('header.topbar')!;
     const toggle = container.querySelector<HTMLButtonElement>('.topbar-menu-toggle')!;
@@ -638,7 +640,7 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
         ctas: [
           {
             label: 'Get started',
-            href: 'https://panel.asyncode.ai',
+            href: 'https://panel.asyncode.ai/register?plan=starter',
             isPrimary: true,
           },
           {
@@ -671,7 +673,7 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
         ctas: [
           {
             label: 'Get started',
-            href: 'https://panel.asyncode.ai',
+            href: 'https://panel.asyncode.ai/register?plan=team',
             isPrimary: true,
           },
           {
@@ -702,9 +704,14 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
         badge: null,
         ctas: [
           {
+            label: 'Get started',
+            href: 'https://panel.asyncode.ai/register?plan=agency',
+            isPrimary: true,
+          },
+          {
             label: 'Book a live demo',
             href: '#contact',
-            isPrimary: true,
+            isPrimary: false,
           },
         ],
       },
@@ -787,13 +794,19 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
       });
     });
 
-    // Total CTAs across Pricing: 6 native links (4 #contact links + 2 same-tab panel links)
+    // Total CTAs across Pricing: 7 native links (4 #contact links + 3 same-tab plan-aware register links)
     const allPricingCtas = Array.from(pricingSection.querySelectorAll<HTMLAnchorElement>('.pricing-actions a'));
-    expect(allPricingCtas).toHaveLength(6);
+    expect(allPricingCtas).toHaveLength(7);
     expect(allPricingCtas.filter((a) => a.getAttribute('href') === '#contact')).toHaveLength(4);
     expect(
-      allPricingCtas.filter((a) => a.getAttribute('href') === 'https://panel.asyncode.ai'),
-    ).toHaveLength(2);
+      allPricingCtas
+        .map((a) => a.getAttribute('href'))
+        .filter((href) => href?.startsWith('https://panel.asyncode.ai/register?plan=')),
+    ).toEqual([
+      'https://panel.asyncode.ai/register?plan=starter',
+      'https://panel.asyncode.ai/register?plan=team',
+      'https://panel.asyncode.ai/register?plan=agency',
+    ]);
 
     // Responsive 4-column desktop / 2-column tablet / 1-column mobile CSS grid rules, hover/reduced-motion glow gating, and container-scroll comparison table CSS
     const sectionsCss = readFileSync(resolve(projectRoot, 'src/styles/sections.css'), 'utf-8');

@@ -1,3 +1,5 @@
+import { PANEL_REGISTER_URL } from '../constants/navigation';
+
 export default function FinalCta() {
   return (
     <section
@@ -16,11 +18,14 @@ export default function FinalCta() {
             inspect the specs, tests, cross-model reviews, and exact token costs firsthand.
           </p>
           <div className="final-cta-actions">
-            <a href="mailto:hello@asyncode.ai?subject=asyncode.ai%20Live%20Demo%20Request" className="cta-btn">
-              Book a live demo
+            <a href={PANEL_REGISTER_URL} className="cta-btn">
+              Start building now
             </a>
-            <a href="#how" className="cta-btn-secondary">
-              View sample workflow
+            <a
+              href="mailto:hello@asyncode.ai?subject=asyncode.ai%20Live%20Demo%20Request"
+              className="cta-btn-secondary"
+            >
+              Book a live demo
             </a>
           </div>
         </div>
