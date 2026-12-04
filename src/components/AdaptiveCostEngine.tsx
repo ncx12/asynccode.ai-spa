@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import {
   COMPLEXITY_TIER_DEFAULT,
   COST_CONTROL_MECHANISMS,
@@ -15,19 +15,13 @@ import RoleRoutingList from './cost-control/RoleRoutingList';
 import TierControl from './cost-control/TierControl';
 
 function formatCostSummary(profile: TierProfile): string {
-  const architectRoute = profile.routes.find((route) => route.role === 'Architect');
-  const architectStatus =
-    !architectRoute || architectRoute.modelClass === 'Skipped'
-      ? 'skipped'
-      : `on ${architectRoute.modelClass}`;
-
-  return `Tier ${profile.tier}: ${profile.track.label} · KV cache ${profile.kvCachePct}% · Architect ${architectStatus}`;
+  const routing = profile.routes.map(({ role, modelClass }) => `${role}: ${modelClass}`).join(', ');
+  return `Tier ${profile.tier}, ${profile.track.label}. Model routing: ${routing}. Approximate input-token savings from KV cache: ${profile.inputSavingsPct}%.`;
 }
 
 export default function AdaptiveCostEngine() {
   const [tier, setTier] = useState<ComplexityTier>(COMPLEXITY_TIER_DEFAULT);
-  const profile = useMemo(() => resolveTierProfile(tier), [tier]);
-  const summary = formatCostSummary(profile);
+  const profile = resolveTierProfile(tier);
 
   return (
     <section
@@ -42,9 +36,8 @@ export default function AdaptiveCostEngine() {
             One complexity slider sizes the process, the models, and the spend.
           </h2>
           <p className="section-lead">
-            Intake scores each ticket 1–10. That single score picks the spec mode, routes each role
-            to the right model, and keeps your KV-cache hot—so small fixes stay cheap and big
-            changes stay governed.
+            Move the slider to see how ticket complexity changes the workflow, model routing, and
+            input-token savings.
           </p>
         </header>
 
@@ -53,23 +46,25 @@ export default function AdaptiveCostEngine() {
             tier={profile.tier}
             track={profile.track}
             onTierChange={setTier}
-            summary={summary}
+            summary={formatCostSummary(profile)}
           />
-          <div className="cost-plane-intake">
-            <IntakeAssistantCard tier={profile.tier} />
-            <ModeSelectionCard />
+          <div className="cost-results">
+            <div className="cost-card cost-process-mode">
+              <h3 className="cost-heading">Process mode</h3>
+              <p>{profile.track.label}</p>
+            </div>
             <RoleRoutingList routes={profile.routes} />
-          </div>
-
-          <div className="cost-plane-metrics">
             <KvCacheMeter
               kvCachePct={profile.kvCachePct}
               inputSavingsPct={profile.inputSavingsPct}
             />
-            <AgentsReportPreview profile={profile} />
-            <ModelRangeCard />
           </div>
         </div>
+
+        <AgentsReportPreview profile={profile} />
+        <IntakeAssistantCard tier={profile.tier} />
+        <ModeSelectionCard />
+        <ModelRangeCard />
 
         <ul className="multi-llm-grid">
           {COST_CONTROL_MECHANISMS.map((mechanism) => (

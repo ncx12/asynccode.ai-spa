@@ -28,7 +28,6 @@ import {
   resolveSpecTrack,
   resolveTierProfile,
   SPEC_TRACKS,
-  type ComplexityTier,
   type RoleRoute,
 } from '../src/constants/costControl';
 
@@ -364,7 +363,7 @@ describe('AdaptiveCostEngine interactive control plane', () => {
       ]),
     );
 
-    const modeCard = section.querySelector('.cost-plane-intake > .cost-card.cost-modes');
+    const modeCard = section.querySelector('.cost-card.cost-modes');
     expect(modeCard).not.toBeNull();
     expect(modeCard?.querySelector('h3')?.textContent).toBe('How the mode is chosen');
     expect(
@@ -381,13 +380,13 @@ describe('AdaptiveCostEngine interactive control plane', () => {
     expect(section.querySelector('form, button, a, [style], h5, h6')).toBeNull();
   });
 
-  it('places one tier control before the six cards in their process and metrics groups', () => {
+  it('places the slider before the results and supporting content', () => {
     const section = renderSection();
     const plane = section.querySelector('.cost-plane')!;
     const groups = Array.from(plane.children, (child) => child.className);
 
     expect(plane.previousElementSibling).toBe(section.querySelector('.section-header'));
-    expect(groups).toEqual(['cost-card cost-control', 'cost-plane-intake', 'cost-plane-metrics']);
+    expect(groups).toEqual(['cost-card cost-control', 'cost-results']);
     expect(section.querySelectorAll('.cost-control')).toHaveLength(1);
     expect(plane.firstElementChild?.querySelector('input.cost-range')).toBe(
       section.querySelector('input.cost-range'),
@@ -396,49 +395,25 @@ describe('AdaptiveCostEngine interactive control plane', () => {
       section.querySelector('output.cost-summary'),
     );
     expect(Array.from(plane.children[1].children, (card) => card.className)).toEqual([
-      'cost-card cost-intake',
-      'cost-card cost-modes',
+      'cost-card cost-process-mode',
       'cost-card cost-routing',
-    ]);
-    expect(Array.from(plane.children[2].children, (card) => card.className)).toEqual([
       'cost-card cost-kv',
-      'cost-card cost-report-block',
-      'cost-card cost-range-guard',
     ]);
-    expect(plane.nextElementSibling).toBe(section.querySelector('.multi-llm-grid'));
+    expect(plane.nextElementSibling).toBe(section.querySelector('.cost-report-block'));
   });
 
-  it('updates all linked indicators consistently when changing tier to 1, 4, 7, and 10', () => {
+  it('updates all linked indicators for every tier', () => {
     const section = renderSection();
     const plane = section.querySelector<HTMLElement>('.cost-plane')!;
     const input = section.querySelector<HTMLInputElement>('input.cost-range')!;
 
-    const cases = [
-      {
-        tier: 1 as ComplexityTier,
-        summary: 'Tier 1: Fast-Track · KV cache 78% · Architect skipped',
-      },
-      {
-        tier: 4 as ComplexityTier,
-        summary: 'Tier 4: Fast-Track · KV cache 83% · Architect on Mid-tier',
-      },
-      {
-        tier: 7 as ComplexityTier,
-        summary: 'Tier 7: Spec Lite · KV cache 89% · Architect on Flagship',
-      },
-      {
-        tier: 10 as ComplexityTier,
-        summary: 'Tier 10: Full Spec · KV cache 94% · Architect on Flagship',
-      },
-    ];
-
-    for (const testCase of cases) {
-      setRangeTier(input, testCase.tier);
-
-      const expected = resolveTierProfile(testCase.tier);
+    for (const tier of COMPLEXITY_TIERS) {
+      setRangeTier(input, tier);
+      const expected = resolveTierProfile(tier);
 
       expect(plane.dataset.tier).toBe(String(expected.tier));
       expect(plane.dataset.track).toBe(expected.track.id);
+      expect(plane.querySelector('.cost-process-mode p')?.textContent).toBe(expected.track.label);
       expect(input.value).toBe(String(expected.tier));
       expect(input.getAttribute('aria-valuetext')).toBe(
         `Tier ${expected.tier} of 10, ${expected.track.label}`,
@@ -505,7 +480,11 @@ describe('AdaptiveCostEngine interactive control plane', () => {
       }
 
       const summary = section.querySelector<HTMLOutputElement>('output.cost-summary');
-      expect(summary?.textContent).toBe(testCase.summary);
+      expect(summary?.textContent).toContain(expected.track.label);
+      expect(summary?.textContent).toContain(`input-token savings from KV cache: ${expected.inputSavingsPct}%`);
+      for (const { role, modelClass } of expected.routes) {
+        expect(summary?.textContent).toContain(`${role}: ${modelClass}`);
+      }
     }
   });
 
@@ -520,18 +499,15 @@ describe('AdaptiveCostEngine interactive control plane', () => {
     expect(output.classList.contains('cost-summary')).toBe(true);
     expect(output.getAttribute('aria-live')).toBe('polite');
     expect(output.getAttribute('for')).toBe(input.id);
-    expect(output.textContent).toBe('Tier 5: Spec Lite · KV cache 85% · Architect on Mid-tier');
+    expect(output.textContent).toContain('Tier 5, Spec Lite.');
   });
 
-  it('renders ModelRangeCard once after AgentsReportPreview with 3 ordered scale items, bounds, and 4 facts', () => {
+  it('renders ModelRangeCard once in supporting content with 3 ordered scale items, bounds, and 4 facts', () => {
     const section = renderSection();
-    const metricsPlane = section.querySelector<HTMLElement>('.cost-plane-metrics');
-    expect(metricsPlane).not.toBeNull();
-
-    const rangeCards = metricsPlane!.querySelectorAll<HTMLElement>('.cost-range-guard');
+    const rangeCards = section.querySelectorAll<HTMLElement>('.cost-range-guard');
     expect(rangeCards).toHaveLength(1);
     const card = rangeCards[0]!;
-    expect(card.previousElementSibling?.classList.contains('cost-report-block')).toBe(true);
+    expect(card.closest('.cost-plane')).toBeNull();
 
     expect(card.querySelector('h3')?.textContent).toBe('Model range guardrails');
 
