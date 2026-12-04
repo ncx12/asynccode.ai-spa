@@ -15,7 +15,7 @@ export default function AgentsReportPreview({ profile }: AgentsReportPreviewProp
     .map((route) => route.role);
 
   return (
-    <div className="cost-report-block">
+    <div className="cost-card cost-report-block">
       <h3 className="cost-heading">Full Agents Report</h3>
       <div className="how-window">
         <div className="how-window-bar">

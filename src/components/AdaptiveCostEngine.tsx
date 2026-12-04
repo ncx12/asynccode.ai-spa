@@ -49,25 +49,23 @@ export default function AdaptiveCostEngine() {
         </header>
 
         <div className="cost-plane" data-tier={profile.tier} data-track={profile.track.id}>
+          <TierControl
+            tier={profile.tier}
+            track={profile.track}
+            onTierChange={setTier}
+            summary={summary}
+          />
           <div className="cost-plane-intake">
             <IntakeAssistantCard tier={profile.tier} />
-            <TierControl
-              tier={profile.tier}
-              track={profile.track}
-              onTierChange={setTier}
-              summary={summary}
-            />
             <ModeSelectionCard />
+            <RoleRoutingList routes={profile.routes} />
           </div>
 
           <div className="cost-plane-metrics">
-            <div className="cost-card cost-metrics">
-              <RoleRoutingList routes={profile.routes} />
-              <KvCacheMeter
-                kvCachePct={profile.kvCachePct}
-                inputSavingsPct={profile.inputSavingsPct}
-              />
-            </div>
+            <KvCacheMeter
+              kvCachePct={profile.kvCachePct}
+              inputSavingsPct={profile.inputSavingsPct}
+            />
             <AgentsReportPreview profile={profile} />
             <ModelRangeCard />
           </div>

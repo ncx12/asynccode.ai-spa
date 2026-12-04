@@ -127,10 +127,15 @@
 /* ── Multi-LLM routing and cost controls ──────────────────────────────── */
 .cost-plane {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
   gap: var(--space-24);
-  max-width: 720px;
   margin-bottom: var(--space-48);
   min-width: 0;
+}
+
+.cost-plane > .cost-control {
+  grid-column: 1 / -1;
 }
 
 .cost-plane-intake,
@@ -150,6 +155,7 @@
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   background-color: var(--color-bg-card);
+  overflow-wrap: anywhere;
 }
 
 .cost-eyebrow {
@@ -566,13 +572,6 @@
 }
 
 /* Model routing per role */
-.cost-routing {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-12);
-  min-width: 0;
-}
-
 .cost-routes {
   display: flex;
   flex-direction: column;
@@ -615,6 +614,7 @@
 
 .cost-model {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-8);
   justify-self: start;
@@ -703,15 +703,6 @@
 }
 
 /* KV cache efficiency meter */
-.cost-kv {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-12);
-  min-width: 0;
-  padding-top: var(--space-24);
-  border-top: 1px solid var(--color-border);
-}
-
 .cost-kv-head {
   display: flex;
   flex-wrap: wrap;
@@ -871,16 +862,17 @@
 }
 
 /* Full Agents Report preview */
-.cost-report-block {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-12);
-  min-width: 0;
+.cost-report-block .how-window-title {
+  white-space: normal;
+}
+
+.cost-report-block .how-window-note {
+  flex-shrink: 1;
 }
 
 .cost-report {
   display: grid;
-  grid-template-columns: minmax(0, 16ch) minmax(0, 1fr);
+  grid-template-columns: minmax(0, min(16ch, 35%)) minmax(0, 1fr);
   gap: var(--space-8) var(--space-16);
   margin: 0;
   min-width: 0;
@@ -1055,13 +1047,9 @@
   flex-shrink: 0;
 }
 
-@media (min-width: 1024px) {
+@media (min-width: 768px) {
   .cost-plane {
-    max-width: none;
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    column-gap: var(--space-48);
-    row-gap: var(--space-24);
-    align-items: start;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
