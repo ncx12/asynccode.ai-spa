@@ -1,4 +1,7 @@
-import { describe, expect, it } from 'vitest';
+import { act } from 'react';
+import { createRoot, type Root } from 'react-dom/client';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import App from '../src/App';
 import {
   LEGAL_CONTACT_EMAIL,
   LEGAL_LAST_UPDATED,
@@ -6,6 +9,7 @@ import {
   TERMS_OF_SERVICE,
   type LegalDocument,
 } from '../src/constants/legal';
+import { NAV_LINKS } from '../src/constants/navigation';
 import { resolveRoute, type AppRoute } from '../src/lib/route';
 
 function documentText(document: LegalDocument): string {
@@ -115,5 +119,96 @@ describe('legal documents content contract', () => {
     expect(text).toContain('GDPR');
     expect(text).toContain('localStorage');
     expect(text).toContain('isolated git worktrees');
+  });
+});
+
+describe('App routing for legal pages', () => {
+  let host: HTMLDivElement | null = null;
+  let root: Root | null = null;
+
+  function renderAt(pathname: string): HTMLDivElement {
+    window.history.replaceState(null, '', pathname);
+    host = document.createElement('div');
+    document.body.appendChild(host);
+    root = createRoot(host);
+    act(() => {
+      root?.render(<App />);
+    });
+    return host;
+  }
+
+  beforeEach(() => {
+    (globalThis as unknown as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT =
+      true;
+    vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
+  });
+
+  afterEach(() => {
+    act(() => {
+      root?.unmount();
+    });
+    root = null;
+    host = null;
+    document.body.innerHTML = '';
+    document.title = '';
+    window.history.replaceState(null, '', '/');
+    vi.restoreAllMocks();
+  });
+
+  it.each([TERMS_OF_SERVICE, PRIVACY_POLICY])(
+    'renders the $title page at /$route',
+    (legalDocument) => {
+      const container = renderAt(`/${legalDocument.route}`);
+
+      const headings = container.querySelectorAll('h1');
+      expect(headings).toHaveLength(1);
+      expect(headings[0]?.textContent?.trim()).toBe(legalDocument.title);
+      expect(document.title).toBe(legalDocument.documentTitle);
+      expect(window.scrollTo).toHaveBeenCalledWith(0, 0);
+      expect(container.querySelector('#hero')).toBeNull();
+      expect(container.querySelector('.legal-updated')?.textContent).toContain(
+        LEGAL_LAST_UPDATED,
+      );
+
+      const backLink = Array.from(container.querySelectorAll('header a')).find(
+        (a) => a.textContent?.trim() === 'Back to home',
+      );
+      expect(backLink?.getAttribute('href')).toBe('/');
+      expect(container.querySelector('header a.topbar-brand')?.getAttribute('href')).toBe('/');
+      expect(container.querySelector('header .theme-toggle')).not.toBeNull();
+
+      const toc = container.querySelector('nav[aria-label="On this page"]');
+      expect(Array.from(toc!.querySelectorAll('a')).map((a) => a.getAttribute('href'))).toEqual(
+        legalDocument.sections.map((section) => `#${section.id}`),
+      );
+      for (const section of legalDocument.sections) {
+        expect(container.querySelector(`section#${section.id} h2`)?.textContent).toBe(
+          section.heading,
+        );
+      }
+      expect(
+        container.querySelector('section#contact a[href="mailto:hello@asyncode.ai"]'),
+      ).not.toBeNull();
+
+      const footer = container.querySelector('footer.site-footer')!;
+      expect(
+        Array.from(footer.querySelectorAll('.footer-nav a')).map((a) => a.getAttribute('href')),
+      ).toEqual(NAV_LINKS.map((link) => `/${link.href}`));
+      expect(footer.querySelector('a.footer-logo-link')?.getAttribute('href')).toBe('/#hero');
+      expect(footer.querySelector('nav.footer-legal a[href="/terms"]')?.textContent).toBe(
+        'Terms of Service',
+      );
+      expect(footer.querySelector('nav.footer-legal a[href="/privacy"]')?.textContent).toBe(
+        'Privacy Policy',
+      );
+    },
+  );
+
+  it('still renders the landing page at /', () => {
+    const container = renderAt('/');
+
+    expect(container.querySelector('#hero')).not.toBeNull();
+    expect(container.querySelector('.legal-page')).toBeNull();
+    expect(container.querySelector('.footer-nav a')?.getAttribute('href')).toBe(NAV_LINKS[0]!.href);
   });
 });

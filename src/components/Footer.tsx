@@ -3,6 +3,8 @@ import LinkedInIcon from './icons/LinkedIn';
 
 export interface FooterProps {
   readonly socialLinks?: readonly SocialLinkItem[];
+  /** Prepended to in-page section anchors, e.g. `/` so links work from `/terms`. */
+  readonly sectionHrefPrefix?: string;
 }
 
 function renderSocialIcon(platform: SocialPlatform) {
@@ -50,7 +52,10 @@ function isVerifiedHttpsUrl(href: string): boolean {
   }
 }
 
-export default function Footer({ socialLinks = SOCIAL_LINKS }: FooterProps = {}) {
+export default function Footer({
+  socialLinks = SOCIAL_LINKS,
+  sectionHrefPrefix = '',
+}: FooterProps = {}) {
   const verifiedSocialLinks = socialLinks.filter(
     (item) => isVerifiedHttpsUrl(item.href) && item.ariaLabel.trim().length > 0,
   );
@@ -60,7 +65,9 @@ export default function Footer({ socialLinks = SOCIAL_LINKS }: FooterProps = {})
       <div className="container">
         <div className="footer-top">
           <div className="footer-brand">
-            <a href="#hero" className="footer-logo-link" aria-label="asyncode.ai — back to top">
+            <a
+              href={`${sectionHrefPrefix}#hero`}
+              className="footer-logo-link" aria-label="asyncode.ai — back to top">
               <img
                 src="/assets/brand/asyncode-logo-mono-white.svg"
                 alt="asyncode.ai"
@@ -76,7 +83,11 @@ export default function Footer({ socialLinks = SOCIAL_LINKS }: FooterProps = {})
 
           <nav className="footer-nav" aria-label="Footer navigation">
             {NAV_LINKS.map((link) => (
-              <a key={link.href} href={link.href} className="footer-nav-link">
+              <a
+                key={link.href}
+                href={`${sectionHrefPrefix}${link.href}`}
+                className="footer-nav-link"
+              >
                 {link.label}
               </a>
             ))}
@@ -100,7 +111,13 @@ export default function Footer({ socialLinks = SOCIAL_LINKS }: FooterProps = {})
           )}
         </div>
 
-        <div className="footer-bottom">© 2026 asyncode.ai. All rights reserved.</div>
+        <div className="footer-bottom">
+          <nav className="footer-legal" aria-label="Legal">
+            <a href="/terms">Terms of Service</a>
+            <a href="/privacy">Privacy Policy</a>
+          </nav>
+          <span className="footer-copyright">© 2026 asyncode.ai. All rights reserved.</span>
+        </div>
       </div>
     </footer>
   );

@@ -4,6 +4,7 @@ import './styles/tokens.css';
 import './styles/globals.css';
 import './styles/sections.css';
 import './styles/hero-product.css';
+import './styles/legal.css';
 import App from './App';
 
 const rootElement = document.getElementById('app');

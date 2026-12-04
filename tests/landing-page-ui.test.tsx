@@ -838,9 +838,20 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     expect(footer.querySelector('.footer-tagline')?.textContent?.trim()).toBe(
       'Autonomous Spec-to-PR Software Factory.',
     );
-    expect(footer.querySelector('.footer-bottom')?.textContent?.trim()).toBe(
+    expect(footer.querySelector('.footer-bottom .footer-copyright')?.textContent?.trim()).toBe(
       '© 2026 asyncode.ai. All rights reserved.',
     );
+    const legalNav = footer.querySelector('nav.footer-legal[aria-label="Legal"]');
+    expect(legalNav).not.toBeNull();
+    expect(
+      Array.from(legalNav!.querySelectorAll('a')).map((a) => ({
+        label: a.textContent?.trim(),
+        href: a.getAttribute('href'),
+      })),
+    ).toEqual([
+      { label: 'Terms of Service', href: '/terms' },
+      { label: 'Privacy Policy', href: '/privacy' },
+    ]);
     expect(SOCIAL_LINKS).toEqual([]);
     expect(footer.querySelectorAll('a.footer-social-link')).toHaveLength(0);
     expect(footer.querySelector('a[href*="linkedin.com"]')).toBeNull();

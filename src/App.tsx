@@ -14,12 +14,15 @@ import TheShift from './components/TheShift';
 import TieredSpecKit from './components/TieredSpecKit';
 import UseCases from './components/UseCases';
 import USP from './components/USP';
+import { PRIVACY_POLICY, TERMS_OF_SERVICE } from './constants/legal';
 import { NAV_LINKS, PANEL_LOGIN_URL, PANEL_REGISTER_URL } from './constants/navigation';
 import { useActiveSection } from './hooks/useActiveSection';
+import { resolveRoute } from './lib/route';
+import LegalPage from './pages/LegalPage';
 
 const NAV_SECTION_IDS = NAV_LINKS.map((link) => link.href.slice(1));
 
-export default function App() {
+function LandingPage() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
   const menuToggleRef = useRef<HTMLButtonElement>(null);
@@ -203,4 +206,18 @@ export default function App() {
       <Footer />
     </>
   );
+}
+
+export default function App() {
+  const route = resolveRoute(window.location.pathname);
+
+  if (route === 'terms') {
+    return <LegalPage document={TERMS_OF_SERVICE} />;
+  }
+
+  if (route === 'privacy') {
+    return <LegalPage document={PRIVACY_POLICY} />;
+  }
+
+  return <LandingPage />;
 }
