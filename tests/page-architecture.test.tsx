@@ -31,7 +31,7 @@ describe('landing page architecture', () => {
 
   it('renders the canonical section order and omits retired IDs', () => {
     expect(Array.from(host.querySelectorAll('main > section'), (section) => section.id)).toEqual([
-      'hero', 'shift', 'how', 'quality', 'cost-control', 'telemetry', 'proof',
+      'hero', 'shift', 'ai-assistant', 'how', 'quality', 'cost-control', 'telemetry', 'proof',
       'comparison', 'pricing', 'contact',
     ]);
     expect(host.querySelectorAll(obsoleteIds.map((id) => '#' + id).join(', '))).toHaveLength(0);
@@ -48,6 +48,8 @@ describe('landing page architecture', () => {
   });
 
   it.each([
+    ['#ai-assistant', 'MODE 01 · SINGLE FR'],
+    ['#ai-assistant', 'MODE 02 · BIG DOC / FULL PRD'],
     ['#quality', 'Deterministic Code Test Gate'],
     ['#telemetry', 'Config Checkpoints (Time Points)'],
     ['#telemetry', 'AI Telemetry Analyst'],

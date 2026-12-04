@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
@@ -76,6 +76,7 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     expect(sectionIds).toEqual([
       'hero',
       'shift',
+      'ai-assistant',
       'how',
       'quality',
       'cost-control',
@@ -114,6 +115,7 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
 
     expect(h2s.map((h) => h.textContent?.trim())).toEqual([
       'IDE copilots speed up typing. They still bottleneck on one human per terminal.',
+      'Start from a single ticket—or drop in a full PRD.',
       'From plain-language ticket to a previewed, reviewed PR in four steps.',
       'Deterministic tests first. A second model next. You stay in control throughout.',
       'One complexity slider sizes the process, the models, and the spend.',
@@ -369,6 +371,20 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     expect(shiftCards[1]?.textContent).toContain('Asynchronous Software Factory');
 
     // Section 4: How It Works (4 stages + explicit 4-role pipeline)
+    // Section 3: Repo-aware AI Assistant (Single FR + Big Doc / PRD -> Sequential PR Chain)
+    const assistantSection = container.querySelector('section#ai-assistant')!;
+    expect(assistantSection).not.toBeNull();
+    expect(assistantSection.querySelectorAll('.assistant-mode-card')).toHaveLength(2);
+    expect(assistantSection.textContent).toContain('MODE 01 · SINGLE FR');
+    expect(assistantSection.textContent).toContain('MODE 02 · BIG DOC / FULL PRD');
+    expect(existsSync(resolve(projectRoot, 'public/assets/video/ai-assistant-demo.webm'))).toBe(true);
+    expect(existsSync(resolve(projectRoot, 'public/assets/video/ai-assistant-poster.png'))).toBe(true);
+    const assistantVideo = assistantSection.querySelector<HTMLVideoElement>('video.assistant-video');
+    expect(assistantVideo?.getAttribute('poster')).toBe('/assets/video/ai-assistant-poster.png');
+    expect(assistantVideo?.querySelector('source')?.getAttribute('src')).toBe(
+      '/assets/video/ai-assistant-demo.webm',
+    );
+
     const howSection = container.querySelector('section#how')!;
     expect(howSection.textContent).toContain('Architect → Designer → Developer → Reviewer');
     const stepNums = Array.from(howSection.querySelectorAll('.how-step-num')).map((el) =>
