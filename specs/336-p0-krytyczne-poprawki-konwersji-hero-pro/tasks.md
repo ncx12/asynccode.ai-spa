@@ -22,4 +22,4 @@ Kolejność: T001 → T002 → T003 → T004 → T005 → T006 → T007. Jedynie
 
 ## Weryfikacja zbiorcza
 
-- [ ] T007 [US1] [US2] [US3] [US4] [C:3] **Regresja całości i build**: Przeszukać `src` i `tests` pod kątem pozostałości (`board.png` w komponentach/meta, `LiveChatFab`, `livechat-fab`, `roadmap`, `Podgląd`, `hero-board`) i usunąć martwe odwołania; uruchomić `npm test`, `npm run typecheck`, `npm run build` i potwierdzić istnienie `dist/terms/index.html` oraz `dist/privacy/index.html` (identycznych z `dist/index.html`). Wszystko zielone.
+- [X] T007 [US1] [US2] [US3] [US4] [C:3] **Regresja całości i build**: Przeszukać `src` i `tests` pod kątem pozostałości (`board.png` w komponentach/meta, `LiveChatFab`, `livechat-fab`, `roadmap`, `Podgląd`, `hero-board`) i usunąć martwe odwołania; uruchomić `npm test`, `npm run typecheck`, `npm run build` i potwierdzić istnienie `dist/terms/index.html` oraz `dist/privacy/index.html` (identycznych z `dist/index.html`). Wszystko zielone.
