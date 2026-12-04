@@ -37,8 +37,8 @@ export function computeStageProgress(
 }
 
 export function useStageScroll(
-  stepRefs: RefObject<readonly (HTMLElement | null)[]>,
-  trackRef: RefObject<HTMLElement>,
+  stepRefs: RefObject<readonly (HTMLElement | null)[] | null>,
+  trackRef: RefObject<HTMLElement | null>,
   onStageChange: (index: number) => void,
 ): void {
   const onStageChangeRef = useRef(onStageChange);

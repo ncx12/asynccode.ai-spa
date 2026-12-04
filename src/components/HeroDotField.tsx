@@ -210,7 +210,7 @@ function acquireCanvas2dContext(canvas: HTMLCanvasElement): CanvasRenderingConte
 // ---------------------------------------------------------------------------
 
 export interface HeroDotFieldProps {
-  areaRef: RefObject<HTMLElement>;
+  areaRef: RefObject<HTMLElement | null>;
   enableParallax?: boolean;
 }
 

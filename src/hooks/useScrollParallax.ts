@@ -35,8 +35,8 @@ export function computeScrollParallaxOffset(
 }
 
 export function useScrollParallax(
-  sectionRef: RefObject<HTMLElement>,
-  targetRef: RefObject<HTMLElement>,
+  sectionRef: RefObject<HTMLElement | null>,
+  targetRef: RefObject<HTMLElement | null>,
   maxOffsetPx: number,
 ): void {
   useEffect(() => {

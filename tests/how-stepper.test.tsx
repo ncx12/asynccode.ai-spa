@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { act } from 'react';
+import { act, type ReactElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import HowItWorks from '../src/components/HowItWorks';
@@ -199,7 +199,7 @@ afterEach(() => {
   snapshots = [];
 });
 
-function mountElement(element: JSX.Element): HTMLDivElement {
+function mountElement(element: ReactElement): HTMLDivElement {
   host = document.createElement('div');
   document.body.innerHTML = '';
   document.body.appendChild(host);
