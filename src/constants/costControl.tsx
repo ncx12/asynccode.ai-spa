@@ -261,3 +261,29 @@ export const COST_CONTROL_MECHANISMS: readonly CostControlMechanism[] = [
     ),
   },
 ];
+
+interface ModeSelectionRule {
+  readonly title: string;
+  readonly description: string;
+}
+
+export const MODE_SELECTION_RULES: readonly ModeSelectionRule[] = [
+  {
+    title: 'Auto classifier',
+    description: 'A fast LLM classifier picks the mode from the scope of changes.',
+  },
+  {
+    title: 'Step 0 Escape Hatch',
+    description: 'The Architect can escalate a ticket to a heavier mode before coding starts.',
+  },
+  {
+    title: 'Manual override',
+    description: 'Force a mode per ticket whenever you want direct control.',
+  },
+];
+
+export const CODE_GRAPH_POINTS: readonly string[] = [
+  'Architecture map read before coding so agents respect module boundaries up front.',
+  'Reuse of canonical modules (DRY) instead of duplicating helpers or business logic.',
+  'A wide blast radius routes the ticket to Full Spec and triggers a deeper audit.',
+];

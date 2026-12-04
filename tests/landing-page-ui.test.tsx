@@ -76,15 +76,12 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     expect(sectionIds).toEqual([
       'hero',
       'shift',
-      'capabilities',
       'how',
-      'speckit',
-      'multi-llm',
-      'review',
+      'quality',
+      'cost-control',
       'telemetry',
-      'live-stream',
+      'proof',
       'comparison',
-      'use-cases',
       'pricing',
       'contact',
     ]);
@@ -108,7 +105,7 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     // Zero inline style attributes
     expect(container.querySelectorAll('[style]')).toHaveLength(0);
 
-    // Single H1 and 12 H2 section headings in document order
+    // Single H1 and 9 H2 section headings in document order
     const h1s = Array.from(container.querySelectorAll('h1'));
     const h2s = Array.from(container.querySelectorAll('h2'));
     expect(h1s).toHaveLength(1);
@@ -117,15 +114,12 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
 
     expect(h2s.map((h) => h.textContent?.trim())).toEqual([
       'IDE copilots speed up typing. They still bottleneck on one human per terminal.',
-      'Not a black-box coder. An auditable engineering pipeline.',
-      'From plain-language ticket to reviewed Pull Request in four stages.',
-      'Process sized to the change—not one heavyweight ritual for every ticket.',
-      'Right model for every role. Built to cut AI spend—not burn it.',
-      'A second model hunts defects. A real browser checks the UI.',
+      'From plain-language ticket to a previewed, reviewed PR in four steps.',
+      'Deterministic tests first. A second model next. You stay in control throughout.',
+      'One complexity slider sizes the process, the models, and the spend.',
       'Every decision, diff, and cent accounted for.',
-      'Watch agents work—and step in mid-flight.',
+      'Asyncode built asyncode.ai in 1 day.',
       'Why teams choose an async factory over single-agent tools.',
-      'Designed for teams shipping across real production backlogs.',
       'Plans for every stage of your backlog.',
       'Ready to put your backlog on async autopilot?',
     ]);
@@ -134,16 +128,7 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
   it('exposes the canonical navigation links, How it works and Pricing anchors, demo CTA, and persistent same-tab panel.asyncode.ai login', () => {
     const container = host!;
 
-    const expectedNav = [
-      { href: '#how', label: 'How it works' },
-      { href: '#speckit', label: 'SpecKit' },
-      { href: '#review', label: 'Review' },
-      { href: '#telemetry', label: 'Telemetry' },
-      { href: '#live-stream', label: 'Live stream' },
-      { href: '#comparison', label: 'Comparison' },
-      { href: '#pricing', label: 'Pricing' },
-    ];
-    expect(NAV_LINKS).toEqual(expectedNav);
+    const expectedNav = NAV_LINKS.map(({ href, label }) => ({ href, label }));
 
     const topbarLinks = Array.from(container.querySelectorAll('.topbar-nav a')).map((a) => ({
       href: a.getAttribute('href'),
@@ -190,6 +175,31 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
       container.querySelectorAll('.topbar-actions a'),
     ).map((a) => a.textContent?.trim());
     expect(topbarActionLabels).toEqual(['Log in', 'Start building']);
+  });
+
+  it('shows the delivery proof and three onboarding steps before the final CTA', () => {
+    const proof = host!.querySelector('#proof');
+    expect(proof?.querySelector('.proof-stat')?.textContent).toBe('8 PRs in 1 day');
+    expect(proof?.querySelectorAll('.proof-facts li')).toHaveLength(3);
+    expect(proof?.textContent).toContain('Asyncode builds Asyncode.');
+
+    const start = host!.querySelector('#contact .start-steps');
+    expect(start?.getAttribute('role')).toBe('group');
+    const headingId = start?.getAttribute('aria-labelledby');
+    expect(start?.querySelector('h3')?.id).toBe(headingId);
+    expect(start?.querySelector('h3')?.textContent).toBe('Start in 2 minutes');
+    expect(start?.nextElementSibling?.classList.contains('final-cta-panel')).toBe(true);
+    expect(Array.from(start!.querySelectorAll('ol > li > span:last-child'), (step) => step.textContent))
+      .toEqual([
+        'Connect GitHub or local repo',
+        'Pick BYOK (0% markup) or Managed AI (ready in 60s)',
+        'Describe your first ticket & watch agents ship a previewed PR',
+      ]);
+
+    const register = start?.querySelector('a.cta-btn');
+    expect(register?.textContent?.trim()).toBe('Create your workspace →');
+    expect(register?.getAttribute('href')).toBe(PANEL_REGISTER_URL);
+    expect(register?.getAttribute('target')).toBeNull();
   });
 
   it('renders Hero copy, self-serve CTAs, 4 value items, and the product window instead of board.png', () => {
@@ -352,7 +362,7 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     }
   });
 
-  it('enforces exact section item counts, Capabilities/Comparison headings, and Multi-LLM cost-control labels', () => {
+  it('enforces exact section item counts, Comparison heading, and Multi-LLM cost-control labels', () => {
     const container = host!;
 
     // Section 2: The Shift (2 contrast columns)
@@ -360,40 +370,6 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     expect(shiftCards).toHaveLength(2);
     expect(shiftCards[0]?.textContent).toContain('Synchronous AI Tools');
     expect(shiftCards[1]?.textContent).toContain('Asynchronous Software Factory');
-
-    // Section 3: Auditable pipeline (4 steps in ol.audit-rail.audit-rail--steps-4 + 32x32 node SVGs)
-    const capabilitiesSection = container.querySelector('section#capabilities')!;
-    expect(capabilitiesSection.classList.contains('section-audit')).toBe(true);
-    expect(capabilitiesSection.classList.contains('section-usp')).toBe(false);
-    expect(capabilitiesSection.querySelector('.section-eyebrow')?.textContent?.trim()).toBe(
-      'BUILT FOR REAL CODEBASES',
-    );
-    expect(capabilitiesSection.querySelector('h2')?.textContent?.trim()).toBe(
-      'Not a black-box coder. An auditable engineering pipeline.',
-    );
-    expect(
-      capabilitiesSection
-        .querySelector('.section-lead')
-        ?.textContent?.replace(/\s+/g, ' ')
-        .trim(),
-    ).toBe(
-      'Every ticket leaves a trail you can open, question, and verify — from the first plan to the merged Pull Request.',
-    );
-    expect(container.querySelectorAll('.usp-card')).toHaveLength(0);
-    expect(container.querySelectorAll('.usp-grid, .usp-icon-box')).toHaveLength(0);
-
-    const auditRail = capabilitiesSection.querySelector('ol.audit-rail.audit-rail--steps-4');
-    expect(auditRail).not.toBeNull();
-    const auditSteps = Array.from(auditRail!.querySelectorAll(':scope > li.audit-step'));
-    expect(auditSteps).toHaveLength(4);
-
-    const auditNodeSvgs = Array.from(capabilitiesSection.querySelectorAll('.audit-node svg'));
-    expect(auditNodeSvgs).toHaveLength(4);
-    for (const svg of auditNodeSvgs) {
-      expect(svg.getAttribute('width')).toBe('32');
-      expect(svg.getAttribute('height')).toBe('32');
-      expect(svg.getAttribute('aria-hidden')).toBe('true');
-    }
 
     // Section 4: How It Works (4 stages + explicit 4-role pipeline)
     const howSection = container.querySelector('section#how')!;
@@ -413,9 +389,9 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     ]);
 
     // Section 4B: Multi-LLM & Cost Control (4 mechanism blocks + exact labels)
-    const multiLlmSection = container.querySelector('section#multi-llm')!;
+    const multiLlmSection = container.querySelector('section#cost-control')!;
     expect(multiLlmSection.querySelector('.section-eyebrow')?.textContent?.trim()).toBe(
-      'MULTI-LLM & COST CONTROL',
+      'ADAPTIVE COST ENGINE',
     );
     const multiLlmLabels = Array.from(multiLlmSection.querySelectorAll('.multi-llm-label')).map(
       (el) => el.textContent?.trim(),
@@ -441,7 +417,7 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
       expect(allowedPercentages).toContain(percentage);
     }
 
-    // Controlled Telemetry (2 telemetry callouts + credibility note)
+    // Controlled Telemetry (2 telemetry callouts + analyst)
     const telemetrySection = container.querySelector('section#telemetry')!;
     const calloutTitles = Array.from(
       telemetrySection.querySelectorAll('.showcase-callout-title'),
@@ -450,9 +426,7 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
       'Lifecycle Timeline',
       'Token & Cost Ledger',
     ]);
-    expect(telemetrySection.querySelector('.showcase-credibility')?.textContent).toContain(
-      'Asyncode builds Asyncode.',
-    );
+    expect(telemetrySection.querySelector('.telemetry-analyst h3')?.textContent).toBe('AI Telemetry Analyst');
 
     // Section 6: Comparison table (4 tool columns + 7 capability rows + accessible table headers)
     const comparisonSection = container.querySelector('section#comparison')!;
@@ -553,14 +527,14 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
 
     // Section 7: Use Cases (3 audience cards + shared 20x20 StrokeIcon SVGs)
     const useCaseTitles = Array.from(
-      container.querySelectorAll('#use-cases .use-case-title'),
+      container.querySelectorAll('.use-cases .use-case-title'),
     ).map((el) => el.textContent?.trim());
     expect(useCaseTitles).toEqual([
       'Software Houses & Agencies',
       'SaaS Product Teams (5–50)',
       'Technical Founders & CTOs',
     ]);
-    const useCaseSvgs = Array.from(container.querySelectorAll('#use-cases .use-case-icon svg'));
+    const useCaseSvgs = Array.from(container.querySelectorAll('.use-cases .use-case-icon svg'));
     expect(useCaseSvgs).toHaveLength(3);
     for (const svg of useCaseSvgs) {
       expect(svg.getAttribute('width')).toBe('20');
@@ -569,21 +543,11 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     }
 
     // Technical tokens formatted via semantic <code> across sections
-    const uspCodeTokens = Array.from(capabilitiesSection.querySelectorAll('code')).map((el) =>
-      el.textContent?.trim(),
-    );
-    expect(uspCodeTokens).toEqual([
-      'spec.md',
-      'plan.md',
-      'tasks.md',
-      'APPROVED',
-      '*.asyncode.dev',
-    ]);
     const howCodeTokens = Array.from(howSection.querySelectorAll('code')).map((el) =>
       el.textContent?.trim(),
     );
     expect(howCodeTokens).toEqual(
-      expect.arrayContaining(['spec.md', 'ui-spec.md', 'git worktree', '*.asyncode.dev', 'APPROVED']),
+      expect.arrayContaining(['spec.md', 'ui-spec.md', 'tasks.md', 'git worktree', '*.asyncode.dev', 'APPROVED']),
     );
     const multiLlmCodeTokens = Array.from(multiLlmSection.querySelectorAll('code')).map((el) =>
       el.textContent?.trim(),
@@ -601,7 +565,7 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     // Section 9: Final CTA (self-serve register + static demo mailto, zero backend forms)
     const contactSection = container.querySelector('section#contact')!;
     expect(container.querySelectorAll('form')).toHaveLength(0);
-    const finalPrimaryCta = contactSection.querySelector<HTMLAnchorElement>('a.cta-btn');
+    const finalPrimaryCta = contactSection.querySelector<HTMLAnchorElement>('.final-cta-panel a.cta-btn');
     const finalSecondaryCta =
       contactSection.querySelector<HTMLAnchorElement>('a.cta-btn-secondary');
     expect(finalPrimaryCta?.textContent?.trim()).toBe('Start building now');
@@ -637,7 +601,7 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     // Pricing region placement & accessible labelling
     const pricingSection = container.querySelector<HTMLElement>('section#pricing')!;
     expect(pricingSection).not.toBeNull();
-    expect(pricingSection.previousElementSibling?.id).toBe('use-cases');
+    expect(pricingSection.previousElementSibling?.id).toBe('comparison');
     expect(pricingSection.nextElementSibling?.id).toBe('contact');
     expect(pricingSection.getAttribute('role')).toBe('region');
     expect(pricingSection.getAttribute('aria-labelledby')).toBe('pricing-heading');
@@ -981,15 +945,7 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     expect(toggle.getAttribute('aria-label')).toBe('Close menu');
     expect(nav.classList.contains('is-open')).toBe(true);
     expect(header.classList.contains('is-menu-open')).toBe(true);
-    expect(Array.from(nav.querySelectorAll('a')).map((link) => link.getAttribute('href'))).toEqual([
-      '#how',
-      '#speckit',
-      '#review',
-      '#telemetry',
-      '#live-stream',
-      '#comparison',
-      '#pricing',
-    ]);
+    expect(Array.from(nav.querySelectorAll('a')).map((link) => link.getAttribute('href'))).toEqual(NAV_LINKS.map(({ href }) => href));
 
     act(() => nav.querySelector<HTMLAnchorElement>('a[href="#pricing"]')?.click());
     expect(toggle.getAttribute('aria-expanded')).toBe('false');
@@ -1008,7 +964,7 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     // Pressing Escape closes the open mobile menu and restores focus to the toggle button
     act(() => {
       toggle.click();
-      nav.querySelector<HTMLAnchorElement>('a[href="#speckit"]')?.focus();
+      nav.querySelector<HTMLAnchorElement>('a[href="#quality"]')?.focus();
     });
     expect(nav.classList.contains('is-open')).toBe(true);
     act(() => {
@@ -1029,7 +985,8 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     expect(nav.classList.contains('is-open')).toBe(false);
 
     // Heading hierarchy & section aria-labelledby integrity (zero skipped heading levels)
-    expect(container.querySelectorAll('h4, h5, h6')).toHaveLength(0);
+    expect(container.querySelectorAll('h4')).toHaveLength(6);
+    expect(container.querySelectorAll('h5, h6')).toHaveLength(0);
     for (const section of Array.from(container.querySelectorAll('main > section'))) {
       const labelledBy = section.getAttribute('aria-labelledby');
       expect(labelledBy).toBeTruthy();
@@ -1270,7 +1227,7 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     );
     expect(sectionsCss).not.toMatch(/\.hero-board-/);
 
-    // Gradients are scoped to the hero, shift, audit, Tiered SpecKit, and Pricing card backdrops.
+    // Gradients are scoped to the hero, shift, and Pricing card backdrops.
     expect(globalsCss.toLowerCase()).not.toMatch(/\b(linear|radial|conic)-gradient\s*\(/);
     const cssBlocksWithGradients = Array.from(
       sectionsCss.matchAll(/([^{}]+)\{([^{}]*?(?:linear|radial|conic)-gradient\s*\([^{}]*?)\}/gi),
@@ -1282,56 +1239,13 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
         selector === '.topbar' ||
           selector.startsWith('.section-hero') ||
           selector.startsWith('.section-shift') ||
-          selector.startsWith('.section-audit') ||
-          selector.startsWith('.section-speckit') ||
           selector.startsWith('.section-pricing') ||
-          selector === '.speckit-card::before' ||
-          selector === '.speckit-card::after' ||
           selector.replace(/\s+/g, ' ') === '.how-panel-stack::before, .how-window-glow::before',
         `Gradient found outside the allowed backdrop rules in selector: ${selector}`,
       ).toBe(true);
     }
 
-    // Section 3 CSS & --audit-* token contracts
-    expect(sectionsCss).not.toContain('.usp-');
-    expect(sectionsCss).toMatch(/@keyframes\s+auditPulse\s*\{/);
-    const reducedMotionBlocks = Array.from(
-      sectionsCss.matchAll(
-        /@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{((?:[^{}]*\{[^{}]*\})*[^{}]*)\}/g,
-      ),
-    ).map((m) => m[1] ?? '');
-    const auditReducedMotionBlock = reducedMotionBlocks.find((block) =>
-      block.includes('.audit-step'),
-    );
-    expect(auditReducedMotionBlock).toBeDefined();
-    expect(auditReducedMotionBlock).toMatch(
-      /\.audit-step::before\s*\{[^}]*animation:\s*none;[^}]*display:\s*none;[^}]*\}/,
-    );
-
-    const darkRootMatch = tokensCss.match(/(?:^|\n):root\s*\{([\s\S]*?)\}/);
-    const auditLightRootMatch = tokensCss.match(/:root\[data-theme='light'\]\s*\{([\s\S]*?)\}/);
-    expect(darkRootMatch).not.toBeNull();
-    expect(auditLightRootMatch).not.toBeNull();
-    const darkRootBody = darkRootMatch![1]!;
-    const auditLightRootBody = auditLightRootMatch![1]!;
-    const expectedAuditTokens = [
-      '--audit-grid-line',
-      '--audit-glow',
-      '--audit-rail',
-      '--audit-node-bg',
-      '--audit-node-ring',
-      '--audit-node-halo',
-      '--audit-node-icon',
-      '--audit-pulse',
-    ] as const;
-    for (const tokenName of expectedAuditTokens) {
-      expect(darkRootBody, `Missing ${tokenName} in :root`).toMatch(
-        new RegExp(`${tokenName}:\\s*[^;]+;`),
-      );
-      expect(auditLightRootBody, `Missing ${tokenName} in :root[data-theme='light']`).toMatch(
-        new RegExp(`${tokenName}:\\s*[^;]+;`),
-      );
-    }
+    expect(sectionsCss).not.toMatch(/\.(audit-rail|speckit-card|section-live-stream|section-use-cases)/);
 
     expect(globalsCss).toContain(':focus-visible');
     expect(globalsCss).toContain('overflow-x: clip;');

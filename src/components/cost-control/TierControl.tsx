@@ -69,8 +69,7 @@ export default function TierControl({
         ))}
       </div>
       <p className="cost-annotation">
-        Illustrative demo. In production, a fast classifier picks the mode from the scope of
-        changes; the Architect can escalate and you can force a mode manually.
+        Illustrative demo.
       </p>
       {summary ? (
         <output className="cost-summary" htmlFor={rangeId} aria-live="polite">
@@ -95,6 +94,7 @@ export default function TierControl({
               <span className="cost-track-range">
                 Tiers {specTrack.tierRange[0]}–{specTrack.tierRange[1]} · {specTrack.fileScope}
               </span>
+              <p className="cost-track-examples">{specTrack.scopeExamples}</p>
               <div className="cost-track-artifacts">
                 {specTrack.artifacts.map((artifact) => (
                   <code key={artifact}>{artifact}</code>

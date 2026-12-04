@@ -4,17 +4,15 @@ import {
   COST_CONTROL_MECHANISMS,
   resolveTierProfile,
   type ComplexityTier,
-  type CostControlMechanism,
   type TierProfile,
 } from '../constants/costControl';
 import AgentsReportPreview from './cost-control/AgentsReportPreview';
 import IntakeAssistantCard from './cost-control/IntakeAssistantCard';
 import KvCacheMeter from './cost-control/KvCacheMeter';
+import ModeSelectionCard from './cost-control/ModeSelectionCard';
 import ModelRangeCard from './cost-control/ModelRangeCard';
 import RoleRoutingList from './cost-control/RoleRoutingList';
 import TierControl from './cost-control/TierControl';
-
-export type { CostControlMechanism };
 
 function formatCostSummary(profile: TierProfile): string {
   const architectRoute = profile.routes.find((route) => route.role === 'Architect');
@@ -26,22 +24,22 @@ function formatCostSummary(profile: TierProfile): string {
   return `Tier ${profile.tier}: ${profile.track.label} · KV cache ${profile.kvCachePct}% · Architect ${architectStatus}`;
 }
 
-export default function MultiLlmCostControl() {
+export default function AdaptiveCostEngine() {
   const [tier, setTier] = useState<ComplexityTier>(COMPLEXITY_TIER_DEFAULT);
   const profile = useMemo(() => resolveTierProfile(tier), [tier]);
   const summary = formatCostSummary(profile);
 
   return (
     <section
-      id="multi-llm"
-      className="section-multi-llm section-pad section-fade"
-      aria-labelledby="multi-llm-heading"
+      id="cost-control"
+      className="section-cost-engine section-pad section-fade"
+      aria-labelledby="cost-control-heading"
     >
       <div className="container">
         <header className="section-header">
-          <span className="section-eyebrow">MULTI-LLM &amp; COST CONTROL</span>
-          <h2 id="multi-llm-heading" className="section-heading">
-            Right model for every role. Built to cut AI spend—not burn it.
+          <span className="section-eyebrow">ADAPTIVE COST ENGINE</span>
+          <h2 id="cost-control-heading" className="section-heading">
+            One complexity slider sizes the process, the models, and the spend.
           </h2>
           <p className="section-lead">
             Running a single frontier model on every prompt drains your token budget and creates
@@ -59,6 +57,7 @@ export default function MultiLlmCostControl() {
               onTierChange={setTier}
               summary={summary}
             />
+            <ModeSelectionCard />
           </div>
 
           <div className="cost-plane-metrics">
