@@ -4,16 +4,14 @@ import Comparison from './components/Comparison';
 import FinalCta from './components/FinalCta';
 import Hero from './components/Hero';
 import HowItWorks from './components/HowItWorks';
-import LiveAgentStream from './components/LiveAgentStream';
 import MultiLlmCostControl from './components/MultiLlmCostControl';
 import Pricing from './components/Pricing';
 import ProductVisuals from './components/ProductVisuals';
-import ReviewAudit from './components/ReviewAudit';
+import QualityGate from './components/QualityGate';
 import ThemeToggle from './components/ThemeToggle';
 import TheShift from './components/TheShift';
 import TieredSpecKit from './components/TieredSpecKit';
 import UseCases from './components/UseCases';
-import USP from './components/USP';
 import { PRIVACY_POLICY, TERMS_OF_SERVICE } from './constants/legal';
 import { NAV_LINKS, PANEL_LOGIN_URL, PANEL_REGISTER_URL } from './constants/navigation';
 import { useActiveSection } from './hooks/useActiveSection';
@@ -190,13 +188,11 @@ function LandingPage() {
       <main id="main-content">
         <Hero />
         <TheShift />
-        <USP />
         <HowItWorks />
+        <QualityGate />
         <TieredSpecKit />
         <MultiLlmCostControl />
-        <ReviewAudit />
         <ProductVisuals />
-        <LiveAgentStream />
         <Comparison />
         <UseCases />
         <Pricing />

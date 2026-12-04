@@ -4,10 +4,9 @@ import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import App from '../src/App';
-import LiveAgentStream from '../src/components/LiveAgentStream';
 import Pricing, { resolveNextAiMode } from '../src/components/Pricing';
 import ProductVisuals from '../src/components/ProductVisuals';
-import ReviewAudit from '../src/components/ReviewAudit';
+import QualityGate from '../src/components/QualityGate';
 import TieredSpecKit from '../src/components/TieredSpecKit';
 import { SPEC_TRACKS } from '../src/constants/costControl';
 
@@ -206,7 +205,7 @@ describe('#speckit', () => {
   });
 });
 
-describe('#review', () => {
+describe('#quality', () => {
   let container: HTMLDivElement;
   let root: Root;
 
@@ -215,7 +214,7 @@ describe('#review', () => {
     document.body.appendChild(container);
     root = createRoot(container);
     act(() => {
-      root.render(<ReviewAudit />);
+      root.render(<QualityGate />);
     });
   });
 
@@ -226,23 +225,40 @@ describe('#review', () => {
     container.remove();
   });
 
-  it('renders the section shell, eyebrow, and H2 without h4-h6 or inline styles', () => {
-    const section = container.querySelector('section#review');
+  it('renders the section shell, eyebrow, and H2 without h5-h6 or inline styles', () => {
+    const section = container.querySelector('section#quality');
     expect(section).not.toBeNull();
-    expect(section?.getAttribute('aria-labelledby')).toBe('review-heading');
-    expect(section?.classList.contains('section-review')).toBe(true);
+    expect(section?.getAttribute('aria-labelledby')).toBe('quality-heading');
+    expect(section?.classList.contains('section-quality')).toBe(true);
     expect(section?.classList.contains('section-pad')).toBe(true);
     expect(section?.classList.contains('section-fade')).toBe(true);
 
     expect(section?.querySelector('.section-eyebrow')?.textContent).toBe(
-      'CROSS-MODEL REVIEW & VISUAL AUDIT',
+      'QUALITY GATE & LIVE CONTROL',
     );
-    expect(section?.querySelector('h2#review-heading')?.textContent).toBe(
-      'A second model hunts defects. A real browser checks the UI.',
+    expect(section?.querySelector('h2#quality-heading')?.textContent).toBe(
+      'Deterministic tests first. A second model next. You stay in control throughout.',
     );
 
-    expect(section?.querySelectorAll('h4, h5, h6').length).toBe(0);
+    expect(section?.querySelectorAll('h5, h6').length).toBe(0);
     expect(section?.querySelectorAll('[style]').length).toBe(0);
+  });
+
+  it('renders the 3 quality gate steps in canonical order with Deterministic Code Test Gate first', () => {
+    const gateSteps = Array.from(container.querySelectorAll('ol.quality-gate > li.quality-gate-step'));
+    expect(gateSteps).toHaveLength(3);
+
+    const stepTitles = gateSteps.map((step) => step.querySelector('h3')?.textContent?.trim());
+    expect(stepTitles).toEqual([
+      'Deterministic Code Test Gate',
+      'Cross-Model Review',
+      'Visual UI Audit & Multi-DB Previews',
+    ]);
+
+    const deterministicText = gateSteps[0]?.textContent ?? '';
+    expect(deterministicText).toContain(
+      'Typecheck, linters, and unit & integration tests must exit green before any model reviews the diff—no LLM opinion can override a failing test.',
+    );
   });
 
   it('renders the 4-step self-healing review loop with different LLM family, awaiting_user_input, and Cross-Model Verdict', () => {
@@ -274,7 +290,7 @@ describe('#review', () => {
       'Console errors',
     ]);
 
-    const dbChips = Array.from(container.querySelectorAll('.db-chip')).map((el) =>
+    const dbChips = Array.from(container.querySelectorAll('.preview-envs .db-chip')).map((el) =>
       el.textContent?.trim(),
     );
     expect(dbChips).toEqual(['MySQL', 'PostgreSQL', 'SQLite', 'MongoDB']);
@@ -283,6 +299,45 @@ describe('#review', () => {
       (code) => code.textContent,
     );
     expect(previewCodes).toContain('*.asyncode.dev');
+  });
+
+  it('renders Live Agent Stream with 3 feature points (H4), awaiting_user_input, and an illustrative stream log of 5-6 entries without interactive controls', () => {
+    const liveCol = container.querySelector('.quality-live');
+    expect(liveCol).not.toBeNull();
+    expect(liveCol?.querySelector('h3')?.textContent?.trim()).toBe(
+      'Live Agent Stream & Mid-Flight Steering',
+    );
+
+    const points = Array.from(liveCol?.querySelectorAll('.stream-points > li') ?? []);
+    expect(points).toHaveLength(3);
+    for (const point of points) {
+      expect(point.querySelector('h4.stream-point-title')).not.toBeNull();
+    }
+
+    const codeTokens = Array.from(liveCol?.querySelectorAll('.stream-points code') ?? []).map(
+      (code) => code.textContent,
+    );
+    expect(codeTokens).toContain('awaiting_user_input');
+
+    const figure = liveCol?.querySelector('figure.how-window.stream-window');
+    expect(figure).not.toBeNull();
+    expect(figure?.querySelector('figcaption')?.textContent?.trim()).toBe('Illustrative stream');
+
+    const logItems = Array.from(figure?.querySelectorAll('ol.stream-log > li') ?? []);
+    expect(logItems.length).toBeGreaterThanOrEqual(5);
+    expect(logItems.length).toBeLessThanOrEqual(6);
+
+    logItems.forEach((item) => {
+      const roleEl = item.querySelector('.stream-role[data-role]');
+      expect(roleEl).not.toBeNull();
+    });
+
+    const guidanceLine = logItems.find((item) =>
+      (item.textContent ?? '').includes('You → Developer: reuse the existing validator'),
+    );
+    expect(guidanceLine).toBeDefined();
+
+    expect(figure?.querySelectorAll('a, button, form, input').length).toBe(0);
   });
 });
 
@@ -408,76 +463,6 @@ describe('#telemetry', () => {
     const css = readFileSync(resolve(process.cwd(), 'src/styles/sections.css'), 'utf8');
     expect(css).not.toMatch(/\.roadmap-badge|\.telemetry-roadmap/);
     expect(css).toMatch(/\.telemetry-checkpoints\s*\{/);
-  });
-});
-
-describe('#live-stream', () => {
-  let container: HTMLDivElement;
-  let root: Root;
-
-  beforeEach(() => {
-    container = document.createElement('div');
-    document.body.appendChild(container);
-    root = createRoot(container);
-    act(() => {
-      root.render(<LiveAgentStream />);
-    });
-  });
-
-  afterEach(() => {
-    act(() => {
-      root.unmount();
-    });
-    container.remove();
-  });
-
-  it('renders the section shell, eyebrow, and H2 without h4-h6 or inline styles', () => {
-    const section = container.querySelector('section#live-stream');
-    expect(section).not.toBeNull();
-    expect(section?.getAttribute('aria-labelledby')).toBe('live-stream-heading');
-    expect(section?.classList.contains('section-live-stream')).toBe(true);
-    expect(section?.classList.contains('section-pad')).toBe(true);
-    expect(section?.classList.contains('section-fade')).toBe(true);
-
-    expect(section?.querySelector('.section-eyebrow')?.textContent).toBe('LIVE AGENT STREAM');
-    expect(section?.querySelector('h2#live-stream-heading')?.textContent).toBe(
-      'Watch agents work—and step in mid-flight.',
-    );
-
-    expect(section?.querySelectorAll('h4, h5, h6').length).toBe(0);
-    expect(section?.querySelectorAll('[style]').length).toBe(0);
-  });
-
-  it('renders 3 stream feature points including awaiting_user_input', () => {
-    const points = Array.from(container.querySelectorAll('.stream-points > li'));
-    expect(points).toHaveLength(3);
-
-    const codeTokens = Array.from(container.querySelectorAll('.stream-points code')).map(
-      (code) => code.textContent,
-    );
-    expect(codeTokens).toContain('awaiting_user_input');
-  });
-
-  it('renders an illustrative stream figure with 5-6 log entries, You → Developer guidance, and no interactive controls', () => {
-    const figure = container.querySelector('figure.how-window.stream-window');
-    expect(figure).not.toBeNull();
-    expect(figure?.querySelector('figcaption')?.textContent?.trim()).toBe('Illustrative stream');
-
-    const logItems = Array.from(figure?.querySelectorAll('ol.stream-log > li') ?? []);
-    expect(logItems.length).toBeGreaterThanOrEqual(5);
-    expect(logItems.length).toBeLessThanOrEqual(6);
-
-    logItems.forEach((item) => {
-      const roleEl = item.querySelector('.stream-role[data-role]');
-      expect(roleEl).not.toBeNull();
-    });
-
-    const guidanceLine = logItems.find((item) =>
-      (item.textContent ?? '').includes('You → Developer: reuse the existing validator'),
-    );
-    expect(guidanceLine).toBeDefined();
-
-    expect(figure?.querySelectorAll('a, button, form, input').length).toBe(0);
   });
 });
 
@@ -970,12 +955,12 @@ describe('global sales landing guards', () => {
     container.remove();
   });
 
-  it('enforces KV-Cache copy hygiene, zero inline styles, no h4-h6, and resolving internal anchors across the full App', () => {
+  it('enforces KV-Cache copy hygiene, zero inline styles, no h5-h6, and resolving internal anchors across the full App', () => {
     const pageText = container.textContent ?? '';
     expect(pageText).not.toMatch(/85%\+|85–90/);
 
     expect(container.querySelectorAll('[style]')).toHaveLength(0);
-    expect(container.querySelectorAll('h4, h5, h6')).toHaveLength(0);
+    expect(container.querySelectorAll('h5, h6')).toHaveLength(0);
 
     const internalLinks = Array.from(container.querySelectorAll<HTMLAnchorElement>('a[href^="#"]'));
     expect(internalLinks.length).toBeGreaterThan(0);

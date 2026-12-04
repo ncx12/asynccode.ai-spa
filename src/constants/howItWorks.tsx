@@ -51,11 +51,18 @@ export interface HowVerdictArtifact {
 
 export type HowArtifact = HowTicketArtifact | HowDocsArtifact | HowLogArtifact | HowVerdictArtifact;
 
+export interface HowStageContract {
+  readonly you: string;
+  readonly factory: ReactNode;
+  readonly artifacts: readonly string[];
+}
+
 export interface HowStage {
   readonly id: HowStageId;
   readonly number: HowStageNumber;
   readonly title: string;
   readonly description: ReactNode;
+  readonly contract: HowStageContract;
   readonly roles: readonly HowRole[];
   readonly icon: ReactNode;
   readonly windowTitle: string;
@@ -69,6 +76,11 @@ export const HOW_STAGES: readonly HowStage[] = [
     title: 'Connect Repo & Delegate',
     description:
       'Connect your GitHub or local Git repository, set model and budget guardrails, and submit a feature request—optionally refining scope and attaching screenshots with the built-in AI intake assistant.',
+    contract: {
+      you: 'Describe the ticket in plain language, attach a screenshot, and set model & budget guardrails.',
+      factory: 'AI Intake clarifies scope, flags gaps, and scores complexity 1–10.',
+      artifacts: ['scoped ticket'],
+    },
     roles: [],
     icon: (
       <>
@@ -103,6 +115,12 @@ export const HOW_STAGES: readonly HowStage[] = [
         automatically.
       </>
     ),
+    contract: {
+      you: 'Read and accept the plan before any code exists.',
+      factory:
+        'The Architect reads your Code Graph and applies built-in Factory Constitutions (SOLID, DRY, zero placeholders); the Designer writes the UI contract.',
+      artifacts: ['spec.md', 'plan.md', 'tasks.md', 'ui-spec.md'],
+    },
     roles: ['Architect', 'Designer'],
     icon: (
       <>
@@ -151,6 +169,16 @@ export const HOW_STAGES: readonly HowStage[] = [
         automatically.
       </>
     ),
+    contract: {
+      you: 'Optional: watch the live stream or steer an agent mid-flight.',
+      factory: (
+        <>
+          Developers run subtasks in parallel <code>git worktree</code> sandboxes; typecheck and
+          tests must pass.
+        </>
+      ),
+      artifacts: ['git worktree', 'tested commits'],
+    },
     roles: ['Developer'],
     icon: (
       <>
@@ -187,6 +215,11 @@ export const HOW_STAGES: readonly HowStage[] = [
         the loop.
       </>
     ),
+    contract: {
+      you: 'Open the preview and merge with one click.',
+      factory: 'Visual UI audit plus cross-model review with automated fix loops.',
+      artifacts: ['APPROVED', '*.asyncode.dev', 'per-step cost log'],
+    },
     roles: ['Designer', 'Reviewer'],
     icon: (
       <>
