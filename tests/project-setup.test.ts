@@ -140,7 +140,7 @@ describe('Project setup & static assets', () => {
     const heading = document.querySelector('#app h1');
     expect(heading).not.toBeNull();
     expect(heading?.textContent).toContain('Describe a feature.');
-    expect(document.querySelector('#app section#capabilities')).not.toBeNull();
+    expect(document.querySelector('#app section#how')).not.toBeNull();
     expect(document.querySelector('#app section#contact')).not.toBeNull();
     expect(document.querySelector('#app footer.site-footer')).not.toBeNull();
   });
