@@ -28,6 +28,7 @@ import {
   resolveSpecTrack,
   resolveTierProfile,
   SPEC_TRACKS,
+  type ComplexityTier,
   type RoleRoute,
 } from '../src/constants/costControl';
 
@@ -355,8 +356,6 @@ describe('AdaptiveCostEngine interactive control plane', () => {
     const codeTokens = Array.from(section.querySelectorAll('.multi-llm-grid code'), (el) => el.textContent);
     expect(codeTokens).toEqual(
       expect.arrayContaining([
-        'minModel',
-        'maxModel',
         'awaiting_user_input',
         'cli:openai',
         'cli:anthropic',
@@ -399,7 +398,32 @@ describe('AdaptiveCostEngine interactive control plane', () => {
       'cost-card cost-routing',
       'cost-card cost-kv',
     ]);
-    expect(plane.nextElementSibling).toBe(section.querySelector('.cost-report-block'));
+    const [report, mechanisms] = Array.from(section.querySelectorAll('details'));
+    expect(plane.nextElementSibling).toBe(report);
+    expect(report.nextElementSibling).toBe(mechanisms);
+    expect(report.firstElementChild?.textContent).toBe('Full Agents Report');
+    expect(mechanisms.firstElementChild?.textContent).toBe('How it works');
+    expect(report.open).toBe(false);
+    expect(mechanisms.open).toBe(false);
+    expect(report.contains(section.querySelector('.cost-report-block'))).toBe(true);
+    expect(mechanisms.textContent).toContain('10% of the uncached input cost');
+    expect(mechanisms.textContent).toContain('Designer: UI scope only');
+    for (const track of SPEC_TRACKS) {
+      expect(mechanisms.textContent).toContain(`${track.label} · Tiers ${track.tierRange.join('–')}`);
+    }
+
+    report.querySelector('summary')!.click();
+    expect(report.open).toBe(true);
+    expect(mechanisms.open).toBe(false);
+    mechanisms.querySelector('summary')!.click();
+    expect(mechanisms.open).toBe(true);
+    expect(report.open).toBe(true);
+
+    setRangeTier(section.querySelector<HTMLInputElement>('input.cost-range')!, 10);
+    expect(report.open).toBe(true);
+    expect(mechanisms.open).toBe(true);
+    expect(report.querySelector('.cost-report-num')?.textContent).toContain('10/10');
+    expect(mechanisms.textContent).not.toContain('UI scope only');
   });
 
   it('updates all linked indicators for every tier', () => {

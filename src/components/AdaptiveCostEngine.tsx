@@ -22,6 +22,7 @@ function formatCostSummary(profile: TierProfile): string {
 export default function AdaptiveCostEngine() {
   const [tier, setTier] = useState<ComplexityTier>(COMPLEXITY_TIER_DEFAULT);
   const profile = resolveTierProfile(tier);
+  const routingNotes = profile.routes.filter(({ note }) => note);
 
   return (
     <section
@@ -61,20 +62,35 @@ export default function AdaptiveCostEngine() {
           </div>
         </div>
 
-        <AgentsReportPreview profile={profile} />
-        <IntakeAssistantCard tier={profile.tier} />
-        <ModeSelectionCard />
-        <ModelRangeCard />
-
-        <ul className="multi-llm-grid">
-          {COST_CONTROL_MECHANISMS.map((mechanism) => (
-            <li className="multi-llm-card" key={mechanism.label}>
-              <span className="multi-llm-label">{mechanism.label}</span>
-              <h3 className="multi-llm-title">{mechanism.title}</h3>
-              <p className="multi-llm-description">{mechanism.description}</p>
-            </li>
-          ))}
-        </ul>
+        <details className="cost-details">
+          <summary>Full Agents Report</summary>
+          <AgentsReportPreview profile={profile} />
+        </details>
+        <details className="cost-details">
+          <summary>How it works</summary>
+          <IntakeAssistantCard tier={profile.tier} />
+          <ModeSelectionCard />
+          <ModelRangeCard />
+          {routingNotes.length > 0 && (
+            <div className="cost-card">
+              <h3 className="cost-heading">Routing notes</h3>
+              <ul>
+                {routingNotes.map(({ role, note }) => (
+                  <li key={role}><strong>{role}:</strong> {note}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+          <ul className="multi-llm-grid">
+            {COST_CONTROL_MECHANISMS.map((mechanism) => (
+              <li className="multi-llm-card" key={mechanism.label}>
+                <span className="multi-llm-label">{mechanism.label}</span>
+                <h3 className="multi-llm-title">{mechanism.title}</h3>
+                <p className="multi-llm-description">{mechanism.description}</p>
+              </li>
+            ))}
+          </ul>
+        </details>
       </div>
     </section>
   );

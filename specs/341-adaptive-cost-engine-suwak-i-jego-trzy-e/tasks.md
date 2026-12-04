@@ -14,7 +14,7 @@ Niezależny test historii obejmuje poziom domyślny, przejścia przez wszystkie 
 
 Niezależny test historii sprawdza dwa domyślnie zamknięte rozwinięcia po wynikach. Po otwarciu raportu i zmianie poziomu raport zachowuje stan otwarcia oraz pokazuje aktualne dane.
 
-- [ ] T004 [US2] [C:3] **Przenieść raport i objaśnienia pod wyniki.** W `src/components/AdaptiveCostEngine.tsx` złożyć dwa niezależne natywne `details/summary`. Wykorzystać `src/components/cost-control/AgentsReportPreview.tsx` z bieżącym profilem, `src/components/cost-control/IntakeAssistantCard.tsx`, `src/components/cost-control/ModeSelectionCard.tsx`, `src/components/cost-control/ModelRangeCard.tsx` i istniejące `SPEC_TRACKS` oraz `COST_CONTROL_MECHANISMS`. Zachować merytoryczne objaśnienia w tym założenie 10% i warunkowe notatki z `profile.routes[].note`, usunąć zbędne powtórzenia angielskich opisów. FR-003, FR-005.
+- [X] T004 [US2] [C:3] **Przenieść raport i objaśnienia pod wyniki.** W `src/components/AdaptiveCostEngine.tsx` złożyć dwa niezależne natywne `details/summary`. Wykorzystać `src/components/cost-control/AgentsReportPreview.tsx` z bieżącym profilem, `src/components/cost-control/IntakeAssistantCard.tsx`, `src/components/cost-control/ModeSelectionCard.tsx`, `src/components/cost-control/ModelRangeCard.tsx` i istniejące `SPEC_TRACKS` oraz `COST_CONTROL_MECHANISMS`. Zachować merytoryczne objaśnienia w tym założenie 10% i warunkowe notatki z `profile.routes[].note`, usunąć zbędne powtórzenia angielskich opisów. FR-003, FR-005.
 
 ## Układ i regresja
 

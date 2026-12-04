@@ -16,7 +16,6 @@ export default function AgentsReportPreview({ profile }: AgentsReportPreviewProp
 
   return (
     <div className="cost-card cost-report-block">
-      <h3 className="cost-heading">Full Agents Report</h3>
       <div className="how-window">
         <div className="how-window-bar">
           <span className="how-window-dots" aria-hidden="true">
@@ -83,10 +82,6 @@ export default function AgentsReportPreview({ profile }: AgentsReportPreviewProp
           </dl>
         </div>
       </div>
-      <p className="cost-text">
-        Every run ends with a Full Agents Report, so product and cost decisions rest on data, not
-        guesswork.
-      </p>
     </div>
   );
 }
