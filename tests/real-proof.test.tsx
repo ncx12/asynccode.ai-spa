@@ -227,6 +227,20 @@ describe('#proof and analyst evidence styles', () => {
     expect(ruleBody('.proof-summary strong')).toMatch(/white-space:\s*nowrap/);
   });
 
+  it('defines grid-template-areas on the base .proof-entry whenever its children use grid-area', () => {
+    const base = ruleBody('.proof-entry');
+    const childrenUseAreas = ['.proof-entry-pr', '.proof-entry-title', '.proof-entry-metrics'].some(
+      (selector) => /grid-area:/.test(ruleBody(selector)),
+    );
+    if (childrenUseAreas) {
+      const areas = base.match(/grid-template-areas:\s*([^;]*);/);
+      expect(areas, 'base .proof-entry must define grid-template-areas').not.toBeNull();
+      for (const name of ['pr', 'title', 'metrics']) {
+        expect(areas![1]).toMatch(new RegExp(`\\b${name}\\b`));
+      }
+    }
+  });
+
   it('styles the non-interactive FR evidence marker as a pill, never as an underlined link', () => {
     const evidence = ruleBody('.analyst-evidence');
     expect(evidence).not.toMatch(/text-decoration/);

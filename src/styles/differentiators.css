@@ -486,6 +486,12 @@
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
+  /* Children use named grid areas at every width, so the mobile stack must
+     define them too — otherwise all three collapse into one implicit cell. */
+  grid-template-areas:
+    'pr'
+    'title'
+    'metrics';
   gap: var(--space-8) var(--space-24);
   min-width: 0;
   padding: var(--space-16) var(--space-20);
