@@ -1,6 +1,7 @@
 import { type RefObject, useEffect, useRef } from 'react';
 import {
   DEFAULT_WAVE,
+  type DotInteractionMode,
   MAX_DOTS,
   PARALLAX_PX_PER_DEG,
   PULSE_ALPHA_BOOST,
@@ -212,6 +213,7 @@ function acquireCanvas2dContext(canvas: HTMLCanvasElement): CanvasRenderingConte
 export interface HeroDotFieldProps {
   areaRef: RefObject<HTMLElement | null>;
   enableParallax?: boolean;
+  mouseInteractionMode?: DotInteractionMode;
 }
 
 function resolveEventNowMs(event?: Event): number {
@@ -231,6 +233,7 @@ function resolveEventNowMs(event?: Event): number {
 export default function HeroDotField({
   areaRef,
   enableParallax = true,
+  mouseInteractionMode = 'wave',
 }: HeroDotFieldProps): React.ReactElement {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const tiltCtrl = useHeroTiltController();
@@ -404,7 +407,9 @@ export default function HeroDotField({
       stepPointerFollower(follower, dtSec);
 
       if (field !== null) {
-        stepDots(field, dtSec, undefined, ENABLE_WAVE ? follower : null);
+        const activeInteractionMode: DotInteractionMode =
+          follower.kind === 'mouse' ? mouseInteractionMode : 'wave';
+        stepDots(field, dtSec, undefined, ENABLE_WAVE ? follower : null, activeInteractionMode);
         if (!ENABLE_WAVE) {
           stepPulses(pulsePool, dtSec, field.count, Math.random, PULSE_LAMBDA);
         }
@@ -864,7 +869,7 @@ export default function HeroDotField({
       mq.removeEventListener('change', handleMqChange);
       deactivate();
     };
-  }, [areaRef, enableParallax, tiltCtrl]);
+  }, [areaRef, enableParallax, mouseInteractionMode, tiltCtrl]);
 
   return (
     <canvas
