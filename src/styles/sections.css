@@ -2902,21 +2902,6 @@ html[data-theme='light'] .topbar-logo-mobile {
   overflow-wrap: anywhere;
 }
 
-.showcase-credibility {
-  margin-top: var(--space-24);
-  padding-top: var(--space-20);
-  border-top: 1px solid var(--color-border);
-  font-size: var(--text-small);
-  line-height: var(--lh-body);
-  color: var(--color-fg-muted);
-}
-
-.showcase-credibility em {
-  color: var(--color-fg);
-  font-style: italic;
-  font-weight: 600;
-}
-
 /* ── Section 2: The Shift (#shift) ─────────────────────────────────────── */
 .section-shift {
   position: relative;

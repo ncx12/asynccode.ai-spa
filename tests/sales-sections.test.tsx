@@ -348,9 +348,47 @@ describe('#telemetry', () => {
     );
     expect(calloutTitles).toEqual(['Lifecycle Timeline', 'Token & Cost Ledger']);
 
-    expect(container.querySelector('.showcase-credibility')?.textContent).toContain(
-      'Asyncode builds Asyncode.',
-    );
+    expect(container.querySelector('.showcase-credibility')).toBeNull();
+    expect(container.textContent).not.toContain('Asyncode builds Asyncode.');
+  });
+
+  it('renders the AI Telemetry Analyst block as static, Team+ gated content after Time Points', () => {
+    const analyst = container.querySelector('section#telemetry article.telemetry-analyst');
+    expect(analyst).not.toBeNull();
+    expect(analyst!.previousElementSibling?.classList.contains('telemetry-checkpoints')).toBe(true);
+
+    const heading = analyst!.querySelector('h3#telemetry-analyst-heading');
+    expect(heading?.textContent?.trim()).toBe('AI Telemetry Analyst');
+    expect(analyst!.getAttribute('aria-labelledby')).toBe('telemetry-analyst-heading');
+    expect(analyst!.querySelector('.plan-tag')?.textContent?.trim()).toBe('Team+');
+
+    const lead = analyst!.querySelector('.telemetry-analyst-lead')?.textContent ?? '';
+    expect(lead).toContain('plain language (EN/PL)');
+    expect(lead).toContain('P95');
+    expect(lead).toContain('KV-Cache');
+    expect(lead).toContain('outliers');
+
+    const featureTitles = Array.from(
+      analyst!.querySelectorAll('ul.telemetry-analyst-features > li strong'),
+    ).map((el) => el.textContent?.trim());
+    expect(featureTitles).toEqual([
+      'Zero hallucinations',
+      'Post-Checkpoint Insights',
+      'Saved Analysis Threads',
+      '1-Click Recommendation → Feature Request',
+    ]);
+
+    const answer = analyst!.querySelector('.analyst-msg.is-answer');
+    expect(answer).not.toBeNull();
+    const answerCodes = Array.from(answer!.querySelectorAll('code')).map((el) => el.textContent);
+    expect(answerCodes).toEqual(expect.arrayContaining(['exact', 'n']));
+    expect(answer!.textContent).toContain('median vs. mean');
+    expect(answer!.querySelector('span.analyst-evidence')?.textContent).toContain('FR evidence');
+    expect((answer!.textContent ?? '').replace(/P95/g, '')).not.toMatch(/\d/);
+
+    expect(analyst!.querySelectorAll('input, button, textarea')).toHaveLength(0);
+    expect(analyst!.querySelectorAll('h4, h5, h6')).toHaveLength(0);
+    expect(analyst!.querySelectorAll('[style]')).toHaveLength(0);
   });
 
   it('renders the telemetry decisions screenshot as a clean graphic tile without text overlay', () => {

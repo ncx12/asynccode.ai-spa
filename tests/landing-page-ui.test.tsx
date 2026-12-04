@@ -441,7 +441,7 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
       expect(allowedPercentages).toContain(percentage);
     }
 
-    // Controlled Telemetry (2 telemetry callouts + credibility note)
+    // Controlled Telemetry (2 telemetry callouts + AI Telemetry Analyst block)
     const telemetrySection = container.querySelector('section#telemetry')!;
     const calloutTitles = Array.from(
       telemetrySection.querySelectorAll('.showcase-callout-title'),
@@ -450,9 +450,8 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
       'Lifecycle Timeline',
       'Token & Cost Ledger',
     ]);
-    expect(telemetrySection.querySelector('.showcase-credibility')?.textContent).toContain(
-      'Asyncode builds Asyncode.',
-    );
+    expect(telemetrySection.querySelector('article.telemetry-analyst')).not.toBeNull();
+    expect(telemetrySection.querySelector('.showcase-credibility')).toBeNull();
 
     // Section 6: Comparison table (4 tool columns + 7 capability rows + accessible table headers)
     const comparisonSection = container.querySelector('section#comparison')!;
