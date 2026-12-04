@@ -4,7 +4,7 @@ Kolejność: T001 najpierw (wspólny plik stylów + import). T002–T005 mogą i
 
 ## Fundament
 
-- [ ] T001 [US1] [US2] [US3] [US4] [C:2] **Nowy plik stylów wyróżników**: Utworzyć `src/styles/differentiators.css` (nagłówek-komentarz + wspólna klasa `.plan-tag` na tokenach z `src/styles/tokens.css`, Dark/Light, `@media (prefers-reduced-motion: reduce)` wyłączające transitions nowych klas) i zaimportować go w `src/main.tsx` po `./styles/hero-product.css`. Z `src/styles/sections.css` NIE dopisywać nowych bloków (plik 5329 l. — Filar 8). Test w `tests/project-setup.test.ts`: `src/main.tsx` importuje `differentiators.css`, plik istnieje.
+- [X] T001 [US1] [US2] [US3] [US4] [C:2] **Nowy plik stylów wyróżników**: Utworzyć `src/styles/differentiators.css` (nagłówek-komentarz + wspólna klasa `.plan-tag` na tokenach z `src/styles/tokens.css`, Dark/Light, `@media (prefers-reduced-motion: reduce)` wyłączające transitions nowych klas) i zaimportować go w `src/main.tsx` po `./styles/hero-product.css`. Z `src/styles/sections.css` NIE dopisywać nowych bloków (plik 5329 l. — Filar 8). Test w `tests/project-setup.test.ts`: `src/main.tsx` importuje `differentiators.css`, plik istnieje.
 
 ## US1 — AI Telemetry Analyst
 

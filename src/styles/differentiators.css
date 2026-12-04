@@ -1,0 +1,36 @@
+/* ── System differentiators (AI Telemetry Analyst, Deterministic Code Test
+   Gate, Factory Constitutions, "Real Proof" case study) ───────────────────
+   Dedicated stylesheet so sections.css does not keep growing. All colours
+   come from theme tokens (tokens.css), so Dark/Light are resolved by
+   html[data-theme] without per-theme overrides here. */
+
+/* Shared plan-availability badge (e.g. "Team+", "All plans"). */
+.plan-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: 2px var(--space-8);
+  border: 1px solid var(--color-accent-brand-soft);
+  border-radius: var(--radius-pill);
+  background-color: var(--color-accent-brand-soft);
+  color: var(--color-accent-brand);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  transition:
+    border-color var(--transition-fast),
+    background-color var(--transition-fast);
+}
+
+.plan-tag:hover {
+  border-color: var(--color-accent-brand);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plan-tag {
+    transition: none;
+  }
+}
