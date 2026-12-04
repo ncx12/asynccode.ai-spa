@@ -1,4 +1,12 @@
 import type { ReactNode } from 'react';
+import {
+  PROOF_POLISH_ROUNDS,
+  PROOF_STATS,
+  PROOF_TIMELINE,
+  PROOF_TOTAL_COST,
+  PROOF_TYPICAL_ITERATION_COST,
+  PROOF_TYPICAL_ITERATION_TIME,
+} from '../constants/realProof';
 import StrokeIcon from './icons/StrokeIcon';
 
 const PROOF_FACTS: readonly ReactNode[] = [
@@ -31,7 +39,7 @@ export default function RealProof() {
 
           <div className="proof-card">
             <p className="proof-stat-value">
-              <strong className="proof-stat-number">8</strong>{' '}
+              <strong className="proof-stat-number">{PROOF_STATS[0].value}</strong>{' '}
               <span className="proof-stat-label">PRs in 1 day</span>
             </p>
 
@@ -48,6 +56,27 @@ export default function RealProof() {
               ))}
             </ul>
           </div>
+        </div>
+
+        <div className="proof-card proof-production">
+          <p>{PROOF_STATS.slice(1).map(({ value, label }) => `${value} ${label}`).join(' · ')}</p>
+          <ol className="proof-timeline" aria-label="Selected pull requests">
+            {PROOF_TIMELINE.map((entry) => (
+              <li key={entry.pr}>
+                <h3><code>{entry.pr}</code> {entry.title}</h3>
+                <p>
+                  {entry.subtasks} subtasks · {entry.durationMin} min · {entry.costUsd} API cost
+                  {entry.kvCachePct && ` · ${entry.kvCachePct} KV-Cache`}
+                </p>
+              </li>
+            ))}
+          </ol>
+          <p className="proof-summary">
+            A typical UI iteration took {PROOF_TYPICAL_ITERATION_TIME} and cost{' '}
+            <strong>{PROOF_TYPICAL_ITERATION_COST}</strong>. Building the site from scratch and
+            completing {PROOF_POLISH_ROUNDS} rounds of UX polish cost about{' '}
+            <strong>{PROOF_TOTAL_COST}</strong> in raw API tokens.
+          </p>
         </div>
       </div>
     </section>

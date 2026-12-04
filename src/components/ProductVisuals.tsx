@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import TelemetryAnalyst from './telemetry/TelemetryAnalyst';
 
 export interface ShowcaseCallout {
   readonly id: string;
@@ -152,14 +153,7 @@ export default function ProductVisuals() {
             </p>
           </article>
 
-          <article className="telemetry-analyst">
-            <h3 className="telemetry-analyst-title">AI Telemetry Analyst</h3>
-            <p className="telemetry-analyst-desc">
-              Ask plain-language questions about cost, latency, and review loops—the analyst answers
-              from your own telemetry and Time Points and points to the config change that moved the
-              numbers.
-            </p>
-          </article>
+          <TelemetryAnalyst />
         </div>
       </div>
     </section>

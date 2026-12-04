@@ -223,13 +223,6 @@
   overflow-wrap: anywhere;
 }
 
-.telemetry-analyst-desc {
-  font-size: var(--text-small);
-  line-height: var(--lh-body);
-  color: var(--color-fg-muted);
-  overflow-wrap: anywhere;
-}
-
 .proof-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -249,6 +242,28 @@
   background-color: var(--color-bg-card);
   box-shadow: var(--shadow-card);
   min-width: 0;
+}
+
+.proof-production {
+  margin-top: var(--space-24);
+}
+
+.proof-production p {
+  margin: 0;
+  color: var(--color-fg-muted);
+}
+
+.proof-timeline {
+  display: grid;
+  gap: var(--space-16);
+  margin: 0;
+  padding-inline-start: var(--space-24);
+}
+
+.proof-timeline h3 {
+  margin: 0;
+  font-size: var(--text-body);
+  overflow-wrap: anywhere;
 }
 
 .proof-stat-value {

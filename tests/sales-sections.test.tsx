@@ -273,11 +273,10 @@ describe('#telemetry', () => {
     const analystCard = section?.querySelector('article.telemetry-analyst');
     expect(analystCard).not.toBeNull();
     expect(analystCard?.querySelector('h3')?.textContent).toBe('AI Telemetry Analyst');
-    expect(
-      analystCard?.querySelector('.telemetry-analyst-desc')?.textContent?.replace(/\s+/g, ' ').trim(),
-    ).toBe(
-      'Ask plain-language questions about cost, latency, and review loops—the analyst answers from your own telemetry and Time Points and points to the config change that moved the numbers.',
-    );
+    expect(analystCard?.querySelector('.plan-tag')?.textContent).toBe('Team+');
+    expect(analystCard?.querySelector('.analyst-msg.is-answer')?.textContent).toContain('FR evidence');
+    expect(analystCard?.textContent).toContain('Saved Analysis Threads');
+    expect(analystCard?.textContent).toContain('1-Click Recommendation → Feature Request');
   });
 
   it('drops the roadmap selectors from the section stylesheet', () => {

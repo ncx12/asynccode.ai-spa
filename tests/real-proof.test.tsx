@@ -118,6 +118,24 @@ describe('#proof section', () => {
     expect(section?.querySelectorAll('[style]')).toHaveLength(0);
   });
 
+  it('renders the production measurements for each selected PR and the build summary', () => {
+    const host = mount(<RealProof />);
+    const entries = Array.from(host.querySelectorAll('#proof .proof-timeline > li'));
+    expect(entries).toHaveLength(PROOF_TIMELINE.length);
+    PROOF_TIMELINE.forEach((entry, index) => {
+      const row = entries[index];
+      expect(row.querySelector('code')?.textContent).toBe(entry.pr);
+      const metrics = `${entry.subtasks} subtasks · ${entry.durationMin} min · ${entry.costUsd} API cost`;
+      const cache = entry.kvCachePct ? ` · ${entry.kvCachePct} KV-Cache` : '';
+      expect(row.querySelector('p')?.textContent?.replace(/\s+/g, ' ').trim()).toBe(metrics + cache);
+    });
+    const summary = host.querySelector('#proof .proof-summary')?.textContent;
+    expect(summary).toContain(PROOF_TYPICAL_ITERATION_COST);
+    expect(summary).toContain(PROOF_TYPICAL_ITERATION_TIME);
+    expect(summary).toContain(PROOF_TOTAL_COST);
+    expect(summary).toContain(`${PROOF_POLISH_ROUNDS} rounds`);
+  });
+
   it('renders the 3 proof facts with the *.asyncode.dev code token', () => {
     const host = mount(<RealProof />);
     const facts = Array.from(host.querySelectorAll('ul.proof-facts > li')).map((li) =>
