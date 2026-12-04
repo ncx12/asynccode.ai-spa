@@ -408,42 +408,49 @@ describe('HowItWorks section structure and copy (#281 T010)', () => {
     expect(HOW_STAGES.map((stage) => stage.number)).toEqual(['01', '02', '03', '04']);
   });
 
-  it('shows the artifact content that matches the brief for each stage', () => {
+  it('shows the real panel screenshot and caption that matches the brief for each stage', () => {
     arrange();
     const container = mountHowItWorks();
     const panels = getPanels(container);
 
-    const [delegate, spec, implement, merge] = panels.map((panel) => panel.textContent ?? '');
+    const expectedWindows = [
+      {
+        title: 'new-ticket',
+        src: '/assets/img/how/stage-01-delegate.png',
+        captionSnippet: 'AI Intake Assistant',
+      },
+      {
+        title: 'spec artifacts',
+        src: '/assets/img/how/stage-02-spec.png',
+        captionSnippet: 'spec.md, plan.md, tasks.md, and ui-spec.md',
+      },
+      {
+        title: 'parallel worktrees',
+        src: '/assets/img/how/stage-03-implement.png',
+        captionSnippet: 'isolated git worktree',
+      },
+      {
+        title: 'review & merge',
+        src: '/assets/img/how/stage-04-merge.png',
+        captionSnippet: 'Auto-merge',
+      },
+    ];
 
-    // 01: ticket form with screenshot attachment and model/budget guardrails
-    expect(panels[0]!.querySelector('.how-window-title')?.textContent).toBe('new-ticket');
-    expect(delegate).toContain('screenshot.png');
-    expect(delegate).toContain('minModel');
-    expect(delegate).toContain('maxModel');
-    expect(delegate).toContain('Budget guardrail: set per ticket');
+    expectedWindows.forEach((expected, index) => {
+      const panel = panels[index]!;
+      expect(panel.querySelector('.how-window-title')?.textContent).toBe(expected.title);
+      expect(panel.querySelector('.how-window-note')?.textContent).toBe('Live panel UI');
 
-    // 02: spec, plan, tasks and UI contract excerpts + Epic footnote
-    expect(panels[1]!.querySelector('.how-window-title')?.textContent).toBe('spec artifacts');
-    for (const file of ['spec.md', 'plan.md', 'tasks.md', 'ui-spec.md']) {
-      expect(spec).toContain(file);
-    }
-    expect(spec).toContain('Large multi-module requests can split into an Epic.');
+      const img = panel.querySelector<HTMLImageElement>('img.how-screenshot-img');
+      expect(img).not.toBeNull();
+      expect(img?.getAttribute('src')).toBe(expected.src);
+      expect(img?.getAttribute('width')).toBe('1200');
+      expect(img?.getAttribute('height')).toBe('750');
+      expect(img?.getAttribute('alt')?.trim().length).toBeGreaterThan(20);
 
-    // 03: parallel git worktree log with typecheck and test results, ending in a summary
-    expect(panels[2]!.querySelector('.how-window-title')?.textContent).toBe('parallel worktrees');
-    expect(implement).toContain('git worktree add');
-    expect(implement).toContain('typecheck … passed');
-    expect(implement).toContain('unit + integration tests … passed');
-    expect(implement).toContain('resolved');
-    expect(implement).toContain('Worktrees ready for review');
-
-    // 04: Reviewer verdict from another LLM family, preview URL, merge action and auto-merge footnote
-    expect(panels[3]!.querySelector('.how-window-title')?.textContent).toBe('review & merge');
-    expect(merge).toContain('APPROVED');
-    expect(merge).toContain('Independent Reviewer · from a different LLM family');
-    expect(merge).toContain('.asyncode.dev');
-    expect(merge).toContain('Merge Pull Request');
-    expect(merge).toContain('Or let auto-merge close the loop.');
+      const caption = panel.querySelector('figcaption.how-screenshot-caption')?.textContent ?? '';
+      expect(caption).toContain(expected.captionSnippet);
+    });
   });
 
   it('renders the You / Factory / Artifacts stage contract in every tabpanel', () => {

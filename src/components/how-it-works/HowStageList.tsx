@@ -22,7 +22,7 @@ export default function HowStageList() {
           <RoleChips activeRoles={stage.roles} />
           <StageContract contract={stage.contract} />
           <div className="how-window-glow">
-            <ArtifactPanel windowTitle={stage.windowTitle} artifact={stage.artifact} />
+            <ArtifactPanel windowTitle={stage.windowTitle} screenshot={stage.screenshot} />
           </div>
         </li>
       ))}

@@ -2199,6 +2199,37 @@ html[data-theme='light'] .topbar-logo-mobile {
   padding: var(--space-20);
 }
 
+.how-window-body--media {
+  padding: 0;
+  gap: 0;
+}
+
+.how-screenshot-figure {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  min-width: 0;
+  background-color: var(--color-bg-soft);
+}
+
+.how-screenshot-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+}
+
+.how-screenshot-caption {
+  margin: 0;
+  padding: var(--space-12) var(--space-16);
+  border-top: 1px solid var(--color-border);
+  background-color: var(--color-bg-card);
+  font-size: var(--text-xs);
+  line-height: var(--lh-body);
+  color: var(--color-fg-muted);
+}
+
 .how-mock-block {
   min-width: 0;
   padding: var(--space-12);

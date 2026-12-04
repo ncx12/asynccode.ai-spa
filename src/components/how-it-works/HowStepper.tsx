@@ -171,7 +171,7 @@ export default function HowStepper() {
                 className="how-panel"
               >
                 <StageContract contract={stage.contract} />
-                <ArtifactPanel windowTitle={stage.windowTitle} artifact={stage.artifact} />
+                <ArtifactPanel windowTitle={stage.windowTitle} screenshot={stage.screenshot} />
               </div>
             );
           })}

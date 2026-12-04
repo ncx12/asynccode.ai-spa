@@ -51,6 +51,14 @@ export interface HowVerdictArtifact {
 
 export type HowArtifact = HowTicketArtifact | HowDocsArtifact | HowLogArtifact | HowVerdictArtifact;
 
+export interface HowStageScreenshot {
+  readonly src: string;
+  readonly alt: string;
+  readonly caption: string;
+  readonly width: number;
+  readonly height: number;
+}
+
 export interface HowStageContract {
   readonly you: string;
   readonly factory: ReactNode;
@@ -66,6 +74,7 @@ export interface HowStage {
   readonly roles: readonly HowRole[];
   readonly icon: ReactNode;
   readonly windowTitle: string;
+  readonly screenshot: HowStageScreenshot;
   readonly artifact: HowArtifact;
 }
 
@@ -89,6 +98,13 @@ export const HOW_STAGES: readonly HowStage[] = [
       </>
     ),
     windowTitle: 'new-ticket',
+    screenshot: {
+      src: '/assets/img/how/stage-01-delegate.png',
+      alt: 'asyncode.ai panel showing the Feature Requests board and AI Assistant drafting a new onboarding walkthrough ticket with SpecKit auto-tiering',
+      caption: 'AI Intake Assistant turns plain-language requirements into a structured Feature Request draft.',
+      width: 1200,
+      height: 750,
+    },
     artifact: {
       kind: 'ticket',
       ticketTitle: 'Add CSV export to the invoices list',
@@ -131,6 +147,13 @@ export const HOW_STAGES: readonly HowStage[] = [
       </>
     ),
     windowTitle: 'spec artifacts',
+    screenshot: {
+      src: '/assets/img/how/stage-02-spec.png',
+      alt: 'asyncode.ai stage history showing Architect generating spec.md, plan.md, tasks.md and Designer producing the ui-spec.md contract',
+      caption: 'Architect (Claude Opus) and Designer (Claude Sonnet) publish spec.md, plan.md, tasks.md, and ui-spec.md with per-stage token telemetry.',
+      width: 1200,
+      height: 750,
+    },
     artifact: {
       kind: 'docs',
       documents: [
@@ -189,6 +212,13 @@ export const HOW_STAGES: readonly HowStage[] = [
       </>
     ),
     windowTitle: 'parallel worktrees',
+    screenshot: {
+      src: '/assets/img/how/stage-03-implement.png',
+      alt: 'asyncode.ai live implementation view with Developer-1 running in an isolated git worktree and streaming the Deterministic Code Test Gate in the Live Reasoning Terminal',
+      caption: 'Developer-1 (GPT-6.2 Sol) implements subtasks in an isolated git worktree while streaming live reasoning and Deterministic Code Test Gate checks.',
+      width: 1200,
+      height: 750,
+    },
     artifact: {
       kind: 'log',
       lines: [
@@ -229,6 +259,13 @@ export const HOW_STAGES: readonly HowStage[] = [
       </>
     ),
     windowTitle: 'review & merge',
+    screenshot: {
+      src: '/assets/img/how/stage-04-merge.png',
+      alt: 'asyncode.ai Pull Request #84 panel showing GitHub Gates Passed, CI checks 3/3, AI Reviewer VERDICT APPROVED, and Squash & Merge / Auto-merge controls',
+      caption: 'Cross-Model Review (GPT-6.2 Astra) verifies CI, visual audit, and mergeability—ready for one-click merge or Auto-merge.',
+      width: 1200,
+      height: 750,
+    },
     artifact: {
       kind: 'verdict',
       reviewer: 'Independent Reviewer · from a different LLM family',
