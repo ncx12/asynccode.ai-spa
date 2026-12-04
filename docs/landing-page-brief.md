@@ -294,3 +294,19 @@ Agents implementing the landing page should use the copy below as the canonical 
 3. **Scoped monochrome fidelity with explicit header-logo & hero-gradient exceptions:** Keep the entire interface strictly monochrome except for the two approved brand-color (`#2F5BFF` / `#5B7BFF`) placements: (a) the top navigation header logos (`asyncode-logo-color.svg` and `asyncode-mark-color.svg`) and (b) the `.section-hero.has-gradient` background defined via CSS variables in `src/styles/tokens.css` (a static `::before` gradient/noise layer paired with a drifting monochrome white SVG dot grid in `::after` that uses a `28s` drift cycle by default, adds desktop CSS scroll parallax via `background-attachment: fixed` with a slower `56s` drift cycle `--hero-dots-speed-parallax` alongside the `±3°` 3D tilt on `.hero-board-img` under `(min-width: 1024px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)`, omits `fixed` parallax and tilt on mobile/tablet or `coarse` pointers, and becomes static at `opacity: 0.4` with all drift, parallax, and tilt disabled when `prefers-reduced-motion: reduce` is active). Do not introduce gradients, brand hexes, or colorful badges anywhere else (footer logo, favicon, buttons, and cards remain monochrome).
 4. **No backend coupling:** Buttons like `Book a live demo` / `Request access` may scroll to a clean contact/CTA anchor or link via `mailto:` / static action without requiring any API endpoint.
 5. **Accessibility & Performance:** Semantic landmarks (`<header>`, `<main>`, `<section>`, `<footer>`), single `<h1>`, keyboard-accessible focus states, `alt` attributes on all SVGs/images (`board.png`), and clean static `vite build`.
+
+---
+
+## Marketing Roadmap & Upcoming Landing Page Highlights
+
+### Interactive Spec Breakdown & Sequential FR Chains (Shipped — MUST highlight on `asyncode.ai`)
+- **Core promise:** Paste a full multi-page PRD or upload a `.md` spec (up to 100,000 characters) straight into the **AI Assistant**, refine the rollout plan together in chat, and launch a **dependency-aware chain of Pull Requests** with one click.
+- **Key differentiators to feature in copy & visuals (`#how`, `#cost-control`, Hero / Comparison):**
+  1. **Repo-aware spec slicing (`<fr-plan>`):** Before proposing steps, the AI Assistant inspects your real codebase (`search_code` / `read_file`) so it never duplicates existing tables, routes, or services.
+  2. **Sequential auto-unblocking (`depends_on`):** Shared-schema or layered work (e.g., `DB & Ledger → Stripe API & Worker → Billing UI`) is chained with merge dependencies — **zero `schema.ts` merge conflicts**. Once PR #1 merges to `main`, PR #2 automatically wakes up on a fresh worktree built from the merged `main`.
+  3. **Mixed parallel + sequential DAG:** Disjoint modules run in parallel; dependent steps queue cleanly with live `Waiting for merge #X` badges.
+  4. **Interactive plan card in chat:** Toggle steps on/off, tweak titles/specs/SpecKit modes inline, and batch-create the whole chain in 1 click (`POST /api/feature-requests/batch`).
+- **Suggested landing-page placements:**
+  - **Step 01 (`#how` — Connect Repo & Delegate):** Call out `.md` PRD upload + 1-click sequential PR chains.
+  - **Intake AI Assistant card (`#cost-control`):** Mention full-PRD decomposition into merge-ordered PRs alongside gap detection.
+  - **Comparison table (`#comparison`):** Add row *"Full-PRD Decomposition & Auto-Unblocking PR Chains"* (`asyncode.ai` = Yes, native; competitors = Manual / single-ticket only).
