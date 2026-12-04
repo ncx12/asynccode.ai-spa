@@ -454,7 +454,7 @@ let snapshots: GlobalPropertySnapshot[] = [];
 
 function renderHero(inStrictMode = true): {
   section: HTMLElement;
-  boardImg: HTMLImageElement;
+  productWindow: HTMLDivElement;
 } {
   if (root) {
     act(() => {
@@ -470,11 +470,11 @@ function renderHero(inStrictMode = true): {
   });
 
   const section = host.querySelector<HTMLElement>('section#hero');
-  const boardImg = host.querySelector<HTMLImageElement>('.hero-board-img');
-  if (!section || !boardImg) {
-    throw new Error('Expected Hero section and .hero-board-img to render');
+  const productWindow = host.querySelector<HTMLDivElement>('.hero-product-window');
+  if (!section || !productWindow) {
+    throw new Error('Expected Hero section and .hero-product-window to render');
   }
-  return { section, boardImg };
+  return { section, productWindow };
 }
 
 beforeEach(() => {
@@ -517,13 +517,13 @@ describe('Hero parallax & subtle 3D tilt (FR #251)', () => {
       const observerCtrl = installIntersectionObserverMock();
       installRafMock();
 
-      const { section, boardImg } = renderHero();
+      const { section, productWindow } = renderHero();
       act(() => {
         observerCtrl.setLatestIntersecting(true);
       });
 
       expect(section.getAttribute('style')).toBeNull();
-      expect(boardImg.getAttribute('style')).toBeNull();
+      expect(productWindow.getAttribute('style')).toBeNull();
       expect(host?.querySelectorAll('[style]')).toHaveLength(0);
     });
 
@@ -543,7 +543,7 @@ describe('Hero parallax & subtle 3D tilt (FR #251)', () => {
         dispatchMouseMove(firstRender.section, 400, 300);
       });
       expect(rafCtrl.requestSpy).not.toHaveBeenCalled();
-      expect(firstRender.boardImg.getAttribute('style')).toBeNull();
+      expect(firstRender.productWindow.getAttribute('style')).toBeNull();
 
       // 2. Missing IntersectionObserver
       const mqlCtrl = installMatchMediaMock(true);
@@ -557,7 +557,7 @@ describe('Hero parallax & subtle 3D tilt (FR #251)', () => {
         dispatchMouseMove(secondRender.section, 400, 300);
       });
       expect(rafCtrl.requestSpy).not.toHaveBeenCalled();
-      expect(secondRender.boardImg.getAttribute('style')).toBeNull();
+      expect(secondRender.productWindow.getAttribute('style')).toBeNull();
 
       // 3. Unpopulated refs passed directly to useHeroTilt
       const observerCtrlAfterRestore = installIntersectionObserverMock();
@@ -588,7 +588,7 @@ describe('Hero parallax & subtle 3D tilt (FR #251)', () => {
       const rafCtrl = installRafMock();
 
       const addSpy = vi.spyOn(HTMLElement.prototype, 'addEventListener');
-      const { section, boardImg } = renderHero();
+      const { section, productWindow } = renderHero();
       mockHeroBounds(section);
 
       expect(mqlCtrl.mockFn).toHaveBeenCalledWith(HERO_TILT_MEDIA_QUERY);
@@ -599,8 +599,8 @@ describe('Hero parallax & subtle 3D tilt (FR #251)', () => {
         dispatchMouseMove(section, 500, 400);
       });
       expect(rafCtrl.requestSpy).not.toHaveBeenCalled();
-      expect(boardImg.style.getPropertyValue('--hero-tilt-x')).toBe('');
-      expect(boardImg.style.getPropertyValue('--hero-tilt-y')).toBe('');
+      expect(productWindow.style.getPropertyValue('--hero-tilt-x')).toBe('');
+      expect(productWindow.style.getPropertyValue('--hero-tilt-y')).toBe('');
 
       // Enable desktop query, but keep Hero outside viewport initially (e.g. direct #pricing entry)
       act(() => {
@@ -613,8 +613,8 @@ describe('Hero parallax & subtle 3D tilt (FR #251)', () => {
       });
       expect(getHeroMouseListenerCalls(addSpy, section)).toHaveLength(0);
       expect(rafCtrl.requestSpy).not.toHaveBeenCalled();
-      expect(boardImg.style.getPropertyValue('--hero-tilt-x')).toBe('');
-      expect(boardImg.style.getPropertyValue('--hero-tilt-y')).toBe('');
+      expect(productWindow.style.getPropertyValue('--hero-tilt-x')).toBe('');
+      expect(productWindow.style.getPropertyValue('--hero-tilt-y')).toBe('');
     });
 
     it('keeps mockup tilt (--hero-tilt-x/y) gated strictly by HERO_TILT_MEDIA_QUERY and unresponsive to touch events even when HERO_DOT_FIELD_MEDIA_QUERY is active', () => {
@@ -647,9 +647,9 @@ describe('Hero parallax & subtle 3D tilt (FR #251)', () => {
         dispatchMouseMove(mobileRender.section, 380, 40);
       });
       expect(mobileRafCtrl.requestSpy).not.toHaveBeenCalled();
-      expect(mobileRender.boardImg.style.getPropertyValue('--hero-tilt-x')).toBe('');
-      expect(mobileRender.boardImg.style.getPropertyValue('--hero-tilt-y')).toBe('');
-      expect(mobileRender.boardImg.getAttribute('style')).toBeNull();
+      expect(mobileRender.productWindow.style.getPropertyValue('--hero-tilt-x')).toBe('');
+      expect(mobileRender.productWindow.style.getPropertyValue('--hero-tilt-y')).toBe('');
+      expect(mobileRender.productWindow.getAttribute('style')).toBeNull();
 
       // 2. Desktop viewport: HERO_TILT_MEDIA_QUERY matches, but touch events never schedule tilt or mutate --hero-tilt-x/y
       installMatchMediaMock(true);
@@ -668,9 +668,9 @@ describe('Hero parallax & subtle 3D tilt (FR #251)', () => {
         dispatchTouch(desktopRender.section, 'touchend', []);
       });
       expect(desktopRafCtrl.requestSpy).not.toHaveBeenCalled();
-      expect(desktopRender.boardImg.style.getPropertyValue('--hero-tilt-x')).toBe('');
-      expect(desktopRender.boardImg.style.getPropertyValue('--hero-tilt-y')).toBe('');
-      expect(desktopRender.boardImg.getAttribute('style')).toBeNull();
+      expect(desktopRender.productWindow.style.getPropertyValue('--hero-tilt-x')).toBe('');
+      expect(desktopRender.productWindow.style.getPropertyValue('--hero-tilt-y')).toBe('');
+      expect(desktopRender.productWindow.getAttribute('style')).toBeNull();
     });
 
     it('throttles rapid mousemove bursts to a single rAF frame and registers passive mousemove listener', () => {
@@ -679,7 +679,7 @@ describe('Hero parallax & subtle 3D tilt (FR #251)', () => {
       const rafCtrl = installRafMock();
       const windowAddSpy = vi.spyOn(window, 'addEventListener');
 
-      const { section, boardImg } = renderHero(false);
+      const { section, productWindow } = renderHero(false);
       mockHeroBounds(section, { left: 100, top: 200, width: 800, height: 400 });
       const sectionAddSpy = vi.spyOn(section, 'addEventListener');
 
@@ -712,8 +712,8 @@ describe('Hero parallax & subtle 3D tilt (FR #251)', () => {
 
       expect(rafCtrl.pendingCount()).toBe(0);
       // Uses the latest coordinates from the burst: (900, 200) -> nx = +1, ny = -1 -> +3deg, +3deg
-      expect(boardImg.style.getPropertyValue('--hero-tilt-y')).toBe('3deg');
-      expect(boardImg.style.getPropertyValue('--hero-tilt-x')).toBe('3deg');
+      expect(productWindow.style.getPropertyValue('--hero-tilt-y')).toBe('3deg');
+      expect(productWindow.style.getPropertyValue('--hero-tilt-x')).toBe('3deg');
 
       // A subsequent move after flush schedules a fresh frame
       act(() => {
@@ -723,8 +723,8 @@ describe('Hero parallax & subtle 3D tilt (FR #251)', () => {
       act(() => {
         rafCtrl.flushNext();
       });
-      expect(boardImg.style.getPropertyValue('--hero-tilt-y')).toBe('0deg');
-      expect(boardImg.style.getPropertyValue('--hero-tilt-x')).toBe('0deg');
+      expect(productWindow.style.getPropertyValue('--hero-tilt-y')).toBe('0deg');
+      expect(productWindow.style.getPropertyValue('--hero-tilt-x')).toBe('0deg');
     });
 
     it('maps pointer offsets with accurate X/Y signs, clamps strictly to ±3°, and skips zero-sized bounds', () => {
@@ -732,7 +732,7 @@ describe('Hero parallax & subtle 3D tilt (FR #251)', () => {
       const observerCtrl = installIntersectionObserverMock();
       const rafCtrl = installRafMock();
 
-      const { section, boardImg } = renderHero();
+      const { section, productWindow } = renderHero();
       mockHeroBounds(section, { left: 100, top: 200, width: 800, height: 400 });
 
       act(() => {
@@ -745,8 +745,8 @@ describe('Hero parallax & subtle 3D tilt (FR #251)', () => {
           rafCtrl.flushNext();
         });
         return {
-          tiltX: Number.parseFloat(boardImg.style.getPropertyValue('--hero-tilt-x')),
-          tiltY: Number.parseFloat(boardImg.style.getPropertyValue('--hero-tilt-y')),
+          tiltX: Number.parseFloat(productWindow.style.getPropertyValue('--hero-tilt-x')),
+          tiltY: Number.parseFloat(productWindow.style.getPropertyValue('--hero-tilt-y')),
         };
       };
 
@@ -785,8 +785,8 @@ describe('Hero parallax & subtle 3D tilt (FR #251)', () => {
         dispatchMouseMove(section, 250, 250);
         rafCtrl.flushNext();
       });
-      expect(boardImg.style.getPropertyValue('--hero-tilt-x')).toBe('');
-      expect(boardImg.style.getPropertyValue('--hero-tilt-y')).toBe('');
+      expect(productWindow.style.getPropertyValue('--hero-tilt-x')).toBe('');
+      expect(productWindow.style.getPropertyValue('--hero-tilt-y')).toBe('');
     });
 
     it('cancels pending frames and resets tilt on mouseleave, leaving viewport, media query change, and unmount', () => {
@@ -794,7 +794,7 @@ describe('Hero parallax & subtle 3D tilt (FR #251)', () => {
       const observerCtrl = installIntersectionObserverMock();
       const rafCtrl = installRafMock();
 
-      const { section, boardImg } = renderHero();
+      const { section, productWindow } = renderHero();
       mockHeroBounds(section, { left: 100, top: 200, width: 800, height: 400 });
 
       act(() => {
@@ -806,8 +806,8 @@ describe('Hero parallax & subtle 3D tilt (FR #251)', () => {
           dispatchMouseMove(section, 900, 200);
           rafCtrl.flushNext();
         });
-        expect(boardImg.style.getPropertyValue('--hero-tilt-x')).toBe('3deg');
-        expect(boardImg.style.getPropertyValue('--hero-tilt-y')).toBe('3deg');
+        expect(productWindow.style.getPropertyValue('--hero-tilt-x')).toBe('3deg');
+        expect(productWindow.style.getPropertyValue('--hero-tilt-y')).toBe('3deg');
       };
 
       // 1. Reset on mouseleave (including cancelling a queued rAF frame)
@@ -821,8 +821,8 @@ describe('Hero parallax & subtle 3D tilt (FR #251)', () => {
       });
       expect(rafCtrl.cancelSpy).toHaveBeenCalledTimes(1);
       expect(rafCtrl.pendingCount()).toBe(0);
-      expect(boardImg.style.getPropertyValue('--hero-tilt-x')).toBe('');
-      expect(boardImg.style.getPropertyValue('--hero-tilt-y')).toBe('');
+      expect(productWindow.style.getPropertyValue('--hero-tilt-x')).toBe('');
+      expect(productWindow.style.getPropertyValue('--hero-tilt-y')).toBe('');
 
       // 2. Reset & detach when Hero leaves viewport via IntersectionObserver
       applyTilt();
@@ -835,8 +835,8 @@ describe('Hero parallax & subtle 3D tilt (FR #251)', () => {
       });
       expect(rafCtrl.cancelSpy).toHaveBeenCalledTimes(2);
       expect(rafCtrl.pendingCount()).toBe(0);
-      expect(boardImg.style.getPropertyValue('--hero-tilt-x')).toBe('');
-      expect(boardImg.style.getPropertyValue('--hero-tilt-y')).toBe('');
+      expect(productWindow.style.getPropertyValue('--hero-tilt-x')).toBe('');
+      expect(productWindow.style.getPropertyValue('--hero-tilt-y')).toBe('');
 
       // While outside viewport, mousemove is detached
       const requestCountBeforeOffscreenMove = rafCtrl.requestSpy.mock.calls.length;
@@ -863,8 +863,8 @@ describe('Hero parallax & subtle 3D tilt (FR #251)', () => {
       expect(observerBeforeChange.disconnectSpy).toHaveBeenCalled();
       expect(rafCtrl.cancelSpy).toHaveBeenCalledTimes(3);
       expect(rafCtrl.pendingCount()).toBe(0);
-      expect(boardImg.style.getPropertyValue('--hero-tilt-x')).toBe('');
-      expect(boardImg.style.getPropertyValue('--hero-tilt-y')).toBe('');
+      expect(productWindow.style.getPropertyValue('--hero-tilt-x')).toBe('');
+      expect(productWindow.style.getPropertyValue('--hero-tilt-y')).toBe('');
 
       // Switching media query back to matching re-enables observer & tilt without reload
       act(() => {
@@ -888,8 +888,8 @@ describe('Hero parallax & subtle 3D tilt (FR #251)', () => {
       expect(latestObserver.disconnectSpy).toHaveBeenCalled();
       expect(rafCtrl.cancelSpy).toHaveBeenCalledTimes(4);
       expect(rafCtrl.pendingCount()).toBe(0);
-      expect(boardImg.style.getPropertyValue('--hero-tilt-x')).toBe('');
-      expect(boardImg.style.getPropertyValue('--hero-tilt-y')).toBe('');
+      expect(productWindow.style.getPropertyValue('--hero-tilt-x')).toBe('');
+      expect(productWindow.style.getPropertyValue('--hero-tilt-y')).toBe('');
     });
   });
 
@@ -904,12 +904,18 @@ describe('Hero parallax & subtle 3D tilt (FR #251)', () => {
       const tokensCss = readFileSync(resolve(projectRoot, 'src/styles/tokens.css'), 'utf-8');
       const globalsCss = readFileSync(resolve(projectRoot, 'src/styles/globals.css'), 'utf-8');
       const sectionsCss = readFileSync(resolve(projectRoot, 'src/styles/sections.css'), 'utf-8');
+      const heroProductCss = readFileSync(
+        resolve(projectRoot, 'src/styles/hero-product.css'),
+        'utf-8',
+      );
 
       const allRules = [
         ...parseCssRules(tokensCss),
         ...parseCssRules(globalsCss),
         ...parseCssRules(sectionsCss),
+        ...parseCssRules(heroProductCss),
       ];
+      const heroProductRules = parseCssRules(heroProductCss);
       const sectionsRules = parseCssRules(sectionsCss);
 
       const fixedRules = allRules.filter((rule) =>
@@ -968,27 +974,36 @@ describe('Hero parallax & subtle 3D tilt (FR #251)', () => {
       expect(heroTransformOverride).toBeDefined();
       expect(heroTransformOverride!.declarations).toContain('transform: none;');
 
-      // Desktop 3D tilt container & image rules placed after base .hero-board-img rule
-      const baseBoardImgRule = sectionsRules.find(
-        (rule) => rule.mediaQuery === null && rule.selector === '.hero-board-img',
+      // Desktop 3D tilt container & product window rules placed after base .hero-product-window rule
+      const baseWindowRule = heroProductRules.find(
+        (rule) => rule.mediaQuery === null && rule.selector === '.hero-product-window',
       );
-      const desktopBoardFrameRule = sectionsRules.find(
-        (rule) => rule.mediaQuery === HERO_TILT_MEDIA_QUERY && rule.selector === '.hero-board-frame',
+      const desktopVisualRule = heroProductRules.find(
+        (rule) => rule.mediaQuery === HERO_TILT_MEDIA_QUERY && rule.selector === '.hero-visual',
       );
-      const desktopBoardImgRule = sectionsRules.find(
-        (rule) => rule.mediaQuery === HERO_TILT_MEDIA_QUERY && rule.selector === '.hero-board-img',
+      const desktopWindowRule = heroProductRules.find(
+        (rule) =>
+          rule.mediaQuery === HERO_TILT_MEDIA_QUERY && rule.selector === '.hero-product-window',
+      );
+      const reducedMotionWindowRule = heroProductRules.find(
+        (rule) =>
+          rule.mediaQuery === '(prefers-reduced-motion: reduce)' &&
+          rule.selector.split(',').map((part) => part.trim()).includes('.hero-product-window'),
       );
 
-      expect(baseBoardImgRule).toBeDefined();
-      expect(desktopBoardFrameRule).toBeDefined();
-      expect(desktopBoardImgRule).toBeDefined();
-      expect(desktopBoardImgRule!.startIndex).toBeGreaterThan(baseBoardImgRule!.startIndex);
-      expect(desktopBoardFrameRule!.declarations).toContain('perspective: 1000px;');
-      expect(desktopBoardImgRule!.declarations).toContain(
+      expect(baseWindowRule).toBeDefined();
+      expect(desktopVisualRule).toBeDefined();
+      expect(desktopWindowRule).toBeDefined();
+      expect(reducedMotionWindowRule).toBeDefined();
+      expect(desktopWindowRule!.startIndex).toBeGreaterThan(baseWindowRule!.startIndex);
+      expect(desktopVisualRule!.declarations).toContain('perspective: 1000px;');
+      expect(desktopWindowRule!.declarations).toContain(
         'transform: rotateX(var(--hero-tilt-x, 0deg)) rotateY(var(--hero-tilt-y, 0deg)) translateZ(0);',
       );
-      expect(desktopBoardImgRule!.declarations).toContain('transition: transform 240ms ease-out;');
-      expect(desktopBoardImgRule!.declarations).toContain('will-change: transform;');
+      expect(desktopWindowRule!.declarations).toContain('transition: transform 240ms ease-out;');
+      expect(desktopWindowRule!.declarations).toContain('will-change: transform;');
+      expect(reducedMotionWindowRule!.declarations).toContain('transform: none;');
+      expect(sectionsCss).not.toMatch(/\.hero-board-/);
     });
   });
 
@@ -1117,7 +1132,7 @@ describe('Hero parallax & subtle 3D tilt (FR #251)', () => {
         const observerCtrl = installIntersectionObserverMock();
         const rafCtrl = installRafMock();
 
-        const { section, boardImg } = renderHero(false);
+        const { section, productWindow } = renderHero(false);
         mockHeroBounds(section, { left: 100, top: 200, width: 800, height: 400 });
 
         // Trigger intersection on all registered observers (both useHeroTilt and HeroDotField)
@@ -1155,8 +1170,8 @@ describe('Hero parallax & subtle 3D tilt (FR #251)', () => {
         });
 
         // 1. useHeroTilt still sets --hero-tilt-x/y clamped to ±3° on the board mockup
-        expect(boardImg.style.getPropertyValue('--hero-tilt-y')).toBe('3deg');
-        expect(boardImg.style.getPropertyValue('--hero-tilt-x')).toBe('-3deg');
+        expect(productWindow.style.getPropertyValue('--hero-tilt-y')).toBe('3deg');
+        expect(productWindow.style.getPropertyValue('--hero-tilt-x')).toBe('-3deg');
 
         const zeroJumpPts = readCanonicalArcCoords(arcSpy);
         expect(zeroJumpPts[0]!.x - (activeField.baseX[0]! + activeField.offsetX[0]!)).toBeCloseTo(
@@ -1228,8 +1243,8 @@ describe('Hero parallax & subtle 3D tilt (FR #251)', () => {
             flushAllAt(nowTs);
           }
         });
-        expect(boardImg.style.getPropertyValue('--hero-tilt-y')).toBe('3deg');
-        expect(boardImg.style.getPropertyValue('--hero-tilt-x')).toBe('3deg');
+        expect(productWindow.style.getPropertyValue('--hero-tilt-y')).toBe('3deg');
+        expect(productWindow.style.getPropertyValue('--hero-tilt-x')).toBe('3deg');
 
         const clampedArcs = readCanonicalArcCoords(arcSpy);
         expect(clampedArcs).toHaveLength(activeField.count);

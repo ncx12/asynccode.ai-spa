@@ -49,6 +49,9 @@ const TELEMETRY_METRICS: readonly TelemetryMetric[] = [
   },
 ];
 
+const TELEMETRY_SCREENSHOT_LABEL =
+  'asyncode.ai telemetry dashboard showing the detailed history of AI decisions with per-step token and cost accounting';
+
 const TELEMETRY_BREAKDOWNS: readonly string[] = [
   'per role',
   'per stage',
@@ -96,12 +99,12 @@ export default function ProductVisuals() {
 
         <figure
           className="visuals-figure"
-          aria-label="Podgląd szczegółowej historii decyzji i rozliczeń AI w asyncode.ai"
+          aria-label={TELEMETRY_SCREENSHOT_LABEL}
         >
           <div className="visuals-frame">
             <img
               src="/assets/img/telemetry-decisions.png"
-              alt="Podgląd szczegółowej historii decyzji i rozliczeń AI w asyncode.ai"
+              alt={TELEMETRY_SCREENSHOT_LABEL}
               width={2588}
               height={1774}
               className="visuals-img"
@@ -140,18 +143,12 @@ export default function ProductVisuals() {
           ))}
         </ul>
 
-        <article className="telemetry-roadmap" aria-describedby="time-points-status">
-          <div className="telemetry-roadmap-head">
-            <h3 className="telemetry-roadmap-title">Time Points</h3>
-            <span className="roadmap-badge">Roadmap</span>
-          </div>
-          <p className="telemetry-roadmap-desc">
-            Compare telemetry before and after a settings change — e.g. a new model range or spec
-            mode.
+        <article className="telemetry-checkpoints">
+          <h3 className="telemetry-checkpoints-title">Config Checkpoints (Time Points)</h3>
+          <p className="telemetry-checkpoints-desc">
+            Before vs. After Config Checkpoints — measure exact Δ cost, P95 latency, success rate,
+            and review loops after every settings change.
           </p>
-          <span id="time-points-status" className="visually-hidden">
-            Planned feature, not yet available.
-          </span>
         </article>
 
         <p className="showcase-credibility">

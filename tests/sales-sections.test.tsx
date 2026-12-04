@@ -11,6 +11,9 @@ import ReviewAudit from '../src/components/ReviewAudit';
 import TieredSpecKit from '../src/components/TieredSpecKit';
 import { SPEC_TRACKS } from '../src/constants/costControl';
 
+const TELEMETRY_SCREENSHOT_LABEL =
+  'asyncode.ai telemetry dashboard showing the detailed history of AI decisions with per-step token and cost accounting';
+
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 describe('#speckit', () => {
@@ -357,7 +360,7 @@ describe('#telemetry', () => {
     const figure = container.querySelector('section#telemetry figure.visuals-figure');
     expect(figure).not.toBeNull();
     expect(figure?.getAttribute('aria-label')).toBe(
-      'Podgląd szczegółowej historii decyzji i rozliczeń AI w asyncode.ai',
+      TELEMETRY_SCREENSHOT_LABEL,
     );
     expect(figure?.querySelector('figcaption')).toBeNull();
     expect(figure?.textContent?.trim()).toBe('');
@@ -366,7 +369,7 @@ describe('#telemetry', () => {
     expect(img).not.toBeNull();
     expect(img?.getAttribute('src')).toBe('/assets/img/telemetry-decisions.png');
     expect(img?.getAttribute('alt')).toBe(
-      'Podgląd szczegółowej historii decyzji i rozliczeń AI w asyncode.ai',
+      TELEMETRY_SCREENSHOT_LABEL,
     );
     expect(img?.getAttribute('width')).toBe('2588');
     expect(img?.getAttribute('height')).toBe('1774');
@@ -374,19 +377,37 @@ describe('#telemetry', () => {
     expect(img?.getAttribute('decoding')).toBe('async');
   });
 
-  it('renders the Time Points card with a visible Roadmap badge and accessible status description', () => {
-    const roadmapCard = container.querySelector('.telemetry-roadmap');
-    expect(roadmapCard).not.toBeNull();
-    expect(roadmapCard?.querySelector('h3')?.textContent).toBe('Time Points');
+  it('uses natural English (no Polish diacritics) for the telemetry screenshot alt and figure label', () => {
+    const figure = container.querySelector('section#telemetry figure.visuals-figure');
+    const img = figure?.querySelector('img');
+    for (const value of [figure?.getAttribute('aria-label'), img?.getAttribute('alt')]) {
+      expect(value).toBe(TELEMETRY_SCREENSHOT_LABEL);
+      expect(value).not.toMatch(/[ąćęłńóśźżĄĆĘŁŃÓŚŹŻ]/);
+    }
+  });
 
-    const badge = roadmapCard?.querySelector('.roadmap-badge');
-    expect(badge).not.toBeNull();
-    expect(badge?.textContent).toBe('Roadmap');
+  it('renders Config Checkpoints (Time Points) as a shipped feature without any Roadmap status', () => {
+    const section = container.querySelector('section#telemetry');
+    expect(section?.querySelector('.telemetry-roadmap')).toBeNull();
+    expect(section?.querySelector('.roadmap-badge')).toBeNull();
+    expect(section?.textContent).not.toContain('Roadmap');
+    expect(section?.textContent).not.toContain('Planned feature');
 
-    const describedById = roadmapCard?.getAttribute('aria-describedby');
-    expect(describedById).toBeTruthy();
-    const statusEl = describedById ? container.querySelector(`#${describedById}`) : null;
-    expect(statusEl?.textContent?.trim()).toBe('Planned feature, not yet available.');
+    const card = section?.querySelector('article.telemetry-checkpoints');
+    expect(card).not.toBeNull();
+    expect(card?.hasAttribute('aria-describedby')).toBe(false);
+    expect(card?.querySelector('.visually-hidden')).toBeNull();
+    expect(card?.querySelector('h3')?.textContent).toBe('Config Checkpoints (Time Points)');
+    const description = card?.querySelector('.telemetry-checkpoints-desc')?.textContent;
+    expect(description?.replace(/\s+/g, ' ').trim()).toBe(
+      'Before vs. After Config Checkpoints — measure exact Δ cost, P95 latency, success rate, and review loops after every settings change.',
+    );
+  });
+
+  it('drops the roadmap selectors from the section stylesheet', () => {
+    const css = readFileSync(resolve(process.cwd(), 'src/styles/sections.css'), 'utf8');
+    expect(css).not.toMatch(/\.roadmap-badge|\.telemetry-roadmap/);
+    expect(css).toMatch(/\.telemetry-checkpoints\s*\{/);
   });
 });
 
@@ -870,12 +891,15 @@ describe('#pricing', () => {
       'Typical raw API token spend:',
     );
     expect(footnoteLines[1]?.textContent?.replace(/\s+/g, ' ').trim()).toBe(
-      'Typical raw API token spend: ~$0.35–$1 (Fast-Track / Lite fix) · ~$1.50–$4.50 (Full feature with spec, tests & Cross-Model Review).',
+      'Typical raw API token spend: ~$0.35–$2 (Fast-Track / Lite fix) · ~$3.50–$5.50 (Full feature with spec, tests & Cross-Model Review). ~20 shipped PRs/month ≈ $45–$75 in raw API tokens.',
     );
     const spendAmounts = Array.from(
       footnoteLines[1]?.querySelectorAll('.pricing-compare-spend-amount') ?? [],
     ).map((el) => el.textContent?.trim());
-    expect(spendAmounts).toEqual(['~$0.35–$1', '~$1.50–$4.50']);
+    expect(spendAmounts).toEqual(['~$0.35–$2', '~$3.50–$5.50']);
+    expect(footnoteLines[1]?.querySelector('.pricing-compare-roi')?.textContent?.trim()).toBe(
+      '~20 shipped PRs/month ≈ $45–$75 in raw API tokens.',
+    );
 
     expect(compareBlock?.querySelectorAll('[style]').length).toBe(0);
     expect(compareBlock?.querySelectorAll('h4, h5, h6').length).toBe(0);

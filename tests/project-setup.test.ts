@@ -50,12 +50,20 @@ describe('Project setup & static assets', () => {
 
     const ogImage = doc.querySelector('meta[property="og:image"]');
     const twitterImage = doc.querySelector('meta[name="twitter:image"]');
-    expect(ogImage?.getAttribute('content')).toBe(
-      'https://asyncode.ai/assets/img/board.png',
+    const productOgImage = 'https://asyncode.ai/assets/img/telemetry-decisions.png';
+    expect(ogImage?.getAttribute('content')).toBe(productOgImage);
+    expect(twitterImage?.getAttribute('content')).toBe(productOgImage);
+    expect(doc.querySelector('meta[property="og:image:width"]')?.getAttribute('content')).toBe('2588');
+    expect(doc.querySelector('meta[property="og:image:height"]')?.getAttribute('content')).toBe(
+      '1774',
     );
-    expect(twitterImage?.getAttribute('content')).toBe(
-      'https://asyncode.ai/assets/img/board.png',
-    );
+    expect(
+      doc.querySelector('meta[property="og:image:alt"]')?.getAttribute('content')?.trim().length,
+    ).toBeGreaterThan(0);
+    expect(existsSync(resolve(projectRoot, 'public/assets/img/telemetry-decisions.png'))).toBe(true);
+    for (const meta of Array.from(doc.querySelectorAll('meta'))) {
+      expect(meta.getAttribute('content') ?? '').not.toContain('board.png');
+    }
 
     const faviconLinks = Array.from(doc.querySelectorAll('link[rel*="icon"]'));
     expect(faviconLinks.length).toBeGreaterThan(0);
@@ -131,7 +139,7 @@ describe('Project setup & static assets', () => {
 
     const heading = document.querySelector('#app h1');
     expect(heading).not.toBeNull();
-    expect(heading?.textContent).toContain('Stop babysitting AI in your IDE.');
+    expect(heading?.textContent).toContain('Describe a feature.');
     expect(document.querySelector('#app section#capabilities')).not.toBeNull();
     expect(document.querySelector('#app section#contact')).not.toBeNull();
     expect(document.querySelector('#app footer.site-footer')).not.toBeNull();

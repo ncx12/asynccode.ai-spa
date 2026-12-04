@@ -6,9 +6,9 @@ import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from '../src/App';
 import Footer from '../src/components/Footer';
-import { HERO_ARCHITECTURE_ITEMS } from '../src/components/Hero';
+import { HERO_VALUE_ITEMS } from '../src/components/Hero';
 import { PRICING_PLANS } from '../src/components/Pricing';
-import { NAV_LINKS, SOCIAL_LINKS } from '../src/constants/navigation';
+import { NAV_LINKS, PANEL_REGISTER_URL, SOCIAL_LINKS } from '../src/constants/navigation';
 
 const projectRoot = resolve(__dirname, '..');
 
@@ -112,8 +112,8 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     const h1s = Array.from(container.querySelectorAll('h1'));
     const h2s = Array.from(container.querySelectorAll('h2'));
     expect(h1s).toHaveLength(1);
-    expect(h1s[0]?.textContent).toContain('Stop babysitting AI in your IDE.');
-    expect(h1s[0]?.textContent).toContain('Delegate tickets. Ship reviewed PRs.');
+    expect(h1s[0]?.textContent).toContain('Describe a feature.');
+    expect(h1s[0]?.textContent).toContain('Ship a tested, previewed PR—without opening an IDE.');
 
     expect(h2s.map((h) => h.textContent?.trim())).toEqual([
       'IDE copilots speed up typing. They still bottleneck on one human per terminal.',
@@ -171,27 +171,28 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     expect(pricingNavLink?.previousElementSibling?.getAttribute('href')).toBe('#comparison');
     expect(container.querySelectorAll('section#pricing')).toHaveLength(1);
 
-    // Persistent login link to https://panel.asyncode.ai opening in the same tab
+    // Persistent login link to https://panel.asyncode.ai/login opening in the same tab
     const loginLink = container.querySelector<HTMLAnchorElement>('a.topbar-login');
     expect(loginLink).not.toBeNull();
     expect(loginLink?.textContent?.trim()).toBe('Log in');
-    expect(loginLink?.getAttribute('href')).toBe('https://panel.asyncode.ai');
+    expect(loginLink?.getAttribute('href')).toBe('https://panel.asyncode.ai/login');
     expect(loginLink?.getAttribute('target')).toBeNull();
     expect(loginLink?.getAttribute('rel')).toBeNull();
 
     // Primary topbar CTA and desktop action order (secondary Log in before primary CTA)
     const topbarCta = container.querySelector<HTMLAnchorElement>('a.topbar-cta');
     expect(topbarCta).not.toBeNull();
-    expect(topbarCta?.textContent?.trim()).toBe('Book a live demo');
-    expect(topbarCta?.getAttribute('href')).toBe('#contact');
+    expect(topbarCta?.textContent?.trim()).toBe('Start building');
+    expect(topbarCta?.getAttribute('href')).toBe('https://panel.asyncode.ai/register');
+    expect(topbarCta?.getAttribute('target')).toBeNull();
 
     const topbarActionLabels = Array.from(
       container.querySelectorAll('.topbar-actions a'),
     ).map((a) => a.textContent?.trim());
-    expect(topbarActionLabels).toEqual(['Log in', 'Book a live demo']);
+    expect(topbarActionLabels).toEqual(['Log in', 'Start building']);
   });
 
-  it('renders Hero copy, CTAs, 5 architecture strip items, and truthful board.png alt text in Hero', () => {
+  it('renders Hero copy, self-serve CTAs, 4 value items, and the product window instead of board.png', () => {
     const container = host!;
     const heroSection = container.querySelector('section#hero')!;
     const header = container.querySelector('header.topbar')!;
@@ -208,28 +209,31 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     expect(heroSection.firstElementChild).toBe(heroDotFieldCanvases[0]);
     expect(heroDotFieldCanvases[0]?.getAttribute('style')).toBeNull();
 
-    expect(heroSection.querySelector('.hero-eyebrow')?.textContent?.trim()).toBe(
-      'CONTROLLED, AUDITABLE SPEC-TO-PR FACTORY',
-    );
-    expect(heroSection.querySelector('h1#hero-heading')?.textContent).toContain(
-      'Stop babysitting AI in your IDE.',
-    );
-    expect(heroSection.querySelector('h1#hero-heading')?.textContent).toContain(
-      'Delegate tickets. Ship reviewed PRs.',
-    );
+    expect(
+      heroSection.querySelector('h1#hero-heading')?.textContent?.replace(/\s+/g, ' ').trim(),
+    ).toBe('Describe a feature. Ship a tested, previewed PR—without opening an IDE.');
 
-    const heroPrimaryCta = heroSection.querySelector<HTMLAnchorElement>('a.cta-btn');
+    const heroPrimaryCtas = heroSection.querySelectorAll<HTMLAnchorElement>('a.cta-btn');
     const heroSecondaryCta = heroSection.querySelector<HTMLAnchorElement>('a.cta-btn-secondary');
-    expect(heroPrimaryCta?.textContent?.trim()).toBe('See it on your backlog');
-    expect(heroPrimaryCta?.getAttribute('href')).toBe('#contact');
-    expect(heroSecondaryCta?.textContent?.trim()).toBe('Explore the pipeline');
-    expect(heroSecondaryCta?.getAttribute('href')).toBe('#how');
+    expect(heroPrimaryCtas).toHaveLength(1);
+    expect(PANEL_REGISTER_URL).toBe('https://panel.asyncode.ai/register');
+    expect(heroPrimaryCtas[0]?.textContent?.trim()).toBe('Start building now');
+    expect(heroPrimaryCtas[0]?.getAttribute('href')).toBe('https://panel.asyncode.ai/register');
+    expect(heroSecondaryCta?.textContent?.trim()).toBe('Book a live demo');
+    expect(heroSecondaryCta?.getAttribute('href')).toBe('#contact');
 
-    const archItems = Array.from(heroSection.querySelectorAll('.hero-arch-item')).map((el) =>
+    const valueStrip = heroSection.querySelector('ul.hero-arch-strip');
+    expect(valueStrip?.getAttribute('aria-label')).toBe('Why teams start today');
+    const valueItems = Array.from(heroSection.querySelectorAll('.hero-arch-item')).map((el) =>
       el.textContent?.trim(),
     );
-    expect(archItems).toHaveLength(5);
-    expect(archItems).toEqual([...HERO_ARCHITECTURE_ITEMS]);
+    expect(HERO_VALUE_ITEMS).toEqual([
+      'Start in 2 minutes',
+      'Built-in Factory Constitutions',
+      'Run 5+ tickets in parallel',
+      'BYOK (0% markup) or Managed AI',
+    ]);
+    expect(valueItems).toEqual([...HERO_VALUE_ITEMS]);
 
     // Brand logos with explicit dimensions and alt text (color in header, monochrome in footer)
     const brandLink = header.querySelector<HTMLAnchorElement>('a.topbar-brand');
@@ -263,19 +267,89 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     expect(footerLogo?.getAttribute('height')).toBe('24');
     expect(footer.querySelector('img[src*="-color.svg"]')).toBeNull();
 
-    // Hero & Showcase supplied board.png visuals with truthful brand-board captions & alt text
-    const heroBoard = heroSection.querySelector<HTMLImageElement>(
-      'img[src="/assets/img/board.png"]',
+    // Hero shows the product in action instead of the internal brand board
+    expect(heroSection.querySelector('img[src*="board.png"]')).toBeNull();
+    expect(heroSection.querySelector('figcaption')).toBeNull();
+    expect(heroSection.textContent).not.toContain('brand identity board');
+
+    const heroVisual = heroSection.querySelector('figure.hero-visual');
+    expect(heroVisual?.getAttribute('role')).toBeNull();
+    expect(heroVisual?.getAttribute('aria-label')).toMatch(/^asyncode\.ai product preview:/);
+
+    const productWindow = heroVisual?.querySelector('.hero-product-window');
+    expect(productWindow).not.toBeNull();
+    expect(productWindow?.querySelector('.hero-product-label')?.textContent?.trim()).toBe(
+      'AI Intake',
     );
-    expect(heroBoard).not.toBeNull();
-    expect(heroBoard?.getAttribute('width')).toBe('1600');
-    expect(heroBoard?.getAttribute('height')).toBe('1530');
-    expect(heroBoard?.getAttribute('loading')).toBe('eager');
-    expect(heroBoard?.alt.toLowerCase()).toContain('brand identity board');
-    expect(heroBoard?.alt.toLowerCase()).not.toContain('mockup');
-    expect(heroSection.querySelector('.hero-board-caption')?.textContent?.replace(/\s+/g, ' ').trim()).toBe(
-      'Supplied asyncode.ai brand identity board — wordmark variants, icon scaling, mark construction, and palette swatches',
+    expect(
+      productWindow?.querySelector('blockquote.hero-product-intake')?.textContent?.trim().length,
+    ).toBeGreaterThan(0);
+
+    const pipeline = productWindow?.querySelector('ol.hero-product-pipeline');
+    expect(pipeline?.getAttribute('aria-label')).toBe('Agent pipeline');
+    const roles = Array.from(pipeline?.querySelectorAll('li.hero-product-role') ?? []);
+    expect(roles.map((role) => role.querySelector('.hero-product-role-chip')?.textContent?.trim())).toEqual([
+      'Architect',
+      'Designer',
+      'Developer',
+      'Reviewer',
+    ]);
+    for (const role of roles) {
+      expect(role.getAttribute('data-state')).toBe('done');
+      expect(role.querySelector('svg[aria-hidden="true"]')).not.toBeNull();
+    }
+    expect(pipeline?.querySelectorAll('.hero-product-arrow[aria-hidden="true"]')).toHaveLength(3);
+
+    expect(productWindow?.querySelector('.hero-product-status')?.textContent?.trim()).toBe(
+      'APPROVED',
     );
+    const previewUrl = productWindow?.querySelector('code.hero-product-url');
+    expect(previewUrl?.textContent).toBe('https://app--feat.asyncode.dev');
+    expect(previewUrl?.closest('a')).toBeNull();
+    expect(productWindow?.querySelector('.hero-product-cost')?.textContent).toBe(
+      '$3.85 · 86% KV-Cache',
+    );
+    expect(productWindow?.querySelectorAll('a, button, [tabindex]')).toHaveLength(0);
+  });
+
+  it('keeps Hero Live/APPROVED status text at WCAG AA (>= 4.5:1) on the tinted success background in both themes', () => {
+    const heroCss = readFileSync(resolve(projectRoot, 'src/styles/hero-product.css'), 'utf-8');
+    for (const selector of ['.hero-product-live', '.hero-product-status']) {
+      const body = heroCss.match(new RegExp(`${selector.replace('.', '\\.')}\\s*\\{([^}]*)\\}`))?.[1] ?? '';
+      expect(body).toContain('background-color: var(--color-accent-success-soft)');
+      expect(body).toMatch(/[^-]color: var\(--color-accent-success-on-soft\)/);
+    }
+
+    const tokensCss = readFileSync(resolve(projectRoot, 'src/styles/tokens.css'), 'utf-8');
+    const lightStart = tokensCss.indexOf('--color-bg: #ffffff');
+    const themes = [tokensCss.slice(0, lightStart), tokensCss.slice(lightStart)];
+    const read = (block: string, name: string): string =>
+      block.match(new RegExp(`${name}:\\s*([^;]+);`))?.[1].trim() ?? '';
+    const parse = (value: string): { rgb: number[]; alpha: number } => {
+      const hex = value.match(/^#([0-9a-f]{6})$/i)?.[1];
+      if (hex) return { rgb: [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16)), alpha: 1 };
+      const parts = value.match(/rgba\(([^)]+)\)/)?.[1].split(',').map(Number) ?? [];
+      return { rgb: parts.slice(0, 3), alpha: parts[3] };
+    };
+    const luminance = (rgb: number[]): number => {
+      const [r, g, b] = rgb.map((c) => {
+        const v = c / 255;
+        return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+      });
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+
+    for (const block of themes) {
+      const text = parse(read(block, '--color-accent-success-on-soft')).rgb;
+      const tint = parse(read(block, '--color-accent-success-soft'));
+      expect(text).toHaveLength(3);
+      for (const baseName of ['--color-bg-card', '--color-bg-soft']) {
+        const base = parse(read(block, baseName)).rgb;
+        const surface = base.map((c, i) => tint.rgb[i] * tint.alpha + c * (1 - tint.alpha));
+        const [hi, lo] = [luminance(text), luminance(surface)].sort((a, b) => b - a);
+        expect((hi + 0.05) / (lo + 0.05)).toBeGreaterThanOrEqual(4.5);
+      }
+    }
   });
 
   it('enforces exact section item counts, Capabilities/Comparison headings, and Multi-LLM cost-control labels', () => {
@@ -524,19 +598,21 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
       expect.arrayContaining(['spec.md', 'ui-spec.md', '*.asyncode.dev']),
     );
 
-    // Section 9: Final CTA (static mailto + workflow anchor, zero backend forms)
+    // Section 9: Final CTA (self-serve register + static demo mailto, zero backend forms)
     const contactSection = container.querySelector('section#contact')!;
     expect(container.querySelectorAll('form')).toHaveLength(0);
     const finalPrimaryCta = contactSection.querySelector<HTMLAnchorElement>('a.cta-btn');
     const finalSecondaryCta =
       contactSection.querySelector<HTMLAnchorElement>('a.cta-btn-secondary');
-    expect(finalPrimaryCta?.textContent?.trim()).toBe('Book a live demo');
-    expect(finalPrimaryCta?.getAttribute('href')).toMatch(/^mailto:/);
-    expect(finalSecondaryCta?.textContent?.trim()).toBe('View sample workflow');
-    expect(finalSecondaryCta?.getAttribute('href')).toBe('#how');
+    expect(finalPrimaryCta?.textContent?.trim()).toBe('Start building now');
+    expect(finalPrimaryCta?.getAttribute('href')).toBe('https://panel.asyncode.ai/register');
+    expect(finalSecondaryCta?.textContent?.trim()).toBe('Book a live demo');
+    expect(finalSecondaryCta?.getAttribute('href')).toBe(
+      'mailto:hello@asyncode.ai?subject=asyncode.ai%20Live%20Demo%20Request',
+    );
   });
 
-  it('renders the Pricing v3 region, 4 flat-fee plans with Starter = 1 project and featured Team, 6 CTA destinations, container-scroll table CSS, and closes the mobile menu when Pricing is selected', () => {
+  it('renders the Pricing v3 region, 4 flat-fee plans with Starter = 1 project and featured Team, 7 CTA destinations, container-scroll table CSS, and closes the mobile menu when Pricing is selected', () => {
     const container = host!;
     const header = container.querySelector('header.topbar')!;
     const toggle = container.querySelector<HTMLButtonElement>('.topbar-menu-toggle')!;
@@ -604,7 +680,7 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
         ctas: [
           {
             label: 'Get started',
-            href: 'https://panel.asyncode.ai',
+            href: 'https://panel.asyncode.ai/register?plan=starter',
             isPrimary: true,
           },
           {
@@ -637,7 +713,7 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
         ctas: [
           {
             label: 'Get started',
-            href: 'https://panel.asyncode.ai',
+            href: 'https://panel.asyncode.ai/register?plan=team',
             isPrimary: true,
           },
           {
@@ -668,9 +744,14 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
         badge: null,
         ctas: [
           {
+            label: 'Get started',
+            href: 'https://panel.asyncode.ai/register?plan=agency',
+            isPrimary: true,
+          },
+          {
             label: 'Book a live demo',
             href: '#contact',
-            isPrimary: true,
+            isPrimary: false,
           },
         ],
       },
@@ -753,13 +834,19 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
       });
     });
 
-    // Total CTAs across Pricing: 6 native links (4 #contact links + 2 same-tab panel links)
+    // Total CTAs across Pricing: 7 native links (4 #contact links + 3 same-tab plan-aware register links)
     const allPricingCtas = Array.from(pricingSection.querySelectorAll<HTMLAnchorElement>('.pricing-actions a'));
-    expect(allPricingCtas).toHaveLength(6);
+    expect(allPricingCtas).toHaveLength(7);
     expect(allPricingCtas.filter((a) => a.getAttribute('href') === '#contact')).toHaveLength(4);
     expect(
-      allPricingCtas.filter((a) => a.getAttribute('href') === 'https://panel.asyncode.ai'),
-    ).toHaveLength(2);
+      allPricingCtas
+        .map((a) => a.getAttribute('href'))
+        .filter((href) => href?.startsWith('https://panel.asyncode.ai/register?plan=')),
+    ).toEqual([
+      'https://panel.asyncode.ai/register?plan=starter',
+      'https://panel.asyncode.ai/register?plan=team',
+      'https://panel.asyncode.ai/register?plan=agency',
+    ]);
 
     // Responsive 4-column desktop / 2-column tablet / 1-column mobile CSS grid rules, hover/reduced-motion glow gating, and container-scroll comparison table CSS
     const sectionsCss = readFileSync(resolve(projectRoot, 'src/styles/sections.css'), 'utf-8');
@@ -777,28 +864,13 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     );
   });
 
-  it('exposes an accessible, network-free LiveChat FAB placeholder and English footer metadata', () => {
+  it('renders no dead LiveChat placeholder and exposes English footer metadata', () => {
     const container = host!;
-    const fetchSpy = vi.fn();
-    vi.stubGlobal('fetch', fetchSpy);
 
-    const fab = container.querySelector<HTMLButtonElement>('button.livechat-fab')!;
-    expect(fab).not.toBeNull();
-    expect(fab.getAttribute('type')).toBe('button');
-    expect(fab.getAttribute('aria-label')).toBe('Live chat (coming soon)');
-    expect(fab.getAttribute('aria-disabled')).toBe('true');
-    expect(fab.hasAttribute('title')).toBe(false);
-    expect(fab.querySelector('.livechat-fab-tooltip')?.textContent?.trim()).toBe(
-      'Live chat coming soon',
-    );
-
-    const scriptCountBefore = document.querySelectorAll('script').length;
-    act(() => {
-      fab.focus();
-      fab.click();
-    });
-    expect(fetchSpy).not.toHaveBeenCalled();
-    expect(document.querySelectorAll('script').length).toBe(scriptCountBefore);
+    expect(container.querySelector('button.livechat-fab')).toBeNull();
+    expect(container.querySelector('.livechat-fab-tooltip')).toBeNull();
+    const sectionsCss = readFileSync(resolve(projectRoot, 'src/styles/sections.css'), 'utf-8');
+    expect(sectionsCss).not.toMatch(/\.livechat-fab/);
 
     // Footer tagline, 2026 copyright, zero unverified external social destinations by default,
     // and accessible icon rendering when verified HTTPS social destinations are configured
@@ -806,9 +878,20 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     expect(footer.querySelector('.footer-tagline')?.textContent?.trim()).toBe(
       'Autonomous Spec-to-PR Software Factory.',
     );
-    expect(footer.querySelector('.footer-bottom')?.textContent?.trim()).toBe(
+    expect(footer.querySelector('.footer-bottom .footer-copyright')?.textContent?.trim()).toBe(
       '© 2026 asyncode.ai. All rights reserved.',
     );
+    const legalNav = footer.querySelector('nav.footer-legal[aria-label="Legal"]');
+    expect(legalNav).not.toBeNull();
+    expect(
+      Array.from(legalNav!.querySelectorAll('a')).map((a) => ({
+        label: a.textContent?.trim(),
+        href: a.getAttribute('href'),
+      })),
+    ).toEqual([
+      { label: 'Terms of Service', href: '/terms' },
+      { label: 'Privacy Policy', href: '/privacy' },
+    ]);
     expect(SOCIAL_LINKS).toEqual([]);
     expect(footer.querySelectorAll('a.footer-social-link')).toHaveLength(0);
     expect(footer.querySelector('a[href*="linkedin.com"]')).toBeNull();
@@ -995,6 +1078,7 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
       '#0369a1',
       '#0f172a',
       '#15803d',
+      '#166534',
       '#2f5bff',
       '#334155',
       '#38bdf8',
@@ -1180,7 +1264,11 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     expect(heroDotsReducedMotionBody).toContain('opacity: 0.4;');
 
     expect(sectionsCss).toMatch(/\.hero-visual\s*\{[\s\S]*?position:\s*relative;[\s\S]*?z-index:\s*1;/);
-    expect(sectionsCss).toMatch(/\.hero-board-frame\s*\{[\s\S]*?box-shadow:\s*var\(--shadow-visual\);/);
+    const heroProductCss = readFileSync(resolve(projectRoot, 'src/styles/hero-product.css'), 'utf-8');
+    expect(heroProductCss).toMatch(
+      /\.hero-product-window\s*\{[\s\S]*?box-shadow:\s*var\(--shadow-visual\);/,
+    );
+    expect(sectionsCss).not.toMatch(/\.hero-board-/);
 
     // Gradients are scoped to the hero, shift, audit, Tiered SpecKit, and Pricing card backdrops.
     expect(globalsCss.toLowerCase()).not.toMatch(/\b(linear|radial|conic)-gradient\s*\(/);

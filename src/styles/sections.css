@@ -1798,45 +1798,6 @@ html[data-theme='light'] .topbar-logo-mobile {
   min-width: 0;
 }
 
-.hero-board-caption {
-  margin-top: var(--space-12);
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-  line-height: 1.5;
-  color: var(--color-fg-subtle);
-}
-
-.hero-board-frame {
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  overflow: hidden;
-  background-color: var(--color-bg-card);
-  box-shadow: var(--shadow-visual);
-  transition: border-color var(--transition-mid);
-}
-
-.hero-board-frame:hover {
-  border-color: var(--color-border-hover);
-}
-
-.hero-board-img {
-  width: 100%;
-  height: auto;
-  display: block;
-}
-
-@media (min-width: 1024px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .hero-board-frame {
-    perspective: 1000px;
-  }
-
-  .hero-board-img {
-    transform: rotateX(var(--hero-tilt-x, 0deg)) rotateY(var(--hero-tilt-y, 0deg)) translateZ(0);
-    transition: transform 240ms ease-out;
-    will-change: transform;
-  }
-}
-
 /* ── Section 3: Auditable pipeline (#capabilities) ─────────────────────── */
 .section-audit {
   position: relative;
@@ -4081,7 +4042,7 @@ html[data-theme='light'] .topbar-logo-mobile {
   }
 }
 
-/* ── Section 9: Footer & LiveChat FAB ──────────────────────────────────── */
+/* ── Section 9: Footer ────────────────────────────────────────────────── */
 .site-footer {
   background-color: var(--color-bg);
   border-top: 1px solid var(--color-border);
@@ -4179,66 +4140,6 @@ html[data-theme='light'] .footer-logo {
   font-size: var(--text-xs);
   font-variant-numeric: tabular-nums;
   color: var(--color-fg-subtle);
-}
-
-/* ── Pływający placeholder LiveChat FAB ────────────────────────────────── */
-.livechat-fab {
-  position: fixed;
-  right: calc(var(--space-32) + env(safe-area-inset-right, 0px));
-  bottom: calc(var(--space-32) + env(safe-area-inset-bottom, 0px));
-  z-index: 200;
-  width: 56px;
-  height: 56px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-pill);
-  background-color: var(--color-fg);
-  color: var(--color-fg-inverse);
-  box-shadow: var(--shadow-fab);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  cursor: default;
-  transition: background-color var(--transition-fast), color var(--transition-fast),
-    border-color var(--transition-fast), box-shadow var(--transition-fast),
-    transform var(--transition-fast);
-}
-
-.livechat-fab-tooltip {
-  position: absolute;
-  right: calc(100% + var(--space-12));
-  top: 50%;
-  transform: translateY(-50%) translateX(var(--space-4));
-  padding: var(--space-8) var(--space-12);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  background-color: var(--color-bg-card);
-  color: var(--color-fg);
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-  font-weight: 500;
-  line-height: 1;
-  white-space: nowrap;
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-  transition: opacity var(--transition-fast), transform var(--transition-fast),
-    visibility var(--transition-fast);
-}
-
-.livechat-fab:hover,
-.livechat-fab:focus-visible {
-  background-color: var(--color-bg-card);
-  color: var(--color-fg);
-  border-color: var(--color-border-hover);
-  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.9), 0 0 0 1px var(--color-border-hover);
-  transform: translateY(-2px);
-}
-
-.livechat-fab:hover .livechat-fab-tooltip,
-.livechat-fab:focus-visible .livechat-fab-tooltip {
-  opacity: 1;
-  visibility: visible;
-  transform: translateY(-50%) translateX(0);
 }
 
 /* ── Responsywność: Small Desktop (< 1280px), Tablet (< 1024px) i Mobile ─ */
@@ -4346,10 +4247,6 @@ html[data-theme='light'] .footer-logo {
   .hero-grid {
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-48);
-  }
-
-  .hero-board-frame {
-    transform: none;
   }
 
   .multi-llm-grid,
@@ -4503,11 +4400,6 @@ html[data-theme='light'] .footer-logo {
   .footer-brand {
     align-items: center;
   }
-
-  .livechat-fab {
-    right: calc(var(--space-20) + env(safe-area-inset-right, 0px));
-    bottom: calc(var(--space-24) + env(safe-area-inset-bottom, 0px));
-  }
 }
 
 @media (max-width: 479px) {
@@ -4532,19 +4424,9 @@ html[data-theme='light'] .footer-logo {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hero-board-frame,
-  .hero-board-frame:hover,
   .cta-btn:active,
-  .cta-btn-secondary:active,
-  .livechat-fab:hover,
-  .livechat-fab:focus-visible {
+  .cta-btn-secondary:active {
     transform: none;
-  }
-
-  .livechat-fab-tooltip,
-  .livechat-fab:hover .livechat-fab-tooltip,
-  .livechat-fab:focus-visible .livechat-fab-tooltip {
-    transform: translateY(-50%);
   }
 
   .audit-step::before {
@@ -4602,24 +4484,6 @@ html[data-theme='light'] .footer-logo {
   .topbar-cta {
     padding-inline: var(--space-8);
   }
-}
-
-/* ── roadmap badge (reusable) ── */
-.roadmap-badge {
-  display: inline-flex;
-  align-items: center;
-  padding: 2px var(--space-8);
-  border: 1px solid var(--color-accent-warning);
-  border-radius: var(--radius-pill);
-  background-color: var(--color-accent-warning-soft);
-  color: var(--color-accent-warning);
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-  font-weight: 600;
-  line-height: 1.4;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  white-space: nowrap;
 }
 
 /* ── #speckit ── */
@@ -5229,10 +5093,10 @@ html[data-theme='light'] .footer-logo {
   overflow-wrap: anywhere;
 }
 
-.telemetry-roadmap {
+.telemetry-checkpoints {
   margin-top: var(--space-24);
   padding: var(--space-24);
-  border: 1px dashed var(--color-border-hover);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   background-color: var(--color-bg-card);
   display: flex;
@@ -5241,15 +5105,8 @@ html[data-theme='light'] .footer-logo {
   min-width: 0;
 }
 
-.telemetry-roadmap-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-12);
-  min-width: 0;
-}
 
-.telemetry-roadmap-title {
+.telemetry-checkpoints-title {
   font-size: var(--text-h3);
   font-weight: 600;
   line-height: var(--lh-subhead);
@@ -5257,7 +5114,7 @@ html[data-theme='light'] .footer-logo {
   overflow-wrap: anywhere;
 }
 
-.telemetry-roadmap-desc {
+.telemetry-checkpoints-desc {
   font-size: var(--text-small);
   line-height: var(--lh-body);
   color: var(--color-fg-muted);

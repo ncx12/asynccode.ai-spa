@@ -5,7 +5,6 @@ import FinalCta from './components/FinalCta';
 import Hero from './components/Hero';
 import HowItWorks from './components/HowItWorks';
 import LiveAgentStream from './components/LiveAgentStream';
-import LiveChatFab from './components/LiveChatFab';
 import MultiLlmCostControl from './components/MultiLlmCostControl';
 import Pricing from './components/Pricing';
 import ProductVisuals from './components/ProductVisuals';
@@ -15,12 +14,15 @@ import TheShift from './components/TheShift';
 import TieredSpecKit from './components/TieredSpecKit';
 import UseCases from './components/UseCases';
 import USP from './components/USP';
-import { NAV_LINKS } from './constants/navigation';
+import { PRIVACY_POLICY, TERMS_OF_SERVICE } from './constants/legal';
+import { NAV_LINKS, PANEL_LOGIN_URL, PANEL_REGISTER_URL } from './constants/navigation';
 import { useActiveSection } from './hooks/useActiveSection';
+import { resolveRoute } from './lib/route';
+import LegalPage from './pages/LegalPage';
 
 const NAV_SECTION_IDS = NAV_LINKS.map((link) => link.href.slice(1));
 
-export default function App() {
+function LandingPage() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
   const menuToggleRef = useRef<HTMLButtonElement>(null);
@@ -171,11 +173,15 @@ export default function App() {
 
           <div className="topbar-actions">
             <ThemeToggle />
-            <a href="https://panel.asyncode.ai" className="topbar-login">
+            <a href={PANEL_LOGIN_URL} className="topbar-login">
               Log in
             </a>
-            <a href="#contact" className="topbar-cta" onClick={() => setIsMobileNavOpen(false)}>
-              Book a live demo
+            <a
+              href={PANEL_REGISTER_URL}
+              className="topbar-cta"
+              onClick={() => setIsMobileNavOpen(false)}
+            >
+              Start building
             </a>
           </div>
         </div>
@@ -198,7 +204,20 @@ export default function App() {
       </main>
 
       <Footer />
-      <LiveChatFab />
     </>
   );
+}
+
+export default function App() {
+  const route = resolveRoute(window.location.pathname);
+
+  if (route === 'terms') {
+    return <LegalPage document={TERMS_OF_SERVICE} />;
+  }
+
+  if (route === 'privacy') {
+    return <LegalPage document={PRIVACY_POLICY} />;
+  }
+
+  return <LandingPage />;
 }
