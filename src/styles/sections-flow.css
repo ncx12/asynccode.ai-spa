@@ -111,99 +111,11 @@
 }
 
 .quality-gate-kicker,
-.cost-track-examples,
 .proof-facts,
 .start-steps-list {
   font-size: var(--text-small);
   color: var(--color-fg-muted);
   overflow-wrap: anywhere;
-}
-
-.cost-track-examples {
-  grid-column: 2 / -1;
-}
-
-.cost-modes-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-}
-
-.cost-modes-item {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-  padding-block: var(--space-12);
-  font-size: var(--text-small);
-  line-height: var(--lh-body);
-  color: var(--color-fg-muted);
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-
-.cost-modes-item:first-child {
-  padding-top: 0;
-}
-
-.cost-modes-item:last-child {
-  padding-bottom: 0;
-}
-
-.cost-modes-item + .cost-modes-item {
-  border-top: 1px solid var(--color-border);
-}
-
-.cost-modes-title {
-  font-size: var(--text-small);
-  font-weight: 600;
-  color: var(--color-fg);
-}
-
-.cost-modes-graph {
-  margin-top: var(--space-24);
-  padding-top: var(--space-24);
-  border-top: 1px solid var(--color-border);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-12);
-}
-
-.cost-modes-subhead {
-  margin: 0;
-  font-family: var(--font-mono);
-  font-size: var(--text-eyebrow);
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--color-fg-subtle);
-}
-
-.cost-graph-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-12);
-}
-
-.cost-graph-item {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-8);
-  font-size: var(--text-small);
-  line-height: var(--lh-body);
-  color: var(--color-fg-muted);
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-
-.cost-graph-icon {
-  flex-shrink: 0;
-  margin-top: 2px;
-  color: var(--color-accent-brand);
 }
 
 .telemetry-insights {
@@ -459,8 +371,6 @@
 @media (forced-colors: active) {
   .quality-gate::before,
   .quality-gate-num,
-  .cost-modes-item + .cost-modes-item,
-  .cost-modes-graph,
   .telemetry-analyst,
   .proof-card,
   .proof-stat-value,

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import {
   COMPLEXITY_TIER_DEFAULT,
   COST_CONTROL_MECHANISMS,
@@ -13,21 +13,17 @@ import ModeSelectionCard from './cost-control/ModeSelectionCard';
 import ModelRangeCard from './cost-control/ModelRangeCard';
 import RoleRoutingList from './cost-control/RoleRoutingList';
 import TierControl from './cost-control/TierControl';
+import '../styles/cost-engine.css';
 
 function formatCostSummary(profile: TierProfile): string {
-  const architectRoute = profile.routes.find((route) => route.role === 'Architect');
-  const architectStatus =
-    !architectRoute || architectRoute.modelClass === 'Skipped'
-      ? 'skipped'
-      : `on ${architectRoute.modelClass}`;
-
-  return `Tier ${profile.tier}: ${profile.track.label} · KV cache ${profile.kvCachePct}% · Architect ${architectStatus}`;
+  const routing = profile.routes.map(({ role, modelClass }) => `${role}: ${modelClass}`).join(', ');
+  return `Tier ${profile.tier}, ${profile.track.label}. Model routing: ${routing}. Approximate input-token savings from KV cache: ${profile.inputSavingsPct}%.`;
 }
 
 export default function AdaptiveCostEngine() {
   const [tier, setTier] = useState<ComplexityTier>(COMPLEXITY_TIER_DEFAULT);
-  const profile = useMemo(() => resolveTierProfile(tier), [tier]);
-  const summary = formatCostSummary(profile);
+  const profile = resolveTierProfile(tier);
+  const routingNotes = profile.routes.filter(({ note }) => note);
 
   return (
     <section
@@ -42,9 +38,8 @@ export default function AdaptiveCostEngine() {
             One complexity slider sizes the process, the models, and the spend.
           </h2>
           <p className="section-lead">
-            Intake scores each ticket 1–10. That single score picks the spec mode, routes each role
-            to the right model, and keeps your KV-cache hot—so small fixes stay cheap and big
-            changes stay governed.
+            Move the slider to see how ticket complexity changes the workflow, model routing, and
+            input-token savings.
           </p>
         </header>
 
@@ -53,33 +48,47 @@ export default function AdaptiveCostEngine() {
             tier={profile.tier}
             track={profile.track}
             onTierChange={setTier}
-            summary={summary}
+            summary={formatCostSummary(profile)}
           />
-          <div className="cost-plane-intake">
-            <IntakeAssistantCard tier={profile.tier} />
-            <ModeSelectionCard />
+          <div className="cost-results">
+            <div className="cost-card cost-process-mode">
+              <h3 className="cost-heading">Process mode</h3>
+              <p>{profile.track.label}</p>
+            </div>
             <RoleRoutingList routes={profile.routes} />
-          </div>
-
-          <div className="cost-plane-metrics">
-            <KvCacheMeter
-              kvCachePct={profile.kvCachePct}
-              inputSavingsPct={profile.inputSavingsPct}
-            />
-            <AgentsReportPreview profile={profile} />
-            <ModelRangeCard />
+            <KvCacheMeter inputSavingsPct={profile.inputSavingsPct} />
           </div>
         </div>
 
-        <ul className="multi-llm-grid">
-          {COST_CONTROL_MECHANISMS.map((mechanism) => (
-            <li className="multi-llm-card" key={mechanism.label}>
-              <span className="multi-llm-label">{mechanism.label}</span>
-              <h3 className="multi-llm-title">{mechanism.title}</h3>
-              <p className="multi-llm-description">{mechanism.description}</p>
-            </li>
-          ))}
-        </ul>
+        <details className="cost-details">
+          <summary>Full Agents Report</summary>
+          <AgentsReportPreview profile={profile} />
+        </details>
+        <details className="cost-details">
+          <summary>How it works</summary>
+          <IntakeAssistantCard tier={profile.tier} />
+          <ModeSelectionCard />
+          <ModelRangeCard />
+          {routingNotes.length > 0 && (
+            <div className="cost-card">
+              <h3 className="cost-heading">Routing notes</h3>
+              <ul>
+                {routingNotes.map(({ role, note }) => (
+                  <li key={role}><strong>{role}:</strong> {note}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+          <ul className="multi-llm-grid">
+            {COST_CONTROL_MECHANISMS.map((mechanism) => (
+              <li className="multi-llm-card" key={mechanism.label}>
+                <span className="multi-llm-label">{mechanism.label}</span>
+                <h3 className="multi-llm-title">{mechanism.title}</h3>
+                <p className="multi-llm-description">{mechanism.description}</p>
+              </li>
+            ))}
+          </ul>
+        </details>
       </div>
     </section>
   );

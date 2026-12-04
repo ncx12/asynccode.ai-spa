@@ -225,9 +225,7 @@ export const COST_CONTROL_MECHANISMS: readonly CostControlMechanism[] = [
     title: 'Best-of-Breed Multi-LLM Routing',
     description: (
       <>
-        Combine Anthropic Claude, OpenAI GPT / o-series, and Google Gemini in one workflow. Pair one
-        family for implementation with a different family for independent Code Review, and configure{' '}
-        <code>minModel</code>–<code>maxModel</code> guardrails per project or ticket.
+        Pair one model family for implementation with a different family for independent code review.
       </>
     ),
   },
@@ -235,7 +233,7 @@ export const COST_CONTROL_MECHANISMS: readonly CostControlMechanism[] = [
     label: '10-LEVEL COMPLEXITY SCALE',
     title: 'Pay for Intelligence Only When Needed',
     description:
-      'Every ticket and subtask is scored on a 1–10 complexity scale. Tiers 1–4 run Fast-Track, 5–8 Spec Lite, 9–10 Full Spec. Lightweight models handle Q&A, triage, sanity checks, and straightforward edits; flagship models activate only when architectural difficulty justifies the cost.',
+      'Tickets and subtasks receive a complexity score. Lightweight models handle triage and simple edits, while flagship models handle complex architecture.',
   },
   {
     label: 'TIERED ESCALATION & LOOP CAPS',
@@ -253,10 +251,10 @@ export const COST_CONTROL_MECHANISMS: readonly CostControlMechanism[] = [
     title: 'Maximum Input Efficiency',
     description: (
       <>
-        Cacheable static repository prefixes maximize prompt KV-cache reuse across multi-step runs,
-        while optional per-project local CLI providers (<code>cli:openai</code>,{' '}
-        <code>cli:anthropic</code>) run first before seamlessly falling back to HTTP APIs—with exact
-        gross &amp; net cost visibility on every PR.
+        Static repository prefixes are reused across steps. The savings estimate treats cached input
+        reads as {CACHED_INPUT_PRICE_RATIO * 100}% of the uncached input cost. Token counts stay the
+        same. Optional local CLI
+        providers include <code>cli:openai</code> and <code>cli:anthropic</code>.
       </>
     ),
   },
