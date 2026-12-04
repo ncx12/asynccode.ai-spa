@@ -3,6 +3,7 @@ import {
   clampTier,
   COMPLEXITY_TIER_MAX,
   COMPLEXITY_TIER_MIN,
+  SPEC_TRACKS,
   type ComplexityTier,
   type SpecTrack,
 } from '../../constants/costControl';
@@ -26,11 +27,20 @@ export default function TierControl({
   return (
     <div className="cost-card cost-control">
       <div className="cost-range-head">
-        <label htmlFor={rangeId}>Complexity Tier</label>
-        <span className="cost-range-readout" aria-hidden="true">
-          <strong>{tier}</strong> / {COMPLEXITY_TIER_MAX}
-        </span>
+        <div className="cost-range-title-group">
+          <label htmlFor={rangeId}>Complexity Tier</label>
+          <span className="cost-range-example">{track.scopeExamples}</span>
+        </div>
+        <div className="cost-range-meta" aria-hidden="true">
+          <span className="cost-active-track-pill" data-track={track.id}>
+            {track.label} · {track.fileScope}
+          </span>
+          <span className="cost-range-readout">
+            <strong>{tier}</strong> / {COMPLEXITY_TIER_MAX}
+          </span>
+        </div>
       </div>
+
       <input
         id={rangeId}
         className="cost-range"
@@ -42,10 +52,26 @@ export default function TierControl({
         aria-valuetext={valueText}
         onChange={(event) => onTierChange(clampTier(event.currentTarget.valueAsNumber))}
       />
-      <div className="cost-ticks" aria-hidden="true">
-        <span>{COMPLEXITY_TIER_MIN}</span>
-        <span>{COMPLEXITY_TIER_MAX}</span>
+
+      <div className="cost-tier-scale" aria-hidden="true">
+        {SPEC_TRACKS.map((band) => {
+          const isActive = band.id === track.id;
+          return (
+            <div
+              key={band.id}
+              className="cost-tier-zone"
+              data-track={band.id}
+              data-active={isActive ? 'true' : 'false'}
+            >
+              <span className="cost-tier-zone-label">{band.label}</span>
+              <span className="cost-tier-zone-range">
+                Tiers {band.tierRange[0]}–{band.tierRange[1]}
+              </span>
+            </div>
+          );
+        })}
       </div>
+
       <output className="cost-summary visually-hidden" htmlFor={rangeId} aria-live="polite">
         {summary ?? valueText}
       </output>

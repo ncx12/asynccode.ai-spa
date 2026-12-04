@@ -241,6 +241,7 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
       'Start in 2 minutes',
       'Built-in Factory Constitutions',
       'Run 5+ tickets in parallel',
+      'Advanced AI-powered cost optimization',
       'BYOK (0% markup) or Managed AI',
     ]);
     expect(valueItems).toEqual([...HERO_VALUE_ITEMS]);
@@ -384,23 +385,19 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
       'Visual Audit, Cross-Model Review & Merge',
     ]);
 
-    // Section 4B: Adaptive Cost Engine and optional details
+    // Section 4B: Adaptive Cost Engine (condensed single-view control plane, zero collapsed details)
     const multiLlmSection = container.querySelector('section#cost-control')!;
     expect(multiLlmSection.querySelector('.section-eyebrow')?.textContent?.trim()).toBe(
       'ADAPTIVE COST ENGINE',
     );
-    const disclosures = Array.from(multiLlmSection.querySelectorAll('details'));
-    expect(disclosures.map((details) => ({
-      label: details.querySelector('summary')?.textContent,
-      open: details.open,
-    }))).toEqual([
-      { label: 'Full Agents Report', open: false },
-      { label: 'How it works', open: false },
-    ]);
-    const [report, mechanisms] = disclosures;
-    expect(report.querySelector('.cost-report')).not.toBeNull();
-    expect(multiLlmSection.querySelector('.cost-results')?.textContent).toContain('Input-token savings');
-    const multiLlmLabels = Array.from(mechanisms.querySelectorAll('.multi-llm-label')).map(
+    expect(multiLlmSection.querySelectorAll('details')).toHaveLength(0);
+    expect(multiLlmSection.querySelector('.cost-results')?.textContent).toContain(
+      'Input-token savings',
+    );
+    expect(multiLlmSection.querySelector('.cost-results')?.textContent).toContain(
+      'KV-cache hit rate',
+    );
+    const multiLlmLabels = Array.from(multiLlmSection.querySelectorAll('.multi-llm-label')).map(
       (el) => el.textContent?.trim(),
     );
     expect(multiLlmLabels).toEqual([
@@ -410,9 +407,9 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
       'KV-CACHE + CLI-FIRST HYBRID',
       'DETERMINISTIC TEST GATE',
     ]);
-    expect(report.textContent).toContain('awaiting_user_input');
-    expect(mechanisms.textContent).toContain('cli:openai');
-    expect(mechanisms.textContent).toContain('cli:anthropic');
+    expect(multiLlmSection.textContent).toContain('awaiting_user_input');
+    expect(multiLlmSection.textContent).toContain('cli:openai');
+    expect(multiLlmSection.textContent).toContain('cli:anthropic');
     expect(multiLlmSection.textContent).not.toContain('60–75%');
     const allowedPercentages = [
       '10%', '70%', '72%', '74%', '75%', '77%',

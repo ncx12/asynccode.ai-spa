@@ -6,7 +6,6 @@ import {
   type ComplexityTier,
   type TierProfile,
 } from '../constants/costControl';
-import AgentsReportPreview from './cost-control/AgentsReportPreview';
 import IntakeAssistantCard from './cost-control/IntakeAssistantCard';
 import KvCacheMeter from './cost-control/KvCacheMeter';
 import ModeSelectionCard from './cost-control/ModeSelectionCard';
@@ -17,13 +16,12 @@ import '../styles/cost-engine.css';
 
 function formatCostSummary(profile: TierProfile): string {
   const routing = profile.routes.map(({ role, modelClass }) => `${role}: ${modelClass}`).join(', ');
-  return `Tier ${profile.tier}, ${profile.track.label}. Model routing: ${routing}. Approximate input-token savings from KV cache: ${profile.inputSavingsPct}%.`;
+  return `Tier ${profile.tier}, ${profile.track.label} (${profile.track.fileScope}). Model routing: ${routing}. KV-cache hit rate ${profile.kvCachePct}%, approximate input-token savings ${profile.inputSavingsPct}%.`;
 }
 
 export default function AdaptiveCostEngine() {
   const [tier, setTier] = useState<ComplexityTier>(COMPLEXITY_TIER_DEFAULT);
   const profile = resolveTierProfile(tier);
-  const routingNotes = profile.routes.filter(({ note }) => note);
 
   return (
     <section
@@ -38,8 +36,8 @@ export default function AdaptiveCostEngine() {
             One complexity slider sizes the process, the models, and the spend.
           </h2>
           <p className="section-lead">
-            Move the slider to see how ticket complexity changes the workflow, model routing, and
-            input-token savings.
+            Drag the slider from 1 to 10 to see the spec track, artifacts, per-role model routing,
+            and KV-cache savings adapt live in one view.
           </p>
         </header>
 
@@ -50,45 +48,59 @@ export default function AdaptiveCostEngine() {
             onTierChange={setTier}
             summary={formatCostSummary(profile)}
           />
+
           <div className="cost-results">
             <div className="cost-card cost-process-mode">
-              <h3 className="cost-heading">Process mode</h3>
-              <p>{profile.track.label}</p>
+              <div className="cost-panel-head">
+                <span className="cost-eyebrow">01 · Process</span>
+                <h3 className="cost-heading">Spec track &amp; scope</h3>
+              </div>
+
+              <div className="cost-track-headline">
+                <p className="cost-track-name">{profile.track.label}</p>
+                <span className="cost-track-scope">{profile.track.fileScope}</span>
+              </div>
+
+              <p className="cost-track-summary">{profile.track.summary}</p>
+
+              <div className="cost-track-artifacts" aria-label="Generated spec artifacts">
+                {profile.track.artifacts.map((artifact) => (
+                  <code key={artifact}>{artifact}</code>
+                ))}
+              </div>
+
+              <div className="cost-decision-cue">
+                {profile.decisionCues.map((cue) => (
+                  <p key={cue}>{cue}</p>
+                ))}
+              </div>
             </div>
+
             <RoleRoutingList routes={profile.routes} />
-            <KvCacheMeter inputSavingsPct={profile.inputSavingsPct} />
+
+            <KvCacheMeter
+              tier={profile.tier}
+              kvCachePct={profile.kvCachePct}
+              inputSavingsPct={profile.inputSavingsPct}
+            />
           </div>
         </div>
 
-        <details className="cost-details">
-          <summary>Full Agents Report</summary>
-          <AgentsReportPreview profile={profile} />
-        </details>
-        <details className="cost-details">
-          <summary>How it works</summary>
+        <div className="cost-support-grid">
           <IntakeAssistantCard tier={profile.tier} />
           <ModeSelectionCard />
           <ModelRangeCard />
-          {routingNotes.length > 0 && (
-            <div className="cost-card">
-              <h3 className="cost-heading">Routing notes</h3>
-              <ul>
-                {routingNotes.map(({ role, note }) => (
-                  <li key={role}><strong>{role}:</strong> {note}</li>
-                ))}
-              </ul>
-            </div>
-          )}
-          <ul className="multi-llm-grid">
-            {COST_CONTROL_MECHANISMS.map((mechanism) => (
-              <li className="multi-llm-card" key={mechanism.label}>
-                <span className="multi-llm-label">{mechanism.label}</span>
-                <h3 className="multi-llm-title">{mechanism.title}</h3>
-                <p className="multi-llm-description">{mechanism.description}</p>
-              </li>
-            ))}
-          </ul>
-        </details>
+        </div>
+
+        <ul className="multi-llm-grid" aria-label="Adaptive cost control mechanisms">
+          {COST_CONTROL_MECHANISMS.map((mechanism) => (
+            <li className="multi-llm-card" key={mechanism.label}>
+              <span className="multi-llm-label">{mechanism.label}</span>
+              <h3 className="multi-llm-title">{mechanism.title}</h3>
+              <p className="multi-llm-description">{mechanism.description}</p>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   );

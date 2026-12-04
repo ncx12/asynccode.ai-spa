@@ -8,6 +8,7 @@ export const HERO_VALUE_ITEMS: readonly string[] = [
   'Start in 2 minutes',
   'Built-in Factory Constitutions',
   'Run 5+ tickets in parallel',
+  'Advanced AI-powered cost optimization',
   'BYOK (0% markup) or Managed AI',
 ];
 
