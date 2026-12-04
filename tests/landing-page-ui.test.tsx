@@ -456,7 +456,7 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     expect(telemetrySection.querySelector('article.telemetry-analyst')).not.toBeNull();
     expect(telemetrySection.querySelector('.showcase-credibility')).toBeNull();
 
-    // Section 6: Comparison table (4 tool columns + 7 capability rows + accessible table headers)
+    // Section 6: Comparison table (4 tool columns + 9 capability rows + accessible table headers)
     const comparisonSection = container.querySelector('section#comparison')!;
     expect(comparisonSection.querySelector('.section-eyebrow')?.textContent?.trim()).toBe(
       'HOW WE COMPARE',

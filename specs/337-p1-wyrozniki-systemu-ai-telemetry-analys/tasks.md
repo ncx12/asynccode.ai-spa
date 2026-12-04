@@ -28,4 +28,4 @@ Kolejność: T001 najpierw (wspólny plik stylów + import). T002–T005 mogą i
 
 ## Weryfikacja zbiorcza
 
-- [ ] T007 [US1] [US2] [US3] [US4] [US5] [C:3] **Regresja i build**: Przeszukać `src` i `tests` pod kątem pozostałości (`showcase-credibility`, `Asyncode builds Asyncode`, `Independent cross-model Code Review`, stare liczby wierszy 7/36) i usunąć martwe odwołania; potwierdzić, że żadna wartość liczbowa z `spec.md` 4.3–4.5 nie odbiega od FR (test deep-equal z T005); uruchomić `npm test`, `npm run typecheck`, `npm run build` — wszystko zielone.
+- [X] T007 [US1] [US2] [US3] [US4] [US5] [C:3] **Regresja i build**: Przeszukać `src` i `tests` pod kątem pozostałości (`showcase-credibility`, `Asyncode builds Asyncode`, `Independent cross-model Code Review`, stare liczby wierszy 7/36) i usunąć martwe odwołania; potwierdzić, że żadna wartość liczbowa z `spec.md` 4.3–4.5 nie odbiega od FR (test deep-equal z T005); uruchomić `npm test`, `npm run typecheck`, `npm run build` — wszystko zielone.
