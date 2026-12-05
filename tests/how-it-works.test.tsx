@@ -485,6 +485,88 @@ describe('HowItWorks section structure and copy (#281 T010)', () => {
     });
   });
 
+  function reviewContractSnapshot(desktop: boolean) {
+    arrange({ desktop });
+    const container = mountHowItWorks();
+    if (desktop) {
+      act(() => getTabs(container)[3]!.click());
+    }
+
+    const stage = desktop
+      ? container.querySelector('[role="tabpanel"][data-active="true"]')
+      : container.querySelector('.how-stage:last-child');
+    const contract = stage?.querySelector('dl.how-contract');
+    expect(contract).toBeInstanceOf(HTMLDListElement);
+    const children = Array.from(contract!.children);
+    expect(children.map(({ tagName }) => tagName)).toEqual(['DT', 'DD', 'DT', 'DD', 'DT', 'DD']);
+
+    const badge = contract?.querySelector('dt[data-actor="you"] > .how-contract-actor-badge');
+    expect(badge?.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true');
+    expect(badge?.textContent).toBe('You');
+    const verdict = children[5]?.querySelector('code[data-tone="success"]');
+    expect(verdict?.textContent).toBe('APPROVED');
+
+    return children.map((child) =>
+      child.classList.contains('how-contract-artifacts')
+        ? [...child.children].map((artifact) => artifact.textContent).join(', ')
+        : child.textContent,
+    );
+  }
+
+  it('snapshots the visible review contract in tabs mode', () => {
+    expect(reviewContractSnapshot(true)).toMatchInlineSnapshot(`
+      [
+        "You",
+        "Open the preview and merge with one click.",
+        "Factory",
+        "Visual UI audit plus cross-model review with automated fix loops.",
+        "Artifacts",
+        "APPROVED, *.asyncode.dev, per-step cost log",
+      ]
+    `);
+  });
+
+  it('snapshots the review contract in list mode', () => {
+    expect(reviewContractSnapshot(false)).toMatchInlineSnapshot(`
+      [
+        "You",
+        "Open the preview and merge with one click.",
+        "Factory",
+        "Visual UI audit plus cross-model review with automated fix loops.",
+        "Artifacts",
+        "APPROVED, *.asyncode.dev, per-step cost log",
+      ]
+    `);
+  });
+
+  it('uses WCAG AA badge colors and the existing success token in both themes', () => {
+    const flow = readFileSync(resolve(projectRoot, 'src/styles/sections-flow.css'), 'utf-8');
+    const badgeRule = flow.match(/\.how-contract-actor-badge\s*\{([^}]*)\}/)?.[1];
+    const foreground = badgeRule?.match(/\n\s*color: var\((--[\w-]+)\)/)?.[1];
+    const background = badgeRule?.match(/\n\s*background: var\((--[\w-]+)\)/)?.[1];
+    expect(foreground).toBeDefined();
+    expect(background).toBeDefined();
+    expect(flow).toMatch(/\.how-contract-artifact\[data-tone='success'\]\s*\{\s*color: var\(--color-accent-success\);/);
+
+    const tokens = readFileSync(resolve(projectRoot, 'src/styles/tokens.css'), 'utf-8');
+    function luminance(token: string, theme: string): number {
+      const hex = theme.match(new RegExp(`\\s${token}: #([0-9a-f]{6});`, 'i'))?.[1];
+      expect(hex).toBeDefined();
+      const channels = [0, 2, 4].map((offset) => {
+        const value = Number.parseInt(hex!.slice(offset, offset + 2), 16) / 255;
+        return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+      });
+      return 0.2126 * channels[0]! + 0.7152 * channels[1]! + 0.0722 * channels[2]!;
+    }
+
+    const themes = tokens.split(":root[data-theme='light']");
+    expect(themes).toHaveLength(2);
+    for (const theme of themes) {
+      const colors = [luminance(foreground!, theme), luminance(background!, theme)];
+      expect((Math.max(...colors) + 0.05) / (Math.min(...colors) + 0.05)).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
   it('marks the Architect → Designer → Developer → Reviewer role chip per active stage', () => {
     arrange();
     const container = mountHowItWorks();
@@ -979,16 +1061,20 @@ describe('Section 4 CSS contract (#281 T010)', () => {
     }
   });
 
-  it('uses a sticky artifact panel with stage-04 tail clearance, tabpanel scrolling, forced-colors backdrop hiding, and no legacy grid selectors', () => {
+  it('uses a sticky artifact panel with stage-04 tail clearance, natural tabpanel overflow, forced-colors backdrop hiding, and no legacy grid selectors', () => {
     const css = readSectionsCss();
 
     const sectionRule = /(?:^|\n)\.section-how\s*\{([^}]*)\}/.exec(css)?.[1] ?? '';
     expect(sectionRule).toContain('overflow: clip;');
     expect(sectionRule).not.toContain('overflow: hidden');
 
-    const layoutRule = /\.how-layout\s*\{([^}]*)\}/.exec(css)?.[1] ?? '';
+    const { inside: [fitCss = ''], outside } = splitMediaBlocks(
+      css,
+      '@media (min-width: 1280px) and (min-height: 800px)',
+    );
+    const layoutRule = /\.how-layout\s*\{([^}]*)\}/.exec(fitCss)?.[1] ?? '';
     expect(layoutRule).toContain('--how-panel-h:');
-    expect(layoutRule).toContain('--how-tail:');
+    expect(outside).toContain('--how-tail:');
 
     const stepperRule = /\.how-stepper\s*\{([^}]*)\}/.exec(css)?.[1] ?? '';
     expect(stepperRule).toContain('padding-bottom: var(--how-tail);');
@@ -996,13 +1082,14 @@ describe('Section 4 CSS contract (#281 T010)', () => {
     const trackRule = /\.how-track\s*\{([^}]*)\}/.exec(css)?.[1] ?? '';
     expect(trackRule).toContain('bottom: var(--how-tail);');
 
-    const panelColumnRule = /\.how-panel-column\s*\{([^}]*)\}/.exec(css)?.[1] ?? '';
-    expect(panelColumnRule).toContain('position: sticky;');
-    expect(panelColumnRule).toContain('align-self: start;');
+    const panelColumnRule = /\.how-panel-column\s*\{([^}]*)\}/.exec(fitCss)?.[1] ?? '';
+    expect(outside).toMatch(/\.how-panel-column\s*\{[^}]*position: sticky;/);
+    expect(outside).toMatch(/\.how-panel-column\s*\{[^}]*align-self: start;/);
     expect(panelColumnRule).toContain('height: var(--how-panel-h);');
 
     const panelRule = /(?:^|\n)\.how-panel\s*\{([^}]*)\}/.exec(css)?.[1] ?? '';
-    expect(panelRule).toContain('overflow-y: auto;');
+    expect(panelRule).not.toMatch(/overflow(?:-[xy])?:/);
+    expect(css).not.toMatch(/\.how-panel \.how-window-bar\s*\{[^}]*position: sticky/);
 
     const { inside: forcedColorsBlocks } = splitMediaBlocks(css, '@media (forced-colors: active)');
     const forcedColorsCss = forcedColorsBlocks.join('\n');
