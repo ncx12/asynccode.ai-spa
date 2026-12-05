@@ -719,6 +719,18 @@ function readCostEngineCss(): string {
 }
 
 describe('AdaptiveCostEngine CSS contract', () => {
+  it('styles On-demand routes as subtly as skipped routes', () => {
+    const rules = parseCssRules(readCostEngineCss());
+    const badge = rules.find(({ selector }) => selector.includes(".cost-model[data-model-class='On-demand']"));
+    const role = rules.find(({ selector }) => selector.includes(".cost-route[data-model-class='On-demand'] .cost-route-role"));
+
+    expect(badge?.body).toContain('border-style: dashed;');
+    expect(badge?.body).toContain('border-color: var(--color-border-hover);');
+    expect(badge?.body).toContain('background-color: transparent;');
+    expect(badge?.body).toContain('color: var(--color-fg-subtle);');
+    expect(role?.body).toContain('color: var(--color-fg-subtle);');
+  });
+
   it.each([
     [':root', 'color-mix(in srgb, var(--color-accent-brand) 18%, transparent)', 'rgba(0, 0, 0, 0.85)', '0.7'],
     [":root[data-theme='light']", 'color-mix(in srgb, var(--color-accent-brand) 14%, transparent)', 'rgba(15, 23, 42, 0.55)', '0.5'],
