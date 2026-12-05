@@ -439,13 +439,18 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     ]);
     expect(telemetrySection.querySelector('.telemetry-analyst h3')?.textContent).toBe('AI Telemetry Analyst');
 
-    // Section 6: Comparison table (4 tool columns + 9 capability rows + accessible table headers)
+    // Section 6: Comparison table (4 tool columns + 10 capability rows + lead + accessible table headers)
     const comparisonSection = container.querySelector('section#comparison')!;
     expect(comparisonSection.querySelector('.section-eyebrow')?.textContent?.trim()).toBe(
       'HOW WE COMPARE',
     );
     expect(comparisonSection.querySelector('h2')?.textContent?.trim()).toBe(
       'Why teams choose an async factory over single-agent tools.',
+    );
+    expect(
+      comparisonSection.querySelector('header .section-lead')?.textContent?.replace(/\s+/g, ' ').trim(),
+    ).toBe(
+      'Not one agent with one prompt — a factory that takes large tickets, Epics and full specs from specification to a merged, reviewed Pull Request, with every step visible and costed.',
     );
     const table = comparisonSection.querySelector('table.comparison-table')!;
     expect(table).not.toBeNull();
@@ -471,46 +476,53 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
         'Yes (parallel worktrees)',
       ],
       [
-        'Explicit spec & UI contract before code',
+        'Large tickets & Epics',
+        'Manual split',
+        'Single task',
+        'No',
+        'Yes (auto-split into child tickets, parallel agents, lossless conflict resolution & auto-merge)',
+      ],
+      [
+        'Full specs & PRDs before code',
         'Manual',
         'Opaque',
         'No',
-        'Yes (spec.md + ui-spec.md)',
+        'Yes (spec.md + plan.md + tasks.md; a PRD becomes a chain of dependent tickets merged in order)',
+      ],
+      [
+        'In-flight chat & agent Q&A',
+        'Synchronous, in-editor',
+        'Limited',
+        'PR comments only',
+        'Yes (Live Agent Stream, steer from the task chat, agents ask via awaiting_user_input)',
+      ],
+      [
+        'End-to-end design flow + Preview URLs',
+        'No',
+        'Limited',
+        'No',
+        'Yes (ui-spec.md → implementation → Visual Audit on private *.asyncode.dev previews)',
       ],
       [
         'Deterministic Code Test Gate + Cross-Model Review',
         'No',
         'Single-stack',
         'Comments only',
-        'Yes (typecheck & tests first, short-circuit on FAIL, then cross-model review + fix loops)',
+        'Yes (typecheck & tests first, then cross-model review + fix loops)',
       ],
       [
-        'Live Visual UI Audit + Preview URLs',
+        'Cost & quality telemetry',
         'No',
-        'Limited',
+        'Opaque credits',
         'No',
-        'Yes (MySQL/PostgreSQL/SQLite/MongoDB + private *.asyncode.dev previews)',
+        'Yes (USD per step & per run, KV-Cache, Before vs. After Time Points, AI Telemetry Analyst)',
       ],
       [
-        'Complexity-based Multi-LLM cost routing',
+        'Cost optimization: complexity scale + multi-model',
         'Manual switch',
         'Fixed / opaque',
-        'Fixed',
-        'Tiered SpecKit + minModel–maxModel routing (Claude/OpenAI/Gemini)',
-      ],
-      [
-        'Cost optimization (KV-Cache + loop caps + CLI-first)',
-        'None',
-        'Opaque credits',
         'Flat fee',
-        'KV-Cache + 2-loop cap + CLI/API hybrid',
-      ],
-      [
-        'Controlled Telemetry, Time Points & AI Telemetry Analyst',
-        'No',
-        'Opaque credits',
-        'No',
-        'Yes (per-step cost & KV-Cache, Before vs. After Time Points, plain-language analyst)',
+        '10-level routing across Claude/OpenAI/Gemini within minModel–maxModel, KV-Cache, 2-loop cap',
       ],
       [
         'Built-in Factory Constitutions (start immediately without prompt engineering)',
@@ -529,7 +541,7 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     ];
 
     const bodyRows = Array.from(table.querySelectorAll('tbody tr'));
-    expect(bodyRows).toHaveLength(9);
+    expect(bodyRows).toHaveLength(10);
     expect(
       bodyRows.map((row) =>
         Array.from(row.querySelectorAll('th[scope="row"], td')).map((cell) =>
@@ -590,7 +602,14 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
       el.textContent?.trim(),
     );
     expect(comparisonCodeTokens).toEqual(
-      expect.arrayContaining(['spec.md', 'ui-spec.md', '*.asyncode.dev']),
+      expect.arrayContaining([
+        'spec.md',
+        'plan.md',
+        'tasks.md',
+        'awaiting_user_input',
+        'ui-spec.md',
+        '*.asyncode.dev',
+      ]),
     );
 
     // Section 9: Final CTA (self-serve register + static demo mailto, zero backend forms)

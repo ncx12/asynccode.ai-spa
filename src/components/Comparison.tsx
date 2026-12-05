@@ -18,13 +18,42 @@ const COMPARISON_ROWS: readonly ComparisonRow[] = [
     asyncode: 'Yes (parallel worktrees)',
   },
   {
-    capability: 'Explicit spec & UI contract before code',
+    capability: 'Large tickets & Epics',
+    ide: 'Manual split',
+    agents: 'Single task',
+    reviewBots: 'No',
+    asyncode: 'Yes (auto-split into child tickets, parallel agents, lossless conflict resolution & auto-merge)',
+  },
+  {
+    capability: 'Full specs & PRDs before code',
     ide: 'Manual',
     agents: 'Opaque',
     reviewBots: 'No',
     asyncode: (
       <>
-        Yes (<code>spec.md</code> + <code>ui-spec.md</code>)
+        Yes (<code>spec.md</code> + <code>plan.md</code> + <code>tasks.md</code>; a PRD becomes a chain of dependent tickets merged in order)
+      </>
+    ),
+  },
+  {
+    capability: 'In-flight chat & agent Q&A',
+    ide: 'Synchronous, in-editor',
+    agents: 'Limited',
+    reviewBots: 'PR comments only',
+    asyncode: (
+      <>
+        Yes (Live Agent Stream, steer from the task chat, agents ask via <code>awaiting_user_input</code>)
+      </>
+    ),
+  },
+  {
+    capability: 'End-to-end design flow + Preview URLs',
+    ide: 'No',
+    agents: 'Limited',
+    reviewBots: 'No',
+    asyncode: (
+      <>
+        Yes (<code>ui-spec.md</code> → implementation → Visual Audit on private <code>*.asyncode.dev</code> previews)
       </>
     ),
   },
@@ -33,39 +62,21 @@ const COMPARISON_ROWS: readonly ComparisonRow[] = [
     ide: 'No',
     agents: 'Single-stack',
     reviewBots: 'Comments only',
-    asyncode: 'Yes (typecheck & tests first, short-circuit on FAIL, then cross-model review + fix loops)',
+    asyncode: 'Yes (typecheck & tests first, then cross-model review + fix loops)',
   },
   {
-    capability: 'Live Visual UI Audit + Preview URLs',
+    capability: 'Cost & quality telemetry',
     ide: 'No',
-    agents: 'Limited',
+    agents: 'Opaque credits',
     reviewBots: 'No',
-    asyncode: (
-      <>
-        Yes (MySQL/PostgreSQL/SQLite/MongoDB + private <code>*.asyncode.dev</code> previews)
-      </>
-    ),
+    asyncode: 'Yes (USD per step & per run, KV-Cache, Before vs. After Time Points, AI Telemetry Analyst)',
   },
   {
-    capability: 'Complexity-based Multi-LLM cost routing',
+    capability: 'Cost optimization: complexity scale + multi-model',
     ide: 'Manual switch',
     agents: 'Fixed / opaque',
-    reviewBots: 'Fixed',
-    asyncode: 'Tiered SpecKit + minModel–maxModel routing (Claude/OpenAI/Gemini)',
-  },
-  {
-    capability: 'Cost optimization (KV-Cache + loop caps + CLI-first)',
-    ide: 'None',
-    agents: 'Opaque credits',
     reviewBots: 'Flat fee',
-    asyncode: 'KV-Cache + 2-loop cap + CLI/API hybrid',
-  },
-  {
-    capability: 'Controlled Telemetry, Time Points & AI Telemetry Analyst',
-    ide: 'No',
-    agents: 'Opaque credits',
-    reviewBots: 'No',
-    asyncode: 'Yes (per-step cost & KV-Cache, Before vs. After Time Points, plain-language analyst)',
+    asyncode: '10-level routing across Claude/OpenAI/Gemini within minModel–maxModel, KV-Cache, 2-loop cap',
   },
   {
     capability: 'Built-in Factory Constitutions (start immediately without prompt engineering)',
@@ -165,6 +176,9 @@ export default function Comparison() {
           <h2 id="comparison-heading" className="section-heading">
             Why teams choose an async factory over single-agent tools.
           </h2>
+          <p className="section-lead">
+            Not one agent with one prompt — a factory that takes large tickets, Epics and full specs from specification to a merged, reviewed Pull Request, with every step visible and costed.
+          </p>
         </header>
 
         <div className="comparison-table-wrap">
