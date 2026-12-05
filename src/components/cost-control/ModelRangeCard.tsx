@@ -16,7 +16,6 @@ const MODEL_SCALE_STEPS: readonly ModelScaleStep[] = [
 
 const MODEL_RANGE_FACTS: readonly string[] = [
   'Providers: Anthropic · OpenAI · Google',
-  'CLI-first with HTTP API fallback',
   'Warm-batching for Fast-Track and Spec Lite',
   'Fallback on quotas, rate limits and retired model aliases',
 ];

@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { FACTORY_CONSTITUTION_PRINCIPLES } from '../constants/howItWorks';
+import { FACTORY_CONSTITUTION_PRINCIPLES, HOW_PILLARS } from '../constants/howItWorks';
 import { useScrollParallax } from '../hooks/useScrollParallax';
 import { HOW_GRID_SCROLL_PARALLAX_PX } from '../lib/parallax';
 import HowStageList from './how-it-works/HowStageList';
@@ -26,16 +26,24 @@ export default function HowItWorks() {
       </div>
       <div className="container">
         <header className="section-header">
-          <span className="section-eyebrow">0-TO-PR WORKFLOW</span>
+          <span className="section-eyebrow">MULTI-MODEL SOFTWARE FACTORY</span>
           <h2 id="how-heading" className="section-heading">
-            From plain-language ticket to a previewed, reviewed PR in four steps.
+            Not one model guessing. A team of specialised agents, each checked by another.
           </h2>
           <p className="section-lead">
-            Four specialised agents—<code>Architect → Designer → Developer → Reviewer</code>—carry
-            every ticket through the same governed pipeline, with built-in{' '}
-            <strong>Factory Constitutions</strong> enforcing SOLID, DRY, and zero placeholders.
+            asyncode.ai is a multi-model software factory where <code>Architect → Designer → Developer → Reviewer</code> work as a team. Requests are routed across Claude, GPT, Gemini by complexity 1–10, and every agent rigorously applies <strong>Factory Constitutions</strong> (SOLID, DRY, zero placeholders).
           </p>
         </header>
+        <ul className="how-pillars" aria-label="Why it beats a single-model oneshot">
+          {HOW_PILLARS.map((pillar) => (
+            <li className="how-pillar" key={pillar.id}>
+              <span className="how-pillar-icon"><StrokeIcon size={20}>{pillar.icon}</StrokeIcon></span>
+              <span className="how-pillar-label">{pillar.label}</span>
+              <h3 className="how-pillar-title">{pillar.title}</h3>
+              <p className="how-pillar-desc">{pillar.description}</p>
+            </li>
+          ))}
+        </ul>
 
         {layoutMode === 'tabs' ? <HowStepper /> : <HowStageList />}
 

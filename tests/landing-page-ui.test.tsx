@@ -117,7 +117,7 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     expect(h2s.map((h) => h.textContent?.trim())).toEqual([
       'IDE copilots speed up typing. They still bottleneck on one human per terminal.',
       'Start from a single ticket—or drop in a full PRD.',
-      'From plain-language ticket to a previewed, reviewed PR in four steps.',
+      'Not one model guessing. A team of specialised agents, each checked by another.',
       'Deterministic tests first. A second model next. You stay in control throughout.',
       'One complexity slider sizes the process, the models, and the spend.',
       'Every decision, diff, and cent accounted for.',
@@ -415,19 +415,7 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     expect(multiLlmSection.querySelector('.cost-results')?.textContent).toContain(
       'KV-cache hit rate',
     );
-    const multiLlmLabels = Array.from(multiLlmSection.querySelectorAll('.multi-llm-label')).map(
-      (el) => el.textContent?.trim(),
-    );
-    expect(multiLlmLabels).toEqual([
-      'NO VENDOR LOCK-IN',
-      '10-LEVEL COMPLEXITY SCALE',
-      'TIERED ESCALATION & LOOP CAPS',
-      'KV-CACHE + CLI-FIRST HYBRID',
-      'DETERMINISTIC TEST GATE',
-    ]);
-    expect(multiLlmSection.textContent).toContain('awaiting_user_input');
-    expect(multiLlmSection.textContent).toContain('cli:openai');
-    expect(multiLlmSection.textContent).toContain('cli:anthropic');
+    expect(multiLlmSection.querySelector('.multi-llm-grid')).toBeNull();
     expect(multiLlmSection.textContent).not.toContain('60–75%');
     const allowedPercentages = [
       '10%', '70%', '72%', '74%', '75%', '77%',
@@ -596,7 +584,7 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
       el.textContent?.trim(),
     );
     expect(multiLlmCodeTokens).toEqual(
-      expect.arrayContaining(['minModel', 'maxModel', 'awaiting_user_input', 'cli:openai', 'cli:anthropic']),
+      expect.arrayContaining(['minModel', 'maxModel', 'awaiting_user_input']),
     );
     const comparisonCodeTokens = Array.from(comparisonSection.querySelectorAll('code')).map((el) =>
       el.textContent?.trim(),

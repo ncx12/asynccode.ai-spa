@@ -59,10 +59,17 @@ export interface HowStageScreenshot {
   readonly height: number;
 }
 
+export interface HowStageEdge {
+  readonly agent: string;
+  readonly gate: ReactNode;
+  readonly vsOneshot: string;
+}
+
 export interface HowStageContract {
   readonly you: string;
   readonly factory: ReactNode;
   readonly artifacts: readonly string[];
+  readonly edge: HowStageEdge;
 }
 
 export interface HowStage {
@@ -89,6 +96,11 @@ export const HOW_STAGES: readonly HowStage[] = [
       you: 'Describe the ticket in plain language, attach a screenshot, and set model & budget guardrails.',
       factory: 'AI Intake clarifies scope, flags gaps, and scores complexity 1–10, then drafts either a single Feature Request or a stacked set of FRs when the scope warrants it.',
       artifacts: ['scoped ticket'],
+      edge: {
+        agent: 'AI Intake · lightweight model',
+        gate: <>Complexity score 1–10 → SpecKit mode picked automatically</>,
+        vsOneshot: 'Gaps and questions resolved before a single code token.',
+      },
     },
     roles: [],
     icon: (
@@ -136,6 +148,11 @@ export const HOW_STAGES: readonly HowStage[] = [
       factory:
         'The Architect reads your Code Graph and applies built-in Factory Constitutions (SOLID, DRY, zero placeholders). The Designer documents token rules, component usage, and how layouts adapt across screen sizes.',
       artifacts: ['spec.md', 'plan.md', 'tasks.md', 'ui-spec.md'],
+      edge: {
+        agent: 'Architect + Designer · model class routed by tier',
+        gate: <><code>Code Graph</code> + <code>ui-spec.md</code> contract</>,
+        vsOneshot: 'A reviewed plan exists before any code.',
+      },
     },
     roles: ['Architect', 'Designer'],
     icon: (
@@ -201,6 +218,11 @@ export const HOW_STAGES: readonly HowStage[] = [
         </>
       ),
       artifacts: ['git worktree', 'tested commits'],
+      edge: {
+        agent: 'Developers · parallel git worktrees',
+        gate: <>Deterministic test gate before any LLM review</>,
+        vsOneshot: 'Broken builds never reach review.',
+      },
     },
     roles: ['Developer'],
     icon: (
@@ -249,6 +271,11 @@ export const HOW_STAGES: readonly HowStage[] = [
       you: 'Open the preview and merge with one click.',
       factory: 'Visual UI audit plus cross-model review with automated fix loops.',
       artifacts: ['APPROVED', '*.asyncode.dev', 'per-step cost log'],
+      edge: {
+        agent: 'Reviewer · different LLM family than the Developer',
+        gate: <>Visual audit on a live <code>*.asyncode.dev</code> preview</>,
+        vsOneshot: 'A second model reviews, not the author; fix loops capped at 2.',
+      },
     },
     roles: ['Designer', 'Reviewer'],
     icon: (
@@ -296,4 +323,81 @@ export const FACTORY_CONSTITUTION_PRINCIPLES: readonly ConstitutionPrinciple[] =
   { id: 'zero-placeholder', label: 'Zero Placeholder Policy' },
   { id: 'regression-tests', label: 'Regression tests' },
   { id: 'project-constitution', label: '.specify/memory/constitution.md', isCode: true },
+];
+
+export interface HowPillar {
+  readonly id: 'multi-model' | 'optimised-setup' | 'tune-with-ai';
+  readonly label: string;
+  readonly title: string;
+  readonly description: ReactNode;
+  readonly icon: ReactNode;
+}
+
+export const HOW_PILLARS: readonly HowPillar[] = [
+  {
+    id: 'multi-model',
+    label: 'Claude · GPT · Gemini',
+    title: 'Specialist agents, routed by complexity',
+    description: (
+      <>
+        Claude · GPT · Gemini — each Feature Request is routed by complexity 1–10. The Reviewer always comes from a different LLM family than the Developer.
+      </>
+    ),
+    icon: (
+      <>
+        {/* routing nodes icon */}
+        <path d="M6 3v12" />
+        <circle cx={18} cy={6} r={3} />
+        <circle cx={6} cy={18} r={3} />
+        <path d="M18 9a9 9 0 0 1-9 9" />
+      </>
+    ),
+  },
+  {
+    id: 'optimised-setup',
+    label: 'Zero-config defaults',
+    title: 'Optimised setup from day one',
+    description: (
+      <>
+        Default agent pools and best modes picked for you: SpecKit Fast-Track, Spec Lite or Full Spec. 2-loop fix caps and budget guardrails. CLI-first, automatic API fallback.
+      </>
+    ),
+    icon: (
+      <>
+        {/* sliders icon */}
+        <line x1="4" y1="21" x2="4" y2="14" />
+        <line x1="4" y1="10" x2="4" y2="3" />
+        <line x1="12" y1="21" x2="12" y2="12" />
+        <line x1="12" y1="8" x2="12" y2="3" />
+        <line x1="20" y1="21" x2="20" y2="16" />
+        <line x1="20" y1="12" x2="20" y2="3" />
+        <line x1="1" y1="14" x2="7" y2="14" />
+        <line x1="9" y1="8" x2="15" y2="8" />
+        <line x1="17" y1="16" x2="23" y2="16" />
+      </>
+    ),
+  },
+  {
+    id: 'tune-with-ai',
+    label: 'AI Assistant + Telemetry Analyst',
+    title: 'Tweak settings with AI',
+    description: (
+      <>
+        The AI Assistant and AI Telemetry Analyst convert cost, model and quality recommendations into ready Feature Requests or settings changes.
+      </>
+    ),
+    icon: (
+      <>
+        {/* spark icon */}
+        <path d="M12 2v6" />
+        <path d="M12 16v6" />
+        <path d="M2 12h6" />
+        <path d="M16 12h6" />
+        <path d="m19 9-4 4" />
+        <path d="m9 11-4-4" />
+        <path d="m15 9-3 3" />
+        <path d="m9 15 3-3" />
+      </>
+    ),
+  },
 ];

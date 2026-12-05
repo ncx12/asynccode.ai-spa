@@ -1,4 +1,3 @@
-import type { ReactNode } from 'react';
 import { HOW_ROLES, type HowRole } from './howItWorks';
 
 export type ComplexityTier = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
@@ -211,64 +210,6 @@ export const INTAKE_EXCHANGE: IntakeExchange = {
   userLabel: 'You',
   userMessage: 'Only the filtered view, with the same column order as the table.',
 };
-
-export interface CostControlMechanism {
-  readonly label: string;
-  readonly title: string;
-  readonly description: ReactNode;
-}
-
-export const COST_CONTROL_MECHANISMS: readonly CostControlMechanism[] = [
-  {
-    label: 'NO VENDOR LOCK-IN',
-    title: 'Best-of-Breed Multi-LLM Routing',
-    description: (
-      <>
-        Pair one model family for implementation with a different family for independent code review.
-      </>
-    ),
-  },
-  {
-    label: '10-LEVEL COMPLEXITY SCALE',
-    title: 'Pay for Intelligence Only When Needed',
-    description:
-      'Tickets and subtasks receive a complexity score. Lightweight models handle triage and simple edits, while flagship models handle complex architecture.',
-  },
-  {
-    label: 'TIERED ESCALATION & LOOP CAPS',
-    title: 'Zero Runaway Token Burn',
-    description: (
-      <>
-        First-pass review fixes run on a fast, low-cost model; only unresolved issues escalate to a
-        top-tier model. After two failed fix loops, the task pauses cleanly for human guidance (
-        <code>awaiting_user_input</code>) instead of burning tokens endlessly.
-      </>
-    ),
-  },
-  {
-    label: 'KV-CACHE + CLI-FIRST HYBRID',
-    title: 'Maximum Input Efficiency',
-    description: (
-      <>
-        Static repository prefixes are reused across steps. The savings estimate treats cached input
-        reads as {CACHED_INPUT_PRICE_RATIO * 100}% of the uncached input cost. Token counts stay the
-        same. Optional local CLI
-        providers include <code>cli:openai</code> and <code>cli:anthropic</code>.
-      </>
-    ),
-  },
-  {
-    label: 'DETERMINISTIC TEST GATE',
-    title: 'Zero Reviewer Tokens on Broken Builds',
-    description: (
-      <>
-        Before any LLM review, <code>typecheck</code> and your stack&apos;s test suites run in an
-        isolated worktree. A <code>FAIL</code> short-circuits straight back to the Developer, while a{' '}
-        <code>PASS</code> hands its proof to the cross-model Reviewer.
-      </>
-    ),
-  },
-];
 
 export interface ModeSelectionRule {
   readonly title: string;
