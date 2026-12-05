@@ -115,8 +115,9 @@ describe('Project setup & static assets', () => {
     );
 
     const faviconSvg = readFileSync(resolve(projectRoot, 'public/favicon.svg'), 'utf-8');
-    expect(faviconSvg.toLowerCase()).not.toContain('#2f5bff');
-    expect(faviconSvg.toLowerCase()).not.toContain('#5b7bff');
+    expect(faviconSvg.toLowerCase()).toContain('#ffffff');
+    expect(faviconSvg.toLowerCase()).toContain('#5b7bff');
+    expect(faviconSvg).toBe(readFileSync(resolve(projectRoot, 'public/assets/brand/asyncode-mark-white.svg'), 'utf-8'));
   });
 
   it('serves a valid public/robots.txt allowing search indexing', () => {
