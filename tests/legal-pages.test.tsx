@@ -118,6 +118,9 @@ describe('legal documents content contract', () => {
     }
     expect(text).toContain('GDPR');
     expect(text).toContain('localStorage');
+    expect(text).toContain('Chatwoot');
+    expect(text).toContain('cw_conversation');
+    expect(text).toContain('Cookie settings');
     expect(text).toContain('isolated git worktrees');
   });
 });
@@ -188,6 +191,9 @@ describe('App routing for legal pages', () => {
       }
       expect(
         container.querySelector('section#contact a[href="mailto:hello@asyncode.ai"]'),
+      ).not.toBeNull();
+      expect(
+        container.querySelector('section.cookie-consent__banner[aria-labelledby="cookie-consent-heading"]'),
       ).not.toBeNull();
 
       const footer = container.querySelector('footer.site-footer')!;

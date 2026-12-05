@@ -182,7 +182,9 @@ export const PRIVACY_POLICY: LegalDocument = {
       id: 'local-storage',
       heading: 'Local storage and cookies',
       paragraphs: [
-        'The asyncode.ai marketing site uses your browser localStorage only to remember your light or dark theme preference. It does not set advertising or tracking cookies.',
+        'The asyncode.ai marketing site uses your browser localStorage to remember your light or dark theme preference and your chat cookie consent choice. We do not set advertising or tracking cookies.',
+        'If you accept chat cookies, we load the Chatwoot support widget, which sets functional cookies (such as cw_conversation and cw_user_*) to maintain your support conversation session. Before you consent, or if you reject, Chatwoot is not loaded and no chat requests are made.',
+        'You can change or withdraw your consent at any time via "Cookie settings". Withdrawing consent closes and hides the chat widget and prevents it from initializing again until you accept.',
       ],
     },
     {
