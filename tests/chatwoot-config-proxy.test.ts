@@ -43,6 +43,24 @@ it('uses the fixed upstream route and forwards the status, type and exact body w
   expect(response.status).toBe(429);
   expect(response.headers.get('content-type')).toBe(type);
   expect(response.headers.get('cache-control')).toBe('no-store');
+  expect(Buffer.from(await response.arrayBuffer())).toEqual(Buffer.from(body));
+});
+
+it.each([200, 404, 405])('identifies an upstream %i without forwarding Set-Cookie', async (status) => {
+  const body = JSON.stringify({ enabled: true, baseUrl: 'https://chat.example', websiteToken: 'public' });
+  const upstream = await listen((_, res) => res.writeHead(status, {
+    'Content-Type': 'application/json',
+    'Cache-Control': 'public, max-age=600',
+    'Set-Cookie': 'session=private',
+  }).end(body));
+  const proxy = await listen(createChatwootConfigHandler(upstream));
+  const response = await fetch(`${proxy}/api/chatwoot/config`);
+
+  expect(response.status).toBe(status);
+  expect(response.headers.get('x-chatwoot-proxy')).toBe('1');
+  expect(response.headers.get('content-type')).toBe('application/json');
+  expect(response.headers.get('cache-control')).toBe('no-store');
+  expect(response.headers.has('set-cookie')).toBe(false);
   expect(await response.text()).toBe(body);
 });
 
@@ -56,12 +74,15 @@ it('rejects other paths and methods before fetching, and does not follow redirec
   const wrongPath = await fetch(`${proxy}/api/chatwoot/config/other`);
   const post = await fetch(`${proxy}/api/chatwoot/config`, { method: 'POST' });
   expect(wrongPath.status).toBe(404);
+  expect(wrongPath.headers.has('x-chatwoot-proxy')).toBe(false);
   expect(post.status).toBe(405);
+  expect(post.headers.has('x-chatwoot-proxy')).toBe(false);
   expect(post.headers.get('allow')).toBe('GET');
   expect(upstreamHandler).not.toHaveBeenCalled();
 
   const response = await fetch(`${proxy}/api/chatwoot/config`);
   expect(response.status).toBe(302);
+  expect(response.headers.has('location')).toBe(false);
   expect(await response.text()).toBe('redirect body');
   expect(upstreamHandler).toHaveBeenCalledTimes(1);
 });
@@ -71,5 +92,20 @@ it('returns 502 when the upstream connection fails', async () => {
   const proxy = await listen(createChatwootConfigHandler(upstream));
   const response = await fetch(`${proxy}/api/chatwoot/config`);
   expect(response.status).toBe(502);
+  expect(response.headers.get('x-chatwoot-proxy')).toBe('1');
   expect(response.headers.get('cache-control')).toBe('no-store');
 });
+
+it('returns a marked 502 when the upstream body exceeds the timeout', async () => {
+  const upstream = await listen((_, res) => {
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.write('{');
+  });
+  const proxy = await listen(createChatwootConfigHandler(upstream));
+  const response = await fetch(`${proxy}/api/chatwoot/config`);
+
+  expect(response.status).toBe(502);
+  expect(response.headers.get('x-chatwoot-proxy')).toBe('1');
+  expect(response.headers.get('cache-control')).toBe('no-store');
+  expect(await response.text()).toBe('');
+}, 10_000);
