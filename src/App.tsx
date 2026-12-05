@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import AdaptiveCostEngine from './components/AdaptiveCostEngine';
 import AiAssistantShowcase from './components/AiAssistantShowcase';
 import Comparison from './components/Comparison';
+import CookieConsentBanner from './components/CookieConsentBanner';
 import FinalCta from './components/FinalCta';
 import Footer from './components/Footer';
 import Hero from './components/Hero';
@@ -15,6 +16,8 @@ import TheShift from './components/TheShift';
 import { PRIVACY_POLICY, TERMS_OF_SERVICE } from './constants/legal';
 import { NAV_LINKS, PANEL_LOGIN_URL, PANEL_REGISTER_URL } from './constants/navigation';
 import { useActiveSection } from './hooks/useActiveSection';
+import { useCookieConsent } from './hooks/useCookieConsent';
+import { activateChatwoot } from './lib/chatwoot';
 import { resolveRoute } from './lib/route';
 import LegalPage from './pages/LegalPage';
 
@@ -206,14 +209,18 @@ function LandingPage() {
 
 export default function App() {
   const route = resolveRoute(window.location.pathname);
+  const { consent, chooseConsent } = useCookieConsent();
 
-  if (route === 'terms') {
-    return <LegalPage document={TERMS_OF_SERVICE} />;
-  }
+  useLayoutEffect(() => {
+    if (consent === 'accepted') return activateChatwoot();
+  }, [consent]);
 
-  if (route === 'privacy') {
-    return <LegalPage document={PRIVACY_POLICY} />;
-  }
+  const legalDocument = route === 'terms' ? TERMS_OF_SERVICE : PRIVACY_POLICY;
 
-  return <LandingPage />;
+  return (
+    <>
+      {route === 'home' ? <LandingPage /> : <LegalPage document={legalDocument} />}
+      <CookieConsentBanner consent={consent} onChoose={chooseConsent} />
+    </>
+  );
 }
