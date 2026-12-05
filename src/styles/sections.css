@@ -531,55 +531,6 @@
   }
 }
 
-.multi-llm-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1px;
-  overflow: hidden;
-  border: 1px solid var(--color-border);
-  background: var(--color-border);
-}
-
-.multi-llm-card {
-  min-width: 0;
-  padding: var(--space-32);
-  background: var(--color-bg-card);
-  transition: background-color var(--transition-mid);
-}
-
-.multi-llm-card:hover {
-  background: var(--color-bg-card-hover);
-}
-
-/* Odd card count: the last card spans the full row so the 2-column grid stays closed. */
-.multi-llm-card:last-child:nth-child(odd) {
-  grid-column: 1 / -1;
-}
-
-.multi-llm-label {
-  display: inline-block;
-  margin-bottom: var(--space-16);
-  color: var(--color-fg-subtle);
-  font-family: var(--font-mono);
-  font-size: var(--text-eyebrow);
-  font-weight: 600;
-  letter-spacing: 0.08em;
-}
-
-.multi-llm-title {
-  margin-bottom: var(--space-12);
-  color: var(--color-fg);
-  font-size: var(--text-h3);
-  line-height: var(--lh-subhead);
-}
-
-.multi-llm-description {
-  color: var(--color-fg-muted);
-  font-size: var(--text-small);
-  line-height: var(--lh-body);
-  overflow-wrap: anywhere;
-}
-
 /* ── Subtelne wejście sekcji w viewport (z bezpiecznym fallbackiem bez JS) ─ */
 .section-fade {
   opacity: 1;
@@ -3265,7 +3216,6 @@ html[data-theme='light'] .footer-logo {
     gap: var(--space-48);
   }
 
-  .multi-llm-grid,
   .showcase-callouts {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -3398,7 +3348,6 @@ html[data-theme='light'] .footer-logo {
     right: var(--container-pad-x);
   }
 
-  .multi-llm-grid,
   .showcase-callouts {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -3469,7 +3418,6 @@ html[data-theme='light'] .footer-logo {
     font-size: var(--text-xs);
   }
 
-  .multi-llm-card,
   .shift-card,
   .use-case-card,
   .pricing-card {

@@ -15,7 +15,6 @@ import {
   COMPLEXITY_TIER_MAX,
   COMPLEXITY_TIER_MIN,
   COMPLEXITY_TIERS,
-  COST_CONTROL_MECHANISMS,
   COST_ROLES,
   INTAKE_EXCHANGE,
   INTAKE_STEPS,
@@ -33,7 +32,7 @@ import {
 } from '../src/constants/costControl';
 
 describe('costControl pure tier functions and constants', () => {
-  it('defines canonical tier bounds, roles, tracks, intake copy, and 4 mechanisms', () => {
+  it('defines canonical tier bounds, roles, tracks, and intake copy', () => {
     expect(COMPLEXITY_TIER_MIN).toBe(1);
     expect(COMPLEXITY_TIER_MAX).toBe(10);
     expect(COMPLEXITY_TIER_DEFAULT).toBe(5);
@@ -51,13 +50,6 @@ describe('costControl pure tier functions and constants', () => {
     ]);
     expect(INTAKE_EXCHANGE.assistantLabel).toBe('Intake');
     expect(INTAKE_EXCHANGE.userLabel).toBe('You');
-    expect(COST_CONTROL_MECHANISMS.map((item) => item.label)).toEqual([
-      'NO VENDOR LOCK-IN',
-      '10-LEVEL COMPLEXITY SCALE',
-      'TIERED ESCALATION & LOOP CAPS',
-      'KV-CACHE + CLI-FIRST HYBRID',
-      'DETERMINISTIC TEST GATE',
-    ]);
     expect(MODE_SELECTION_RULES.map((rule) => rule.title)).toEqual([
       'Auto classifier',
       'Step 0 Escape Hatch',
@@ -446,28 +438,7 @@ describe('AdaptiveCostEngine interactive control plane', () => {
     expect(label?.textContent).toBe('Complexity Tier');
     expect(label?.htmlFor).toBe(input?.id);
 
-    const mechanisms = Array.from(
-      section.querySelectorAll('.multi-llm-card .multi-llm-label'),
-      (el) => el.textContent,
-    );
-    expect(mechanisms).toEqual([
-      'NO VENDOR LOCK-IN',
-      '10-LEVEL COMPLEXITY SCALE',
-      'TIERED ESCALATION & LOOP CAPS',
-      'KV-CACHE + CLI-FIRST HYBRID',
-      'DETERMINISTIC TEST GATE',
-    ]);
-
-    expect(section.querySelectorAll('.multi-llm-card')).toHaveLength(5);
-
-    const codeTokens = Array.from(section.querySelectorAll('.multi-llm-grid code'), (el) => el.textContent);
-    expect(codeTokens).toEqual(
-      expect.arrayContaining([
-        'awaiting_user_input',
-        'cli:openai',
-        'cli:anthropic',
-      ]),
-    );
+    expect(section.querySelector('.multi-llm-grid')).toBeNull();
 
     const modeCard = section.querySelector('.cost-card.cost-modes');
     expect(modeCard).not.toBeNull();
@@ -578,9 +549,6 @@ describe('AdaptiveCostEngine interactive control plane', () => {
       expect(
         section.querySelectorAll('.cost-kv-seg[data-active="true"]'),
       ).toHaveLength(expected.tier);
-      expect(section.querySelector('.multi-llm-grid')?.textContent).toContain(
-        'Token counts stay the same.',
-      );
 
       const summary = section.querySelector<HTMLOutputElement>('output.cost-summary');
       expect(summary?.textContent).toContain(expected.track.label);
@@ -639,7 +607,6 @@ describe('AdaptiveCostEngine interactive control plane', () => {
     const facts = Array.from(card.querySelectorAll('ul.model-facts > li'), (el) => el.textContent);
     expect(facts).toEqual([
       'Providers: Anthropic · OpenAI · Google',
-      'CLI-first with HTTP API fallback',
       'Warm-batching for Fast-Track and Spec Lite',
       'Fallback on quotas, rate limits and retired model aliases',
     ]);
@@ -838,12 +805,6 @@ describe('AdaptiveCostEngine CSS contract', () => {
     expect(results?.body).toMatch(/display:\s*grid;/);
     expect(results?.body).toMatch(/grid-template-columns:\s*minmax\(0, 1fr\);/);
     expect(desktopResults?.body).toMatch(/grid-template-columns:\s*repeat\(3, minmax\(0, 1fr\)\);/);
-  });
-
-  it('spans the unpaired mechanism card across the shared grid', () => {
-    const css = readFileSync(resolve(projectRoot, 'src/styles/sections.css'), 'utf-8');
-    const rule = parseCssRules(css).find(({ selector }) => selector === '.multi-llm-card:last-child:nth-child(odd)');
-    expect(rule?.body).toMatch(/grid-column:\s*1\s*\/\s*-1;/);
   });
 
   it('provides a 44px slider target and visible focus in normal and forced colors', () => {

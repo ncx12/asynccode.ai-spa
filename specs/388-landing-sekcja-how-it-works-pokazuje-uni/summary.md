@@ -1,7 +1,6 @@
-### Co zostało naprawione i dodane
+# Podsumowanie
 
-- Dodano warstwę wyróżników (agent/gate/vs oneshot) do kontraktu każdego kroku HOW jako pole `edge` i zmapowano jej wyświetlanie w `StageContract` na wszystkie layouty (desktop tabs + mobile list), zgodnie z FR‑002.
-- Wprowadzono filary (pillars) sekcji #how jako eksportowane stałe i typy (`HowPillar`, `HOW_PILLARS`) oraz wyrenderowano je poniżej nagłówka sekcji, z własnymi ikonami SVG i copy wg FR‑003.
-- Nagłówek sekcji, eyebrow i lead zostały przepisane zgodnie z FR‑001, podkreślając architekturę multi‑model, team agentów i Factory Constitutions.
-- Zastosowano nowe style `.how-edge*` i `.how-pillars`/`.how-pillar` (mobilne i desktop), bez overflow i nie wychodząc poza istniejące zmienne kolorystyczne.
-- Sprawdzono testy, build oraz typowanie. Wszystkie elementy implementacji T001 znajdują się w kodzie źródłowym zgodnie ze specyfikacją.
+- Skrócono sekcję cost-control, usuwając powieloną siatkę i fakt CLI-first, z zachowaniem interaktywnej kontroli kosztów i obliczeń KV-cache.
+- Dodano testy filarów i wyróżników etapów w obu układach oraz zaktualizowano regresje strony.
+- Przywrócono istniejące style sekcji usunięte podczas T001, zachowując nowe style workflow.
+- Weryfikacja: `npm run typecheck`, `npx vitest run` (22 pliki, 360 testów), `npm run build` — poprawnie.

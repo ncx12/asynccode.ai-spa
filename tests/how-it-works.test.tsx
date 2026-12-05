@@ -10,7 +10,7 @@ import {
   computeStageProgress,
   computeStageRootMargin,
 } from '../src/components/how-it-works/useStageScroll';
-import { FACTORY_CONSTITUTION_PRINCIPLES, HOW_STAGES } from '../src/constants/howItWorks';
+import { FACTORY_CONSTITUTION_PRINCIPLES, HOW_PILLARS, HOW_STAGES } from '../src/constants/howItWorks';
 import { SCROLL_PARALLAX_CSS_VAR, SCROLL_PARALLAX_MEDIA_QUERY } from '../src/hooks/useScrollParallax';
 import { HOW_GRID_SCROLL_PARALLAX_PX } from '../src/lib/parallax';
 
@@ -363,7 +363,7 @@ function activeRoleLabels(container: HTMLElement): string[] {
 }
 
 describe('HowItWorks section structure and copy (#281 T010)', () => {
-  it('renders the #how section with the 0-to-PR header, Factory Constitutions lead, and labelled landmark', () => {
+  it('renders the #how section with the multi-model header, Factory Constitutions lead, and labelled landmark', () => {
     arrange();
     const container = mountHowItWorks();
 
@@ -372,16 +372,64 @@ describe('HowItWorks section structure and copy (#281 T010)', () => {
     expect(section!.classList.contains('section-fade')).toBe(true);
     expect(section!.getAttribute('aria-labelledby')).toBe('how-heading');
 
-    expect(section!.querySelector('.section-eyebrow')?.textContent).toBe('0-TO-PR WORKFLOW');
+    expect(section!.querySelector('.section-eyebrow')?.textContent).toBe('MULTI-MODEL SOFTWARE FACTORY');
     expect(section!.querySelector('#how-heading')?.textContent).toBe(
-      'From plain-language ticket to a previewed, reviewed PR in four steps.',
+      'Not one model guessing. A team of specialised agents, each checked by another.',
     );
+    expect(section!.querySelector('.section-lead')?.textContent).toContain('Claude, GPT, Gemini');
     expect(section!.querySelector('.section-lead code')?.textContent).toBe(
       'Architect → Designer → Developer → Reviewer',
     );
-    expect(section!.querySelector('.section-lead strong')?.textContent).toBe(
+    expect(section!.querySelector('.section-lead strong:last-of-type')?.textContent).toBe(
       'Factory Constitutions',
     );
+  });
+
+  it.each([{ desktop: true }, { desktop: false }])('places the three pillars before the workflow (desktop: $desktop)', ({ desktop }) => {
+    arrange({ desktop });
+    const container = mountHowItWorks();
+    const pillars = container.querySelector('.how-pillars')!;
+    expect(Array.from(pillars.querySelectorAll('.how-pillar-title'), (el) => el.textContent)).toEqual(
+      HOW_PILLARS.map((pillar) => pillar.title),
+    );
+    expect(pillars.querySelectorAll('.how-pillar')).toHaveLength(3);
+    const workflow = container.querySelector(desktop ? '.how-stepper' : '.how-list')!;
+    expect(pillars.compareDocumentPosition(workflow) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(container.querySelector('article.how-constitutions')).not.toBeNull();
+  });
+
+  it('renders all three differentiators for each mobile stage', () => {
+    arrange({ desktop: false });
+    const container = mountHowItWorks();
+    const stages = container.querySelectorAll('.how-stage');
+    expect(stages).toHaveLength(4);
+    stages.forEach((stage, index) => {
+      const edge = HOW_STAGES[index]!.contract.edge;
+      const items = stage.querySelectorAll('.how-edge-item');
+      expect(items).toHaveLength(3);
+      expect(Array.from(items, (item) => item.getAttribute('data-kind'))).toEqual(['agent', 'gate', 'oneshot']);
+      expect(stage.querySelector('[data-kind="agent"] .how-edge-value')?.textContent).toBe(edge.agent);
+      expect(stage.querySelector('[data-kind="gate"] .how-edge-value')?.textContent?.trim()).toBeTruthy();
+      expect(edge.gate).toBeTruthy();
+      expect(edge.vsOneshot.trim()).toBeTruthy();
+      expect(stage.querySelector('[data-kind="oneshot"] .how-edge-value')?.textContent).toBe(edge.vsOneshot);
+    });
+  });
+
+  it('updates the active tab differentiators for every stage', () => {
+    arrange({ desktop: true });
+    const container = mountHowItWorks();
+    const tabs = getTabs(container);
+    let previous = '';
+    tabs.forEach((tab, index) => {
+      act(() => tab.click());
+      const panel = container.querySelector('[role="tabpanel"][data-active="true"]')!;
+      const edge = panel.querySelector('.how-edge')!;
+      expect(edge.querySelectorAll('.how-edge-item')).toHaveLength(3);
+      expect(edge.querySelector('[data-kind="agent"] .how-edge-value')?.textContent).toBe(HOW_STAGES[index]!.contract.edge.agent);
+      expect(edge.textContent).not.toBe(previous);
+      previous = edge.textContent ?? '';
+    });
   });
 
   it('renders exactly four stages in order, each wired to a tab, its tabpanel and its title', () => {

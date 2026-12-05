@@ -1,7 +1,6 @@
 import { useRef, useState } from 'react';
 import {
   COMPLEXITY_TIER_DEFAULT,
-  COST_CONTROL_MECHANISMS,
   resolveTierProfile,
   type ComplexityTier,
   type TierProfile,
@@ -101,15 +100,6 @@ export default function AdaptiveCostEngine() {
           <ModelRangeCard />
         </div>
 
-        <ul className="multi-llm-grid" aria-label="Adaptive cost control mechanisms">
-          {COST_CONTROL_MECHANISMS.map((mechanism) => (
-            <li className="multi-llm-card" key={mechanism.label}>
-              <span className="multi-llm-label">{mechanism.label}</span>
-              <h3 className="multi-llm-title">{mechanism.title}</h3>
-              <p className="multi-llm-description">{mechanism.description}</p>
-            </li>
-          ))}
-        </ul>
       </div>
     </section>
   );
