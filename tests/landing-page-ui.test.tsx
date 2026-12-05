@@ -671,6 +671,7 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
           'Deterministic Code Test Gate + Cross-Model Code Review with automated fix loops & 2-iteration cap',
           'Per-branch live preview URLs (*.asyncode.dev)',
           'Live Agent Stream, in-flight task chat & per-step token, USD & KV-Cache telemetry',
+          'Live chat support',
         ],
         price: '$49',
         pricePeriod: '/ month',
@@ -705,6 +706,7 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
           'Full Agent Telemetry & Config Checkpoints (Time Points) — Before vs. After cost, latency & quality impact comparison',
           'AI Telemetry Analyst — plain-language (EN/PL) answers on exact telemetry, Post-Checkpoint Insights & 1-click Recommendation → Feature Request',
           'Team RBAC',
+          'Live chat support',
         ],
         price: '$149',
         pricePeriod: '/ month',
@@ -736,7 +738,8 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
           'Per-client agent pools & tailored constitutions across heterogeneous stacks (Laravel, Next.js, Python, Go)',
           'Automatic Epic splitting for complex multi-module requests',
           'Cross-project & per-client cost telemetry for margin control',
-          'Priority onboarding & support',
+          'Priority onboarding',
+          'Live chat support',
         ],
         price: '$399',
         pricePeriod: '/ month',
@@ -768,6 +771,7 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
           'Per-project CLI-first execution with your own CLI tools & VPC/internal LLM providers + API fallback',
           'Gross vs. net cost telemetry across CLI & API providers with full on-prem data ownership',
           'SSO / SAML, bespoke org-wide compliance/security constitutions & dedicated SLA',
+          'Live chat support',
         ],
         price: 'from $999',
         pricePeriod: '/ month',
@@ -798,9 +802,9 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
 
       const pointEls = Array.from(card.querySelectorAll('.pricing-points > .pricing-point'));
       expect(pointEls).toHaveLength(expected.points.length);
-      expect(
-        pointEls.map((li) => li.querySelector('.pricing-point-text')?.textContent?.trim()),
-      ).toEqual(expected.points);
+      const points = pointEls.map((li) => li.querySelector('.pricing-point-text')?.textContent?.trim());
+      expect(points).toEqual(expected.points);
+      expect(points.filter((point) => point === 'Live chat support')).toHaveLength(1);
 
       for (const svg of Array.from(card.querySelectorAll('.pricing-point-icon svg'))) {
         expect(svg.getAttribute('width')).toBe('18');

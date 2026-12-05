@@ -822,7 +822,8 @@ describe('#pricing', () => {
       '—',
       'Self-Hosted',
     ]);
-    expect(rowMap.get('Support')).toEqual(['Standard', 'Standard', 'Priority', 'Dedicated + SLA']);
+    expect(rowMap.get('Support')).toEqual(['Live chat', 'Live chat', 'Live chat', 'Live chat']);
+    expect(rowMap.get('Dedicated SLA')).toEqual(['—', '—', '—', 'Yes']);
 
     // 2-line summary footnote under the table (guarantees + typical raw API token spend)
     const footnote = compareBlock?.querySelector('.pricing-compare-footnote');
@@ -836,7 +837,7 @@ describe('#pricing', () => {
       'All plans include:',
     );
     expect(footnoteLines[0]?.textContent?.replace(/\s+/g, ' ').trim()).toBe(
-      'All plans include: Encrypted secrets at rest · Configurable per-FR cost cap · Zero charges for failed infrastructure runs.',
+      'All plans include: Encrypted secrets at rest · Configurable per-FR cost cap · Zero charges for failed infrastructure runs · Live chat support.',
     );
 
     expect(footnoteLines[1]?.querySelector('strong')?.textContent?.trim()).toBe(
