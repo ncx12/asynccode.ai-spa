@@ -3,6 +3,7 @@ import { resolve } from 'node:path';
 import { act, StrictMode, createRef, useRef } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import QualityGate from '../src/components/QualityGate';
 import TheShift from '../src/components/TheShift';
 import {
   SCROLL_PARALLAX_CSS_VAR,
@@ -480,6 +481,20 @@ function renderTheShift(inStrictMode = true): {
   return { section, header, grid, cards };
 }
 
+function renderQualityGate() {
+  host = document.createElement('div');
+  document.body.appendChild(host);
+  root = createRoot(host);
+  act(() => root?.render(<QualityGate />));
+  const section = host.querySelector<HTMLElement>('#quality');
+  const wrapper = section?.querySelector<HTMLElement>('header.section-header > .quality-glare');
+  const target = wrapper?.querySelector<HTMLElement>('.quality-glare-motion');
+  if (!section || !wrapper || !target) {
+    throw new Error('Expected Quality Gate and its header decoration');
+  }
+  return { section, wrapper, target };
+}
+
 beforeEach(() => {
   (globalThis as unknown as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
   snapshots = [
@@ -554,6 +569,140 @@ describe('computeScrollParallaxOffset pure helper (#273)', () => {
     expect(computeScrollParallaxOffset(200, 400, Number.POSITIVE_INFINITY, 32)).toBeNull();
     expect(computeScrollParallaxOffset(200, 400, 800, Number.POSITIVE_INFINITY)).toBeNull();
     expect(computeScrollParallaxOffset(0, Number.MAX_VALUE, Number.MAX_VALUE, 32)).toBeNull();
+  });
+});
+
+describe('Quality Gate scroll parallax', () => {
+  it('tracks current geometry only while visible and releases tracking on exit or unmount', () => {
+    const motion = installMatchMediaMock();
+    const observer = installIntersectionObserverMock();
+    const raf = installRafMock();
+    const addListener = vi.spyOn(window, 'addEventListener');
+    const removeListener = vi.spyOn(window, 'removeEventListener');
+    const { section, target } = renderQualityGate();
+    const bounds = mockSectionBounds(section, { top: 500, height: 400 });
+    expect(observer.instances[0].target).toBe(section);
+
+    const fireScrollAndResize = () => {
+      window.dispatchEvent(new Event('scroll'));
+      window.dispatchEvent(new Event('resize'));
+    };
+    observer.setLatestIntersecting(false);
+    fireScrollAndResize();
+    expect(raf.requestSpy).not.toHaveBeenCalled();
+    expect(bounds).not.toHaveBeenCalled();
+    expect(addListener).not.toHaveBeenCalledWith('scroll', expect.any(Function), expect.anything());
+
+    observer.setLatestIntersecting(true);
+    expect(raf.pendingCount()).toBe(1);
+    fireScrollAndResize();
+    fireScrollAndResize();
+    expect(raf.requestSpy).toHaveBeenCalledTimes(1);
+    raf.flushNext();
+    expect(bounds).toHaveBeenCalledTimes(1);
+    expect(readScrollOffsetY(target)).toBe(-8);
+
+    for (const type of ['mousemove', 'pointermove', 'touchmove', 'deviceorientation']) {
+      section.dispatchEvent(new Event(type, { bubbles: true }));
+    }
+    expect(raf.pendingCount()).toBe(0);
+
+    fireScrollAndResize();
+    observer.setLatestIntersecting(false);
+    expect(raf.cancelSpy).toHaveBeenCalledTimes(1);
+    fireScrollAndResize();
+    expect(raf.pendingCount()).toBe(0);
+    expect(bounds).toHaveBeenCalledTimes(1);
+    expect(readScrollOffsetY(target)).toBe(-8);
+
+    bounds.mockReturnValue({ ...bounds.mock.results[0].value, top: -100 });
+    observer.setLatestIntersecting(true);
+    raf.flushNext();
+    expect(bounds).toHaveBeenCalledTimes(2);
+    expect(readScrollOffsetY(target)).toBe(8);
+
+    fireScrollAndResize();
+    removeListener.mockClear();
+    act(() => root?.unmount());
+    root = null;
+    for (const type of ['scroll', 'resize']) {
+      const registration = addListener.mock.calls.find(([name]) => name === type);
+      expect(registration?.[2]).toEqual({ passive: true });
+      expect(removeListener).toHaveBeenCalledWith(type, registration?.[1]);
+    }
+    fireScrollAndResize();
+    expect(raf.pendingCount()).toBe(0);
+    expect(raf.cancelSpy).toHaveBeenCalledTimes(2);
+    expect(observer.instances[0].disconnectSpy).toHaveBeenCalledTimes(1);
+    expect(motion.getChangeListenerCount()).toBe(0);
+    expect(target.style.getPropertyValue(SCROLL_PARALLAX_CSS_VAR)).toBe('');
+  });
+
+  it('keeps the decoration static in reduced motion and tracks again from the current position', () => {
+    const motion = installMatchMediaMock([]);
+    const observer = installIntersectionObserverMock();
+    const raf = installRafMock();
+    const { section, target } = renderQualityGate();
+    const bounds = mockSectionBounds(section, { top: 500, height: 400 });
+    window.dispatchEvent(new Event('scroll'));
+    expect(observer.mockCtor).not.toHaveBeenCalled();
+    expect(bounds).not.toHaveBeenCalled();
+    expect(raf.requestSpy).not.toHaveBeenCalled();
+    expect(target.style.getPropertyValue(SCROLL_PARALLAX_CSS_VAR)).toBe('');
+
+    motion.setQueryMatches(SCROLL_PARALLAX_MEDIA_QUERY, true);
+    observer.setLatestIntersecting(true);
+    raf.flushNext();
+    expect(readScrollOffsetY(target)).toBe(-8);
+    window.dispatchEvent(new Event('scroll'));
+    motion.setQueryMatches(SCROLL_PARALLAX_MEDIA_QUERY, false);
+    window.dispatchEvent(new Event('scroll'));
+    expect(observer.instances[0].disconnectSpy).toHaveBeenCalledTimes(1);
+    expect(raf.cancelSpy).toHaveBeenCalledTimes(1);
+    expect(raf.pendingCount()).toBe(0);
+    expect(target.style.getPropertyValue(SCROLL_PARALLAX_CSS_VAR)).toBe('');
+
+    bounds.mockReturnValue({ ...bounds.mock.results[0].value, top: -100 });
+    motion.setQueryMatches(SCROLL_PARALLAX_MEDIA_QUERY, true);
+    expect(raf.pendingCount()).toBe(0);
+    observer.setLatestIntersecting(true);
+    raf.flushNext();
+    expect(readScrollOffsetY(target)).toBe(8);
+  });
+
+  it('uses an aria-hidden decoration with no focusable elements', () => {
+    const { section, wrapper, target } = renderQualityGate();
+    expect(section.getAttribute('aria-labelledby')).toBe('quality-heading');
+    expect(wrapper.getAttribute('aria-hidden')).toBe('true');
+    expect(wrapper.tagName).toBe('DIV');
+    expect(target.tagName).toBe('DIV');
+    expect(wrapper.tabIndex).toBe(-1);
+    expect(target.tabIndex).toBe(-1);
+    expect(wrapper.childElementCount).toBe(1);
+    expect(target.childNodes).toHaveLength(0);
+    expect(wrapper.matches('[tabindex], [contenteditable]')).toBe(false);
+    expect(wrapper.querySelector('[tabindex], [contenteditable]')).toBeNull();
+  });
+
+  it('clips an absolute non-interactive decoration, with motion and the second glare conditional', () => {
+    const css = readFileSync(resolve(projectRoot, 'src/styles/sections-flow.css'), 'utf8');
+    const rules = parseCssRules(css);
+    const declarations = (selector: string, mediaQuery: string | null = null) =>
+      rules.find((rule) => rule.selector === selector && rule.mediaQuery === mediaQuery)?.declarations;
+    const wrapper = '.section-quality .quality-glare';
+    const target = '.section-quality .quality-glare-motion';
+
+    expect(declarations('.section-quality .section-header')).toContain('position: relative;');
+    expect(declarations(wrapper)).toContain('position: absolute;');
+    expect(declarations(wrapper)).toContain('overflow: hidden;');
+    expect(declarations(wrapper)).toContain('pointer-events: none;');
+    expect(declarations(target)).not.toContain('transform:');
+    expect(declarations(target, SCROLL_PARALLAX_MEDIA_QUERY)).toBe(
+      'transform: translateY(var(--scroll-parallax-y, 0px));',
+    );
+    expect(declarations(`${target}::before, ${target}::after`)).toContain('radial-gradient');
+    expect(declarations(`${target}::after`, '(width < 768px)')).toBe('display: none;');
+    expect(declarations(target, '(width < 768px)')).toBe('opacity: 0.65;');
   });
 });
 
