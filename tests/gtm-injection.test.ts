@@ -1,76 +1,49 @@
+// @vitest-environment node
 import { gtmTagManager } from '../vite.config';
-import { HtmlTagDescriptor } from 'vite';
+import type { HtmlTagDescriptor, IndexHtmlTransformContext } from 'vite';
+
+function runTransform(gtmId?: string): HtmlTagDescriptor[] {
+  const hook = gtmTagManager(gtmId).transformIndexHtml;
+  if (typeof hook !== 'function') throw new Error('Expected a transform function');
+  const result = hook('<html></html>', {} as IndexHtmlTransformContext);
+  if (!Array.isArray(result)) throw new Error('Expected tag descriptors');
+  return result;
+}
 
 describe('gtmTagManager Vite plugin', () => {
-  function runTransform(gtmId?: string) {
-    // The plugin instance under test:
-    const plugin = gtmTagManager(gtmId);
-    // Simulate Vite calling transformIndexHtml:
-    const tags = plugin.transformIndexHtml!();
-    return tags as HtmlTagDescriptor[];
-  }
-
-  it('injects correct tags with valid GTM ID', () => {
-    const GTM_ID = 'GTM-PZK28L6G'; // valid format
-    const tags = runTransform(GTM_ID);
+  it('injects the bootstrap and noscript fallback for a valid ID', () => {
+    const id = 'GTM-PZK28L6G';
+    const tags = runTransform(id);
     expect(tags).toHaveLength(2);
-
-    // Find script and noscript");
-    const scriptTag = tags.find(t => t.tag === 'script');
-    const noscriptTag = tags.find(t => t.tag === 'noscript');
-    expect(scriptTag).toBeDefined();
-    expect(scriptTag?.injectTo).toBe('head');
-    expect(typeof scriptTag?.children).toBe('string');
-    // Script should mention window.dataLayer and right GTM id
-    expect(scriptTag?.children).toMatch(/window\[l\]=window\[l\]\|\|\[\]/);
-    expect(scriptTag?.children).toContain(`'${GTM_ID}'`); // Should use the right id
-    expect(scriptTag?.children).toContain('event:\'gtm.js\'');
-    expect(scriptTag?.children).toContain("www.googletagmanager.com/gtm.js?id=");
-
-    // Check fallback iframe (noscript)
-    expect(noscriptTag).toBeDefined();
-    expect(noscriptTag?.injectTo).toBe('body-prepend');
-    expect(typeof noscriptTag?.children).toBe('string');
-    expect(noscriptTag?.children).toContain(`src=\"https://www.googletagmanager.com/ns.html?id=${GTM_ID}\"`);
+    const script = tags.find(tag => tag.tag === 'script');
+    const noscript = tags.find(tag => tag.tag === 'noscript');
+    expect(script?.injectTo).toBe('head');
+    expect(script?.children).toContain("event:'gtm.js'");
+    expect(script?.children).toContain('https://www.googletagmanager.com/gtm.js?id=');
+    expect(script?.children).toContain(`'${id}'`);
+    expect(noscript?.injectTo).toBe('body-prepend');
+    expect(noscript?.children).toContain(`src="https://www.googletagmanager.com/ns.html?id=${id}"`);
   });
 
-  it('executes snippet: pushes gtm.js event to dataLayer', () => {
-    const GTM_ID = 'GTM-UNITTEST1';
-    const tags = runTransform(GTM_ID);
-    const scriptTag = tags.find(t => t.tag === 'script');
-    expect(scriptTag).toBeDefined();
-    // Simulate window for bootstrap snippet
-    // eslint-disable-next-line no-undef
-    const w: any = {};
-    const d: any = { getElementsByTagName: () => [null], createElement: () => ({}), head: {}, documentElement: {}, addEventListener: () => {} };
-    // Patch methods used by snippet
-    const parentNodeInsert = jest.fn();
-    d.getElementsByTagName = () => [{ parentNode: { insertBefore: parentNodeInsert } }];
-    d.createElement = () => ({ set async(v: boolean) {}, src: '' });
-    
-    // Actually eval script (replacing window/document args with mocks)
-    // Extract inner function to execute with mocks
-    const fnBody = scriptTag!.children?.match(/^\(function\(([^)]*)\)\{([\s\S]*)\}\)\(window,document,'script','dataLayer','[^']+'\);$/);
-    expect(fnBody).toBeTruthy();
-    // eslint-disable-next-line no-new-func
-    const runner = new Function('w','d','s','l','i', fnBody![3]);
-    runner(w, d, 'script', 'dataLayer', GTM_ID);
-    expect(w['dataLayer']).toBeDefined();
-    expect(Array.isArray(w['dataLayer'])).toBe(true);
-    expect(w['dataLayer'].length).toBeGreaterThan(0);
-    expect(w['dataLayer'][0].event).toBe('gtm.js');
+  it('initializes dataLayer and inserts the asynchronous GTM script', () => {
+    const script = runTransform('GTM-UNITTEST1').find(tag => tag.tag === 'script');
+    if (typeof script?.children !== 'string') throw new Error('Missing bootstrap script');
+    const target: { dataLayer?: { event: string; 'gtm.start': number }[] } = {};
+    const inserted = { src: '', async: false };
+    const doc = {
+      getElementsByTagName: () => [],
+      createElement: () => inserted,
+      head: { appendChild: (element: typeof inserted) => expect(element).toBe(inserted) },
+    };
+    new Function('window', 'document', script.children)(target, doc);
+    expect(target.dataLayer?.[0]).toMatchObject({ event: 'gtm.js', 'gtm.start': expect.any(Number) });
+    expect(inserted.src).toBe('https://www.googletagmanager.com/gtm.js?id=GTM-UNITTEST1');
+    expect(inserted.async).toBe(true);
   });
 
-  it('does nothing for missing or blank GTM ID', () => {
-    expect(runTransform()).toHaveLength(0);
-    expect(runTransform('')).toHaveLength(0);
-  });
-
-  it('does nothing for invalid GTM format', () => {
-    expect(runTransform('xyz')).toHaveLength(0);
-    expect(runTransform('gtm-nonstandard')).toHaveLength(0);
-    expect(runTransform('GTM-!!INVALID!!')).toHaveLength(0);
-    expect(runTransform('GTM-123 456')).toHaveLength(0);
-    expect(runTransform('GTM- ')).toHaveLength(0);
-  });
+  it.each([undefined, '', 'xyz', 'GTM-!!INVALID!!', 'GTM-123 456', 'GTM- '])(
+    'does not inject tags for invalid or missing ID %s', id => {
+      expect(runTransform(id)).toEqual([]);
+    },
+  );
 });
