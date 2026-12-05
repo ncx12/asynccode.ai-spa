@@ -195,7 +195,7 @@
   inset: calc(-1 * var(--space-128)) 0;
   opacity: var(--cost-glare-opacity);
   background-image:
-    radial-gradient(var(--cost-glare-ellipse-a), var(--cost-glare-tint), transparent 70%),
+    radial-gradient(var(--cost-glare-ellipse-a), var(--cost-glare-tint), var(--color-accent-brand-soft) 26%, transparent 70%),
     radial-gradient(var(--cost-glare-ellipse-b), var(--cost-glare-tint), var(--color-accent-brand-soft) 26%, transparent 70%);
 }
 
