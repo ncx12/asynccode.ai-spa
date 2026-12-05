@@ -1,12 +1,4 @@
-import { readFileSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { act } from 'react';
-import { createRoot, type Root } from 'react-dom/client';
-import { renderToStaticMarkup } from 'react-dom/server';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import AdaptiveCostEngine from '../src/components/AdaptiveCostEngine';
-import IntakeAssistantCard from '../src/components/cost-control/IntakeAssistantCard';
+import { describe, expect, it } from 'vitest';
 import {
   CACHED_INPUT_PRICE_RATIO,
   clampTier,
@@ -133,26 +125,19 @@ describe('costControl pure tier functions and constants', () => {
   });
 
   describe('resolveRoleRoutes', () => {
-    it('matches the FR-008 model routing table for every complexity tier 1–10', () => {
-      const expectedByBand: Record<'1-3' | '4-6' | '7-8' | '9-10', readonly RoleRoute[]> = {
-        '1-3': [
+    it('matches the updated model routing table (bands: 1–4 / 5–8 / 9–10) for every complexity tier 1–10', () => {
+      const expectedByBand: Record<'1-4' | '5-8' | '9-10', readonly RoleRoute[]> = {
+        '1-4': [
           { role: 'Intake', modelClass: 'Lightweight' },
-          { role: 'Architect', modelClass: 'Skipped' },
-          { role: 'Designer', modelClass: 'Skipped' },
+          { role: 'Architect', modelClass: 'Lightweight', note: 'concise spec & plan' },
+          { role: 'Designer', modelClass: 'On-demand', note: 'only if pinned' },
           { role: 'Developer', modelClass: 'Lightweight' },
           { role: 'Reviewer', modelClass: 'Mid-tier' },
         ],
-        '4-6': [
+        '5-8': [
           { role: 'Intake', modelClass: 'Lightweight' },
           { role: 'Architect', modelClass: 'Mid-tier' },
           { role: 'Designer', modelClass: 'Mid-tier', note: 'UI scope only' },
-          { role: 'Developer', modelClass: 'Mid-tier' },
-          { role: 'Reviewer', modelClass: 'Flagship' },
-        ],
-        '7-8': [
-          { role: 'Intake', modelClass: 'Lightweight' },
-          { role: 'Architect', modelClass: 'Flagship' },
-          { role: 'Designer', modelClass: 'Mid-tier' },
           { role: 'Developer', modelClass: 'Mid-tier' },
           { role: 'Reviewer', modelClass: 'Flagship' },
         ],
@@ -166,9 +151,8 @@ describe('costControl pure tier functions and constants', () => {
       };
 
       const bandForTier = (tier: ComplexityTier): keyof typeof expectedByBand => {
-        if (tier <= 3) return '1-3';
-        if (tier <= 6) return '4-6';
-        if (tier <= 8) return '7-8';
+        if (tier <= 4) return '1-4';
+        if (tier <= 8) return '5-8';
         return '9-10';
       };
 
@@ -186,6 +170,12 @@ describe('costControl pure tier functions and constants', () => {
       expect(fast.kvCachePct).toBe(80);
       expect(fast.inputSavingsPct).toBe(72);
       expect(fast.decisionCues).toEqual(['Ship fast: low risk, minimal spec overhead.']);
+      // Make sure snapshot contains "Designer: On-demand" for fast-track case (1-4)
+      expect(fast.routes.find((r) => r.role === 'Designer')).toEqual({
+        role: 'Designer',
+        modelClass: 'On-demand',
+        note: 'only if pinned',
+      });
 
       const lite = resolveTierProfile(5);
       expect(lite.tier).toBe(5);
@@ -216,6 +206,7 @@ describe('costControl pure tier functions and constants', () => {
     });
   });
 });
+
 
 describe('IntakeAssistantCard', () => {
   it.each([1, 10] as const)('renders the intake steps and static exchange for tier %i', (tier) => {
