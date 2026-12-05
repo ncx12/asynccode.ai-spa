@@ -309,6 +309,8 @@ describe('AdaptiveCostEngine interactive control plane', () => {
     const dots = section.querySelector('.cost-control > .cost-control-dots');
     expect(dots).toBe(section.querySelector('.cost-control')?.firstElementChild);
     expect(dots?.getAttribute('aria-hidden')).toBe('true');
+    expect(dots?.getAttribute('data-tier')).toBe(String(COMPLEXITY_TIER_DEFAULT));
+    expect(dots?.getAttribute('data-track')).toBe('lite');
     expect(Array.from(dots!.children, (layer) => layer.className)).toEqual([
       'cost-control-dots-base',
       'cost-control-dots-spot',
@@ -353,6 +355,11 @@ describe('AdaptiveCostEngine interactive control plane', () => {
     move(110, 70);
     expect(frames.size).toBe(0);
     expect(control.hasAttribute('style')).toBe(false);
+    setRangeTier(control.querySelector<HTMLInputElement>('.cost-range')!, COMPLEXITY_TIER_MAX);
+    expect(control.querySelector('.cost-control-dots')?.getAttribute('data-tier')).toBe('10');
+    expect(control.querySelector('.cost-control-dots')?.getAttribute('data-track')).toBe('full-spec');
+    expect(frames.size).toBe(0);
+    expect(control.hasAttribute('style')).toBe(false);
 
     setMotionAllowed(true);
     move(110, 70, 'touch');
@@ -370,7 +377,9 @@ describe('AdaptiveCostEngine interactive control plane', () => {
 
     move(110, 70);
     flushFrame();
+    move(160, 45);
     setMotionAllowed(false);
+    expect(frames.size).toBe(0);
     move(160, 45);
     expect(frames.size).toBe(0);
     expect(control.hasAttribute('style')).toBe(false);
@@ -695,6 +704,31 @@ function readCostEngineCss(): string {
 }
 
 describe('AdaptiveCostEngine CSS contract', () => {
+  it('positions and intensifies the dots by tier and uses a semantic accent for each track', () => {
+    const rules = parseCssRules(readCostEngineCss());
+    const dots = rules.find(({ selector }) => selector === '.cost-control-dots');
+    expect(dots?.body).toMatch(/\bpointer-events:\s*none\s*;/);
+
+    let previousIntensity = 0;
+    for (const tier of COMPLEXITY_TIERS) {
+      const rule = rules.find(({ selector }) => selector === `.cost-control-dots[data-tier='${tier}']`);
+      expect(rule?.body).toContain(`--cost-dots-x: ${tier * 10 - 5}%;`);
+      const intensity = Number(rule?.body.match(/--cost-dots-intensity:\s*([\d.]+)\s*;/)?.[1]);
+      expect(intensity).toBeGreaterThan(previousIntensity);
+      expect(intensity).toBeLessThanOrEqual(1);
+      previousIntensity = intensity;
+    }
+
+    for (const [track, accent] of [
+      ['fast-track', 'success'],
+      ['lite', 'info'],
+      ['full-spec', 'brand'],
+    ]) {
+      const rule = rules.find(({ selector }) => selector === `.cost-control-dots[data-track='${track}']`);
+      expect(rule?.body).toContain(`--cost-dots-accent: var(--color-accent-${accent});`);
+    }
+  });
+
   it('limits slider thumb and dot transitions to users who permit motion', () => {
     const { inside, outside } = splitMediaBlocks(
       readCostEngineCss(),
