@@ -5,6 +5,7 @@ coverage/
 *.local
 *.log
 .env*
+!.env.example
 .DS_Store
 .sfaas-attachments/
 .sfaas-live-guidance.md
