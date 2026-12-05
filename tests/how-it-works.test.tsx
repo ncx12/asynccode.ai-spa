@@ -485,6 +485,32 @@ describe('HowItWorks section structure and copy (#281 T010)', () => {
     });
   });
 
+  it.each([
+    { mode: 'tabs', desktop: true },
+    { mode: 'list', desktop: false },
+  ])('renders the Designer description and Factory contract in $mode mode', ({ desktop }) => {
+    arrange({ desktop });
+    const container = mountHowItWorks();
+    const specTab = getTabs(container)[1];
+    if (desktop) {
+      act(() => specTab!.click());
+    }
+
+    const specStage = desktop
+      ? container.querySelector('[role="tabpanel"][data-active="true"]')
+      : container.querySelector('.how-stage:nth-child(2)');
+    const description = desktop
+      ? specTab?.querySelector('.how-step-desc')
+      : specStage?.querySelector('.how-stage-desc');
+    expect(description?.querySelector('code:last-of-type')?.textContent).toBe('ui-spec.md');
+    expect(description?.textContent).toContain(
+      'For UI work, the Designer uses ui-spec.md to define design tokens, reusable components, and responsive layouts.',
+    );
+    expect(specStage?.querySelectorAll('dl.how-contract dd')[1]?.textContent).toBe(
+      'The Architect reads your Code Graph and applies built-in Factory Constitutions (SOLID, DRY, zero placeholders). The Designer documents token rules, component usage, and how layouts adapt across screen sizes.',
+    );
+  });
+
   function reviewContractSnapshot(desktop: boolean) {
     arrange({ desktop });
     const container = mountHowItWorks();

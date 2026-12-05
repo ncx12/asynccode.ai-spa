@@ -104,7 +104,7 @@ describe('#quality', () => {
     expect(verdict?.textContent).toContain('Cross-Model Verdict');
   });
 
-  it('renders the 4 visual audit checks, 4 ephemeral DB chips, and *.asyncode.dev preview note', () => {
+  it('renders the 5 visual audit checks, 4 ephemeral DB chips, and *.asyncode.dev preview note', () => {
     const auditItems = Array.from(container.querySelectorAll('.audit-checklist > li')).map((el) =>
       el.textContent?.trim(),
     );
@@ -113,6 +113,7 @@ describe('#quality', () => {
       'Responsiveness',
       'Light / Dark themes',
       'Console errors',
+      'Design system consistency',
     ]);
 
     const dbChips = Array.from(container.querySelectorAll('.preview-envs .db-chip')).map((el) =>
@@ -371,7 +372,7 @@ describe('#proof', () => {
     );
     expect(facts).toEqual([
       'Every PR went through spec → deterministic tests → cross-model review → *.asyncode.dev preview.',
-      'Hero, pricing, legal pages, and this page’s layout were all shipped as reviewed tickets.',
+      'This page’s design system and layout, along with its hero, pricing, and legal pages, were all shipped as reviewed tickets.',
       'The same pipeline runs daily on production Next.js/TypeScript and Laravel/PHP repositories—not toy demos.',
     ]);
     expect(section?.querySelector('.proof-facts code')?.textContent).toBe('*.asyncode.dev');
@@ -400,7 +401,7 @@ describe('#comparison Who It\'s For block', () => {
     container.remove();
   });
 
-  it('renders the embedded .use-cases group with H3 heading and 3 ICP cards with H4 titles', () => {
+  it('renders the embedded .use-cases group with H3 heading and 4 use-case cards with H4 titles', () => {
     const group = container.querySelector('section#comparison .use-cases[role="group"]');
     expect(group).not.toBeNull();
     expect(group?.getAttribute('aria-labelledby')).toBe('use-cases-heading');
@@ -415,6 +416,7 @@ describe('#comparison Who It\'s For block', () => {
       'Software Houses & Agencies',
       'SaaS Product Teams (5–50)',
       'Technical Founders & CTOs',
+      'Design system / UI kit',
     ]);
     expect(container.querySelectorAll('[style]').length).toBe(0);
   });

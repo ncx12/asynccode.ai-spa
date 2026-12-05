@@ -246,6 +246,7 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
       'Run 5+ tickets in parallel',
       'Advanced AI-powered cost optimization',
       'BYOK (0% markup) or Managed AI',
+      'Design systems & complex layouts',
     ]);
     expect(valueItems).toEqual([...HERO_VALUE_ITEMS]);
 
@@ -561,7 +562,7 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
       ]);
     }
 
-    // Section 7: Use Cases (3 audience cards + shared 20x20 StrokeIcon SVGs)
+    // Section 7: Use Cases (4 cards + shared 20x20 StrokeIcon SVGs)
     const useCaseTitles = Array.from(
       container.querySelectorAll('.use-cases .use-case-title'),
     ).map((el) => el.textContent?.trim());
@@ -569,9 +570,15 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
       'Software Houses & Agencies',
       'SaaS Product Teams (5–50)',
       'Technical Founders & CTOs',
+      'Design system / UI kit',
     ]);
     const useCaseSvgs = Array.from(container.querySelectorAll('.use-cases .use-case-icon svg'));
-    expect(useCaseSvgs).toHaveLength(3);
+    expect(useCaseSvgs).toHaveLength(4);
+    expect(
+      container.querySelector('.use-case-card:last-child .use-case-description')?.textContent,
+    ).toBe(
+      'Build a component library with design tokens and light and dark themes, then use it across complex, responsive layouts.',
+    );
     for (const svg of useCaseSvgs) {
       expect(svg.getAttribute('width')).toBe('20');
       expect(svg.getAttribute('height')).toBe('20');
@@ -1026,7 +1033,7 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     expect(nav.classList.contains('is-open')).toBe(false);
 
     // Heading hierarchy & section aria-labelledby integrity (zero skipped heading levels)
-    expect(container.querySelectorAll('h4')).toHaveLength(7);
+    expect(container.querySelectorAll('h4')).toHaveLength(8);
     expect(container.querySelectorAll('h5, h6')).toHaveLength(0);
     for (const section of Array.from(container.querySelectorAll('main > section'))) {
       const labelledBy = section.getAttribute('aria-labelledby');
