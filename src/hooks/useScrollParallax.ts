@@ -38,6 +38,7 @@ export function useScrollParallax(
   sectionRef: RefObject<HTMLElement | null>,
   targetRef: RefObject<HTMLElement | null>,
   maxOffsetPx: number,
+  { onlyWhileVisible = false }: { onlyWhileVisible?: boolean } = {},
 ): void {
   useEffect(() => {
     const section = sectionRef.current;
@@ -140,9 +141,9 @@ export function useScrollParallax(
         return;
       }
 
-      observer = new IntersectionObserver((entries) => {
+      observer = new IntersectionObserver((entries, source) => {
         const latestEntry = entries[entries.length - 1];
-        if (!latestEntry) {
+        if (source !== observer || !latestEntry) {
           return;
         }
         const nowIntersecting = Boolean(latestEntry.isIntersecting);
@@ -151,11 +152,21 @@ export function useScrollParallax(
         }
 
         isIntersecting = nowIntersecting;
+        if (onlyWhileVisible) {
+          if (!isIntersecting) {
+            detachWindowListeners();
+            cancelFrame();
+            return;
+          }
+          attachWindowListeners();
+        }
         scheduleUpdate();
       });
 
       observer.observe(section);
-      attachWindowListeners();
+      if (!onlyWhileVisible) {
+        attachWindowListeners();
+      }
     };
 
     if (typeof motionQuery.addEventListener === 'function') {
@@ -173,5 +184,5 @@ export function useScrollParallax(
       }
       teardownActiveTracking();
     };
-  }, [sectionRef, targetRef, maxOffsetPx]);
+  }, [sectionRef, targetRef, maxOffsetPx, onlyWhileVisible]);
 }
