@@ -46,7 +46,12 @@ export default function StageContract({ contract }: StageContractProps) {
           <span className="how-edge-value">{contract.edge.agent}</span>
         </li>
         <li className="how-edge-item" data-kind="gate">
-          <span className="how-edge-label">Gate</span>
+          <span className="how-edge-label">
+            <StrokeIcon size={14}>
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+            </StrokeIcon>
+            Gate
+          </span>
           <span className="how-edge-value">{contract.edge.gate}</span>
         </li>
         <li className="how-edge-item" data-kind="oneshot">

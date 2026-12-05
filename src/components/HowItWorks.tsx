@@ -31,19 +31,16 @@ export default function HowItWorks() {
             Not one model guessing. A team of specialised agents, each checked by another.
           </h2>
           <p className="section-lead">
-            <strong>asyncode.ai</strong> is a multi-model software factory.<br/>
-            <code>Architect → Designer → Developer → Reviewer</code> — each Feature Request is routed:<br/>
-            Claude, GPT, Gemini — best roles, best modes, based on complexity.<br/>
-            Every agent rigorously applies <strong>Factory Constitutions</strong> (SOLID, DRY, zero placeholders).
+            asyncode.ai is a multi-model software factory where <code>Architect → Designer → Developer → Reviewer</code> work as a team. Requests are routed across Claude, GPT, Gemini by complexity 1–10, and every agent rigorously applies <strong>Factory Constitutions</strong> (SOLID, DRY, zero placeholders).
           </p>
         </header>
-        <ul className="how-pillars" aria-label="Why the factory beats a oneshot">
+        <ul className="how-pillars" aria-label="Claude · GPT · Gemini · Zero-config defaults · AI Assistant + Telemetry Analyst">
           {HOW_PILLARS.map((pillar) => (
-            <li className="how-pillar" key={pillar.id}>
-              <span className="how-pillar-icon"><StrokeIcon size={32}>{pillar.icon}</StrokeIcon></span>
+            <li className="how-pillar" key={pillar.id} aria-label={pillar.label}>
+              <span className="how-pillar-icon"><StrokeIcon size={20}>{pillar.icon}</StrokeIcon></span>
               <span className="how-pillar-label">{pillar.label}</span>
-              <span className="how-pillar-title">{pillar.title}</span>
-              <span className="how-pillar-description">{pillar.description}</span>
+              <h3 className="how-pillar-title">{pillar.title}</h3>
+              <p className="how-pillar-desc">{pillar.description}</p>
             </li>
           ))}
         </ul>

@@ -336,7 +336,7 @@ export interface HowPillar {
 export const HOW_PILLARS: readonly HowPillar[] = [
   {
     id: 'multi-model',
-    label: 'Multi-model by design',
+    label: 'Claude · GPT · Gemini',
     title: 'Specialist agents, routed by complexity',
     description: (
       <>
@@ -345,16 +345,18 @@ export const HOW_PILLARS: readonly HowPillar[] = [
     ),
     icon: (
       <>
-        <circle cx="12" cy="12" r="10" />
-        <path d="M8 12a4 4 0 0 1 8 0" />
-        <path d="M12 8v4l2 2" />
+        {/* routing nodes icon */}
+        <path d="M6 3v12" />
+        <circle cx={18} cy={6} r={3} />
+        <circle cx={6} cy={18} r={3} />
+        <path d="M18 9a9 9 0 0 1-9 9" />
       </>
     ),
   },
   {
     id: 'optimised-setup',
-    label: 'Optimised from day one',
-    title: 'Ready-tuned defaults — always',
+    label: 'Zero-config defaults',
+    title: 'Optimised setup from day one',
     description: (
       <>
         Default agent pools and best modes picked for you: SpecKit Fast-Track, Spec Lite or Full Spec. 2-loop fix caps and budget guardrails. CLI-first, automatic API fallback.
@@ -362,17 +364,23 @@ export const HOW_PILLARS: readonly HowPillar[] = [
     ),
     icon: (
       <>
-        <rect x="4" y="4" width="16" height="16" rx="4" />
-        <path d="M8 8h8v8H8z" />
-        <path d="M12 12v-4" />
-        <path d="M12 12v4" />
+        {/* sliders icon */}
+        <line x1="4" y1="21" x2="4" y2="14" />
+        <line x1="4" y1="10" x2="4" y2="3" />
+        <line x1="12" y1="21" x2="12" y2="12" />
+        <line x1="12" y1="8" x2="12" y2="3" />
+        <line x1="20" y1="21" x2="20" y2="16" />
+        <line x1="20" y1="12" x2="20" y2="3" />
+        <line x1="1" y1="14" x2="7" y2="14" />
+        <line x1="9" y1="8" x2="15" y2="8" />
+        <line x1="17" y1="16" x2="23" y2="16" />
       </>
     ),
   },
   {
     id: 'tune-with-ai',
-    label: 'Tune it with AI',
-    title: 'AI turns insights into settings',
+    label: 'AI Assistant + Telemetry Analyst',
+    title: 'Tweak settings with AI',
     description: (
       <>
         The AI Assistant and AI Telemetry Analyst convert cost, model and quality recommendations into ready Feature Requests or settings changes.
@@ -380,10 +388,15 @@ export const HOW_PILLARS: readonly HowPillar[] = [
     ),
     icon: (
       <>
-        <circle cx="12" cy="12" r="10" />
-        <circle cx="12" cy="12" r="4" />
-        <path d="M7 12h10" />
-        <path d="M12 7v10" />
+        {/* spark icon */}
+        <path d="M12 2v6" />
+        <path d="M12 16v6" />
+        <path d="M2 12h6" />
+        <path d="M16 12h6" />
+        <path d="m19 9-4 4" />
+        <path d="m9 11-4-4" />
+        <path d="m15 9-3 3" />
+        <path d="m9 15 3-3" />
       </>
     ),
   },
