@@ -204,18 +204,56 @@
   content: '';
   position: absolute;
   inset: 0;
+  /* Base opacity for the dot layer remains as-is; the core glow uses its own alpha stops. */
   opacity: 0.45;
-  background: radial-gradient(circle, var(--cost-glare-dot) 0.8px, transparent 1.2px) 0 0 / 12px 12px;
+  /* Core glow (layer 1) + dots (layer 2) */
+  background-image:
+    radial-gradient(
+      var(--cost-core-ellipse, ellipse 50% 44% at 50% 50%),
+      color-mix(in srgb, var(--color-accent-brand) var(--cost-glare-core-boost, 26%), transparent) 0%,
+      color-mix(in srgb, var(--cost-glare-tint) calc(min(100%, max(0%, (var(--cost-core-layer-opacity, 0.6) * 100%)))), transparent) 22%,
+      transparent 62%
+    ),
+    radial-gradient(circle, var(--cost-glare-dot) 0.8px, transparent 1.2px);
+  background-position: 0 0, 0 0;
+  background-size: auto, 12px 12px;
+  background-repeat: no-repeat, repeat;
   -webkit-mask-image: var(--cost-dot-mask);
   mask-image: var(--cost-dot-mask);
 }
 
 .section-cost-engine .cost-backdrop-motion::before {
+  --cost-core-ellipse: var(--cost-glare-ellipse-a);
   --cost-dot-mask: radial-gradient(var(--cost-glare-ellipse-a), #000 10%, transparent 68%);
+  /* Defaults for dark theme unless overridden by theme scope below */
+  --cost-core-opacity-base: 0.6;
+  --cost-core-layer-opacity: var(--cost-core-opacity-base);
+  --cost-glare-core-boost: 26%;
 }
 
 .section-cost-engine .cost-backdrop-motion::after {
+  --cost-core-ellipse: var(--cost-glare-ellipse-b);
   --cost-dot-mask: radial-gradient(var(--cost-glare-ellipse-b), #000 10%, transparent 68%);
+  /* Defaults for dark theme unless overridden by theme scope below */
+  --cost-core-opacity-base: 0.6;
+  --cost-core-layer-opacity: var(--cost-core-opacity-base);
+  --cost-glare-core-boost: 26%;
+}
+
+/* Light theme: soften the core boost and overall core layer opacity */
+:root[data-theme='light'] .section-cost-engine .cost-backdrop-motion::before,
+:root[data-theme='light'] .section-cost-engine .cost-backdrop-motion::after {
+  --cost-glare-core-boost: 18%;
+  --cost-core-opacity-base: 0.5;
+  --cost-core-layer-opacity: var(--cost-core-opacity-base);
+}
+
+@media (width < 768px) {
+  /* Tone down the core layer on mobile by ~25% to match the base backdrop attenuation */
+  .section-cost-engine .cost-backdrop-motion::before,
+  .section-cost-engine .cost-backdrop-motion::after {
+    --cost-core-layer-opacity: calc(var(--cost-core-opacity-base) * 0.75);
+  }
 }
 
 @media (prefers-reduced-motion: no-preference) {
