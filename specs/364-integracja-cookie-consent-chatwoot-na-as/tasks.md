@@ -1,0 +1,7 @@
+# Zadania wdrożeniowe
+
+Kolejność wykonania: T001 → T002 → T003.
+
+- [X] T001 [US1] [C:5] **Zapis decyzji i dostępne ustawienia** — Podłącz wspólny stan w `src/App.tsx` przez `src/hooks/useCookieConsent.ts` oraz `src/components/CookieConsentBanner.tsx` i `src/styles/cookie-consent.css`. W `tests/chatwoot-consent.test.tsx` sprawdź brak decyzji, odmowę, zapis i odtworzenie po montażu, niedostępny zapis, zmianę w innej karcie oraz semantykę i fokus przy zmianach widoku. Uruchom regresje w `tests/landing-page-ui.test.tsx` i `tests/legal-pages.test.tsx` (FR-001–002).
+- [X] T002 [US2] [C:7] **Cykl widgetu oraz zapasowa konfiguracja** — Zweryfikuj publiczny kontrakt SFaaS, podłącz `src/lib/chatwoot.ts` w `src/App.tsx` i dodaj trasę HTTP w `server/chatwoot-config.mjs`; opisz produkcyjne podpięcie proxy i wymaganie CORS w `README.md`. W `tests/chatwoot-consent.test.tsx` zasymuluj brak żądań przed zgodą, walidację odpowiedzi, StrictMode, cofnięcie przed i po gotowości oraz ponowną zgodę i fallback. W `tests/chatwoot-config-proxy.test.ts` sprawdź rzeczywisty lokalny przepływ HTTP z testowym upstreamem, stałą ścieżkę, odrzucenie innych metod i niezmienione status, typ i body odpowiedzi (FR-003–005).
+- [X] T003 [US3] [C:2] **Aktualizacja Privacy** — Zweryfikuj cookies używane w docelowym wdrożeniu chatbota, zaktualizuj sekcję Privacy w `src/constants/legal.ts` i pokryj treść oraz obecność ustawień w `tests/legal-pages.test.tsx`. Wykonaj końcowe `npm test`, `npm run typecheck` i `npm run build` (FR-006).

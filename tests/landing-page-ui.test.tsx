@@ -107,9 +107,9 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     // Zero inline style attributes
     expect(container.querySelectorAll('[style]')).toHaveLength(0);
 
-    // Single H1 and 9 H2 section headings in document order
+    // The landing content has one H1 and its section headings in document order
     const h1s = Array.from(container.querySelectorAll('h1'));
-    const h2s = Array.from(container.querySelectorAll('h2'));
+    const h2s = Array.from(container.querySelectorAll('main h2'));
     expect(h1s).toHaveLength(1);
     expect(h1s[0]?.textContent).toContain('Describe a feature.');
     expect(h1s[0]?.textContent).toContain('Ship a tested, previewed PR—without opening an IDE.');
