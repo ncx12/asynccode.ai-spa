@@ -15,7 +15,7 @@ function getCanvasContext(canvas: HTMLCanvasElement) {
   }
 }
 
-export default function LoginDotField({ areaRef }: { areaRef: RefObject<HTMLElement> }) {
+export default function LoginDotField({ areaRef }: { areaRef: RefObject<HTMLElement | null> }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
