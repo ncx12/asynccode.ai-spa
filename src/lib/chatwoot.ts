@@ -15,6 +15,7 @@ declare global {
   }
 }
 
+const configTimeoutMs = 6000;
 const configPath = '/api/integrations/chatwoot/config?surface=marketing';
 const sfaasOrigin = import.meta.env.VITE_SFAAS_ORIGIN || 'https://panel.asyncode.ai';
 const readyWidgets = new WeakSet<ChatwootWidget>();
@@ -35,18 +36,45 @@ function parseConfig(value: unknown): ChatwootConfig | undefined {
 }
 
 async function fetchConfig(signal: AbortSignal): Promise<ChatwootConfig | undefined> {
-  const request = { signal, credentials: 'omit', cache: 'no-store' } as const;
-  const url = new URL(configPath, sfaasOrigin);
-  let response: Response;
-  try {
-    response = await fetch(url.href, request);
-  } catch {
-    if (signal.aborted) return;
-    response = await fetch('/api/chatwoot/config', request);
-  }
+  if (signal.aborted) return;
 
-  if (signal.aborted || !response.ok) return;
-  return parseConfig(await response.json());
+  const controller = new AbortController();
+  const abort = () => controller.abort();
+  signal.addEventListener('abort', abort, { once: true });
+  const timer = setTimeout(abort, configTimeoutMs);
+  const request = { signal: controller.signal, credentials: 'omit', cache: 'no-store' } as const;
+  let config: ChatwootConfig | undefined;
+
+  try {
+    if (import.meta.env.DEV) console.debug('Chatwoot: requesting same-origin config');
+    let response = await fetch('/api/chatwoot/config', request).catch(() => undefined);
+    if (controller.signal.aborted) return;
+
+    const localRouteMissing = response && response.headers.get('X-Chatwoot-Proxy') !== '1' &&
+      (response.status === 404 || response.status === 405 ||
+        (response.status === 200 && /^text\/html(?:\s*;|$)/i.test(response.headers.get('Content-Type') ?? '')));
+
+    if (!response || localRouteMissing) {
+      if (import.meta.env.DEV) console.debug('Chatwoot: requesting fallback config');
+      void response?.body?.cancel().catch(() => undefined);
+      if (controller.signal.aborted) return;
+      response = await fetch(new URL(configPath, sfaasOrigin).href, request);
+    }
+
+    if (controller.signal.aborted || response.status !== 200) return;
+    const value: unknown = await response.json();
+    if (controller.signal.aborted) return;
+    config = parseConfig(value);
+    return config;
+  } catch {
+    return;
+  } finally {
+    clearTimeout(timer);
+    signal.removeEventListener('abort', abort);
+    if (import.meta.env.DEV) {
+      console.debug(config ? 'Chatwoot: config accepted' : 'Chatwoot: config unavailable');
+    }
+  }
 }
 
 function loadSdk(baseUrl: string, signal: AbortSignal): Promise<boolean> {

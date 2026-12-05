@@ -5,7 +5,8 @@ import App from '../src/App';
 
 const key = 'asyncode.chatwoot-consent.v1';
 const config = { enabled: true, baseUrl: 'https://chat.example', websiteToken: 'website' };
-const endpoint = 'https://panel.asyncode.ai/api/integrations/chatwoot/config?surface=marketing';
+const sameOriginEndpoint = '/api/chatwoot/config';
+const fallbackEndpoint = 'https://panel.asyncode.ai/api/integrations/chatwoot/config?surface=marketing';
 const fetchMock = vi.fn<typeof fetch>();
 let container: HTMLDivElement;
 let root: Root | undefined;
@@ -75,6 +76,8 @@ afterEach(() => {
   window.history.replaceState({}, '', '/');
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
+  vi.useRealTimers();
 });
 
 describe('cookie consent', () => {
@@ -132,16 +135,24 @@ describe('cookie consent', () => {
 
 describe('Chatwoot activation', () => {
   it('restores acceptance in StrictMode and reuses a ready widget after revocation', async () => {
+    vi.stubGlobal('matchMedia', vi.fn((media: string) => ({
+      media,
+      matches: media === '(prefers-reduced-motion: reduce)',
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    })));
     localStorage.setItem(key, 'accepted');
     await act(async () => mount());
     expect(fetchMock).toHaveBeenCalledTimes(1);
-    expect(fetchMock).toHaveBeenCalledWith(endpoint, expect.objectContaining({
-      credentials: 'omit', signal: expect.any(AbortSignal),
+    expect(fetchMock).toHaveBeenCalledWith(sameOriginEndpoint, expect.objectContaining({
+      credentials: 'omit', cache: 'no-store', signal: expect.any(AbortSignal),
     }));
     expect(sdkScript()?.src).toBe('https://chat.example/packs/js/sdk.js');
     const { run, widget } = installSdk();
     await act(async () => sdkScript()?.dispatchEvent(new Event('load')));
+    expect(document.documentElement.hasAttribute('data-chatwoot-visible')).toBe(false);
     ready();
+    expect(document.documentElement.hasAttribute('data-chatwoot-visible')).toBe(true);
     expect(run).toHaveBeenCalledTimes(1);
     expect(run).toHaveBeenCalledWith({ baseUrl: config.baseUrl, websiteToken: config.websiteToken });
     expect(widget.toggleBubbleVisibility).toHaveBeenLastCalledWith('show');
@@ -203,7 +214,13 @@ describe('Chatwoot activation', () => {
     () => Response.json({ ...config, baseUrl: 'http://chat.example' }),
     () => Response.json({ ...config, baseUrl: '/chat' }),
     () => Response.json({ ...config, websiteToken: ' ' }),
-    () => Response.json(config, { status: 503 }),
+    ...[201, 403, 500, 502, 503].map((status) => () => Response.json(config, { status })),
+    ...[404, 405].map((status) => () => Response.json(config, {
+      status, headers: { 'X-Chatwoot-Proxy': '1' },
+    })),
+    () => new Response('<html></html>', {
+      headers: { 'Content-Type': 'text/html', 'X-Chatwoot-Proxy': '1' },
+    }),
     () => new Response('invalid json'),
   ])('leaves chat disabled for an unusable HTTP response', async (response) => {
     fetchMock.mockResolvedValueOnce(response());
@@ -213,15 +230,85 @@ describe('Chatwoot activation', () => {
     expect(sdkScript()).toBeNull();
   });
 
-  it.each([true, false])('tries the proxy once after a transport failure (working proxy: %s)', async (works) => {
-    fetchMock.mockRejectedValueOnce(new TypeError('CORS'));
-    if (!works) fetchMock.mockRejectedValueOnce(new TypeError('offline'));
+  it.each([
+    ['transport failure', () => Promise.reject(new TypeError('offline'))],
+    ['local 404', async () => new Response(null, { status: 404 })],
+    ['local 405', async () => new Response(null, { status: 405 })],
+    ['SPA HTML', async () => new Response('<html></html>', {
+      headers: { 'Content-Type': 'Text/HTML; charset=utf-8' },
+    })],
+  ] as const)('tries the fallback once after %s', async (_, localResponse) => {
+    fetchMock.mockImplementationOnce(localResponse);
     mount();
     await click('Accept chat cookies');
     expect(fetchMock).toHaveBeenCalledTimes(2);
-    expect(fetchMock).toHaveBeenLastCalledWith('/api/chatwoot/config', expect.objectContaining({
-      credentials: 'omit',
+    expect(fetchMock).toHaveBeenNthCalledWith(1, sameOriginEndpoint, expect.objectContaining({
+      credentials: 'omit', cache: 'no-store',
     }));
-    expect(Boolean(sdkScript())).toBe(works);
+    expect(fetchMock).toHaveBeenNthCalledWith(2, fallbackEndpoint, fetchMock.mock.calls[0]?.[1]);
+    expect(sdkScript()?.src).toBe('https://chat.example/packs/js/sdk.js');
+  });
+
+  it.each([
+    () => Promise.reject(new TypeError('offline')),
+    async () => Response.json(config, { status: 201 }),
+    async () => Response.json({ ...config, enabled: false }),
+  ])('stops after an unusable fallback response', async (fallbackResponse) => {
+    fetchMock.mockRejectedValueOnce(new TypeError('offline')).mockImplementationOnce(fallbackResponse);
+    mount();
+    await click('Accept chat cookies');
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(sdkScript()).toBeNull();
+  });
+
+  it('aborts a pending same-origin fetch at 6 seconds without falling back', async () => {
+    vi.useFakeTimers();
+    fetchMock.mockImplementationOnce((_url, request) => new Promise((_resolve, reject) => {
+      request?.signal?.addEventListener('abort', () => reject(request.signal?.reason), { once: true });
+    }));
+    mount();
+    await click('Accept chat cookies');
+    const signal = fetchMock.mock.calls[0]?.[1]?.signal;
+    await act(async () => { await vi.advanceTimersByTimeAsync(5999); });
+    expect(signal?.aborted).toBe(false);
+    await act(async () => { await vi.advanceTimersByTimeAsync(1); });
+    expect(signal?.aborted).toBe(true);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(sdkScript()).toBeNull();
+  });
+
+  it('shares the 6-second deadline with fallback JSON parsing', async () => {
+    vi.useFakeTimers();
+    fetchMock.mockImplementationOnce(() => new Promise((resolve) => {
+      setTimeout(() => resolve(new Response(null, { status: 404 })), 5000);
+    }));
+    const response = Response.json(config);
+    const json = vi.spyOn(response, 'json').mockImplementation(() => new Promise((resolve) => {
+      setTimeout(() => resolve(config), 1100);
+    }));
+    fetchMock.mockResolvedValueOnce(response);
+    mount();
+    await click('Accept chat cookies');
+    await act(async () => { await vi.advanceTimersByTimeAsync(5000); });
+    expect(json).toHaveBeenCalledOnce();
+    const signal = fetchMock.mock.calls[1]?.[1]?.signal;
+    expect(signal?.aborted).toBe(false);
+    await act(async () => { await vi.advanceTimersByTimeAsync(1000); });
+    expect(signal?.aborted).toBe(true);
+    await act(async () => { await vi.advanceTimersByTimeAsync(100); });
+    expect(sdkScript()).toBeNull();
+  });
+
+  it.each([true, false])('logs fixed diagnostics only when DEV is %s', async (dev) => {
+    vi.stubEnv('DEV', dev);
+    const debug = vi.spyOn(console, 'debug').mockImplementation(() => undefined);
+    fetchMock.mockRejectedValueOnce(new TypeError('offline'));
+    mount();
+    await click('Accept chat cookies');
+    expect(debug.mock.calls).toEqual(dev ? [
+      ['Chatwoot: requesting same-origin config'],
+      ['Chatwoot: requesting fallback config'],
+      ['Chatwoot: config accepted'],
+    ] : []);
   });
 });
