@@ -1,0 +1,23 @@
+[Unit]
+Description=asyncode.ai Chatwoot config same-origin proxy
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=www-data
+Group=www-data
+WorkingDirectory=/opt/asyncode-chatwoot-config
+Environment=NODE_ENV=production
+Environment=SFAAS_ORIGIN=https://panel.asyncode.ai
+Environment=PORT=8787
+ExecStart=/usr/bin/node /opt/asyncode-chatwoot-config/chatwoot-config.mjs
+Restart=on-failure
+RestartSec=2s
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+
+[Install]
+WantedBy=multi-user.target

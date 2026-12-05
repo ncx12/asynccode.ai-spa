@@ -25,6 +25,7 @@ export function createChatwootConfigHandler(origin) {
       return;
     }
 
+    response.setHeader('X-Chatwoot-Proxy', '1');
     try {
       const result = await fetch(upstream, {
         redirect: 'manual',
