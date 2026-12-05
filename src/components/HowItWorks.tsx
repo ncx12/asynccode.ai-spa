@@ -34,9 +34,9 @@ export default function HowItWorks() {
             asyncode.ai is a multi-model software factory where <code>Architect → Designer → Developer → Reviewer</code> work as a team. Requests are routed across Claude, GPT, Gemini by complexity 1–10, and every agent rigorously applies <strong>Factory Constitutions</strong> (SOLID, DRY, zero placeholders).
           </p>
         </header>
-        <ul className="how-pillars" aria-label="Claude · GPT · Gemini · Zero-config defaults · AI Assistant + Telemetry Analyst">
+        <ul className="how-pillars" aria-label="Why it beats a single-model oneshot">
           {HOW_PILLARS.map((pillar) => (
-            <li className="how-pillar" key={pillar.id} aria-label={pillar.label}>
+            <li className="how-pillar" key={pillar.id}>
               <span className="how-pillar-icon"><StrokeIcon size={20}>{pillar.icon}</StrokeIcon></span>
               <span className="how-pillar-label">{pillar.label}</span>
               <h3 className="how-pillar-title">{pillar.title}</h3>
