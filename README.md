@@ -26,6 +26,36 @@ sets `X-Chatwoot-Proxy: 1` and `Cache-Control: no-store`, enforces a 5 s
 upstream timeout, and returns `502` on upstream transport/read failures or `405`
 with `Allow: GET` for non-GET methods.
 
+## Google Tag Manager (GTM) integration
+
+GTM is optional and configured at Vite build time using the public
+`VITE_GTM_CONTAINER_ID` variable. For production, set it in `.env.production`
+(or in the build environment) before running `npm run build`:
+
+```dotenv
+VITE_GTM_CONTAINER_ID=GTM-PZK28L6G
+```
+
+For local development, set the same variable in `.env.local` before starting
+`npm run dev` if analytics are needed. Leave it empty or unset for development,
+tests, or self-hosted deployments without analytics. Invalid IDs are ignored;
+valid IDs match `GTM-` followed by letters or digits. Without a valid ID, Vite
+injects neither the GTM script nor the noscript iframe. `npm run preview` serves
+the already-built output: changing the variable requires rebuilding, and the dev
+server must be restarted after changing env files. This repository covers the
+landing SPA, not the separate dashboard.
+
+Configure the existing reverse proxy or CDN Content Security Policy to allow
+GTM and GA4 before deploying an enabled build. `deploy/nginx/csp-google.conf`
+provides example sources; merge them into the existing directives instead of
+adding a second CSP header or replacing existing Chatwoot and other integration
+sources. The inline bootstrap needs an exact CSP hash or a nonce; the example
+hash applies only to the current bootstrap and `GTM-PZK28L6G`. Recalculate it
+from the built inline script whenever the container ID or bootstrap changes.
+Do not broadly enable `unsafe-inline` or `unsafe-eval` for GTM. Additional tags
+configured in GTM may require their own CSP sources. Verify the deployed policy
+and Google requests in browser DevTools, including the noscript fallback.
+
 ## Production deployment (nginx + systemd)
 
 Deployment artifacts:
