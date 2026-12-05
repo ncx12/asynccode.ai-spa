@@ -719,6 +719,18 @@ function readCostEngineCss(): string {
 }
 
 describe('AdaptiveCostEngine CSS contract', () => {
+  it.each([
+    [':root', 'rgba(255, 255, 255, 0.16)', 'rgba(0, 0, 0, 0.85)', '0.7'],
+    [":root[data-theme='light']", 'rgba(148, 163, 184, 0.22)', 'rgba(15, 23, 42, 0.55)', '0.5'],
+  ])('uses the specified backdrop contrast tokens for %s', (selector, tint, dot, opacity) => {
+    const css = readFileSync(resolve(projectRoot, 'src/styles/tokens.css'), 'utf-8');
+    const theme = parseCssRules(css).find((rule) => rule.selector === selector);
+
+    expect(theme?.body).toContain(`--cost-glare-tint: ${tint};`);
+    expect(theme?.body).toContain(`--cost-glare-dot: ${dot};`);
+    expect(theme?.body).toContain(`--cost-glare-opacity: ${opacity};`);
+  });
+
   it('keeps the backdrop non-interactive and respects motion and contrast preferences', () => {
     const css = stripCssComments(readFileSync(resolve(projectRoot, 'src/styles/sections-flow.css'), 'utf-8'));
     const motion = splitMediaBlocks(css, '@media (prefers-reduced-motion: no-preference)');
