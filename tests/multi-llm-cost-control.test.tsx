@@ -304,6 +304,21 @@ describe('AdaptiveCostEngine interactive control plane', () => {
     vi.unstubAllGlobals();
   });
 
+  it('renders an empty decorative section backdrop behind the cost controls', () => {
+    const section = renderSection();
+    const backdrop = section.firstElementChild;
+    const motion = backdrop?.firstElementChild;
+
+    expect(section.className).toBe('section-cost-engine section-pad section-fade');
+    expect(backdrop?.className).toBe('cost-backdrop');
+    expect(backdrop?.getAttribute('aria-hidden')).toBe('true');
+    expect(backdrop?.childElementCount).toBe(1);
+    expect(motion?.className).toBe('cost-backdrop-motion');
+    expect(motion?.childNodes).toHaveLength(0);
+    expect(motion?.hasAttribute('style')).toBe(false);
+    expect(section.querySelector('.cost-control > .cost-control-dots')).not.toBeNull();
+  });
+
   it('renders decorative dots without inline styles or live announcements', () => {
     const section = renderSection();
     const dots = section.querySelector('.cost-control > .cost-control-dots');
@@ -704,6 +719,27 @@ function readCostEngineCss(): string {
 }
 
 describe('AdaptiveCostEngine CSS contract', () => {
+  it('keeps the backdrop non-interactive and respects motion and contrast preferences', () => {
+    const css = stripCssComments(readFileSync(resolve(projectRoot, 'src/styles/sections-flow.css'), 'utf-8'));
+    const motion = splitMediaBlocks(css, '@media (prefers-reduced-motion: no-preference)');
+    const forcedColors = splitMediaBlocks(css, '@media (forced-colors: active)');
+    const backdropSelector = '.section-cost-engine .cost-backdrop';
+    const motionSelector = '.section-cost-engine .cost-backdrop-motion';
+    const backdrop = parseCssRules(motion.outside).find(({ selector }) => selector === backdropSelector);
+
+    expect(backdrop?.body).toContain('pointer-events: none;');
+    expect(backdrop?.body).toContain('z-index: -1;');
+    expect(parseCssRules(motion.inside.join('\n')).find(({ selector }) => selector === motionSelector)?.body)
+      .toContain('transform: translate3d(0, var(--scroll-parallax-y, 0px), 0);');
+    const otherMotionRules = parseCssRules(motion.outside).filter(({ selector }) => selector === motionSelector);
+    expect(otherMotionRules.length).toBeGreaterThan(0);
+    for (const { body } of otherMotionRules) {
+      expect(body).not.toMatch(/\btransform\s*:/);
+    }
+    expect(parseCssRules(forcedColors.inside.join('\n')).find(({ selector }) => selector === backdropSelector)?.body)
+      .toContain('display: none;');
+  });
+
   it('positions and intensifies the dots by tier and uses a semantic accent for each track', () => {
     const rules = parseCssRules(readCostEngineCss());
     const dots = rules.find(({ selector }) => selector === '.cost-control-dots');
