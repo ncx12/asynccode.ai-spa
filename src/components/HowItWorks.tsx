@@ -21,7 +21,9 @@ export default function HowItWorks() {
       className="section-how section-pad section-fade"
       aria-labelledby="how-heading"
     >
-      <div ref={backdropRef} className="how-backdrop" aria-hidden="true" />
+      <div className="how-backdrop-fade" aria-hidden="true">
+        <div ref={backdropRef} className="how-backdrop" />
+      </div>
       <div className="container">
         <header className="section-header">
           <span className="section-eyebrow">0-TO-PR WORKFLOW</span>

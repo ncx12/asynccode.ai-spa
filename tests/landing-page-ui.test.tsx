@@ -1222,7 +1222,7 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     );
     expect(sectionsCss).not.toMatch(/\.hero-board-/);
 
-    // Gradients are scoped to the hero, shift, and Pricing card backdrops.
+    // Gradients are scoped to decorative layers.
     expect(globalsCss.toLowerCase()).not.toMatch(/\b(linear|radial|conic)-gradient\s*\(/);
     const cssBlocksWithGradients = Array.from(
       sectionsCss.matchAll(/([^{}]+)\{([^{}]*?(?:linear|radial|conic)-gradient\s*\([^{}]*?)\}/gi),
@@ -1235,6 +1235,7 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
           selector.startsWith('.section-hero') ||
           selector.startsWith('.section-shift') ||
           selector.startsWith('.section-pricing') ||
+          selector === '.section-how .how-backdrop-fade' ||
           selector.replace(/\s+/g, ' ') === '.how-panel-stack::before, .how-window-glow::before',
         `Gradient found outside the allowed backdrop rules in selector: ${selector}`,
       ).toBe(true);

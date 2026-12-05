@@ -1121,6 +1121,22 @@ html[data-theme='light'] .topbar-logo-mobile {
   transform: none;
 }
 
+.section-how .how-backdrop-fade {
+  --how-fade-length: clamp(var(--space-24), 10%, var(--space-96));
+  --how-fade-mask: linear-gradient(
+    to bottom,
+    transparent 0%,
+    black var(--how-fade-length) calc(100% - var(--how-fade-length)),
+    transparent 100%
+  );
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  -webkit-mask-image: var(--how-fade-mask);
+  mask-image: var(--how-fade-mask);
+}
+
 .section-how .how-backdrop {
   position: absolute;
   inset: calc(-1 * var(--space-128));
@@ -3866,7 +3882,7 @@ html[data-theme='light'] .footer-logo {
 }
 
 @media (forced-colors: active) {
-  .how-backdrop {
+  .section-how .how-backdrop-fade {
     display: none;
   }
 
