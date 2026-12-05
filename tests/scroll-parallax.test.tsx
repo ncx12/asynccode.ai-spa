@@ -11,7 +11,10 @@ import {
   computeScrollParallaxOffset,
   useScrollParallax,
 } from '../src/hooks/useScrollParallax';
-import { SHIFT_GLOW_SCROLL_PARALLAX_PX } from '../src/lib/parallax';
+import {
+  QUALITY_GLARE_SCROLL_PARALLAX_PX,
+  SHIFT_GLOW_SCROLL_PARALLAX_PX,
+} from '../src/lib/parallax';
 
 const projectRoot = resolve(__dirname, '..');
 
@@ -486,12 +489,15 @@ function renderQualityGate() {
   document.body.appendChild(host);
   root = createRoot(host);
   act(() => root?.render(<QualityGate />));
-  const section = host.querySelector<HTMLElement>('#quality');
-  const wrapper = section?.querySelector<HTMLElement>('header.section-header > .quality-glare');
-  const target = wrapper?.querySelector<HTMLElement>('.quality-glare-motion');
+  const section = host.querySelector<HTMLElement>('section#quality');
+  const target = host.querySelector<HTMLElement>(
+    'section#quality > .quality-backdrop > .quality-backdrop-motion',
+  );
+  const wrapper = target?.parentElement;
   if (!section || !wrapper || !target) {
-    throw new Error('Expected Quality Gate and its header decoration');
+    throw new Error('Expected Quality Gate and its section backdrop');
   }
+  expect(section.querySelector('header.section-header .quality-glare')).toBeNull();
   return { section, wrapper, target };
 }
 
@@ -600,7 +606,7 @@ describe('Quality Gate scroll parallax', () => {
     expect(raf.requestSpy).toHaveBeenCalledTimes(1);
     raf.flushNext();
     expect(bounds).toHaveBeenCalledTimes(1);
-    expect(readScrollOffsetY(target)).toBe(-8);
+    expect(readScrollOffsetY(target)).toBe(-48);
 
     for (const type of ['mousemove', 'pointermove', 'touchmove', 'deviceorientation']) {
       section.dispatchEvent(new Event(type, { bubbles: true }));
@@ -613,13 +619,21 @@ describe('Quality Gate scroll parallax', () => {
     fireScrollAndResize();
     expect(raf.pendingCount()).toBe(0);
     expect(bounds).toHaveBeenCalledTimes(1);
-    expect(readScrollOffsetY(target)).toBe(-8);
+    expect(readScrollOffsetY(target)).toBe(-48);
 
     bounds.mockReturnValue({ ...bounds.mock.results[0].value, top: -100 });
     observer.setLatestIntersecting(true);
     raf.flushNext();
     expect(bounds).toHaveBeenCalledTimes(2);
-    expect(readScrollOffsetY(target)).toBe(8);
+    expect(readScrollOffsetY(target)).toBe(48);
+
+    expect(QUALITY_GLARE_SCROLL_PARALLAX_PX).toBe(96);
+    for (const [top, offset] of [[1400, -96], [-1400, 96]]) {
+      bounds.mockReturnValue({ ...bounds.mock.results[0].value, top });
+      fireScrollAndResize();
+      raf.flushNext();
+      expect(readScrollOffsetY(target)).toBe(offset);
+    }
 
     fireScrollAndResize();
     removeListener.mockClear();
@@ -653,7 +667,7 @@ describe('Quality Gate scroll parallax', () => {
     motion.setQueryMatches(SCROLL_PARALLAX_MEDIA_QUERY, true);
     observer.setLatestIntersecting(true);
     raf.flushNext();
-    expect(readScrollOffsetY(target)).toBe(-8);
+    expect(readScrollOffsetY(target)).toBe(-48);
     window.dispatchEvent(new Event('scroll'));
     motion.setQueryMatches(SCROLL_PARALLAX_MEDIA_QUERY, false);
     window.dispatchEvent(new Event('scroll'));
@@ -667,7 +681,7 @@ describe('Quality Gate scroll parallax', () => {
     expect(raf.pendingCount()).toBe(0);
     observer.setLatestIntersecting(true);
     raf.flushNext();
-    expect(readScrollOffsetY(target)).toBe(8);
+    expect(readScrollOffsetY(target)).toBe(48);
   });
 
   it('uses an aria-hidden decoration with no focusable elements', () => {
@@ -684,25 +698,36 @@ describe('Quality Gate scroll parallax', () => {
     expect(wrapper.querySelector('[tabindex], [contenteditable]')).toBeNull();
   });
 
-  it('clips an absolute non-interactive decoration, with motion and the second glare conditional', () => {
+  it('layers a masked, non-interactive backdrop behind the section content', () => {
     const css = readFileSync(resolve(projectRoot, 'src/styles/sections-flow.css'), 'utf8');
     const rules = parseCssRules(css);
     const declarations = (selector: string, mediaQuery: string | null = null) =>
       rules.find((rule) => rule.selector === selector && rule.mediaQuery === mediaQuery)?.declarations;
-    const wrapper = '.section-quality .quality-glare';
-    const target = '.section-quality .quality-glare-motion';
+    const wrapper = '.section-quality .quality-backdrop';
+    const target = '.section-quality .quality-backdrop-motion';
 
-    expect(declarations('.section-quality .section-header')).toContain('position: relative;');
+    expect(declarations('.section-quality')).toContain('isolation: isolate;');
+    expect(declarations('.section-quality')).toContain('overflow: clip;');
     expect(declarations(wrapper)).toContain('position: absolute;');
-    expect(declarations(wrapper)).toContain('overflow: hidden;');
+    expect(declarations(wrapper)).toContain('z-index: -1;');
     expect(declarations(wrapper)).toContain('pointer-events: none;');
+    expect(declarations(wrapper)).not.toMatch(/overflow:\s*hidden|height:\s*88px/);
+    expect(declarations(target)).toContain('inset: calc(-1 * var(--space-128)) 0;');
     expect(declarations(target)).not.toContain('transform:');
     expect(declarations(target, SCROLL_PARALLAX_MEDIA_QUERY)).toBe(
-      'transform: translateY(var(--scroll-parallax-y, 0px));',
+      'transform: translate3d(0, var(--scroll-parallax-y, 0px), 0);',
     );
+    expect(declarations(target)).toContain('radial-gradient');
     expect(declarations(`${target}::before, ${target}::after`)).toContain('radial-gradient');
-    expect(declarations(`${target}::after`, '(width < 768px)')).toBe('display: none;');
-    expect(declarations(target, '(width < 768px)')).toBe('opacity: 0.65;');
+    for (const pseudoElement of ['before', 'after']) {
+      expect(declarations(`${target}::${pseudoElement}`)).toContain(
+        '--quality-dot-mask: radial-gradient(',
+      );
+    }
+    expect(declarations(`:root[data-theme='light'] ${wrapper}`)).toContain(
+      '--quality-glare-opacity: 0.5;',
+    );
+    expect(declarations(wrapper, '(forced-colors: active)')).toContain('display: none;');
   });
 });
 
