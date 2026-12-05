@@ -53,6 +53,7 @@ const VISUAL_AUDIT_CHECKS: readonly string[] = [
   'Responsiveness',
   'Light / Dark themes',
   'Console errors',
+  'Design system consistency',
 ];
 
 const EPHEMERAL_DB_ENGINES: readonly string[] = [

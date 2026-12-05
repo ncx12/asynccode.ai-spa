@@ -98,6 +98,15 @@ export interface UseCaseCard {
   readonly icon: ReactNode;
 }
 
+const useCaseGridIcon = (
+  <StrokeIcon size={20}>
+    <rect x={3} y={3} width={7} height={7} rx={1.5} />
+    <rect x={14} y={3} width={7} height={7} rx={1.5} />
+    <rect x={3} y={14} width={7} height={7} rx={1.5} />
+    <rect x={14} y={14} width={7} height={7} rx={1.5} />
+  </StrokeIcon>
+);
+
 export const USE_CASE_CARDS: readonly UseCaseCard[] = [
   {
     id: 'agencies',
@@ -105,14 +114,7 @@ export const USE_CASE_CARDS: readonly UseCaseCard[] = [
     title: 'Software Houses & Agencies',
     description:
       'Manage multiple client repositories under strict project isolation and RBAC. Deliver bugfixes, new screens, and tested PRs across Laravel, Next.js, React, Python, and Go without expanding headcount.',
-    icon: (
-      <StrokeIcon size={20}>
-        <rect x={3} y={3} width={7} height={7} rx={1.5} />
-        <rect x={14} y={3} width={7} height={7} rx={1.5} />
-        <rect x={3} y={14} width={7} height={7} rx={1.5} />
-        <rect x={14} y={14} width={7} height={7} rx={1.5} />
-      </StrokeIcon>
-    ),
+    icon: useCaseGridIcon,
   },
   {
     id: 'saas-teams',
@@ -143,6 +145,14 @@ export const USE_CASE_CARDS: readonly UseCaseCard[] = [
         <path d="m9 15 2 2 4-4" />
       </StrokeIcon>
     ),
+  },
+  {
+    id: 'design-system',
+    index: '04',
+    title: 'Design system / UI kit',
+    description:
+      'Build a component library with design tokens and light and dark themes, then use it across complex, responsive layouts.',
+    icon: useCaseGridIcon,
   },
 ];
 

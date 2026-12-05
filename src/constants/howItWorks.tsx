@@ -126,15 +126,15 @@ export const HOW_STAGES: readonly HowStage[] = [
     description: (
       <>
         Using your repository&apos;s Code Graph, the Architect generates <code>spec.md</code>,{' '}
-        <code>plan.md</code>, and atomic <code>tasks.md</code> (plus <code>ui-spec.md</code> from
-        the Designer for UI scope). Large multi-module requests can split into an Epic
-        automatically.
+        <code>plan.md</code>, and atomic <code>tasks.md</code>. For UI work, the Designer uses{' '}
+        <code>ui-spec.md</code> to define design tokens, reusable components, and responsive layouts.
+        Large multi-module requests can split into an Epic automatically.
       </>
     ),
     contract: {
       you: 'Read and accept the plan before any code exists.',
       factory:
-        'The Architect reads your Code Graph and applies built-in Factory Constitutions (SOLID, DRY, zero placeholders); the Designer writes the UI contract.',
+        'The Architect reads your Code Graph and applies built-in Factory Constitutions (SOLID, DRY, zero placeholders). The Designer documents token rules, component usage, and how layouts adapt across screen sizes.',
       artifacts: ['spec.md', 'plan.md', 'tasks.md', 'ui-spec.md'],
     },
     roles: ['Architect', 'Designer'],
