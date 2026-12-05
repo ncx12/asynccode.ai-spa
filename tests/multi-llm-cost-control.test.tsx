@@ -720,15 +720,32 @@ function readCostEngineCss(): string {
 
 describe('AdaptiveCostEngine CSS contract', () => {
   it.each([
-    [':root', 'rgba(255, 255, 255, 0.16)', 'rgba(0, 0, 0, 0.85)', '0.7'],
-    [":root[data-theme='light']", 'rgba(148, 163, 184, 0.22)', 'rgba(15, 23, 42, 0.55)', '0.5'],
+    [':root', 'color-mix(in srgb, var(--color-accent-brand) 18%, transparent)', 'rgba(0, 0, 0, 0.85)', '0.7'],
+    [":root[data-theme='light']", 'color-mix(in srgb, var(--color-accent-brand) 14%, transparent)', 'rgba(15, 23, 42, 0.55)', '0.5'],
   ])('uses the specified backdrop contrast tokens for %s', (selector, tint, dot, opacity) => {
     const css = readFileSync(resolve(projectRoot, 'src/styles/tokens.css'), 'utf-8');
     const theme = parseCssRules(css).find((rule) => rule.selector === selector);
 
-    expect(theme?.body).toContain(`--cost-glare-tint: ${tint};`);
+    const actualTint = theme?.body.match(/--cost-glare-tint:\s*([^;]+);/)?.[1];
+    expect(actualTint).toBe(tint);
+    expect(actualTint).toContain('var(--color-accent-brand)');
+    expect(actualTint).not.toContain('rgba(255, 255, 255');
+    expect(actualTint).not.toContain('rgba(148, 163, 184');
     expect(theme?.body).toContain(`--cost-glare-dot: ${dot};`);
     expect(theme?.body).toContain(`--cost-glare-opacity: ${opacity};`);
+  });
+
+  it('uses the same brand-colored stops for both backdrop gradients', () => {
+    const css = stripCssComments(readFileSync(resolve(projectRoot, 'src/styles/sections-flow.css'), 'utf-8'));
+    const { outside } = splitMediaBlocks(css, '@media');
+    const motion = parseCssRules(outside).find(({ selector }) => selector === '.section-cost-engine .cost-backdrop-motion');
+    const gradients = motion?.body.match(/radial-gradient\(/g) ?? [];
+    const stops = motion?.body.match(/var\(--cost-glare-tint\),\s*var\(--color-accent-brand-soft\) 26%,\s*transparent 70%/g) ?? [];
+
+    expect(gradients).toHaveLength(2);
+    expect(stops).toHaveLength(2);
+    expect(motion?.body).toMatch(/radial-gradient\(var\(--cost-glare-ellipse-a\),\s*var\(--cost-glare-tint\),\s*var\(--color-accent-brand-soft\) 26%,\s*transparent 70%\)/);
+    expect(motion?.body).toMatch(/radial-gradient\(var\(--cost-glare-ellipse-b\),\s*var\(--cost-glare-tint\),\s*var\(--color-accent-brand-soft\) 26%,\s*transparent 70%\)/);
   });
 
   it('keeps the backdrop non-interactive and respects motion and contrast preferences', () => {
