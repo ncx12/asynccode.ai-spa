@@ -1,11 +1,11 @@
-Wdrożyłem rozwiązanie dla zadania „Integracja Google Tag Manager (GTM-PZK28L6G) w aplikacji SFaaS”:
+### Podsumowanie realizacji T002 — testy jednostkowe dla pluginu GTM
 
-### Co zostało naprawione i dodane
+- Utworzono plik `tests/gtm-injection.test.ts` pokrywający logikę pluginu `gtmTagManager` zdefiniowanego w `vite.config.ts` (transformIndexHtml):
+    - Testy pozytywne: dla poprawnego ID (np. GTM-PZK28L6G) zwracane są dwa tagi (`<script>` w `<head>`, `<noscript>` z iframe do body-prepend, oba z prawidłowym ID).
+    - Weryfikacja zawartości inline `<script>` — sprawdzenie obecności window.dataLayer i eventu 'gtm.js', poprawnego ID oraz adresu do gtm.js.
+    - Test symulujący uruchomienie kodu snippetu — po wykonaniu skryptu na mockowanym "window" powstaje `dataLayer` z eventem 'gtm.js'.
+    - Scenariusz negatywny: pusta, brak lub niepoprawna wartość ID nie generuje żadnych tagów (zero iniekcji do index.html).
 
-1. **Wtyczka Vite `gtmTagManager` i konfiguracja środowiska** (`vite.config.ts`)
+- Testy pokrywają przypadki brzegowe i sposób działania zgodny z wymaganiami FR/spec.
 
-   - Dodano eksportowaną wtyczkę Vite `gtmTagManager(gtmId?: string)` z hookiem `transformIndexHtml`, która warunkowo wstrzykuje oficjalny bootstrap Google Tag Manager (inline `<script>` w `<head>` inicjalizujący `window.dataLayer` ze zdarzeniem `gtm.js` i asynchronicznie ładujący `gtm.js`) oraz fallback `<noscript>` z ukrytym `<iframe>` (`https://www.googletagmanager.com/ns.html?id=...`) na początku `<body>` (`body-prepend`).
-
-   - Zastosowano ścisłą walidację identyfikatora kontenera wyrażeniem regularnym `/^GTM-[A-Z0-9]+$/i` (z przycinaniem białych znaków) — brak zmiennej lub nieprawidłowy format powoduje pominięcie iniekcji (brak znaczników i żądań do domen Google).
-
-   - Przekonwertowano domyślny eksport w `vite.config.ts` na funkcję `defineConfig(({ mode }) => ...)` z odczytem zmiennej `VITE_GTM_CONTAINER_ID` przez `loadEnv(mode, process.cwd(), '')` i podpięto `gtmTagManager(gtmId)` obok `react()` oraz `staticRouteEntries()`.
+- Gotowe do uruchomienia przez `vitest` (lub `npm test`) jako niezależny test jednostkowy pluginu Vite (nie wymaga realnego buildu całego SPA).
