@@ -1033,6 +1033,35 @@ describe('HowItWorks reduced motion (#281 T010)', () => {
 });
 
 describe('Section 4 CSS contract (#281 T010)', () => {
+  it('keeps the decorative backdrop separate from the workflow content', () => {
+    arrange({ motion: false });
+    const container = mountHowItWorks();
+    const fade = container.querySelector('#how > .how-backdrop-fade')!;
+
+    expect(fade.getAttribute('aria-hidden')).toBe('true');
+    expect(fade.firstElementChild?.className).toBe('how-backdrop');
+    expect(fade.childElementCount).toBe(1);
+    expect(container.querySelector('#how > .container #how-heading')).not.toBeNull();
+  });
+
+  it('anchors the alpha mask to both section edges behind the content', () => {
+    const css = readSectionsCss();
+    const sectionRule = /(?:^|\n)\.section-how\s*\{([^}]*)\}/.exec(css)?.[1];
+    const fadeRule = /(?:^|\n)\.section-how \.how-backdrop-fade\s*\{([^}]*)\}/.exec(css)?.[1];
+
+    expect(sectionRule).toContain('isolation: isolate;');
+    expect(fadeRule).toContain('position: absolute;');
+    expect(fadeRule).toContain('inset: 0;');
+    expect(fadeRule).toContain('z-index: -1;');
+    expect(fadeRule).toContain('pointer-events: none;');
+    expect(fadeRule).toContain('--how-fade-length: clamp(var(--space-24), 10%, var(--space-96));');
+    expect(fadeRule?.replace(/\s+/g, ' ')).toContain(
+      'linear-gradient( to bottom, transparent 0%, black var(--how-fade-length) calc(100% - var(--how-fade-length)), transparent 100% );',
+    );
+    expect(fadeRule).toContain('-webkit-mask-image: var(--how-fade-mask);');
+    expect(fadeRule).toMatch(/^\s*mask-image: var\(--how-fade-mask\);/m);
+  });
+
   it('layers two static, masked dot bands on the How It Works backdrop', () => {
     const css = readSectionsCss();
     const sharedRule = css.match(
@@ -1093,7 +1122,7 @@ describe('Section 4 CSS contract (#281 T010)', () => {
 
     const { inside: forcedColorsBlocks } = splitMediaBlocks(css, '@media (forced-colors: active)');
     const forcedColorsCss = forcedColorsBlocks.join('\n');
-    expect(forcedColorsCss).toMatch(/\.how-backdrop\s*\{\s*display:\s*none;\s*\}/);
+    expect(forcedColorsCss).toMatch(/\.section-how \.how-backdrop-fade\s*\{\s*display:\s*none;\s*\}/);
 
     expect(css).not.toMatch(/\.how-grid\b/);
     expect(css).not.toMatch(/\.how-card\b/);
