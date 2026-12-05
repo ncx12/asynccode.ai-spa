@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { useEffect, useId, useRef } from 'react';
 import {
   clampTier,
   COMPLEXITY_TIER_MAX,
@@ -7,6 +7,10 @@ import {
   type ComplexityTier,
   type SpecTrack,
 } from '../../constants/costControl';
+import { normalizePointerAxis } from '../../lib/parallax';
+
+const DOTS_POINTER_QUERY =
+  '(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)';
 
 export interface TierControlProps {
   readonly tier: ComplexityTier;
@@ -22,10 +26,87 @@ export default function TierControl({
   summary,
 }: TierControlProps) {
   const rangeId = useId();
+  const controlRef = useRef<HTMLDivElement>(null);
   const valueText = `Tier ${tier} of ${COMPLEXITY_TIER_MAX}, ${track.label}`;
 
+  useEffect(() => {
+    const control = controlRef.current;
+    if (!control || typeof window.matchMedia !== 'function') {
+      return;
+    }
+
+    const media = window.matchMedia(DOTS_POINTER_QUERY);
+    if (!media || typeof media.addEventListener !== 'function') {
+      return;
+    }
+
+    let frame: number | null = null;
+    let clientX = 0;
+    let clientY = 0;
+
+    const clearPointer = () => {
+      if (frame !== null) {
+        window.cancelAnimationFrame(frame);
+        frame = null;
+      }
+      control.style.removeProperty('--cost-dots-pointer-x');
+      control.style.removeProperty('--cost-dots-pointer-y');
+      if (!control.style.cssText) {
+        control.removeAttribute('style');
+      }
+    };
+
+    const updatePointer = () => {
+      frame = null;
+      if (!media.matches) {
+        return;
+      }
+      const { left, top, width, height } = control.getBoundingClientRect();
+      const x = normalizePointerAxis(clientX, left, width);
+      const y = normalizePointerAxis(clientY, top, height);
+      control.style.setProperty('--cost-dots-pointer-x', `${(x + 1) * 50}%`);
+      control.style.setProperty('--cost-dots-pointer-y', `${(y + 1) * 50}%`);
+    };
+
+    const handlePointerMove = (event: PointerEvent) => {
+      if (!media.matches || event.pointerType !== 'mouse') {
+        return;
+      }
+      clientX = event.clientX;
+      clientY = event.clientY;
+      frame ??= window.requestAnimationFrame(updatePointer);
+    };
+
+    const detach = () => {
+      control.removeEventListener('pointermove', handlePointerMove);
+      control.removeEventListener('pointerleave', clearPointer);
+      clearPointer();
+    };
+
+    const sync = () => {
+      if (!media.matches) {
+        detach();
+        return;
+      }
+      control.addEventListener('pointermove', handlePointerMove, { passive: true });
+      control.addEventListener('pointerleave', clearPointer, { passive: true });
+    };
+
+    media.addEventListener('change', sync);
+    sync();
+    return () => {
+      media.removeEventListener('change', sync);
+      detach();
+    };
+  }, []);
+
   return (
-    <div className="cost-card cost-control">
+    <div ref={controlRef} className="cost-card cost-control">
+      <div className="cost-control-dots" aria-hidden="true" data-tier={tier} data-track={track.id}>
+        <span className="cost-control-dots-base" />
+        <span className="cost-control-dots-spot" />
+        <span className="cost-control-dots-glow" />
+      </div>
       <div className="cost-range-head">
         <div className="cost-range-title-group">
           <label htmlFor={rangeId}>Complexity Tier</label>

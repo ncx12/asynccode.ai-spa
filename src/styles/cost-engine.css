@@ -18,8 +18,117 @@
 }
 
 .cost-control {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
   background-color: var(--color-bg-soft);
   border-block-end: 1px solid var(--color-border);
+}
+
+.cost-control > :not(.cost-control-dots) {
+  z-index: 1;
+}
+
+.cost-control-dots {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  color: var(--cost-dots-accent);
+  mask-image: var(--cost-dots-fade-mask);
+  opacity: var(--cost-dots-intensity);
+  /* A twice-size image has a negative positioning range. Invert each axis. */
+  --cost-dots-position: calc(100% - (var(--cost-dots-x) * 0.85
+    + var(--cost-dots-pointer-x, var(--cost-dots-x)) * 0.15))
+    calc(100% - (30% * 0.75 + var(--cost-dots-pointer-y, 30%) * 0.25));
+}
+
+.cost-control-dots > span {
+  position: absolute;
+  inset: 0;
+}
+
+.cost-control-dots-base,
+.cost-control-dots-spot {
+  background-image: var(--cost-dots-pattern);
+  background-size: 17px 17px;
+}
+
+.cost-control-dots-base {
+  color: var(--color-fg-muted);
+  opacity: var(--cost-dots-base-opacity);
+}
+
+.cost-control-dots-spot {
+  mask: var(--cost-dots-spot-mask) var(--cost-dots-position) / 200% 200% no-repeat;
+  opacity: var(--cost-dots-spot-opacity);
+}
+
+.cost-control-dots-glow {
+  background: var(--cost-dots-ambient-glow) var(--cost-dots-position) / 200% 200% no-repeat;
+  opacity: calc(var(--cost-dots-spot-opacity) * 0.22);
+}
+
+.cost-control-dots[data-tier='1'] {
+  --cost-dots-x: 5%;
+  --cost-dots-intensity: 0.64;
+}
+
+.cost-control-dots[data-tier='2'] {
+  --cost-dots-x: 15%;
+  --cost-dots-intensity: 0.68;
+}
+
+.cost-control-dots[data-tier='3'] {
+  --cost-dots-x: 25%;
+  --cost-dots-intensity: 0.72;
+}
+
+.cost-control-dots[data-tier='4'] {
+  --cost-dots-x: 35%;
+  --cost-dots-intensity: 0.76;
+}
+
+.cost-control-dots[data-tier='5'] {
+  --cost-dots-x: 45%;
+  --cost-dots-intensity: 0.80;
+}
+
+.cost-control-dots[data-tier='6'] {
+  --cost-dots-x: 55%;
+  --cost-dots-intensity: 0.84;
+}
+
+.cost-control-dots[data-tier='7'] {
+  --cost-dots-x: 65%;
+  --cost-dots-intensity: 0.88;
+}
+
+.cost-control-dots[data-tier='8'] {
+  --cost-dots-x: 75%;
+  --cost-dots-intensity: 0.92;
+}
+
+.cost-control-dots[data-tier='9'] {
+  --cost-dots-x: 85%;
+  --cost-dots-intensity: 0.96;
+}
+
+.cost-control-dots[data-tier='10'] {
+  --cost-dots-x: 95%;
+  --cost-dots-intensity: 1.00;
+}
+
+.cost-control-dots[data-track='fast-track'] {
+  --cost-dots-accent: var(--color-accent-success);
+}
+
+.cost-control-dots[data-track='lite'] {
+  --cost-dots-accent: var(--color-accent-info);
+}
+
+.cost-control-dots[data-track='full-spec'] {
+  --cost-dots-accent: var(--color-accent-brand);
 }
 
 .cost-range-head {
@@ -99,6 +208,7 @@
 }
 
 .cost-range {
+  --cost-range-rail: color-mix(in srgb, var(--color-fg) 50%, var(--color-bg-card));
   appearance: none;
   -webkit-appearance: none;
   inline-size: 100%;
@@ -119,13 +229,13 @@
 .cost-range::-webkit-slider-runnable-track {
   block-size: 6px;
   border-radius: var(--radius-pill);
-  background-color: var(--color-border-hover);
+  background-color: var(--cost-range-rail);
 }
 
 .cost-range::-moz-range-track {
   block-size: 6px;
   border-radius: var(--radius-pill);
-  background-color: var(--color-border-hover);
+  background-color: var(--cost-range-rail);
   border: 0;
 }
 
@@ -570,6 +680,10 @@
 }
 
 @media (max-width: 639px) {
+  .cost-control-dots {
+    opacity: calc(var(--cost-dots-intensity) * 0.65);
+  }
+
   .cost-tier-scale {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
@@ -580,6 +694,18 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .cost-control-dots {
+    transition: color var(--transition-fast), opacity var(--transition-fast);
+  }
+
+  .cost-control-dots-spot {
+    transition: mask-position var(--transition-fast);
+  }
+
+  .cost-control-dots-glow {
+    transition: background-position var(--transition-fast);
+  }
+
   .cost-range::-webkit-slider-thumb {
     transition: box-shadow var(--transition-fast);
   }
@@ -595,6 +721,10 @@
 }
 
 @media (forced-colors: active) {
+  .cost-control-dots {
+    display: none;
+  }
+
   .cost-range {
     appearance: auto;
     accent-color: auto;

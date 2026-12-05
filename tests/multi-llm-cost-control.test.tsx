@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import AdaptiveCostEngine from '../src/components/AdaptiveCostEngine';
 import IntakeAssistantCard from '../src/components/cost-control/IntakeAssistantCard';
 import {
@@ -300,6 +300,87 @@ describe('AdaptiveCostEngine interactive control plane', () => {
       host = null;
     }
     document.body.innerHTML = '';
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+  });
+
+  it('renders decorative dots without inline styles or live announcements', () => {
+    const section = renderSection();
+    const dots = section.querySelector('.cost-control > .cost-control-dots');
+    expect(dots).toBe(section.querySelector('.cost-control')?.firstElementChild);
+    expect(dots?.getAttribute('aria-hidden')).toBe('true');
+    expect(Array.from(dots!.children, (layer) => layer.className)).toEqual([
+      'cost-control-dots-base',
+      'cost-control-dots-spot',
+      'cost-control-dots-glow',
+    ]);
+    expect(section.querySelector('[style]')).toBeNull();
+    expect(section.querySelectorAll('[aria-live]')).toHaveLength(1);
+  });
+
+  it('tracks a fine mouse pointer only when motion is allowed and clears pending updates', () => {
+    const query = '(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)';
+    const media = Object.assign(new EventTarget(), { matches: false, media: query });
+    const matchMedia = vi.fn(() => media);
+    const frames = new Map<number, FrameRequestCallback>();
+    let nextFrame = 0;
+    vi.stubGlobal('matchMedia', matchMedia);
+    vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => {
+      frames.set(++nextFrame, callback);
+      return nextFrame;
+    });
+    vi.stubGlobal('cancelAnimationFrame', (id: number) => frames.delete(id));
+    const control = renderSection().querySelector<HTMLElement>('.cost-control')!;
+    vi.spyOn(control, 'getBoundingClientRect').mockReturnValue(new DOMRect(10, 20, 200, 100));
+
+    const move = (clientX: number, clientY: number, pointerType = 'mouse') => {
+      const event = new MouseEvent('pointermove', { clientX, clientY });
+      Object.defineProperty(event, 'pointerType', { value: pointerType });
+      control.dispatchEvent(event);
+    };
+    const setMotionAllowed = (allowed: boolean) => {
+      media.matches = allowed;
+      media.dispatchEvent(new Event('change'));
+    };
+    const flushFrame = () => {
+      expect(frames.size).toBe(1);
+      const [[id, update]] = frames;
+      frames.delete(id);
+      update(0);
+    };
+
+    expect(matchMedia).toHaveBeenCalledWith(query);
+    move(110, 70);
+    expect(frames.size).toBe(0);
+    expect(control.hasAttribute('style')).toBe(false);
+
+    setMotionAllowed(true);
+    move(110, 70, 'touch');
+    expect(frames.size).toBe(0);
+    move(110, 70);
+    move(160, 45);
+    flushFrame();
+    expect(control.style.getPropertyValue('--cost-dots-pointer-x')).toBe('75%');
+    expect(control.style.getPropertyValue('--cost-dots-pointer-y')).toBe('25%');
+
+    move(110, 70);
+    control.dispatchEvent(new Event('pointerleave'));
+    expect(frames.size).toBe(0);
+    expect(control.hasAttribute('style')).toBe(false);
+
+    move(110, 70);
+    flushFrame();
+    setMotionAllowed(false);
+    move(160, 45);
+    expect(frames.size).toBe(0);
+    expect(control.hasAttribute('style')).toBe(false);
+
+    setMotionAllowed(true);
+    move(160, 45);
+    act(() => root!.unmount());
+    root = null;
+    expect(frames.size).toBe(0);
+    expect(control.hasAttribute('style')).toBe(false);
   });
 
   it('renders default tier 5 (Spec Lite) with a labeled native slider and optional mechanism explanations', () => {
@@ -417,6 +498,7 @@ describe('AdaptiveCostEngine interactive control plane', () => {
     const section = renderSection();
     const plane = section.querySelector<HTMLElement>('.cost-plane')!;
     const input = section.querySelector<HTMLInputElement>('input.cost-range')!;
+    const dots = plane.querySelector<HTMLElement>('.cost-control-dots')!;
 
     for (const tier of COMPLEXITY_TIERS) {
       setRangeTier(input, tier);
@@ -424,6 +506,8 @@ describe('AdaptiveCostEngine interactive control plane', () => {
 
       expect(plane.dataset.tier).toBe(String(expected.tier));
       expect(plane.dataset.track).toBe(expected.track.id);
+      expect(dots.dataset.tier).toBe(String(expected.tier));
+      expect(dots.dataset.track).toBe(expected.track.id);
       expect(plane.querySelector('.cost-track-name')?.textContent).toBe(expected.track.label);
       expect(plane.querySelector('.cost-track-scope')?.textContent).toBe(expected.track.fileScope);
       expect(plane.querySelector('.cost-track-summary')?.textContent).toBe(expected.track.summary);
@@ -611,7 +695,7 @@ function readCostEngineCss(): string {
 }
 
 describe('AdaptiveCostEngine CSS contract', () => {
-  it('limits slider thumb transitions to users who permit motion', () => {
+  it('limits slider thumb and dot transitions to users who permit motion', () => {
     const { inside, outside } = splitMediaBlocks(
       readCostEngineCss(),
       '@media (prefers-reduced-motion: no-preference)',
@@ -622,7 +706,23 @@ describe('AdaptiveCostEngine CSS contract', () => {
       expect(motionRules.find(({ selector }) => selector === `.cost-range${thumb}`)?.body)
         .toMatch(/\btransition\s*:/);
     }
+    for (const selector of ['.cost-control-dots', '.cost-control-dots-spot', '.cost-control-dots-glow']) {
+      expect(motionRules.find((rule) => rule.selector === selector)?.body)
+        .toMatch(/\btransition\s*:/);
+    }
     expect(outside).not.toMatch(/\b(?:transition|animation)(?:-[a-z-]+)?\s*:/);
+  });
+
+  it('hides the decorative layer in forced colors and tones it down on mobile', () => {
+    const css = readCostEngineCss();
+    for (const [query, declaration] of [
+      ['@media (forced-colors: active)', /display:\s*none/],
+      ['@media (max-width: 639px)', /opacity:\s*calc\(var\(--cost-dots-intensity\) \* 0\.65\)/],
+    ] as const) {
+      const { inside } = splitMediaBlocks(css, query);
+      expect(parseCssRules(inside.join('\n')).find((rule) => rule.selector === '.cost-control-dots')?.body)
+        .toMatch(declaration);
+    }
   });
 
   it('uses theme tokens for colors in the local stylesheet', () => {
