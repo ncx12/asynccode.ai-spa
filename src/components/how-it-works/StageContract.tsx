@@ -14,30 +14,46 @@ export interface StageContractProps {
 
 export default function StageContract({ contract }: StageContractProps) {
   return (
-    <dl className="how-contract">
-      <dt className="how-contract-term" data-actor="you">
-        <span className="how-contract-actor-badge">
-          <StrokeIcon size={14}>{USER_ICON}</StrokeIcon>
-          <span>You</span>
-        </span>
-      </dt>
-      <dd className="how-contract-desc">{contract.you}</dd>
+    <>
+      <dl className="how-contract">
+        <dt className="how-contract-term" data-actor="you">
+          <span className="how-contract-actor-badge">
+            <StrokeIcon size={14}>{USER_ICON}</StrokeIcon>
+            <span>You</span>
+          </span>
+        </dt>
+        <dd className="how-contract-desc">{contract.you}</dd>
 
-      <dt className="how-contract-term">Factory</dt>
-      <dd className="how-contract-desc">{contract.factory}</dd>
+        <dt className="how-contract-term">Factory</dt>
+        <dd className="how-contract-desc">{contract.factory}</dd>
 
-      <dt className="how-contract-term">Artifacts</dt>
-      <dd className="how-contract-desc how-contract-artifacts">
-        {contract.artifacts.map((artifact) => (
-          <code
-            key={artifact}
-            className="how-contract-artifact"
-            data-tone={artifact === 'APPROVED' ? 'success' : undefined}
-          >
-            {artifact}
-          </code>
-        ))}
-      </dd>
-    </dl>
+        <dt className="how-contract-term">Artifacts</dt>
+        <dd className="how-contract-desc how-contract-artifacts">
+          {contract.artifacts.map((artifact) => (
+            <code
+              key={artifact}
+              className="how-contract-artifact"
+              data-tone={artifact === 'APPROVED' ? 'success' : undefined}
+            >
+              {artifact}
+            </code>
+          ))}
+        </dd>
+      </dl>
+      <ul className="how-edge" aria-label="What sets this step apart">
+        <li className="how-edge-item" data-kind="agent">
+          <span className="how-edge-label">Agent</span>
+          <span className="how-edge-value">{contract.edge.agent}</span>
+        </li>
+        <li className="how-edge-item" data-kind="gate">
+          <span className="how-edge-label">Gate</span>
+          <span className="how-edge-value">{contract.edge.gate}</span>
+        </li>
+        <li className="how-edge-item" data-kind="oneshot">
+          <span className="how-edge-label">vs oneshot</span>
+          <span className="how-edge-value">{contract.edge.vsOneshot}</span>
+        </li>
+      </ul>
+    </>
   );
 }
