@@ -1125,13 +1125,13 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
       }
     }
 
-    // Verify rendered and index.html-referenced SVG assets: *-color.svg may use brand colors (no SVG effects), others stay monochrome
+    // Verify rendered and index.html-referenced SVG assets against their scoped palettes.
     const indexHtml = readFileSync(resolve(projectRoot, 'index.html'), 'utf-8');
-    const referencedSvgPaths = new Set<string>(['/favicon.svg', '/assets/brand/asyncode-mark-mono-black.svg']);
+    const referencedSvgPaths = new Set<string>(['/favicon.svg', '/assets/brand/asyncode-mark-white.svg']);
     for (const img of Array.from(reducedContainer.querySelectorAll<HTMLImageElement>('img[src$=".svg"]'))) {
       referencedSvgPaths.add(img.getAttribute('src')!);
     }
-    expect(indexHtml).toContain('/assets/brand/asyncode-mark-mono-black.svg');
+    expect(indexHtml).toContain('/assets/brand/asyncode-mark-white.svg');
     expect(referencedSvgPaths.has('/assets/brand/asyncode-logo-color.svg')).toBe(true);
     expect(referencedSvgPaths.has('/assets/brand/asyncode-mark-color.svg')).toBe(true);
     expect(referencedSvgPaths.has('/assets/brand/asyncode-logo-mono-white.svg')).toBe(true);
@@ -1143,7 +1143,10 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
       expect(svgHexes.length).toBeGreaterThan(0);
 
       const isColorHeaderLogo = svgHref.endsWith('-color.svg');
-      const allowedSvgPalette = isColorHeaderLogo ? colorLogoSvgHexPalette : monochromeHexPalette;
+      const isFavicon = svgHref === '/favicon.svg' || svgHref === '/assets/brand/asyncode-mark-white.svg';
+      const allowedSvgPalette = isFavicon
+        ? new Set([...monochromeHexPalette, '#ffffff', '#5b7bff'])
+        : isColorHeaderLogo ? colorLogoSvgHexPalette : monochromeHexPalette;
 
       for (const hex of svgHexes) {
         expect(
