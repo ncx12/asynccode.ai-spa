@@ -1,5 +1,6 @@
 import { useRef, type ReactNode } from 'react';
 import { useScrollParallax } from '../hooks/useScrollParallax';
+import { QUALITY_GLARE_SCROLL_PARALLAX_PX } from '../lib/parallax';
 import StrokeIcon from './icons/StrokeIcon';
 
 interface ReviewStep {
@@ -95,8 +96,10 @@ export const QUALITY_CODE_DIFF_IMG = '/assets/img/quality/code-diff-review.png';
 
 export default function QualityGate() {
   const sectionRef = useRef<HTMLElement>(null);
-  const glareRef = useRef<HTMLDivElement>(null);
-  useScrollParallax(sectionRef, glareRef, 16, { onlyWhileVisible: true });
+  const backdropRef = useRef<HTMLDivElement>(null);
+  useScrollParallax(sectionRef, backdropRef, QUALITY_GLARE_SCROLL_PARALLAX_PX, {
+    onlyWhileVisible: true,
+  });
 
   return (
     <section
@@ -105,6 +108,9 @@ export default function QualityGate() {
       className="section-quality section-pad section-fade"
       aria-labelledby="quality-heading"
     >
+      <div className="quality-backdrop" aria-hidden="true">
+        <div className="quality-backdrop-motion" ref={backdropRef} />
+      </div>
       <div className="container">
         <header className="section-header">
           <span className="section-eyebrow">QUALITY GATE &amp; LIVE CONTROL</span>
@@ -116,9 +122,6 @@ export default function QualityGate() {
             own preview, and optional human-in-the-loop code review—while you watch and steer agents
             live.
           </p>
-          <div className="quality-glare" aria-hidden="true">
-            <div className="quality-glare-motion" ref={glareRef} />
-          </div>
         </header>
 
         <div className="quality-layout">

@@ -4,9 +4,11 @@ export const HERO_TILT_MAX_DEG = 3;
 // - SHIFT_GLOW_SCROLL_PARALLAX_PX: pionowa paralaksa scroll plamy w sekcji 2 (TheShift).
 // - HOW_GRID_SCROLL_PARALLAX_PX: pionowa paralaksa tła sekcji HowItWorks,
 //   ograniczona zapasem 128 px z `inset: calc(-1 * var(--space-128))`.
+// - QUALITY_GLARE_SCROLL_PARALLAX_PX: pionowa paralaksa tła Quality Gate z zapasem 128 px (`--space-128`).
 export const HERO_DOTS_PARALLAX_MAX_OFFSET_PX = 24;
 export const SHIFT_GLOW_SCROLL_PARALLAX_PX = 128;
 export const HOW_GRID_SCROLL_PARALLAX_PX = 112;
+export const QUALITY_GLARE_SCROLL_PARALLAX_PX = 96;
 export const PARALLAX_SMOOTH_MS = 180;
 export const PARALLAX_ENGAGE_RAMP_MS = 600;
 export const TOUCH_MOUSE_GUARD_MS = 800;
