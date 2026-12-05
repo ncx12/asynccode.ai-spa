@@ -304,6 +304,21 @@ describe('AdaptiveCostEngine interactive control plane', () => {
     vi.unstubAllGlobals();
   });
 
+  it('renders an empty decorative section backdrop behind the cost controls', () => {
+    const section = renderSection();
+    const backdrop = section.firstElementChild;
+    const motion = backdrop?.firstElementChild;
+
+    expect(section.className).toBe('section-cost-engine section-pad section-fade');
+    expect(backdrop?.className).toBe('cost-backdrop');
+    expect(backdrop?.getAttribute('aria-hidden')).toBe('true');
+    expect(backdrop?.childElementCount).toBe(1);
+    expect(motion?.className).toBe('cost-backdrop-motion');
+    expect(motion?.childNodes).toHaveLength(0);
+    expect(motion?.hasAttribute('style')).toBe(false);
+    expect(section.querySelector('.cost-control > .cost-control-dots')).not.toBeNull();
+  });
+
   it('renders decorative dots without inline styles or live announcements', () => {
     const section = renderSection();
     const dots = section.querySelector('.cost-control > .cost-control-dots');
@@ -704,6 +719,39 @@ function readCostEngineCss(): string {
 }
 
 describe('AdaptiveCostEngine CSS contract', () => {
+  it.each([
+    [':root', 'rgba(255, 255, 255, 0.16)', 'rgba(0, 0, 0, 0.85)', '0.7'],
+    [":root[data-theme='light']", 'rgba(148, 163, 184, 0.22)', 'rgba(15, 23, 42, 0.55)', '0.5'],
+  ])('uses the specified backdrop contrast tokens for %s', (selector, tint, dot, opacity) => {
+    const css = readFileSync(resolve(projectRoot, 'src/styles/tokens.css'), 'utf-8');
+    const theme = parseCssRules(css).find((rule) => rule.selector === selector);
+
+    expect(theme?.body).toContain(`--cost-glare-tint: ${tint};`);
+    expect(theme?.body).toContain(`--cost-glare-dot: ${dot};`);
+    expect(theme?.body).toContain(`--cost-glare-opacity: ${opacity};`);
+  });
+
+  it('keeps the backdrop non-interactive and respects motion and contrast preferences', () => {
+    const css = stripCssComments(readFileSync(resolve(projectRoot, 'src/styles/sections-flow.css'), 'utf-8'));
+    const motion = splitMediaBlocks(css, '@media (prefers-reduced-motion: no-preference)');
+    const forcedColors = splitMediaBlocks(css, '@media (forced-colors: active)');
+    const backdropSelector = '.section-cost-engine .cost-backdrop';
+    const motionSelector = '.section-cost-engine .cost-backdrop-motion';
+    const backdrop = parseCssRules(motion.outside).find(({ selector }) => selector === backdropSelector);
+
+    expect(backdrop?.body).toContain('pointer-events: none;');
+    expect(backdrop?.body).toContain('z-index: -1;');
+    expect(parseCssRules(motion.inside.join('\n')).find(({ selector }) => selector === motionSelector)?.body)
+      .toContain('transform: translate3d(0, var(--scroll-parallax-y, 0px), 0);');
+    const otherMotionRules = parseCssRules(motion.outside).filter(({ selector }) => selector === motionSelector);
+    expect(otherMotionRules.length).toBeGreaterThan(0);
+    for (const { body } of otherMotionRules) {
+      expect(body).not.toMatch(/\btransform\s*:/);
+    }
+    expect(parseCssRules(forcedColors.inside.join('\n')).find(({ selector }) => selector === backdropSelector)?.body)
+      .toContain('display: none;');
+  });
+
   it('positions and intensifies the dots by tier and uses a semantic accent for each track', () => {
     const rules = parseCssRules(readCostEngineCss());
     const dots = rules.find(({ selector }) => selector === '.cost-control-dots');

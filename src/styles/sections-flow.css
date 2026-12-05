@@ -170,6 +170,68 @@
   }
 }
 
+.section-cost-engine {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+}
+
+.section-cost-engine .cost-backdrop {
+  --cost-backdrop-mask: linear-gradient(to bottom, transparent 0, #000 14%, #000 80%, transparent 100%);
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  -webkit-mask-image: var(--cost-backdrop-mask);
+  mask-image: var(--cost-backdrop-mask);
+}
+
+.section-cost-engine .cost-backdrop-motion {
+  --cost-glare-a: 18% 26%;
+  --cost-glare-b: 80% 64%;
+  --cost-glare-ellipse-a: ellipse 52% 46% at var(--cost-glare-a);
+  --cost-glare-ellipse-b: ellipse 50% 44% at var(--cost-glare-b);
+  position: absolute;
+  inset: calc(-1 * var(--space-128)) 0;
+  opacity: var(--cost-glare-opacity);
+  background-image:
+    radial-gradient(var(--cost-glare-ellipse-a), var(--cost-glare-tint), transparent 70%),
+    radial-gradient(var(--cost-glare-ellipse-b), var(--cost-glare-tint), var(--color-accent-brand-soft) 26%, transparent 70%);
+}
+
+.section-cost-engine .cost-backdrop-motion::before,
+.section-cost-engine .cost-backdrop-motion::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0.45;
+  background: radial-gradient(circle, var(--cost-glare-dot) 0.8px, transparent 1.2px) 0 0 / 12px 12px;
+  -webkit-mask-image: var(--cost-dot-mask);
+  mask-image: var(--cost-dot-mask);
+}
+
+.section-cost-engine .cost-backdrop-motion::before {
+  --cost-dot-mask: radial-gradient(var(--cost-glare-ellipse-a), #000 10%, transparent 68%);
+}
+
+.section-cost-engine .cost-backdrop-motion::after {
+  --cost-dot-mask: radial-gradient(var(--cost-glare-ellipse-b), #000 10%, transparent 68%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .section-cost-engine .cost-backdrop-motion {
+    transform: translate3d(0, var(--scroll-parallax-y, 0px), 0);
+  }
+}
+
+@media (width < 768px) {
+  .section-cost-engine .cost-backdrop-motion {
+    --cost-glare-a: 30% 22%;
+    --cost-glare-b: 70% 70%;
+    opacity: calc(var(--cost-glare-opacity) * 0.75);
+  }
+}
+
 .quality-layout,
 .quality-gate,
 .quality-live,
@@ -601,6 +663,10 @@
 
 @media (forced-colors: active) {
   .section-quality .quality-backdrop {
+    display: none;
+  }
+
+  .section-cost-engine .cost-backdrop {
     display: none;
   }
 

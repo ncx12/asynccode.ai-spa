@@ -12,6 +12,7 @@ import {
   useScrollParallax,
 } from '../src/hooks/useScrollParallax';
 import {
+  COST_GLARE_SCROLL_PARALLAX_PX,
   QUALITY_GLARE_SCROLL_PARALLAX_PX,
   SHIFT_GLOW_SCROLL_PARALLAX_PX,
 } from '../src/lib/parallax';
@@ -500,6 +501,10 @@ function renderQualityGate() {
   expect(section.querySelector('header.section-header .quality-glare')).toBeNull();
   return { section, wrapper, target };
 }
+
+it('calibrates the Adaptive Cost Engine scroll parallax to 72 px', () => {
+  expect(COST_GLARE_SCROLL_PARALLAX_PX).toBe(72);
+});
 
 beforeEach(() => {
   (globalThis as unknown as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;

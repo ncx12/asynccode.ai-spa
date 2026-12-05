@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import {
   COMPLEXITY_TIER_DEFAULT,
   COST_CONTROL_MECHANISMS,
@@ -6,6 +6,8 @@ import {
   type ComplexityTier,
   type TierProfile,
 } from '../constants/costControl';
+import { useScrollParallax } from '../hooks/useScrollParallax';
+import { COST_GLARE_SCROLL_PARALLAX_PX } from '../lib/parallax';
 import IntakeAssistantCard from './cost-control/IntakeAssistantCard';
 import KvCacheMeter from './cost-control/KvCacheMeter';
 import ModeSelectionCard from './cost-control/ModeSelectionCard';
@@ -22,13 +24,20 @@ function formatCostSummary(profile: TierProfile): string {
 export default function AdaptiveCostEngine() {
   const [tier, setTier] = useState<ComplexityTier>(COMPLEXITY_TIER_DEFAULT);
   const profile = resolveTierProfile(tier);
+  const sectionRef = useRef<HTMLElement>(null);
+  const backdropRef = useRef<HTMLDivElement>(null);
+  useScrollParallax(sectionRef, backdropRef, COST_GLARE_SCROLL_PARALLAX_PX, { onlyWhileVisible: true });
 
   return (
     <section
       id="cost-control"
+      ref={sectionRef}
       className="section-cost-engine section-pad section-fade"
       aria-labelledby="cost-control-heading"
     >
+      <div className="cost-backdrop" aria-hidden="true">
+        <div className="cost-backdrop-motion" ref={backdropRef} />
+      </div>
       <div className="container">
         <header className="section-header">
           <span className="section-eyebrow">ADAPTIVE COST ENGINE</span>
