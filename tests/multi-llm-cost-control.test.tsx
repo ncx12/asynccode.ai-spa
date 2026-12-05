@@ -1,4 +1,12 @@
-import { describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { act } from 'react';
+import { createRoot, type Root } from 'react-dom/client';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import AdaptiveCostEngine from '../src/components/AdaptiveCostEngine';
+import IntakeAssistantCard from '../src/components/cost-control/IntakeAssistantCard';
 import {
   CACHED_INPUT_PRICE_RATIO,
   clampTier,
