@@ -51,7 +51,7 @@ describe('asyncode-linkedin-stacked-300: SVG & PNG avatar', () => {
     let minX = 299, minY = 299, maxX = 0, maxY = 0, found = 0;
     for (let y = 0; y < 300; y++) {
       for (let x = 0; x < 300; x++) {
-        const i = (y * 300 + x) * 3;
+        const i = (y * 300 + x) * 4;
         const r = png.data[i], g = png.data[i+1], b = png.data[i+2];
         if (!(r === 255 && g === 255 && b === 255)) {
           if (x < minX) minX = x; if (y < minY) minY = y;
