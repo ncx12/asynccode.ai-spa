@@ -1,0 +1,14 @@
+# Plan — How It Works
+
+## Pliki i kontrakt przed → po
+
+- `src/components/how-it-works/StageContract.tsx` — Zwykły tekst w `dt[data-actor="you"]` → etykieta w wewnętrznym `span` ze współdzielonym `StrokeIcon` i dekoracyjną ikoną użytkownika. Zachowaj tekst dostępny oraz pary `dt/dd`. `src/styles/sections-flow.css` — dodaj lokalne reguły etykiety, paddingu kontraktu w panelu, wyrównania pierwszej linii i zawijania. Użyj istniejących tokenów foreground, tła, obramowania i odstępów. Zachowaj selektor sukcesu.
+- `src/styles/sections.css` — Stały limit kolumny, przewijany `.how-panel` i nieskurczalne okno → wspólny budżet wysokości dla sticky kolumny i `--how-tail`. Od wysokości viewportu odejmij offset sticky (nagłówek i górny odstęp) oraz dolny odstęp sekcji zgodny z `.section-pad`. Ogranicz budżet od góry przez CSS `min()` lub `clamp()`, bez minimum przekraczającego dostępną wysokość. Zostaw naturalną wysokość ról, kontraktu, paska i podpisu. Usuń mechanizm scrolla panelu oraz sticky wewnętrznego paska. Poniżej desktopowego zakresu dopasowania pozwól kolumnie rosnąć w przepływie strony, zachowując tryb zakładek od 1024 px.
+- `src/styles/sections-flow.css` — W zakresie dopasowania nadaj oknu i pośrednim kontenerom mediów możliwość kurczenia się (`min-height: 0`). Rozciągnij obszar obrazu na pozostałą przestrzeń i stosuj `object-fit: contain` oraz jawne ograniczenie obu wymiarów. Przy doborze górnego limitu kolumny sprawdź najdłuższy kontrakt i najdłuższy podpis na 1280×800. Lista zachowuje naturalny przepływ. Zmiany w liczącym 3871 linii `sections.css` ogranicz do istniejących reguł układu How. Dodatkowe reguły umieść w już ładowanym `sections-flow.css`.
+- `tests/how-it-works.test.tsx` — Zmień asercję wymuszającą `overflow-y: auto`, zachowaj regresje sticky i końca osi etapów oraz dodaj inline snapshoty widocznego kontraktu w trybach zakładek i listy. Sprawdź semantykę, dekoracyjność ikony, ton „APPROVED” i kontrast etykiety z tokenów obu motywów. `tests/how-stepper.test.tsx` obejmuje regresje klawiatury i aktywacji.
+
+## Reużycie i weryfikacja
+
+`HowStepper` i `HowStageList` korzystają już ze wspólnych `StageContract` i `ArtifactPanel`. Natywny CSS wykorzysta ich obecną strukturę. `ArtifactPanel` renderuje obecnie obrazy, a ten sam mechanizm dopasowania może objąć element `video` w slocie mediów. Brak potrzeby nowych danych, API, komponentów i zależności aplikacji.
+
+Uruchom Vitest, typecheck i build. Geometrię sprawdź na zbudowanej stronie przez tymczasowy skrypt Playwright w headless Chromium, uruchamiany z CLI poza zależnościami projektu. Zmierz granice kolumny i potomków z tolerancją 1 px, `scrollHeight/clientHeight`, `scrollWidth/clientWidth`, widoczność podpisu, dodatnią wysokość obrazu i obliczony `object-fit`. Weryfikuj wszystkie etapy w obu motywach przy wymiarach ze specyfikacji oraz przewijanie dokumentu nad panelem. Usuń tymczasowy skrypt po pomiarach.

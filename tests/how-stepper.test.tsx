@@ -430,7 +430,7 @@ describe('Section 4 (#how) CSS layout, sticky panel, and reduced-motion contract
       /\.how-layout\s*\{[\s\S]*?grid-template-columns:\s*minmax\(0,\s*5fr\)\s+minmax\(0,\s*7fr\);/,
     );
     expect(sectionsCss).toMatch(
-      /\.how-panel-column\s*\{[\s\S]*?position:\s*sticky;[\s\S]*?top:\s*calc\(var\(--topbar-h\)\s*\+\s*var\(--space-24\)\);/,
+      /\.how-panel-column\s*\{[\s\S]*?position:\s*sticky;\s*top:\s*var\(--how-sticky-top\);/,
     );
     expect(sectionsCss).toMatch(
       /\.how-track-fill\s*\{[\s\S]*?transform:\s*scaleY\(var\(--how-progress,\s*0\)\);[\s\S]*?transform-origin:\s*top;/,

@@ -1170,8 +1170,8 @@ html[data-theme='light'] .topbar-logo-mobile {
 }
 
 .how-layout {
-  --how-panel-h: min(560px, calc(100vh - var(--topbar-h) - var(--space-48)));
-  --how-tail: max(0px, calc(var(--how-panel-h) + var(--topbar-h) + var(--space-24) - 70vh));
+  --how-sticky-top: calc(var(--topbar-h) + var(--space-24));
+  --how-tail: 0px;
   display: grid;
   grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
   column-gap: var(--space-48);
@@ -1310,13 +1310,10 @@ html[data-theme='light'] .topbar-logo-mobile {
 }
 
 .how-panel-column {
-  position: sticky;
-  top: calc(var(--topbar-h) + var(--space-24));
   align-self: start;
   display: flex;
   flex-direction: column;
   gap: var(--space-16);
-  height: var(--how-panel-h);
   min-width: 0;
 }
 
@@ -1345,7 +1342,7 @@ html[data-theme='light'] .topbar-logo-mobile {
   min-height: 0;
   min-width: 0;
   display: grid;
-  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .how-panel {
@@ -1358,9 +1355,6 @@ html[data-theme='light'] .topbar-logo-mobile {
   border-radius: var(--radius-lg);
   background-color: var(--color-bg-card);
   box-shadow: var(--shadow-card);
-  overflow-x: hidden;
-  overflow-y: auto;
-  overscroll-behavior: contain;
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
@@ -1371,6 +1365,33 @@ html[data-theme='light'] .topbar-logo-mobile {
   visibility: visible;
   transform: none;
   pointer-events: auto;
+}
+
+@media (min-width: 1024px) and (min-height: 768px) {
+  .how-layout {
+    /* Keep the last panel sticky until its tab leaves the observer's centre band. */
+    --how-tail: max(0px, calc(var(--how-panel-h, 100vh - var(--how-sticky-top))
+      + var(--how-sticky-top) - 45vh));
+  }
+
+  .how-panel-column {
+    position: sticky;
+    top: var(--how-sticky-top);
+  }
+}
+
+@media (min-width: 1280px) and (min-height: 800px) {
+  .how-layout {
+    --how-panel-h: min(680px, calc(100vh - var(--how-sticky-top) - var(--space-96)));
+  }
+
+  .how-panel-column {
+    height: var(--how-panel-h);
+  }
+
+  .how-panel-stack {
+    grid-template-rows: minmax(0, 1fr);
+  }
 }
 
 /* Mobile & API-fallback static stage list */
@@ -1456,12 +1477,6 @@ html[data-theme='light'] .topbar-logo-mobile {
   background-color: transparent;
   box-shadow: none;
   overflow: visible;
-}
-
-.how-panel .how-window-bar {
-  position: sticky;
-  top: 0;
-  z-index: 2;
 }
 
 .how-window-bar {
