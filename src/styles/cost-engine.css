@@ -455,7 +455,8 @@
   color: var(--color-fg-subtle);
 }
 
-.cost-route[data-model-class='Skipped'] .cost-route-role {
+.cost-route[data-model-class='Skipped'] .cost-route-role,
+.cost-route[data-model-class='On-demand'] .cost-route-role {
   color: var(--color-fg-subtle);
 }
 
@@ -486,7 +487,8 @@
   font-weight: 700;
 }
 
-.cost-model[data-model-class='Skipped'] {
+.cost-model[data-model-class='Skipped'],
+.cost-model[data-model-class='On-demand'] {
   border-style: dashed;
   border-color: var(--color-border-hover);
   background-color: transparent;

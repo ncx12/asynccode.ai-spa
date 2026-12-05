@@ -57,7 +57,7 @@ export type CostRole = 'Intake' | HowRole;
 
 export const COST_ROLES: readonly CostRole[] = ['Intake', ...HOW_ROLES];
 
-export type ModelClass = 'Lightweight' | 'Mid-tier' | 'Flagship' | 'Skipped';
+export type ModelClass = 'Lightweight' | 'Mid-tier' | 'Flagship' | 'On-demand' | 'Skipped';
 
 export interface RoleRoute {
   readonly role: CostRole;
@@ -87,23 +87,22 @@ type RoleRoutingRule = readonly [
 const ROLE_ROUTING_TABLE: Readonly<Record<CostRole, readonly RoleRoutingRule[]>> = {
   Intake: [[10, 'Lightweight']],
   Architect: [
-    [3, 'Skipped'],
-    [6, 'Mid-tier'],
-    [10, 'Flagship'],
-  ],
-  Designer: [
-    [3, 'Skipped'],
-    [6, 'Mid-tier', 'UI scope only'],
+    [4, 'Lightweight', 'concise spec & plan'],
     [8, 'Mid-tier'],
     [10, 'Flagship'],
   ],
+  Designer: [
+    [4, 'On-demand', 'only if pinned'],
+    [8, 'Mid-tier', 'UI scope only'],
+    [10, 'Flagship'],
+  ],
   Developer: [
-    [3, 'Lightweight'],
+    [4, 'Lightweight'],
     [8, 'Mid-tier'],
     [10, 'Flagship'],
   ],
   Reviewer: [
-    [3, 'Mid-tier'],
+    [4, 'Mid-tier'],
     [10, 'Flagship'],
   ],
 };
