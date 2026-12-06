@@ -1,3 +1,4 @@
+import './lib/themeBoot';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import AdaptiveCostEngine from './components/AdaptiveCostEngine';
 import AiAssistantShowcase from './components/AiAssistantShowcase';

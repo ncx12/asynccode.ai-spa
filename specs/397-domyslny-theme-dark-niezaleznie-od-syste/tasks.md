@@ -1,4 +1,4 @@
-- [ ] T001 [US1] [C:5] **Domyślny dark + inicjalizacja przed renderem**: 
+- [X] T001 [US1] [C:5] **Domyślny dark + inicjalizacja przed renderem**: 
   - Dodaj plik src/lib/themeBoot.ts z samowykonywaną funkcją, która:
     - Czyta localStorage['ui.theme'] w try/catch; gdy 'dark'|'light' → używa tej wartości; w przeciwnym razie fallback 'dark'.
     - Ustawia document.documentElement.setAttribute('data-theme', value) jeśli document dostępny.

@@ -1274,9 +1274,10 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     expect(viteConfig).toMatch(/preview:\s*\{[\s\S]*?allowedHosts:\s*\[\s*['"]\.asyncode\.dev['"]\s*\]/);
   });
 
-  it('mounts ThemeToggle first in .topbar-actions, syncs with data-theme, toggles light/dark with localStorage persistence, and defines token-only CSS rules', () => {
-    // 1. Default fallback when html[data-theme] is absent -> 'light'
+  it('mounts ThemeToggle first in .topbar-actions, syncs with data-theme, toggles light/dark with localStorage persistence, and defines token-only CSS rules (dark by default)', () => {
+    // 1. Default fallback when html[data-theme] is absent -> now 'dark' (app-level boot)
     document.documentElement.removeAttribute('data-theme');
+    localStorage.removeItem('ui.theme');
     const lightContainer = renderApp();
     const actions = lightContainer.querySelector('.topbar-actions')!;
     expect(actions).not.toBeNull();
@@ -1289,36 +1290,38 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     expect(toggleBtn).not.toBeNull();
     expect(toggleBtn.getAttribute('type')).toBe('button');
     expect(toggleBtn.getAttribute('aria-label')).toBe('Toggle theme');
-    expect(toggleBtn.getAttribute('aria-pressed')).toBe('true');
+    // Default theme is dark; aria-pressed reflects 'light' state when theme === 'light'
+    expect(toggleBtn.getAttribute('aria-pressed')).toBe('false');
 
-    // Light mode renders MoonIcon (path fill="currentColor", 16x16, aria-hidden="true")
+    // Dark mode renders SunIcon (circle stroke), 16x16, aria-hidden=true
     const initialSvg = toggleBtn.querySelector('svg')!;
     expect(initialSvg).not.toBeNull();
     expect(initialSvg.getAttribute('width')).toBe('16');
     expect(initialSvg.getAttribute('height')).toBe('16');
     expect(initialSvg.getAttribute('aria-hidden')).toBe('true');
-    expect(initialSvg.querySelector('path')).not.toBeNull();
-    expect(initialSvg.querySelector('circle')).toBeNull();
+    expect(initialSvg.querySelector('circle')).not.toBeNull();
+    expect(initialSvg.querySelector('path')).toBeNull();
 
-    // Click -> switches to 'dark', updates html[data-theme] and localStorage('ui.theme'), renders SunIcon
+    // Click -> switches to 'light', updates html[data-theme] and localStorage('ui.theme'), renders MoonIcon
     act(() => {
       toggleBtn.click();
     });
     expect(toggleBtn.getAttribute('aria-pressed')).toBe('false');
     expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
-    expect(localStorage.getItem('ui.theme')).toBe('dark');
-    const darkSvg = toggleBtn.querySelector('svg')!;
-    expect(darkSvg.getAttribute('aria-hidden')).toBe('true');
-    expect(darkSvg.querySelector('circle')).not.toBeNull();
+    expect(localStorage.getItem('ui.theme')).toBe('light');
+    const lightSvg = toggleBtn.querySelector('svg')!;
+    expect(lightSvg.getAttribute('aria-hidden')).toBe('true');
+    expect(lightSvg.querySelector('path')).not.toBeNull();
 
-    // Click again -> switches back to 'light' and tolerates localStorage.setItem throwing
+    // Click again -> switches back to 'dark' and tolerates localStorage.setItem throwing
     vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
       throw new Error('QuotaExceededError');
     });
     act(() => {
       toggleBtn.click();
     });
-    expect(toggleBtn.getAttribute('aria-pressed')).toBe('true');
+    // Default theme is dark; aria-pressed reflects 'light' state when theme === 'light'
+    expect(toggleBtn.getAttribute('aria-pressed')).toBe('false');
     expect(document.documentElement.getAttribute('data-theme')).toBe('light');
 
     // 2. Lazy initializer reads pre-hydrated html[data-theme="dark"]

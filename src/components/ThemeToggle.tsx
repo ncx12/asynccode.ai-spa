@@ -3,13 +3,24 @@ import { useState } from 'react';
 type Theme = 'dark' | 'light';
 
 function getInitialTheme(): Theme {
+  // 1) Try localStorage preference (safe access)
+  try {
+    const saved = localStorage.getItem('ui.theme');
+    if (saved === 'dark' || saved === 'light') {
+      return saved;
+    }
+  } catch {
+    // ignore
+  }
+  // 2) Fallback to current document attribute if present
   if (typeof document !== 'undefined') {
     const attr = document.documentElement.getAttribute('data-theme');
     if (attr === 'dark' || attr === 'light') {
       return attr;
     }
   }
-  return 'light';
+  // 3) Default to dark
+  return 'dark';
 }
 
 export default function ThemeToggle() {
