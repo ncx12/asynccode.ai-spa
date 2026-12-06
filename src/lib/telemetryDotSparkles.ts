@@ -13,8 +13,8 @@ interface Sparkle {
   duration: number; // seconds: max member delay + rise + hold + fall
   rest: number; // seconds of silence after the flash before respawning
   age: number; // seconds; negative while waiting for the first flash
-  members: number[]; // indices into dots, sorted by distance (origin first)
-  delays: number[]; // per-member ignition delay in seconds (parallel to members)
+  members: number[]; // indices into dots, sorted by distance with random tie-break (origin first)
+  delays: number[]; // per-member ignition delay in seconds, strictly increasing by rank (parallel to members)
   peaks: number[]; // per-member peak weight, 1 at origin falling to edgeFloor (parallel to members)
 }
 
@@ -22,27 +22,29 @@ type Dot = { x: number; y: number };
 
 /** Visual tuning of the #telemetry sparkle groups (final values are tuned by Design). */
 export const SPARKLE_TUNING = {
-  areaPerGroup: 90_000, // px² of section per simultaneously active group
-  minGroups: 2,
-  maxGroups: 18,
-  minMembers: 3,
+  areaPerGroup: 120_000, // px² of section per simultaneously active group
+  minGroups: 3,
+  maxGroups: 28,
+  minMembers: 4,
   maxMembers: 9,
   memberRadiusFactor: 1.5, // times spacing
-  stepDelay: 0.18, // seconds per spacing of distance from the origin
-  delayJitter: 0.05, // seconds; < stepDelay·(√2 − 1) keeps delays monotonic with distance
-  rise: 0.9,
-  hold: 0.5,
+  stepDelay: 0.12, // seconds per member rank (members ignite one after another)
+  delayJitter: 0.05, // seconds; < stepDelay keeps delays strictly increasing by rank
+  rise: 0.7,
+  hold: 0.45,
   fall: 1.4,
-  restMin: 0.6,
-  restMax: 2.6,
+  restMin: 1.2,
+  restMax: 4.0,
   peakAlpha: 0.8,
   peakRadius: 2.3,
   peakHighlight: 0.5,
   edgeFloor: 0.6,
-  safeBandTop: 0.16, // fraction of height
-  safeBandBottom: 0.84,
-  minOriginGap: 4, // times spacing
-  originAttempts: 24,
+  // Origin band mirrors the CSS mask: sync with --telemetry-dots-fade: clamp(96px, 18%, 240px) in telemetry-dots.css.
+  fadeMinPx: 96,
+  fadeRatio: 0.18,
+  fadeMaxPx: 240,
+  minOriginGap: 6, // times spacing
+  originAttempts: 12,
 } as const;
 
 const MAX_DT = 0.05;
@@ -116,31 +118,49 @@ function groupCount(width: number, height: number, dotCount: number) {
   return Math.max(1, Math.min(count, dotCount));
 }
 
+/** Height (px) of the faded mask band at the top and bottom — sync with --telemetry-dots-fade in telemetry-dots.css. */
+export function sparkleFadePx(height: number) {
+  const { fadeMinPx, fadeRatio, fadeMaxPx } = SPARKLE_TUNING;
+  return Math.min(fadeMaxPx, Math.max(fadeMinPx, fadeRatio * height));
+}
+
 function pickOrigin(
   dots: ReadonlyArray<Dot>,
+  width: number,
   height: number,
   spacing: number,
   others: ReadonlyArray<Sparkle>,
   rnd: () => number,
 ): number {
-  const top = SPARKLE_TUNING.safeBandTop * height;
-  const bottom = SPARKLE_TUNING.safeBandBottom * height;
+  // Only the fully visible (unmasked) part of the section, with room for a whole group around the origin.
+  const fade = sparkleFadePx(height);
+  const top = fade + spacing;
+  const bottom = height - fade - spacing;
   const band: number[] = [];
   for (let i = 0; i < dots.length; i += 1) {
-    if (dots[i].y >= top && dots[i].y <= bottom) band.push(i);
+    const { x, y } = dots[i];
+    if (y >= top && y <= bottom && x >= spacing && x <= width - spacing) band.push(i);
   }
   const candidates = band.length > 0 ? band : dots.map((_, i) => i);
   const minGap = SPARKLE_TUNING.minOriginGap * spacing;
 
-  let pick = candidates[Math.floor(rnd() * candidates.length) % candidates.length];
+  // Rejection sampling; if no candidate clears minGap, keep the most isolated one tried (bounded, never loops).
+  let best = candidates[0];
+  let bestGap = -1;
   for (let attempt = 0; attempt < SPARKLE_TUNING.originAttempts; attempt += 1) {
     const candidate = candidates[Math.floor(rnd() * candidates.length) % candidates.length];
     const c = dots[candidate];
-    const clear = others.every((o) => Math.hypot(dots[o.origin].x - c.x, dots[o.origin].y - c.y) >= minGap);
-    pick = candidate;
-    if (clear) break;
+    const gap = others.reduce(
+      (min, o) => Math.min(min, Math.hypot(dots[o.origin].x - c.x, dots[o.origin].y - c.y)),
+      Number.POSITIVE_INFINITY,
+    );
+    if (gap >= minGap) return candidate;
+    if (gap > bestGap) {
+      best = candidate;
+      bestGap = gap;
+    }
   }
-  return pick;
+  return best;
 }
 
 function buildGroup(
@@ -155,7 +175,8 @@ function buildGroup(
   const size = Math.min(all.length, minMembers + Math.floor(rnd() * (maxMembers - minMembers + 1)));
   const chosen = all.slice(0, size);
   const radius = memberRadiusFactor * spacing;
-  const delays = chosen.map((m) => (m.index === origin ? 0 : (m.dist / spacing) * stepDelay + rnd() * delayJitter));
+  // Delay by rank (not distance): equidistant neighbours ignite one after another instead of as a cross.
+  const delays = chosen.map((_, rank) => (rank === 0 ? 0 : rank * stepDelay + rnd() * delayJitter));
   const peaks = chosen.map((m) => 1 - (1 - edgeFloor) * (m.dist / radius));
   const maxDelay = delays.reduce((max, d) => Math.max(max, d), 0);
   return {
@@ -168,7 +189,7 @@ function buildGroup(
 }
 
 function spawnSparkle(state: Omit<SparkleState, 'sparkles'>, others: ReadonlyArray<Sparkle>, rnd: () => number): Sparkle {
-  const origin = pickOrigin(state.dots, state.height, state.spacing, others, rnd);
+  const origin = pickOrigin(state.dots, state.width, state.height, state.spacing, others, rnd);
   const group = buildGroup(state.dots, origin, state.spacing, rnd);
   return { ...group, rest: randIn(SPARKLE_TUNING.restMin, SPARKLE_TUNING.restMax, rnd), age: 0 };
 }

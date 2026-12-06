@@ -5,6 +5,7 @@ import {
   createSparkleField,
   drawSparkleField,
   resizeSparkleField,
+  sparkleFadePx,
   stepSparkles,
   type SparkleState,
 } from '../src/lib/telemetryDotSparkles';
@@ -71,9 +72,11 @@ describe('telemetry dot sparkles', () => {
     const rng = seededRandom(2);
     const field = createSparkleField(800, 600, rng);
 
-    // Step through half the duration to get some envelope
+    // Advance until some group is mid-flash (first flashes start after a random wait of up to one cycle).
     const before = structuredClone(field.sparkles);
-    for (let i = 0; i < 20; i += 1) stepSparkles(field, 0.1, rng);
+    for (let i = 0; i < 400 && !field.sparkles.some((s) => s.age > SPARKLE_TUNING.rise && s.age < s.duration); i += 1) {
+      stepSparkles(field, 0.05, rng);
+    }
 
     const calls: any[] = [];
     const ctx = {
@@ -160,7 +163,7 @@ describe('telemetry dot sparkles', () => {
     expect(field.dots.length).toBe(createLoginDotSimulation(800, 600).dots.length);
   });
 
-  it('builds groups of 3–9 nearby members, origin first, with delays growing with distance', () => {
+  it('builds groups of 4–9 nearby members, origin first, with delays strictly increasing by member rank', () => {
     const rng = seededRandom(4);
     const field = createSparkleField(1440, 900, rng);
     for (let cycle = 0; cycle < 3; cycle += 1) {
@@ -176,11 +179,11 @@ describe('telemetry dot sparkles', () => {
           expect(dist).toBeLessThanOrEqual(radius);
           expect(s.peaks[m]).toBeGreaterThanOrEqual(SPARKLE_TUNING.edgeFloor - 1e-9);
           expect(s.peaks[m]).toBeLessThan(1);
-          for (let n = 1; n < s.members.length; n += 1) {
-            const other = distance(field, s.members[n], s.origin);
-            if (dist < other - 1e-6) expect(s.delays[m]).toBeLessThan(s.delays[n]);
-          }
-          expect(s.delays[m]).toBeGreaterThan(0);
+          // Rank-based stagger: each member ignites at least (stepDelay − jitter) after the previous one,
+          // so equidistant neighbours never flash together as a cross.
+          expect(s.delays[m] - s.delays[m - 1]).toBeGreaterThanOrEqual(
+            SPARKLE_TUNING.stepDelay - SPARKLE_TUNING.delayJitter - 1e-9,
+          );
         }
       }
       for (let t = 0; t < 120; t += 1) stepSparkles(field, 0.05, rng);
@@ -209,6 +212,28 @@ describe('telemetry dot sparkles', () => {
     expect(fade.radii()[farthest]).toBeGreaterThan(1.3);
   });
 
+  it('when the origin peaks, at least one member is still rising, and the farthest member keeps a visible peak', () => {
+    const field = createSparkleField(1440, 900, seededRandom(12));
+    const sparkle = field.sparkles.find((s) => s.members.length >= SPARKLE_TUNING.minMembers)!;
+    field.sparkles = [sparkle];
+    const last = sparkle.members.length - 1;
+    const farthest = sparkle.members[last];
+
+    sparkle.age = SPARKLE_TUNING.rise + 0.001; // origin just reached its peak
+    const atOriginPeak = recordingContext();
+    drawSparkleField(atOriginPeak.ctx, field, true);
+    expect(atOriginPeak.alphas()[farthest]).toBeLessThan(
+      0.25 + (SPARKLE_TUNING.peakAlpha - 0.25) * sparkle.peaks[last] - 1e-3,
+    );
+
+    sparkle.age = sparkle.delays[last] + SPARKLE_TUNING.rise + 0.001; // farthest member at its peak
+    const atEdgePeak = recordingContext();
+    drawSparkleField(atEdgePeak.ctx, field, true);
+    expect(atEdgePeak.alphas()[farthest]).toBeGreaterThan(
+      0.25 + 0.5 * (SPARKLE_TUNING.peakAlpha - 0.25) * SPARKLE_TUNING.edgeFloor,
+    );
+  });
+
   it('reaches a clearly visible peak above the previous 0.52 alpha cap', () => {
     const field = createSparkleField(800, 600, seededRandom(6));
     const sparkle = field.sparkles[0];
@@ -223,23 +248,38 @@ describe('telemetry dot sparkles', () => {
 
   it('scales the number of groups with section area', () => {
     expect(createSparkleField(1440, 900, seededRandom(7)).sparkles.length).toBeGreaterThan(4);
+    expect(createSparkleField(1440, 2800, seededRandom(7)).sparkles.length).toBe(SPARKLE_TUNING.maxGroups);
+    const mobile = createSparkleField(390, 844, seededRandom(8));
+    expect(mobile.sparkles.length).toBeGreaterThanOrEqual(SPARKLE_TUNING.minGroups);
+    expect(mobile.sparkles.length).toBeLessThanOrEqual(mobile.dots.length);
     expect(createSparkleField(390, 600, seededRandom(8)).sparkles.length).toBeGreaterThanOrEqual(1);
     expect(createSparkleField(1440, 900, seededRandom(7)).sparkles.length).toBeLessThanOrEqual(
       SPARKLE_TUNING.maxGroups,
     );
   });
 
-  it('places origins in the safe band and keeps a minimum gap between them', () => {
+  it('derives the origin band from the CSS mask fade (clamp(96px, 18%, 240px))', () => {
+    expect(sparkleFadePx(300)).toBe(96);
+    expect(sparkleFadePx(1000)).toBeCloseTo(180, 6);
+    expect(sparkleFadePx(2800)).toBe(240);
+  });
+
+  it('places origins in the unmasked band (incl. right under the heading) and keeps groups apart', () => {
     for (const [w, h, seed] of [
+      [1440, 2800, 13],
+      [390, 4500, 14],
       [1440, 900, 9],
-      [390, 600, 10],
     ] as const) {
       const field = createSparkleField(w, h, seededRandom(seed));
-      const minGap = SPARKLE_TUNING.minOriginGap * field.spacing;
+      // minOriginGap is a best-effort target (bounded attempts, most isolated fallback); groups must never overlap.
+      const minGap = 2 * SPARKLE_TUNING.memberRadiusFactor * field.spacing;
       field.sparkles.forEach((s, i) => {
-        const y = field.dots[s.origin].y;
-        expect(y).toBeGreaterThanOrEqual(SPARKLE_TUNING.safeBandTop * h);
-        expect(y).toBeLessThanOrEqual(SPARKLE_TUNING.safeBandBottom * h);
+        const { x, y } = field.dots[s.origin];
+        const fade = sparkleFadePx(h);
+        expect(y).toBeGreaterThanOrEqual(fade);
+        expect(y).toBeLessThanOrEqual(h - fade);
+        expect(x).toBeGreaterThanOrEqual(field.spacing);
+        expect(x).toBeLessThanOrEqual(w - field.spacing);
         for (let j = 0; j < i; j += 1) {
           expect(distance(field, s.origin, field.sparkles[j].origin)).toBeGreaterThanOrEqual(minGap);
         }
