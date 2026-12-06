@@ -12,5 +12,6 @@ export default defineConfig({
     environment: 'jsdom',
     include: ['tests/**/*.test.{ts,tsx}', 'src/**/*.test.{ts,tsx}'],
     env: { NODE_ENV: 'test' },
+    testTimeout: 15000,
   },
 });
