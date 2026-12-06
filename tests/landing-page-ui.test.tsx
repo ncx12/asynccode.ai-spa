@@ -1281,6 +1281,7 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
       const selector = (match[1] ?? '').replace(/\/\*[\s\S]*?\*\//g, '').trim();
       expect(
         selector === '.topbar' ||
+          selector === '.comparison-table-wrap::before' ||
           selector.startsWith('.section-hero') ||
           selector.startsWith('.section-shift') ||
           selector.startsWith('.section-pricing') ||

@@ -44,13 +44,36 @@
 
 /* ── Competitive comparison ───────────────────────────────────────────── */
 .comparison-table-wrap {
+  position: relative;
+  isolation: isolate;
   width: 100%;
   min-width: 0;
   border: 1px solid var(--color-border);
   overflow: hidden;
 }
 
+.comparison-table-wrap::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 65% 65% at 65% 40%, var(--comparison-glow-primary), transparent 70%),
+    radial-gradient(ellipse 55% 55% at 30% 75%, var(--comparison-glow-secondary), transparent 70%);
+  filter: blur(var(--comparison-glow-blur));
+  animation: shiftGlowDrift var(--shift-glow-speed) ease-in-out infinite alternate;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .comparison-table-wrap::before {
+    animation: none;
+  }
+}
+
 .comparison-table {
+  position: relative;
+  z-index: 1;
   width: 100%;
   border-collapse: collapse;
   table-layout: fixed;
@@ -66,12 +89,13 @@
   border-bottom: 1px solid var(--color-border);
   text-align: left;
   vertical-align: top;
+  background: var(--comparison-cell-bg);
   overflow-wrap: break-word;
 }
 
 .comparison-table thead th {
   color: var(--color-fg);
-  background: var(--color-bg-card);
+  background: var(--comparison-head-bg);
   font-weight: 600;
 }
 
@@ -100,7 +124,7 @@
 
 .comparison-table .comparison-asyncode {
   color: var(--color-fg);
-  background: var(--color-bg-card);
+  background: var(--comparison-asyncode-bg);
   font-weight: 600;
 }
 
@@ -3363,7 +3387,7 @@ html[data-theme='light'] .footer-logo {
 @media (max-width: 767px) {
   .comparison-table-wrap {
     border: 0;
-    overflow: visible;
+    overflow: clip;
   }
 
   .comparison-table,
@@ -3392,7 +3416,7 @@ html[data-theme='light'] .footer-logo {
     border: 1px solid var(--color-border);
     border-radius: var(--radius-md);
     overflow: hidden;
-    background: var(--color-bg-card);
+    background: var(--comparison-cell-bg);
   }
 
   .comparison-table tbody tr:last-child {
@@ -3407,7 +3431,7 @@ html[data-theme='light'] .footer-logo {
 
   .comparison-table tbody th {
     width: 100%;
-    background: var(--color-bg-soft);
+    background: var(--comparison-head-bg);
     font-weight: 600;
     border-bottom: 1px solid var(--color-border);
   }
@@ -3417,7 +3441,7 @@ html[data-theme='light'] .footer-logo {
   }
 
   .comparison-table tbody td.comparison-asyncode {
-    background: var(--color-bg-card-hover);
+    background: var(--comparison-asyncode-bg);
   }
 
   .comparison-table tbody td::before {

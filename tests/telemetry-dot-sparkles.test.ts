@@ -1,7 +1,36 @@
 import { describe, expect, it } from 'vitest';
 import { createLoginDotSimulation } from '../src/lib/loginDotSimulation';
-import { createSparkleField, drawSparkleField, resizeSparkleField, stepSparkles } from '../src/lib/telemetryDotSparkles';
+import {
+  SPARKLE_TUNING,
+  createSparkleField,
+  drawSparkleField,
+  resizeSparkleField,
+  sparkleFadePx,
+  stepSparkles,
+  type SparkleState,
+} from '../src/lib/telemetryDotSparkles';
 import { dotColor } from '../src/lib/loginDotSimulation';
+
+function recordingContext() {
+  const calls: any[] = [];
+  const ctx = {
+    fillStyle: '',
+    clearRect: (...args: any[]) => calls.push(['clearRect', ...args]),
+    beginPath: () => calls.push(['beginPath']),
+    arc: (x: number, y: number, r: number) => calls.push(['arc', x, y, r]),
+    fill: () => calls.push(['fill', ctx.fillStyle]),
+  } as unknown as CanvasRenderingContext2D;
+  const radii = () => calls.filter((c) => c[0] === 'arc').map((c) => c[3] as number);
+  const alphas = () =>
+    calls
+      .filter((c) => c[0] === 'fill')
+      .map((c) => Number((c[1] as string).match(/rgba\(\d+, \d+, \d+, ([0-9.]+)\)/)?.[1] ?? '0'));
+  return { ctx, radii, alphas };
+}
+
+function distance(field: SparkleState, a: number, b: number) {
+  return Math.hypot(field.dots[a].x - field.dots[b].x, field.dots[a].y - field.dots[b].y);
+}
 
 function seededRandom(seed: number): () => number {
   let state = seed >>> 0;
@@ -43,9 +72,11 @@ describe('telemetry dot sparkles', () => {
     const rng = seededRandom(2);
     const field = createSparkleField(800, 600, rng);
 
-    // Step through half the duration to get some envelope
+    // Advance until some group is mid-flash (first flashes start after a random wait of up to one cycle).
     const before = structuredClone(field.sparkles);
-    for (let i = 0; i < 20; i += 1) stepSparkles(field, 0.1, rng);
+    for (let i = 0; i < 400 && !field.sparkles.some((s) => s.age > SPARKLE_TUNING.rise && s.age < s.duration); i += 1) {
+      stepSparkles(field, 0.05, rng);
+    }
 
     const calls: any[] = [];
     const ctx = {
@@ -66,8 +97,8 @@ describe('telemetry dot sparkles', () => {
       const r = arcs[i][3] as number;
       const a = Number((fills[i] as string).match(/rgba\(\d+, \d+, \d+, ([0-9.]+)\)/)?.[1] ?? '0');
       if (r > 1.3 + 1e-6 || a > 0.25 + 1e-6) boosted += 1;
-      expect(a).toBeLessThanOrEqual(0.52 + 1e-6);
-      expect(r).toBeLessThanOrEqual(2.05 + 1e-6);
+      expect(a).toBeLessThanOrEqual(SPARKLE_TUNING.peakAlpha + 1e-6);
+      expect(r).toBeLessThanOrEqual(SPARKLE_TUNING.peakRadius + 1e-6);
     }
     expect(boosted).toBeGreaterThan(0);
 
@@ -81,14 +112,15 @@ describe('telemetry dot sparkles', () => {
       }
     }
 
-    // After full cycle, at least one sparkle should respawn
-    const agesBefore = before.map((s) => s.age);
+    // After a full cycle (flash + rest), at least one sparkle should respawn (its age resets).
+    expect(before.length).toBe(field.sparkles.length);
     let respawned = false;
-    // Because step dt is clamped to 0.05, accumulate enough simulated time to exceed duration.
-    for (let t = 0; t < 200; t += 1) {
+    // Because step dt is clamped to 0.05, accumulate enough simulated time to exceed duration + rest.
+    for (let t = 0; t < 400; t += 1) {
+      const prevAges = field.sparkles.map((s) => s.age);
       stepSparkles(field, 0.1, rng); // advances by 0.05 each call
       for (let i = 0; i < field.sparkles.length; i += 1) {
-        if (field.sparkles[i].age < agesBefore[i]) respawned = true;
+        if (field.sparkles[i].age < prevAges[i]) respawned = true;
       }
       if (respawned) break;
     }
@@ -129,5 +161,136 @@ describe('telemetry dot sparkles', () => {
     resizeSparkleField(field, 800, 600, rng);
     expect(field.dots).not.toBe(firstDots);
     expect(field.dots.length).toBe(createLoginDotSimulation(800, 600).dots.length);
+  });
+
+  it('builds groups of 4–9 nearby members, origin first, with delays strictly increasing by member rank', () => {
+    const rng = seededRandom(4);
+    const field = createSparkleField(1440, 900, rng);
+    for (let cycle = 0; cycle < 3; cycle += 1) {
+      for (const s of field.sparkles) {
+        expect(s.members.length).toBeGreaterThanOrEqual(SPARKLE_TUNING.minMembers);
+        expect(s.members.length).toBeLessThanOrEqual(SPARKLE_TUNING.maxMembers);
+        expect(s.members[0]).toBe(s.origin);
+        expect(s.delays[0]).toBe(0);
+        expect(s.peaks[0]).toBe(1);
+        const radius = SPARKLE_TUNING.memberRadiusFactor * field.spacing + 1e-8;
+        for (let m = 1; m < s.members.length; m += 1) {
+          const dist = distance(field, s.members[m], s.origin);
+          expect(dist).toBeLessThanOrEqual(radius);
+          expect(s.peaks[m]).toBeGreaterThanOrEqual(SPARKLE_TUNING.edgeFloor - 1e-9);
+          expect(s.peaks[m]).toBeLessThan(1);
+          // Rank-based stagger: each member ignites at least (stepDelay − jitter) after the previous one,
+          // so equidistant neighbours never flash together as a cross.
+          expect(s.delays[m] - s.delays[m - 1]).toBeGreaterThanOrEqual(
+            SPARKLE_TUNING.stepDelay - SPARKLE_TUNING.delayJitter - 1e-9,
+          );
+        }
+      }
+      for (let t = 0; t < 120; t += 1) stepSparkles(field, 0.05, rng);
+    }
+  });
+
+  it('staggers ignition: while rising the origin is brighter than the farthest member', () => {
+    const field = createSparkleField(800, 600, seededRandom(5));
+    const sparkle = field.sparkles[0];
+    const last = sparkle.members.length - 1;
+    const farthest = sparkle.members[last];
+    field.sparkles = [sparkle];
+    // Farthest member has just started (t = jitter-sized), origin is well into its rise.
+    sparkle.age = sparkle.delays[last] + 0.01;
+    const { ctx, radii, alphas } = recordingContext();
+    drawSparkleField(ctx, field, true);
+    expect(radii()[sparkle.origin]).toBeGreaterThan(radii()[farthest] + 0.05);
+    expect(alphas()[sparkle.origin]).toBeGreaterThan(alphas()[farthest]);
+
+    // Fading is staggered too: when the origin has fully faded, the farthest member still glows.
+    const { rise, hold, fall } = SPARKLE_TUNING;
+    sparkle.age = rise + hold + fall + 0.001;
+    const fade = recordingContext();
+    drawSparkleField(fade.ctx, field, true);
+    expect(fade.radii()[sparkle.origin]).toBeCloseTo(1.3, 6);
+    expect(fade.radii()[farthest]).toBeGreaterThan(1.3);
+  });
+
+  it('when the origin peaks, at least one member is still rising, and the farthest member keeps a visible peak', () => {
+    const field = createSparkleField(1440, 900, seededRandom(12));
+    const sparkle = field.sparkles.find((s) => s.members.length >= SPARKLE_TUNING.minMembers)!;
+    field.sparkles = [sparkle];
+    const last = sparkle.members.length - 1;
+    const farthest = sparkle.members[last];
+
+    sparkle.age = SPARKLE_TUNING.rise + 0.001; // origin just reached its peak
+    const atOriginPeak = recordingContext();
+    drawSparkleField(atOriginPeak.ctx, field, true);
+    expect(atOriginPeak.alphas()[farthest]).toBeLessThan(
+      0.25 + (SPARKLE_TUNING.peakAlpha - 0.25) * sparkle.peaks[last] - 1e-3,
+    );
+
+    sparkle.age = sparkle.delays[last] + SPARKLE_TUNING.rise + 0.001; // farthest member at its peak
+    const atEdgePeak = recordingContext();
+    drawSparkleField(atEdgePeak.ctx, field, true);
+    expect(atEdgePeak.alphas()[farthest]).toBeGreaterThan(
+      0.25 + 0.5 * (SPARKLE_TUNING.peakAlpha - 0.25) * SPARKLE_TUNING.edgeFloor,
+    );
+  });
+
+  it('reaches a clearly visible peak above the previous 0.52 alpha cap', () => {
+    const field = createSparkleField(800, 600, seededRandom(6));
+    const sparkle = field.sparkles[0];
+    field.sparkles = [sparkle];
+    sparkle.age = SPARKLE_TUNING.rise + 0.01; // origin in hold phase
+    const { ctx, radii, alphas } = recordingContext();
+    drawSparkleField(ctx, field, true);
+    expect(alphas()[sparkle.origin]).toBeGreaterThan(0.52);
+    expect(alphas()[sparkle.origin]).toBeCloseTo(SPARKLE_TUNING.peakAlpha, 3);
+    expect(radii()[sparkle.origin]).toBeCloseTo(SPARKLE_TUNING.peakRadius, 3);
+  });
+
+  it('scales the number of groups with section area', () => {
+    expect(createSparkleField(1440, 900, seededRandom(7)).sparkles.length).toBeGreaterThan(4);
+    expect(createSparkleField(1440, 2800, seededRandom(7)).sparkles.length).toBe(SPARKLE_TUNING.maxGroups);
+    const mobile = createSparkleField(390, 844, seededRandom(8));
+    expect(mobile.sparkles.length).toBeGreaterThanOrEqual(SPARKLE_TUNING.minGroups);
+    expect(mobile.sparkles.length).toBeLessThanOrEqual(mobile.dots.length);
+    expect(createSparkleField(390, 600, seededRandom(8)).sparkles.length).toBeGreaterThanOrEqual(1);
+    expect(createSparkleField(1440, 900, seededRandom(7)).sparkles.length).toBeLessThanOrEqual(
+      SPARKLE_TUNING.maxGroups,
+    );
+  });
+
+  it('derives the origin band from the CSS mask fade (clamp(96px, 18%, 240px))', () => {
+    expect(sparkleFadePx(300)).toBe(96);
+    expect(sparkleFadePx(1000)).toBeCloseTo(180, 6);
+    expect(sparkleFadePx(2800)).toBe(240);
+  });
+
+  it('places origins in the unmasked band (incl. right under the heading) and keeps groups apart', () => {
+    for (const [w, h, seed] of [
+      [1440, 2800, 13],
+      [390, 4500, 14],
+      [1440, 900, 9],
+    ] as const) {
+      const field = createSparkleField(w, h, seededRandom(seed));
+      // minOriginGap is a best-effort target (bounded attempts, most isolated fallback); groups must never overlap.
+      const minGap = 2 * SPARKLE_TUNING.memberRadiusFactor * field.spacing;
+      field.sparkles.forEach((s, i) => {
+        const { x, y } = field.dots[s.origin];
+        const fade = sparkleFadePx(h);
+        expect(y).toBeGreaterThanOrEqual(fade);
+        expect(y).toBeLessThanOrEqual(h - fade);
+        expect(x).toBeGreaterThanOrEqual(field.spacing);
+        expect(x).toBeLessThanOrEqual(w - field.spacing);
+        for (let j = 0; j < i; j += 1) {
+          expect(distance(field, s.origin, field.sparkles[j].origin)).toBeGreaterThanOrEqual(minGap);
+        }
+      });
+    }
+  });
+
+  it('desynchronises groups: initial phases differ', () => {
+    const field = createSparkleField(1440, 900, seededRandom(11));
+    const ages = field.sparkles.map((s) => s.age);
+    expect(new Set(ages.map((a) => a.toFixed(3))).size).toBe(ages.length);
+    for (const a of ages) expect(a).toBeLessThanOrEqual(0);
   });
 });
