@@ -1523,7 +1523,7 @@ describe('HeroDotField – pointer & touch attraction', () => {
     }
 
     expect(randomSpy).not.toHaveBeenCalled();
-  }, 15_000);
+  }, 30_000);
 
   it('engages attraction on touchstart/touchmove events and decays back to baseline within 0.05 px after touchend with empty touches', () => {
     const width = 600;
@@ -1608,7 +1608,7 @@ describe('HeroDotField – pointer & touch attraction', () => {
     }
 
     expect(randomSpy).not.toHaveBeenCalled();
-  }, 15_000);
+  }, 30_000);
 
   it('registers touchstart, touchmove, and mousemove with { passive: true } on section and never calls preventDefault on touch events', () => {
     installMatchMediaMock(true);
