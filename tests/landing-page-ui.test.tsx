@@ -1306,8 +1306,8 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     act(() => {
       toggleBtn.click();
     });
-    expect(toggleBtn.getAttribute('aria-pressed')).toBe('false');
-    expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
+    expect(toggleBtn.getAttribute('aria-pressed')).toBe('true');
+    expect(document.documentElement.getAttribute('data-theme')).toBe('light');
     expect(localStorage.getItem('ui.theme')).toBe('light');
     const lightSvg = toggleBtn.querySelector('svg')!;
     expect(lightSvg.getAttribute('aria-hidden')).toBe('true');
@@ -1322,9 +1322,10 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     });
     // Default theme is dark; aria-pressed reflects 'light' state when theme === 'light'
     expect(toggleBtn.getAttribute('aria-pressed')).toBe('false');
-    expect(document.documentElement.getAttribute('data-theme')).toBe('light');
+    expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
 
-    // 2. Lazy initializer reads pre-hydrated html[data-theme="dark"]
+    // 2. With no stored preference, the pre-hydrated dark theme is retained.
+    localStorage.removeItem('ui.theme');
     document.documentElement.setAttribute('data-theme', 'dark');
     const preHydratedDarkContainer = renderApp();
     const darkToggleBtn =
