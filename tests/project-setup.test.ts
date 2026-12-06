@@ -45,7 +45,8 @@ describe('Project setup & static assets', () => {
     expect(headScripts.length).toBeGreaterThan(0);
     const themeScriptText = headScripts.map((s) => s.textContent ?? '').join('\n');
     expect(themeScriptText).toContain("localStorage.getItem('ui.theme')");
-    expect(themeScriptText).toContain('(prefers-color-scheme: dark)');
+    expect(themeScriptText).toContain("var theme = 'dark'");
+    expect(themeScriptText).not.toContain('(prefers-color-scheme');
     expect(themeScriptText).toContain("document.documentElement.setAttribute('data-theme', theme)");
 
     const ogImage = doc.querySelector('meta[property="og:image"]');

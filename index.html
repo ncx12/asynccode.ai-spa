@@ -45,12 +45,12 @@
     <link rel="canonical" href="https://asyncode.ai" />
     <script>
       (function(){
+        var theme = 'dark';
         try {
           var saved = localStorage.getItem('ui.theme');
-          var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-          var theme = saved || (prefersDark ? 'dark' : 'light');
-          document.documentElement.setAttribute('data-theme', theme);
+          if (saved === 'dark' || saved === 'light') theme = saved;
         } catch(e) { /* noop */ }
+        document.documentElement.setAttribute('data-theme', theme);
       })();
     </script>
   </head>
