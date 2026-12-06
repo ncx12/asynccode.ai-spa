@@ -1,10 +1,9 @@
-Implementacja T001–T003:
+Status: NIE ZAIMPLEMENTOWANO w tym repozytorium.
 
-- Rozszerzono wtyczkę Vite gtmTagManager w vite.config.ts o dodatkowy inline <script> w <head> z inicjalizacją dataLayer i gtag('js', new Date()), wstrzykiwany przed istniejącym bootstrapem GTM. Zachowano dotychczasowy bootstrap IIFE i znacznik <noscript>.
-- Uzupełniono .env.example: wyjaśnienie separacji kontenera panelu, przykład VITE_GTM_CONTAINER_ID=GTM-54G9ZXDS oraz informacja o wyłączeniu przy pustej/nieprawidłowej wartości.
-- Dodano test jednostkowy tests/gtm-plugin.test.ts weryfikujący, że transformIndexHtml() zwraca trzy wpisy: (1) init dataLayer/gtag, (2) bootstrap GTM ładujący gtm.js z ID, (3) body-prepend noscript z ns.html.
+Zadanie dotyczy aplikacji panelowej `panel.asyncode.ai` (projekt `sfaas`), a ten pipeline został uruchomiony w repozytorium landingu (`asyncode.ai-spa`).
 
-QA:
-- Produkcja z VITE_GTM_CONTAINER_ID=GTM-54G9ZXDS: head zawiera oba skrypty, body-prepend zawiera noscript; gtm.js ładuje się asynchronicznie.
-- Brak ID lub niepoprawne ID: brak iniekcji jakichkolwiek tagów GTM.
-- Brak hardcodu ID; aktywacja wyłącznie przez zmienną środowiskową.
+- Zmiany GTM z T001–T003 zostały tu początkowo dodane, a następnie wycofane (commit d6b44af). `vite.config.ts` i `.env.example` są takie jak przed zadaniem.
+- Tag `GTM-54G9ZXDS` nie jest zainstalowany na `panel.asyncode.ai`. Zadanie trzeba uruchomić ponownie w projekcie `sfaas`.
+- `spec.md`, `plan.md` i `tasks.md` opisują błędne podejście (wtyczka Vite landingu) i nie powinny być przenoszone do panelu bez weryfikacji.
+
+Tej gałęzi nie należy traktować jako realizacji zadania; rekomendowane jest jej zamknięcie bez merge.
