@@ -73,6 +73,13 @@
   --shift-glow-blur: 64px;
   --shift-glow-speed: 18s;
 
+  --comparison-glow-primary: rgba(47, 91, 255, 0.38);
+  --comparison-glow-secondary: rgba(91, 123, 255, 0.25);
+  --comparison-glow-blur: 48px;
+  --comparison-cell-bg: color-mix(in srgb, var(--color-bg-card) 72%, transparent);
+  --comparison-head-bg: color-mix(in srgb, var(--color-bg-card-hover) 78%, transparent);
+  --comparison-asyncode-bg: color-mix(in srgb, color-mix(in srgb, var(--color-bg-card-hover) 75%, var(--brand-primary)) 80%, transparent);
+
   --logo-shadow: drop-shadow(0 0 8px rgba(255, 255, 255, 0.08));
   --logo-shadow-scrolled: drop-shadow(0 1px 10px rgba(255, 255, 255, 0.16));
 
@@ -204,4 +211,11 @@ html[data-theme='light'] {
   /* ── Przejście Hero → Shift i odblask ── */
   --shift-glow-primary: rgba(47, 91, 255, 0.16);
   --shift-glow-secondary: rgba(91, 123, 255, 0.1);
+
+  --comparison-glow-primary: rgba(47, 91, 255, 0.22);
+  --comparison-glow-secondary: rgba(91, 123, 255, 0.16);
+  --comparison-glow-blur: 48px;
+  --comparison-cell-bg: color-mix(in srgb, var(--color-bg-card) 76%, transparent);
+  --comparison-head-bg: color-mix(in srgb, var(--color-bg-soft) 82%, transparent);
+  --comparison-asyncode-bg: color-mix(in srgb, color-mix(in srgb, var(--color-bg-card) 92%, var(--brand-primary)) 85%, transparent);
 }
