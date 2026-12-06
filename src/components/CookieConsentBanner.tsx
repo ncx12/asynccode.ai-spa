@@ -15,7 +15,7 @@ export default function CookieConsentBanner({ consent, onChoose }: CookieConsent
   const open = consent === 'unset' || editing;
 
   useLayoutEffect(() => {
-    if (focusWithin.current) (open ? heading : settings).current?.focus();
+    if (focusWithin.current) (open ? heading : settings).current?.focus({ preventScroll: true });
   }, [open]);
 
   return (

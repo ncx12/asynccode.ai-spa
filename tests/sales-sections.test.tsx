@@ -401,6 +401,52 @@ describe('#comparison Who It\'s For block', () => {
     container.remove();
   });
 
+  it('renders the semantic comparison table without inline styles', () => {
+    const section = container.querySelector('section#comparison');
+    expect(section?.querySelector('.comparison-table-wrap > table.comparison-table')).not.toBeNull();
+    expect(section?.querySelectorAll('[style]')).toHaveLength(0);
+  });
+
+  it('defines themed translucent surfaces and a non-interactive responsive glare', () => {
+    const tokens = readFileSync(resolve(process.cwd(), 'src/styles/tokens.css'), 'utf8');
+    const css = readFileSync(resolve(process.cwd(), 'src/styles/sections.css'), 'utf8');
+    const dark = tokens.match(/(?:^|\n):root\s*\{([^}]*)\}/)?.[1] ?? '';
+    const light = tokens.match(/:root\[data-theme='light'\]\s*\{([^}]*)\}/)?.[1] ?? '';
+    for (const theme of [dark, light]) {
+      for (const name of ['glow-primary', 'glow-secondary', 'glow-blur', 'cell-bg', 'head-bg', 'asyncode-bg']) {
+        expect(theme).toMatch(new RegExp(`--comparison-${name}:\\s*[^;]+;`));
+      }
+      for (const name of ['cell-bg', 'head-bg', 'asyncode-bg']) {
+        expect(theme).toMatch(new RegExp(`--comparison-${name}:\\s*color-mix\\(in srgb,[^;]*transparent\\)`));
+      }
+    }
+    const rule = (source: string, selector: string) => {
+      const start = source.indexOf(`${selector} {`);
+      expect(start, `Missing ${selector}`).toBeGreaterThanOrEqual(0);
+      return source.slice(start, source.indexOf('}', start));
+    };
+    const wrap = rule(css, '.comparison-table-wrap');
+    expect(wrap).toMatch(/position: relative/);
+    expect(wrap).toMatch(/isolation: isolate/);
+    expect(wrap).toMatch(/overflow: hidden/);
+    const glare = rule(css, '.comparison-table-wrap::before');
+    for (const declaration of ['position: absolute', 'z-index: 0', 'pointer-events: none', 'radial-gradient', 'blur(var(--comparison-glow-blur))', 'shiftGlowDrift']) {
+      expect(glare).toContain(declaration);
+    }
+    const table = rule(css, '.comparison-table');
+    expect(table).toMatch(/position: relative/);
+    expect(table).toMatch(/z-index: 1/);
+    expect(rule(css, '.comparison-table td')).toContain('--comparison-cell-bg');
+    expect(rule(css, '.comparison-table thead th')).toContain('--comparison-head-bg');
+    expect(rule(css, '.comparison-table .comparison-asyncode')).toContain('--comparison-asyncode-bg');
+    const mobile = css.slice(css.indexOf('@media (max-width: 767px) {\n  .comparison-table-wrap'));
+    expect(rule(mobile, '.comparison-table-wrap')).toContain('overflow: clip');
+    expect(rule(mobile, '.comparison-table tbody tr')).toContain('--comparison-cell-bg');
+    expect(rule(mobile, '.comparison-table tbody th')).toContain('--comparison-head-bg');
+    expect(rule(mobile, '.comparison-table tbody td.comparison-asyncode')).toContain('--comparison-asyncode-bg');
+    expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)\s*\{\s*\.comparison-table-wrap::before\s*\{\s*animation: none;/);
+  });
+
   it('renders the embedded .use-cases group with H3 heading and 4 use-case cards with H4 titles', () => {
     const group = container.querySelector('section#comparison .use-cases[role="group"]');
     expect(group).not.toBeNull();
@@ -727,14 +773,14 @@ describe('#pricing', () => {
     const groupRowCounts = groups.map(
       (group) => group.querySelectorAll('tr:not(.pricing-compare-group-row)').length,
     );
-    expect(groupRowCounts).toEqual([4, 6, 4, 4, 7, 6, 7]);
+    expect(groupRowCounts).toEqual([4, 6, 4, 4, 7, 6, 8]);
 
     const featureRows = Array.from(
       table!.querySelectorAll<HTMLTableRowElement>(
         'tbody.pricing-compare-group tr:not(.pricing-compare-group-row)',
       ),
     );
-    expect(featureRows).toHaveLength(38);
+    expect(featureRows).toHaveLength(39);
 
     const rowMap = new Map<string, string[]>();
 
@@ -824,7 +870,17 @@ describe('#pricing', () => {
       '—',
       'Self-Hosted',
     ]);
-    expect(rowMap.get('Support')).toEqual(['Live chat', 'Live chat', 'Live chat', 'Live chat']);
+    expect(
+      rowMap.get(
+        'Full support for company-wide automations (multi-repo rollout, custom workflows & onboarding)',
+      ),
+    ).toEqual(['—', '—', '—', 'Yes']);
+    expect(rowMap.get('Support & Onboarding')).toEqual([
+      'Onboarding + live engineering chat',
+      'Onboarding + live engineering chat + proactive health alerts',
+      'Priority onboarding + Dedicated Factory Engineer & rollout partner',
+      'Priority onboarding + Dedicated Factory Engineer & rollout partner',
+    ]);
     expect(rowMap.get('Dedicated SLA')).toEqual(['—', '—', '—', 'Yes']);
 
     // 2-line summary footnote under the table (guarantees + typical raw API token spend)
@@ -839,7 +895,7 @@ describe('#pricing', () => {
       'All plans include:',
     );
     expect(footnoteLines[0]?.textContent?.replace(/\s+/g, ' ').trim()).toBe(
-      'All plans include: Encrypted secrets at rest · Configurable per-FR cost cap · Zero charges for failed infrastructure runs · Live chat support.',
+      'All plans include: Encrypted secrets at rest · Configurable per-FR cost cap · Zero charges for failed infrastructure runs · Hands-on onboarding & live engineering chat support (opt-in, zero uninvited code access).',
     );
 
     expect(footnoteLines[1]?.querySelector('strong')?.textContent?.trim()).toBe(

@@ -111,8 +111,8 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     const h1s = Array.from(container.querySelectorAll('h1'));
     const h2s = Array.from(container.querySelectorAll('main h2'));
     expect(h1s).toHaveLength(1);
-    expect(h1s[0]?.textContent).toContain('Describe a feature.');
-    expect(h1s[0]?.textContent).toContain('Ship a tested, previewed PR—without opening an IDE.');
+    expect(h1s[0]?.textContent).toContain('Add a ticket.');
+    expect(h1s[0]?.textContent).toContain('The entire engineering flow runs on its own.');
 
     expect(h2s.map((h) => h.textContent?.trim())).toEqual([
       'IDE copilots speed up typing. They still bottleneck on one human per terminal.',
@@ -171,7 +171,7 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     const topbarCta = container.querySelector<HTMLAnchorElement>('a.topbar-cta');
     expect(topbarCta).not.toBeNull();
     expect(topbarCta?.textContent?.trim()).toBe('Start building');
-    expect(topbarCta?.getAttribute('href')).toBe('https://panel.asyncode.ai/register');
+    expect(topbarCta?.getAttribute('href')).toBe('https://panel.asyncode.ai/en/register');
     expect(topbarCta?.getAttribute('target')).toBeNull();
 
     const topbarActionLabels = Array.from(
@@ -224,14 +224,14 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
 
     expect(
       heroSection.querySelector('h1#hero-heading')?.textContent?.replace(/\s+/g, ' ').trim(),
-    ).toBe('Describe a feature. Ship a tested, previewed PR—without opening an IDE.');
+    ).toBe('Add a ticket. The entire engineering flow runs on its own.');
 
     const heroPrimaryCtas = heroSection.querySelectorAll<HTMLAnchorElement>('a.cta-btn');
     const heroSecondaryCta = heroSection.querySelector<HTMLAnchorElement>('a.cta-btn-secondary');
     expect(heroPrimaryCtas).toHaveLength(1);
-    expect(PANEL_REGISTER_URL).toBe('https://panel.asyncode.ai/register');
+    expect(PANEL_REGISTER_URL).toBe('https://panel.asyncode.ai/en/register');
     expect(heroPrimaryCtas[0]?.textContent?.trim()).toBe('Start building now');
-    expect(heroPrimaryCtas[0]?.getAttribute('href')).toBe('https://panel.asyncode.ai/register');
+    expect(heroPrimaryCtas[0]?.getAttribute('href')).toBe('https://panel.asyncode.ai/en/register');
     expect(heroSecondaryCta?.textContent?.trim()).toBe('Book a live demo');
     expect(heroSecondaryCta?.getAttribute('href')).toBe('#contact');
 
@@ -242,11 +242,13 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     );
     expect(HERO_VALUE_ITEMS).toEqual([
       'Start in 2 minutes',
+      'Any tech stack (TS, Python, PHP, Go, Java, .NET…)',
+      'UI/UX design systems & complex layouts',
       'Built-in Factory Constitutions',
       'Run 5+ tickets in parallel',
       'Advanced AI-powered cost optimization',
       'BYOK (0% markup) or Managed AI',
-      'Design systems & complex layouts',
+      'Full support for company-wide automations',
     ]);
     expect(valueItems).toEqual([...HERO_VALUE_ITEMS]);
 
@@ -612,18 +614,30 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
       ]),
     );
 
-    // Section 9: Final CTA (self-serve register + static demo mailto, zero backend forms)
+    // Section 9: Final CTA (self-serve register + static demo & contact mailto, zero backend forms)
     const contactSection = container.querySelector('section#contact')!;
     expect(container.querySelectorAll('form')).toHaveLength(0);
     const finalPrimaryCta = contactSection.querySelector<HTMLAnchorElement>('.final-cta-panel a.cta-btn');
-    const finalSecondaryCta =
-      contactSection.querySelector<HTMLAnchorElement>('a.cta-btn-secondary');
-    expect(finalPrimaryCta?.textContent?.trim()).toBe('Start building now');
-    expect(finalPrimaryCta?.getAttribute('href')).toBe('https://panel.asyncode.ai/register');
-    expect(finalSecondaryCta?.textContent?.trim()).toBe('Book a live demo');
-    expect(finalSecondaryCta?.getAttribute('href')).toBe(
-      'mailto:hello@asyncode.ai?subject=asyncode.ai%20Live%20Demo%20Request',
+    const finalSecondaryCtas = Array.from(
+      contactSection.querySelectorAll<HTMLAnchorElement>('.final-cta-panel a.cta-btn-secondary'),
     );
+    expect(finalPrimaryCta?.textContent?.trim()).toBe('Start building now');
+    expect(finalPrimaryCta?.getAttribute('href')).toBe('https://panel.asyncode.ai/en/register');
+    expect(
+      finalSecondaryCtas.map((cta) => ({
+        label: cta.textContent?.trim(),
+        href: cta.getAttribute('href'),
+      })),
+    ).toEqual([
+      {
+        label: 'Book a live demo',
+        href: 'mailto:hello@asyncode.ai?subject=asyncode.ai%20Live%20Demo%20Request',
+      },
+      {
+        label: 'Contact us',
+        href: 'mailto:hello@asyncode.ai',
+      },
+    ]);
   });
 
   it('renders the Pricing v3 region, 4 flat-fee plans with Starter = 1 project and featured Team, 7 CTA destinations, container-scroll table CSS, and closes the mobile menu when Pricing is selected', () => {
@@ -685,7 +699,7 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
           'Deterministic Code Test Gate + Cross-Model Code Review with automated fix loops & 2-iteration cap',
           'Per-branch live preview URLs (*.asyncode.dev)',
           'Live Agent Stream, in-flight task chat & per-step token, USD & KV-Cache telemetry',
-          'Live chat support',
+          'Hands-on onboarding & live engineering chat support (opt-in help whenever a pipeline or preview needs tuning)',
         ],
         price: '$49',
         pricePeriod: '/ month',
@@ -695,7 +709,7 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
         ctas: [
           {
             label: 'Get started',
-            href: 'https://panel.asyncode.ai/register?plan=starter',
+            href: 'https://panel.asyncode.ai/en/register?plan=starter',
             isPrimary: true,
           },
           {
@@ -720,7 +734,7 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
           'Full Agent Telemetry & Config Checkpoints (Time Points) — Before vs. After cost, latency & quality impact comparison',
           'AI Telemetry Analyst — plain-language (EN/PL) answers on exact telemetry, Post-Checkpoint Insights & 1-click Recommendation → Feature Request',
           'Team RBAC',
-          'Live chat support',
+          'Hands-on onboarding, proactive pipeline health alerts & live engineering chat support (opt-in)',
         ],
         price: '$149',
         pricePeriod: '/ month',
@@ -730,7 +744,7 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
         ctas: [
           {
             label: 'Get started',
-            href: 'https://panel.asyncode.ai/register?plan=team',
+            href: 'https://panel.asyncode.ai/en/register?plan=team',
             isPrimary: true,
           },
           {
@@ -752,8 +766,8 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
           'Per-client agent pools & tailored constitutions across heterogeneous stacks (Laravel, Next.js, Python, Go)',
           'Automatic Epic splitting for complex multi-module requests',
           'Cross-project & per-client cost telemetry for margin control',
-          'Priority onboarding',
-          'Live chat support',
+          'Dedicated Factory Engineer & rollout partner (priority onboarding & opt-in troubleshooting)',
+          'Live engineering chat support',
         ],
         price: '$399',
         pricePeriod: '/ month',
@@ -763,7 +777,7 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
         ctas: [
           {
             label: 'Get started',
-            href: 'https://panel.asyncode.ai/register?plan=agency',
+            href: 'https://panel.asyncode.ai/en/register?plan=agency',
             isPrimary: true,
           },
           {
@@ -785,7 +799,8 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
           'Per-project CLI-first execution with your own CLI tools & VPC/internal LLM providers + API fallback',
           'Gross vs. net cost telemetry across CLI & API providers with full on-prem data ownership',
           'SSO / SAML, bespoke org-wide compliance/security constitutions & dedicated SLA',
-          'Live chat support',
+          'Full hands-on support for company-wide automations — multi-repo rollout, custom workflows & team onboarding',
+          'Live engineering chat support',
         ],
         price: 'from $999',
         pricePeriod: '/ month',
@@ -795,7 +810,7 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
         ctas: [
           {
             label: 'Contact sales',
-            href: '#contact',
+            href: 'mailto:hello@asyncode.ai?subject=asyncode.ai%20Enterprise%20Plan',
             isPrimary: true,
           },
         ],
@@ -818,7 +833,7 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
       expect(pointEls).toHaveLength(expected.points.length);
       const points = pointEls.map((li) => li.querySelector('.pricing-point-text')?.textContent?.trim());
       expect(points).toEqual(expected.points);
-      expect(points.filter((point) => point === 'Live chat support')).toHaveLength(1);
+      expect(points.filter((point) => /live engineering chat support/i.test(point ?? ''))).toHaveLength(1);
 
       for (const svg of Array.from(card.querySelectorAll('.pricing-point-icon svg'))) {
         expect(svg.getAttribute('width')).toBe('18');
@@ -853,18 +868,35 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
       });
     });
 
-    // Total CTAs across Pricing: 7 native links (4 #contact links + 3 same-tab plan-aware register links)
+    // Total CTAs across Pricing: 7 native links (3 #contact links + 1 enterprise mailto link + 3 same-tab plan-aware register links)
     const allPricingCtas = Array.from(pricingSection.querySelectorAll<HTMLAnchorElement>('.pricing-actions a'));
     expect(allPricingCtas).toHaveLength(7);
-    expect(allPricingCtas.filter((a) => a.getAttribute('href') === '#contact')).toHaveLength(4);
+    expect(allPricingCtas.filter((a) => a.getAttribute('href') === '#contact')).toHaveLength(3);
+    expect(
+      allPricingCtas.filter(
+        (a) => a.getAttribute('href') === 'mailto:hello@asyncode.ai?subject=asyncode.ai%20Enterprise%20Plan',
+      ),
+    ).toHaveLength(1);
+
+    // Company-wide automations highlight block below the pricing comparison table
+    const automationsPanel = pricingSection.querySelector<HTMLElement>('.company-automations-panel');
+    expect(automationsPanel).not.toBeNull();
+    expect(automationsPanel?.querySelector('#company-automations-heading')?.textContent?.trim()).toBe(
+      'Full hands-on support for company-wide automations.',
+    );
+    expect(automationsPanel?.querySelectorAll('.company-automations-card')).toHaveLength(3);
+    const automationsCta = automationsPanel?.querySelector<HTMLAnchorElement>('a.cta-btn');
+    expect(automationsCta?.getAttribute('href')).toBe(
+      'mailto:hello@asyncode.ai?subject=asyncode.ai%20Company-Wide%20Automation',
+    );
     expect(
       allPricingCtas
         .map((a) => a.getAttribute('href'))
-        .filter((href) => href?.startsWith('https://panel.asyncode.ai/register?plan=')),
+        .filter((href) => href?.startsWith('https://panel.asyncode.ai/en/register?plan=')),
     ).toEqual([
-      'https://panel.asyncode.ai/register?plan=starter',
-      'https://panel.asyncode.ai/register?plan=team',
-      'https://panel.asyncode.ai/register?plan=agency',
+      'https://panel.asyncode.ai/en/register?plan=starter',
+      'https://panel.asyncode.ai/en/register?plan=team',
+      'https://panel.asyncode.ai/en/register?plan=agency',
     ]);
 
     // Responsive 4-column desktop / 2-column tablet / 1-column mobile CSS grid rules, hover/reduced-motion glow gating, and container-scroll comparison table CSS
@@ -1249,6 +1281,7 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
       const selector = (match[1] ?? '').replace(/\/\*[\s\S]*?\*\//g, '').trim();
       expect(
         selector === '.topbar' ||
+          selector === '.comparison-table-wrap::before' ||
           selector.startsWith('.section-hero') ||
           selector.startsWith('.section-shift') ||
           selector.startsWith('.section-pricing') ||
@@ -1274,12 +1307,12 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     expect(viteConfig).toMatch(/preview:\s*\{[\s\S]*?allowedHosts:\s*\[\s*['"]\.asyncode\.dev['"]\s*\]/);
   });
 
-  it('mounts ThemeToggle first in .topbar-actions, syncs with data-theme, toggles light/dark with localStorage persistence, and defines token-only CSS rules (dark by default)', () => {
-    // 1. Default fallback when html[data-theme] is absent -> now 'dark' (app-level boot)
+  it('mounts ThemeToggle first in .topbar-actions, syncs with data-theme, toggles light/dark with localStorage persistence, and defines token-only CSS rules', () => {
+    // 1. Default fallback when html[data-theme] is absent -> 'dark'
     document.documentElement.removeAttribute('data-theme');
     localStorage.removeItem('ui.theme');
-    const lightContainer = renderApp();
-    const actions = lightContainer.querySelector('.topbar-actions')!;
+    const darkContainer = renderApp();
+    const actions = darkContainer.querySelector('.topbar-actions')!;
     expect(actions).not.toBeNull();
     expect(actions.children).toHaveLength(3);
     expect(actions.children[0]?.classList.contains('theme-toggle')).toBe(true);
@@ -1290,10 +1323,9 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     expect(toggleBtn).not.toBeNull();
     expect(toggleBtn.getAttribute('type')).toBe('button');
     expect(toggleBtn.getAttribute('aria-label')).toBe('Toggle theme');
-    // Default theme is dark; aria-pressed reflects 'light' state when theme === 'light'
     expect(toggleBtn.getAttribute('aria-pressed')).toBe('false');
 
-    // Dark mode renders SunIcon (circle stroke), 16x16, aria-hidden=true
+    // Dark mode renders SunIcon (circle + lines, 16x16, aria-hidden="true")
     const initialSvg = toggleBtn.querySelector('svg')!;
     expect(initialSvg).not.toBeNull();
     expect(initialSvg.getAttribute('width')).toBe('16');
@@ -1312,6 +1344,7 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     const lightSvg = toggleBtn.querySelector('svg')!;
     expect(lightSvg.getAttribute('aria-hidden')).toBe('true');
     expect(lightSvg.querySelector('path')).not.toBeNull();
+    expect(lightSvg.querySelector('circle')).toBeNull();
 
     // Click again -> switches back to 'dark' and tolerates localStorage.setItem throwing
     vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
@@ -1320,12 +1353,20 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     act(() => {
       toggleBtn.click();
     });
-    // Default theme is dark; aria-pressed reflects 'light' state when theme === 'light'
     expect(toggleBtn.getAttribute('aria-pressed')).toBe('false');
     expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
 
-    // 2. With no stored preference, the pre-hydrated dark theme is retained.
+    // The rejected write left 'light' in storage; clear it so the attribute fallback is exercised.
     localStorage.removeItem('ui.theme');
+
+    // 2. Lazy initializer reads pre-hydrated html[data-theme="light"] and html[data-theme="dark"]
+    document.documentElement.setAttribute('data-theme', 'light');
+    const preHydratedLightContainer = renderApp();
+    const lightToggleBtn =
+      preHydratedLightContainer.querySelector<HTMLButtonElement>('button.theme-toggle')!;
+    expect(lightToggleBtn.getAttribute('aria-pressed')).toBe('true');
+    expect(lightToggleBtn.querySelector('svg path')).not.toBeNull();
+
     document.documentElement.setAttribute('data-theme', 'dark');
     const preHydratedDarkContainer = renderApp();
     const darkToggleBtn =

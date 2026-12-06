@@ -6,11 +6,13 @@ import { PANEL_REGISTER_URL } from '../constants/navigation';
 
 export const HERO_VALUE_ITEMS: readonly string[] = [
   'Start in 2 minutes',
+  'Any tech stack (TS, Python, PHP, Go, Java, .NET…)',
+  'UI/UX design systems & complex layouts',
   'Built-in Factory Constitutions',
   'Run 5+ tickets in parallel',
   'Advanced AI-powered cost optimization',
   'BYOK (0% markup) or Managed AI',
-  'Design systems & complex layouts',
+  'Full support for company-wide automations',
 ];
 
 export default function Hero() {
@@ -30,18 +32,19 @@ export default function Hero() {
       <div className="hero-section-blend" aria-hidden="true" />
       <div className="container hero-grid">
         <div className="hero-copy">
-          <span className="hero-eyebrow">SELF-SERVE SPEC-TO-PR FACTORY</span>
+          <span className="hero-eyebrow">AUTONOMOUS TICKET-TO-PR WORKFLOW</span>
           <h1 id="hero-heading" className="hero-title">
-            Describe a feature.{' '}
+            Add a ticket.{' '}
             <span className="hero-title-line">
-              Ship a tested, previewed PR—without opening an IDE.
+              The entire engineering flow runs on its own.
             </span>
           </h1>
           <p className="hero-lead">
-            <strong>asyncode.ai</strong> turns plain-language tickets into merge-ready Pull
-            Requests. A multi-LLM pipeline across <strong>Claude, OpenAI, and Gemini</strong> writes
-            the code in an isolated <code>git worktree</code>, runs cross-model and visual review,
-            and hands you a live preview.
+            <strong>asyncode.ai</strong> works on any tech stack and Git repo—running the full
+            engineering and UI/UX design flow automatically: spec, architecture, implementation in
+            an isolated <code>git worktree</code>, tests, visual audit, and cross-model code review
+            across <strong>Claude, OpenAI, and Gemini</strong>, delivering a live-previewed,
+            merge-ready PR.
           </p>
           <div className="hero-actions">
             <a href={PANEL_REGISTER_URL} className="cta-btn">

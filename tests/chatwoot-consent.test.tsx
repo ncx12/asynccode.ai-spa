@@ -95,11 +95,14 @@ describe('cookie consent', () => {
     expect(sdkScript()).toBeNull();
   });
 
-  it('restores rejection, focuses the settings and returns focus to the banner', async () => {
+  it('restores rejection, focuses the settings without scrolling and returns focus to the banner', async () => {
     mount();
+    const focusSpy = vi.spyOn(HTMLElement.prototype, 'focus');
     await click('Reject chat cookies');
     expect(localStorage.getItem(key)).toBe('rejected');
     expect(document.activeElement).toBe(button('Cookie settings'));
+    expect(focusSpy).toHaveBeenCalledWith({ preventScroll: true });
+    focusSpy.mockRestore();
     await click('Cookie settings');
     expect(document.activeElement).toBe(container.querySelector('#cookie-consent-heading'));
     act(() => root?.unmount());

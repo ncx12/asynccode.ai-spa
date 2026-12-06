@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from '../src/App';
 
 const projectRoot = resolve(__dirname, '..');
-const registerUrl = 'https://panel.asyncode.ai/register';
+const registerUrl = 'https://panel.asyncode.ai/en/register';
 const obsoleteIds = ['capabilities', 'speckit', 'multi-llm', 'review', 'live-stream', 'use-cases'];
 
 describe('landing page architecture', () => {

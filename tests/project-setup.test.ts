@@ -30,6 +30,7 @@ describe('Project setup & static assets', () => {
     const doc = parser.parseFromString(html, 'text/html');
 
     expect(doc.documentElement.getAttribute('lang')).toBe('en');
+    expect(doc.documentElement.getAttribute('data-theme')).toBe('dark');
 
     const viewport = doc.querySelector('meta[name="viewport"]');
     expect(viewport).not.toBeNull();
@@ -46,7 +47,7 @@ describe('Project setup & static assets', () => {
     const themeScriptText = headScripts.map((s) => s.textContent ?? '').join('\n');
     expect(themeScriptText).toContain("localStorage.getItem('ui.theme')");
     expect(themeScriptText).toContain("var theme = 'dark'");
-    expect(themeScriptText).not.toContain('(prefers-color-scheme');
+    expect(themeScriptText).not.toContain('prefers-color-scheme');
     expect(themeScriptText).toContain("document.documentElement.setAttribute('data-theme', theme)");
 
     const ogImage = doc.querySelector('meta[property="og:image"]');
@@ -156,7 +157,7 @@ describe('Project setup & static assets', () => {
 
     const heading = document.querySelector('#app h1');
     expect(heading).not.toBeNull();
-    expect(heading?.textContent).toContain('Describe a feature.');
+    expect(heading?.textContent).toContain('Add a ticket.');
     expect(document.querySelector('#app section#how')).not.toBeNull();
     expect(document.querySelector('#app section#contact')).not.toBeNull();
     expect(document.querySelector('#app footer.site-footer')).not.toBeNull();

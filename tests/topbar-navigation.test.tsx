@@ -204,9 +204,9 @@ describe('Topbar active-section scroll-spy integration', () => {
       (instance) => instance.options?.rootMargin === ACTIVE_SECTION_ROOT_MARGIN,
     );
     expect(activeObserver).toBeDefined();
-    expect(activeObserver!.observedElements).toHaveLength(7);
+    expect(activeObserver!.observedElements).toHaveLength(8);
     expect(activeObserver!.observedElements.map((el) => el.id)).toEqual(
-      ['how', 'quality', 'cost-control', 'telemetry', 'proof', 'comparison', 'pricing'],
+      ['how', 'quality', 'cost-control', 'telemetry', 'proof', 'comparison', 'pricing', 'contact'],
     );
 
     const nav = container.querySelector<HTMLElement>('.topbar-nav')!;
@@ -262,10 +262,17 @@ describe('Topbar active-section scroll-spy integration', () => {
     ]));
     expectActiveLink('#telemetry', 'Telemetry & Proof');
 
+    const contactSection = container.querySelector('section#contact')!;
+    act(() => activeObserver!.triggerEntries([
+      { target: proofSection, isIntersecting: false },
+      { target: contactSection, isIntersecting: true },
+    ]));
+    expectActiveLink('#contact', 'Contact');
+
     // Leaving the last observed section clears the active state.
     act(() => {
       activeObserver!.triggerEntries([
-        { target: proofSection, isIntersecting: false },
+        { target: contactSection, isIntersecting: false },
       ]);
     });
 
@@ -286,7 +293,7 @@ describe('Topbar active-section scroll-spy integration', () => {
 
     const container = mountApp();
     const nav = container.querySelector<HTMLElement>('.topbar-nav')!;
-    expect(nav.querySelectorAll('a.topbar-link')).toHaveLength(5);
+    expect(nav.querySelectorAll('a.topbar-link')).toHaveLength(6);
     expect(nav.querySelectorAll('[aria-current]')).toHaveLength(0);
     expect(nav.querySelectorAll('a.is-active')).toHaveLength(0);
   });
