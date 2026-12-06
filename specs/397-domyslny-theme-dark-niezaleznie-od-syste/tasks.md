@@ -7,7 +7,7 @@
   - Bez zmian w handleClick (zachowujemy zapis pod 'ui.theme').
   - Uruchom typecheck i build.
 
-- [ ] T002 [US1] [C:3] **Test: domyślny motyw i respektowanie preferencji**:
+- [X] T002 [US1] [C:3] **Test: domyślny motyw i respektowanie preferencji**:
   - Dodaj tests/theme-default.test.tsx z dwoma scenariuszami:
     1) Brak localStorage['ui.theme'] → po wyrenderowaniu <App /> html posiada data-theme='dark'.
     2) localStorage['ui.theme']='light' → po wyrenderowaniu <App /> html posiada data-theme='light'.
