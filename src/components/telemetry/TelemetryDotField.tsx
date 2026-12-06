@@ -115,9 +115,6 @@ export default function TelemetryDotField({ areaRef }: { areaRef: RefObject<HTML
     if (motion?.addEventListener) motion.addEventListener('change', onMotionChange);
     else motion?.addListener?.(onMotionChange);
 
-    // If we start in view, kick the loop
-    // IntersectionObserver callback will update inView asynchronously; draw a static frame now
-    drawSparkleField(context, state, !reducedMotion && inView && !document.hidden);
     start();
 
     return () => {
