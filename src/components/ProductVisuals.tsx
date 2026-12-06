@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import StrokeIcon from './icons/StrokeIcon';
 import TelemetryAnalyst from './telemetry/TelemetryAnalyst';
+import TelemetryDotField from './telemetry/TelemetryDotField';
 
 export const TIME_POINTS_VIDEO_SRC = '/assets/video/time-points-demo.webm';
 export const TIME_POINTS_POSTER_SRC = '/assets/video/time-points-poster.png';
@@ -137,12 +138,17 @@ export default function ProductVisuals() {
     }
   }
 
+  const sectionRef = useRef<HTMLElement | null>(null);
+
   return (
     <section
       id="telemetry"
       className="section-visuals section-pad section-fade"
       aria-labelledby="telemetry-heading"
+      ref={sectionRef as any}
     >
+      {/* Decorative dot background */}
+      <TelemetryDotField areaRef={sectionRef} />
       <div className="container">
         <header className="section-header">
           <span className="section-eyebrow telemetry-eyebrow">CONTROLLED TELEMETRY</span>
