@@ -32,22 +32,11 @@ export function gtmTagManager(gtmId?: string): Plugin {
         `})(window,document,'script','dataLayer','${containerId}');`;
 
       return [
-        // 1) Inline initialization snippet required by spec: dataLayer + gtag() + initial 'js' event
-        {
-          tag: 'script',
-          injectTo: 'head',
-          children:
-            `window.dataLayer = window.dataLayer || [];` +
-            `function gtag(){dataLayer.push(arguments);}` +
-            `gtag('js', new Date());`,
-        },
-        // 2) Official GTM bootstrap IIFE that asynchronously loads gtm.js for the container
         {
           tag: 'script',
           injectTo: 'head',
           children: bootstrapScript,
         },
-        // 3) <noscript> iframe fallback at the start of <body>
         {
           tag: 'noscript',
           injectTo: 'body-prepend',
