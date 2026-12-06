@@ -36,7 +36,7 @@ export default function Hero() {
           <h1 id="hero-heading" className="hero-title">
             Add a ticket.{' '}
             <span className="hero-title-line">
-              The entire engineering flow runs on its own.
+              Watch the entire engineering flow run live.
             </span>
           </h1>
           <p className="hero-lead">

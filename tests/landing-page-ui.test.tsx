@@ -112,7 +112,7 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     const h2s = Array.from(container.querySelectorAll('main h2'));
     expect(h1s).toHaveLength(1);
     expect(h1s[0]?.textContent).toContain('Add a ticket.');
-    expect(h1s[0]?.textContent).toContain('The entire engineering flow runs on its own.');
+    expect(h1s[0]?.textContent).toContain('Watch the entire engineering flow run live.');
 
     expect(h2s.map((h) => h.textContent?.trim())).toEqual([
       'IDE copilots speed up typing. They still bottleneck on one human per terminal.',
@@ -224,7 +224,7 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
 
     expect(
       heroSection.querySelector('h1#hero-heading')?.textContent?.replace(/\s+/g, ' ').trim(),
-    ).toBe('Add a ticket. The entire engineering flow runs on its own.');
+    ).toBe('Add a ticket. Watch the entire engineering flow run live.');
 
     const heroPrimaryCtas = heroSection.querySelectorAll<HTMLAnchorElement>('a.cta-btn');
     const heroSecondaryCta = heroSection.querySelector<HTMLAnchorElement>('a.cta-btn-secondary');
