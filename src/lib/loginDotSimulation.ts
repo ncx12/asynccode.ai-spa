@@ -54,7 +54,7 @@ function clampUnit(value: number) {
   return Math.min(1, Math.max(0, value));
 }
 
-function createGrid(width: number, height: number): Dot[] {
+export function createGrid(width: number, height: number): Dot[] {
   if (width <= 0 || height <= 0) return [];
 
   let spacing = Math.max(BASE_SPACING, Math.ceil(Math.sqrt(width * height / MAX_DOTS)));
@@ -205,7 +205,7 @@ function mixChannel(start: number, end: number, ratio: number) {
   return Math.round(start + (end - start) * ratio);
 }
 
-function dotColor(highlight: number, alpha: number) {
+export function dotColor(highlight: number, alpha: number) {
   const ratio = highlight <= 0.5 ? 2 * highlight : (highlight - 0.5) * 2;
   const [red, green, blue] = highlight <= 0.5
     ? [mixChannel(138, 91, ratio), mixChannel(144, 123, ratio), mixChannel(160, 255, ratio)]
