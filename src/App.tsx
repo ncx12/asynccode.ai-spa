@@ -17,6 +17,7 @@ import { PRIVACY_POLICY, TERMS_OF_SERVICE } from './constants/legal';
 import { NAV_LINKS, PANEL_LOGIN_URL, PANEL_REGISTER_URL } from './constants/navigation';
 import { useActiveSection } from './hooks/useActiveSection';
 import { useCookieConsent } from './hooks/useCookieConsent';
+import { useSectionFade } from './hooks/useSectionFade';
 import { activateChatwoot } from './lib/chatwoot';
 import { resolveRoute } from './lib/route';
 import LegalPage from './pages/LegalPage';
@@ -65,44 +66,7 @@ function LandingPage() {
     };
   }, [isMobileNavOpen]);
 
-  useEffect(() => {
-    if (typeof window === 'undefined' || typeof IntersectionObserver === 'undefined') {
-      return;
-    }
-
-    const prefersReducedMotion =
-      typeof window.matchMedia === 'function' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReducedMotion) {
-      return;
-    }
-
-    const fadeElements = Array.from(document.querySelectorAll<HTMLElement>('.section-fade'));
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('is-visible');
-            observer.unobserve(entry.target);
-          }
-        }
-      },
-      { threshold: 0.1 },
-    );
-
-    for (const el of fadeElements) {
-      const rect = el.getBoundingClientRect();
-      const alreadyInView = rect.top < window.innerHeight * 0.9;
-      el.classList.add('will-animate');
-      if (alreadyInView) {
-        el.classList.add('is-visible');
-      } else {
-        observer.observe(el);
-      }
-    }
-
-    return () => observer.disconnect();
-  }, []);
+  useSectionFade();
 
   return (
     <>

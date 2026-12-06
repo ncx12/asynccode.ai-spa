@@ -97,7 +97,7 @@ export const PRICING_PLANS: readonly PricingPlan[] = [
       'Deterministic Code Test Gate + Cross-Model Code Review with automated fix loops & 2-iteration cap',
       'Per-branch live preview URLs (*.asyncode.dev)',
       'Live Agent Stream, in-flight task chat & per-step token, USD & KV-Cache telemetry',
-      'Live chat support',
+      'Hands-on onboarding & live engineering chat support (opt-in help whenever a pipeline or preview needs tuning)',
     ],
     price: '$49',
     pricePeriod: '/ month',
@@ -134,7 +134,7 @@ export const PRICING_PLANS: readonly PricingPlan[] = [
       'Full Agent Telemetry & Config Checkpoints (Time Points) — Before vs. After cost, latency & quality impact comparison',
       'AI Telemetry Analyst — plain-language (EN/PL) answers on exact telemetry, Post-Checkpoint Insights & 1-click Recommendation → Feature Request',
       'Team RBAC',
-      'Live chat support',
+      'Hands-on onboarding, proactive pipeline health alerts & live engineering chat support (opt-in)',
     ],
     price: '$149',
     pricePeriod: '/ month',
@@ -166,8 +166,8 @@ export const PRICING_PLANS: readonly PricingPlan[] = [
       'Per-client agent pools & tailored constitutions across heterogeneous stacks (Laravel, Next.js, Python, Go)',
       'Automatic Epic splitting for complex multi-module requests',
       'Cross-project & per-client cost telemetry for margin control',
-      'Priority onboarding',
-      'Live chat support',
+      'Dedicated Factory Engineer & rollout partner (priority onboarding & opt-in troubleshooting)',
+      'Live engineering chat support',
     ],
     price: '$399',
     pricePeriod: '/ month',
@@ -199,7 +199,8 @@ export const PRICING_PLANS: readonly PricingPlan[] = [
       'Per-project CLI-first execution with your own CLI tools & VPC/internal LLM providers + API fallback',
       'Gross vs. net cost telemetry across CLI & API providers with full on-prem data ownership',
       'SSO / SAML, bespoke org-wide compliance/security constitutions & dedicated SLA',
-      'Live chat support',
+      'Full hands-on support for company-wide automations — multi-repo rollout, custom workflows & team onboarding',
+      'Live engineering chat support',
     ],
     price: 'from $999',
     pricePeriod: '/ month',
@@ -209,7 +210,7 @@ export const PRICING_PLANS: readonly PricingPlan[] = [
     ctas: [
       {
         label: 'Contact sales',
-        href: '#contact',
+        href: 'mailto:hello@asyncode.ai?subject=asyncode.ai%20Enterprise%20Plan',
         variant: 'primary',
       },
     ],
@@ -643,13 +644,23 @@ export const PRICING_COMPARISON_GROUPS: readonly PricingComparisonGroup[] = [
         },
       },
       {
-        id: 'support',
-        label: 'Support',
+        id: 'company-wide-automations',
+        label: 'Full support for company-wide automations (multi-repo rollout, custom workflows & onboarding)',
         values: {
-          starter: 'Live chat',
-          team: 'Live chat',
-          agency: 'Live chat',
-          enterprise: 'Live chat',
+          starter: PRICING_NOT_INCLUDED,
+          team: PRICING_NOT_INCLUDED,
+          agency: PRICING_NOT_INCLUDED,
+          enterprise: PRICING_INCLUDED,
+        },
+      },
+      {
+        id: 'support',
+        label: 'Support & Onboarding',
+        values: {
+          starter: 'Onboarding + live engineering chat',
+          team: 'Onboarding + live engineering chat + proactive health alerts',
+          agency: 'Priority onboarding + Dedicated Factory Engineer & rollout partner',
+          enterprise: 'Priority onboarding + Dedicated Factory Engineer & rollout partner',
         },
       },
     ],
@@ -660,7 +671,7 @@ export const PRICING_ALL_PLANS_INCLUDE: readonly string[] = [
   'Encrypted secrets at rest',
   'Configurable per-FR cost cap',
   'Zero charges for failed infrastructure runs',
-  'Live chat support',
+  'Hands-on onboarding & live engineering chat support (opt-in, zero uninvited code access)',
 ];
 
 export interface PricingTokenSpendRange {
@@ -680,6 +691,40 @@ export const PRICING_TYPICAL_TOKEN_SPEND: readonly PricingTokenSpendRange[] = [
 ];
 
 export const PRICING_TOKEN_SPEND_ROI = '~20 shipped PRs/month ≈ $45–$75 in raw API tokens';
+
+export interface CompanyAutomationPillar {
+  readonly id: string;
+  readonly index: string;
+  readonly title: string;
+  readonly description: string;
+}
+
+export const COMPANY_AUTOMATION_PILLARS: readonly CompanyAutomationPillar[] = [
+  {
+    id: 'multi-repo-rollout',
+    index: '01',
+    title: 'Multi-Repo & Org-Wide Rollout',
+    description:
+      'From your first pilot repo to standardized autonomous delivery across every engineering squad, service, and legacy stack.',
+  },
+  {
+    id: 'custom-workflows',
+    index: '02',
+    title: 'Custom Constitutions & Integrations',
+    description:
+      'Tailored Factory Constitutions, CI/CD & issue-tracker workflows, VPC/self-hosted deployment, and multi-LLM cost guardrails.',
+  },
+  {
+    id: 'team-enablement',
+    index: '03',
+    title: 'Dedicated Engineering Partner',
+    description:
+      'Hands-on onboarding for CTOs, tech leads, and Product Owners—plus ongoing support as you scale automations company-wide.',
+  },
+];
+
+export const COMPANY_AUTOMATION_MAILTO =
+  'mailto:hello@asyncode.ai?subject=asyncode.ai%20Company-Wide%20Automation';
 
 function renderCompareCell(value: string, plan: PricingPlan) {
   const featuredClass = plan.featured ? 'pricing-compare-featured' : undefined;
@@ -955,6 +1000,46 @@ export default function Pricing() {
             </p>
           </div>
         </div>
+
+        <aside
+          className="company-automations-panel"
+          aria-labelledby="company-automations-heading"
+        >
+          <div className="company-automations-header">
+            <span className="section-eyebrow company-automations-eyebrow">
+              COMPANY-WIDE AUTOMATIONS
+            </span>
+            <h3 id="company-automations-heading" className="company-automations-heading">
+              Full hands-on support for company-wide automations.
+            </h3>
+            <p className="company-automations-lead">
+              Going beyond a single repository? Our engineering team works directly with yours to
+              design, deploy, and scale autonomous delivery across your entire organization—so
+              automation becomes a company-wide standard, not an isolated experiment.
+            </p>
+          </div>
+
+          <ul className="company-automations-grid" role="list">
+            {COMPANY_AUTOMATION_PILLARS.map((pillar) => (
+              <li key={pillar.id} className="company-automations-card">
+                <span className="company-automations-index" aria-hidden="true">
+                  {pillar.index}
+                </span>
+                <p className="company-automations-card-title">{pillar.title}</p>
+                <p className="company-automations-card-desc">{pillar.description}</p>
+              </li>
+            ))}
+          </ul>
+
+          <div className="company-automations-actions">
+            <a href={COMPANY_AUTOMATION_MAILTO} className="cta-btn">
+              Talk to us about company-wide rollout <span aria-hidden="true">→</span>
+            </a>
+            <span className="company-automations-note">
+              Direct engineering contact · hello@asyncode.ai
+            </span>
+          </div>
+        </aside>
       </div>
     </section>
   );

@@ -9,7 +9,7 @@ function getInitialTheme(): Theme {
       return attr;
     }
   }
-  return 'light';
+  return 'dark';
 }
 
 export default function ThemeToggle() {

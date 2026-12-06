@@ -253,7 +253,7 @@ describe('login dot effect mounted by Hero', () => {
     expect(browser.samples).toHaveLength(0);
     expect(browser.frames.size).toBe(0);
     expect(browser.observe).not.toHaveBeenCalled();
-    expect(host.querySelector('#hero-heading')?.textContent).toContain('Describe a feature.');
+    expect(host.querySelector('#hero-heading')?.textContent).toContain('Add a ticket.');
     expect(host.querySelector('#hero .hero-actions a[href="#contact"]')?.textContent).toBe('Book a live demo');
   });
 

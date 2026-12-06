@@ -545,7 +545,7 @@
 
 .section-fade.will-animate.is-visible {
   opacity: 1;
-  transform: translateY(0);
+  transform: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -2226,6 +2226,12 @@ html[data-theme='light'] .topbar-logo-mobile {
   border-top: 1px solid var(--color-border);
 }
 
+.section-pricing.section-fade.will-animate {
+  opacity: 1;
+  transform: none;
+  transition: none;
+}
+
 .section-pricing::before {
   content: '';
   position: absolute;
@@ -2957,6 +2963,125 @@ html[data-theme='light'] .topbar-logo-mobile {
 
   .pricing-compare-table thead th.pricing-compare-featured {
     border-top: 2px solid CanvasText;
+  }
+}
+
+/* ── Company-Wide Automations Highlight (Pricing footer callout) ────────── */
+.company-automations-panel {
+  margin-top: var(--space-48);
+  padding: var(--space-32);
+  border: 1px solid color-mix(in srgb, var(--color-accent-brand) 38%, var(--color-border));
+  border-radius: var(--radius-lg);
+  background-color: var(--color-bg-card);
+  display: grid;
+  gap: var(--space-24);
+}
+
+.company-automations-header {
+  display: grid;
+  gap: var(--space-12);
+  max-width: 68ch;
+}
+
+.company-automations-eyebrow {
+  font-family: var(--font-mono);
+  color: var(--color-accent-brand);
+}
+
+.company-automations-heading {
+  font-size: clamp(22px, 2.8vw, 30px);
+  font-weight: 600;
+  line-height: var(--lh-subhead);
+  letter-spacing: -0.02em;
+  color: var(--color-fg);
+}
+
+.company-automations-lead {
+  font-size: var(--text-body);
+  line-height: var(--lh-lead);
+  color: var(--color-fg-muted);
+}
+
+.company-automations-grid {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-16);
+}
+
+.company-automations-card {
+  padding: var(--space-20);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background-color: var(--color-bg-soft);
+  display: grid;
+  align-content: start;
+  gap: var(--space-8);
+}
+
+.company-automations-index {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--color-accent-brand);
+  letter-spacing: 0.08em;
+}
+
+.company-automations-card-title {
+  font-size: var(--text-body);
+  font-weight: 600;
+  line-height: var(--lh-subhead);
+  color: var(--color-fg);
+}
+
+.company-automations-card-desc {
+  font-size: var(--text-small);
+  line-height: var(--lh-body);
+  color: var(--color-fg-muted);
+}
+
+.company-automations-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-16);
+}
+
+.company-automations-note {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--color-fg-subtle);
+}
+
+@media (min-width: 900px) {
+  .company-automations-panel {
+    padding: var(--space-48);
+    gap: var(--space-32);
+  }
+
+  .company-automations-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 639px) {
+  .company-automations-panel {
+    padding: var(--space-24);
+  }
+
+  .company-automations-actions .cta-btn {
+    width: 100%;
+    text-align: center;
+  }
+}
+
+@media (forced-colors: active) {
+  .company-automations-panel,
+  .company-automations-card {
+    background: Canvas;
+    border-color: CanvasText;
   }
 }
 

@@ -10,6 +10,7 @@ import {
   PROOF_STATS,
   PROOF_TIMELINE,
   PROOF_TOTAL_COST,
+  PROOF_TOTAL_DURATION_HOURS,
   PROOF_TYPICAL_ITERATION_COST,
   PROOF_TYPICAL_ITERATION_TIME,
 } from '../src/constants/realProof';
@@ -39,57 +40,95 @@ afterEach(() => {
 });
 
 describe('realProof constants', () => {
-  it('match the production data from spec.md US4 verbatim', () => {
+  it('include all 8 merged PRs with internally consistent normalized totals', () => {
     expect(PROOF_STATS).toEqual([
       { id: 'merged-prs', value: '8', label: 'merged PRs in 1 day' },
       { id: 'subtasks', value: '68', label: 'subtasks' },
-      { id: 'agent-runs', value: '177', label: 'agent runs' },
+      { id: 'total-time', value: '~4.5 h', label: 'active build time' },
     ]);
 
     expect(PROOF_TIMELINE).toEqual([
       {
         pr: '#242',
-        title: 'First working SPA from scratch',
+        title: 'Initial React SPA scaffold, design tokens & core layout',
         subtasks: 4,
-        durationMin: 56,
-        costUsd: '$10.49',
+        durationMin: 20,
+        costUsd: '~$3.07',
         kvCachePct: '79.1%',
+      },
+      {
+        pr: '#244',
+        title:
+          'Full English landing copy & core sections (The Shift, Comparison, Cost Control, Use Cases)',
+        subtasks: 21,
+        durationMin: 81,
+        costUsd: '~$18.36',
+        kvCachePct: '78.3%',
+      },
+      {
+        pr: '#249',
+        title: 'Pricing section, brand logo in topbar & Hero gradient',
+        subtasks: 13,
+        durationMin: 48,
+        costUsd: '~$6.82',
+        kvCachePct: '85.0%',
       },
       {
         pr: '#250',
         title: 'Animated Canvas dot grid with prefers-reduced-motion',
         subtasks: 6,
-        durationMin: 24,
-        costUsd: '$3.41',
+        durationMin: 18,
+        costUsd: '~$2.82',
+        kvCachePct: '78.8%',
       },
       {
         pr: '#251',
-        title: 'Parallax & subtle 3D transforms',
+        title: 'Parallax & subtle 3D transforms for Hero grid and mockup',
         subtasks: 8,
-        durationMin: 29,
-        costUsd: '$3.85',
+        durationMin: 26,
+        costUsd: '~$3.81',
+        kvCachePct: '81.9%',
+      },
+      {
+        pr: '#252',
+        title: 'Canvas 2D dot micro-dynamics (drift, pulses & unit tests)',
+        subtasks: 4,
+        durationMin: 19,
+        costUsd: '~$3.57',
+        kvCachePct: '89.6%',
       },
       {
         pr: '#254',
         title: 'Full Light Mode with zero-FOUC toggle & WCAG AA',
         subtasks: 3,
-        durationMin: 33,
-        costUsd: '$6.51',
+        durationMin: 13,
+        costUsd: '~$1.74',
         kvCachePct: '87.5%',
       },
       {
         pr: '#255',
-        title: 'Symmetric grid + group wave motion',
+        title: 'Symmetric dot lattice & traveling wave motion',
         subtasks: 9,
-        durationMin: 58,
-        costUsd: '$9.14',
+        durationMin: 47,
+        costUsd: '~$7.38',
         kvCachePct: '89.6%',
       },
     ]);
 
-    expect(PROOF_TYPICAL_ITERATION_COST).toBe('$3.41–$6.89');
-    expect(PROOF_TYPICAL_ITERATION_TIME).toBe('24–33 minutes');
-    expect(PROOF_TOTAL_COST).toBe('$105');
+    const totalSubtasks = PROOF_TIMELINE.reduce((sum, entry) => sum + entry.subtasks, 0);
+    const totalCostCents = PROOF_TIMELINE.reduce(
+      (sum, entry) => sum + Math.round(Number(entry.costUsd.replace(/[^0-9.]/g, '')) * 100),
+      0,
+    );
+
+    expect(PROOF_TIMELINE).toHaveLength(Number(PROOF_STATS[0].value));
+    expect(totalSubtasks).toBe(Number(PROOF_STATS[1].value));
+    expect(`~$${(totalCostCents / 100).toFixed(2)}`).toBe(PROOF_TOTAL_COST);
+
+    expect(PROOF_TYPICAL_ITERATION_COST).toBe('~$1.74–$3.81');
+    expect(PROOF_TYPICAL_ITERATION_TIME).toBe('~13–26 minutes');
+    expect(PROOF_TOTAL_COST).toBe('~$47.57');
+    expect(PROOF_TOTAL_DURATION_HOURS).toBe('~4.5 h');
     expect(PROOF_POLISH_ROUNDS).toBe(7);
   });
 });
@@ -114,26 +153,50 @@ describe('#proof section', () => {
       '8 PRs in 1 day',
     );
     expect(section?.querySelectorAll('ul.proof-facts > li')).toHaveLength(3);
+    const backdrop = section?.querySelector('.proof-backdrop');
+    expect(backdrop).not.toBeNull();
+    expect(backdrop?.getAttribute('aria-hidden')).toBe('true');
+    expect(backdrop?.querySelector('.proof-backdrop-motion')).not.toBeNull();
     expect(section?.querySelectorAll('h4, h5, h6')).toHaveLength(0);
     expect(section?.querySelectorAll('[style]')).toHaveLength(0);
   });
 
-  it('renders the production measurements for each selected PR and the build summary', () => {
+  it('renders the structured production log for all 8 PRs and the build summary', () => {
     const host = mount(<RealProof />);
-    const entries = Array.from(host.querySelectorAll('#proof .proof-timeline > li'));
+    const header = host.querySelector('#proof .proof-production-header');
+    expect(header?.textContent).toContain('ALL 8 MERGED PRS');
+    expect(header?.textContent).toContain('68 subtasks');
+    expect(header?.textContent).toContain('~4.5 h active build time');
+    expect(header?.textContent).toContain(PROOF_TOTAL_COST);
+
+    const entries = Array.from(host.querySelectorAll('#proof .proof-timeline > li.proof-entry'));
     expect(entries).toHaveLength(PROOF_TIMELINE.length);
     PROOF_TIMELINE.forEach((entry, index) => {
       const row = entries[index];
-      expect(row.querySelector('code')?.textContent).toBe(entry.pr);
-      const metrics = `${entry.subtasks} subtasks · ${entry.durationMin} min · ${entry.costUsd} API cost`;
-      const cache = entry.kvCachePct ? ` · ${entry.kvCachePct} KV-Cache` : '';
-      expect(row.querySelector('p')?.textContent?.replace(/\s+/g, ' ').trim()).toBe(metrics + cache);
+      expect(row.querySelector('.proof-entry-pr code')?.textContent).toBe(entry.pr);
+      expect(row.querySelector('.proof-entry-title')?.textContent).toBe(entry.title);
+      const metrics = Array.from(row.querySelectorAll('.proof-entry-metric')).map((item) => [
+        item.querySelector('dt')?.textContent,
+        item.querySelector('dd')?.textContent,
+      ]);
+      expect(metrics).toEqual([
+        ['Subtasks', String(entry.subtasks)],
+        ['Time', `~${entry.durationMin} min`],
+        ['API cost', entry.costUsd],
+        ['KV-Cache', entry.kvCachePct],
+      ]);
     });
+
     const summary = host.querySelector('#proof .proof-summary')?.textContent;
     expect(summary).toContain(PROOF_TYPICAL_ITERATION_COST);
     expect(summary).toContain(PROOF_TYPICAL_ITERATION_TIME);
     expect(summary).toContain(PROOF_TOTAL_COST);
-    expect(summary).toContain(`${PROOF_POLISH_ROUNDS} rounds`);
+    expect(summary).toContain(PROOF_TOTAL_DURATION_HOURS);
+    expect(summary).toContain(`${PROOF_POLISH_ROUNDS} follow-up PRs`);
+
+    const footnote = host.querySelector('#proof .proof-footnote')?.textContent;
+    expect(footnote).toContain('23 merged asyncode.ai PRs');
+    expect(footnote).toContain('$0.70/subtask');
   });
 
   it('renders the 3 proof facts with the *.asyncode.dev code token', () => {

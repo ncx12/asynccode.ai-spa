@@ -1,4 +1,4 @@
-import { PANEL_REGISTER_URL } from '../constants/navigation';
+import { CONTACT_MAILTO, PANEL_REGISTER_URL } from '../constants/navigation';
 
 const START_STEPS = [
   'Connect GitHub, GitLab or local repo',
@@ -31,6 +31,11 @@ export default function FinalCta() {
               Create your workspace <span aria-hidden="true">→</span>
             </a>
           </div>
+          <p className="start-steps-support">
+            Autonomous by default, never a black box—automated health alerts catch stalled runs, and
+            a real engineer is one chat away whenever you need help tuning a repo (always opt-in,
+            zero uninvited code access).
+          </p>
         </div>
 
         <div className="final-cta-panel">
@@ -51,6 +56,9 @@ export default function FinalCta() {
               className="cta-btn-secondary"
             >
               Book a live demo
+            </a>
+            <a href={CONTACT_MAILTO} className="cta-btn-secondary">
+              Contact us
             </a>
           </div>
         </div>

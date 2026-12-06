@@ -727,14 +727,14 @@ describe('#pricing', () => {
     const groupRowCounts = groups.map(
       (group) => group.querySelectorAll('tr:not(.pricing-compare-group-row)').length,
     );
-    expect(groupRowCounts).toEqual([4, 6, 4, 4, 7, 6, 7]);
+    expect(groupRowCounts).toEqual([4, 6, 4, 4, 7, 6, 8]);
 
     const featureRows = Array.from(
       table!.querySelectorAll<HTMLTableRowElement>(
         'tbody.pricing-compare-group tr:not(.pricing-compare-group-row)',
       ),
     );
-    expect(featureRows).toHaveLength(38);
+    expect(featureRows).toHaveLength(39);
 
     const rowMap = new Map<string, string[]>();
 
@@ -824,7 +824,17 @@ describe('#pricing', () => {
       '—',
       'Self-Hosted',
     ]);
-    expect(rowMap.get('Support')).toEqual(['Live chat', 'Live chat', 'Live chat', 'Live chat']);
+    expect(
+      rowMap.get(
+        'Full support for company-wide automations (multi-repo rollout, custom workflows & onboarding)',
+      ),
+    ).toEqual(['—', '—', '—', 'Yes']);
+    expect(rowMap.get('Support & Onboarding')).toEqual([
+      'Onboarding + live engineering chat',
+      'Onboarding + live engineering chat + proactive health alerts',
+      'Priority onboarding + Dedicated Factory Engineer & rollout partner',
+      'Priority onboarding + Dedicated Factory Engineer & rollout partner',
+    ]);
     expect(rowMap.get('Dedicated SLA')).toEqual(['—', '—', '—', 'Yes']);
 
     // 2-line summary footnote under the table (guarantees + typical raw API token spend)
@@ -839,7 +849,7 @@ describe('#pricing', () => {
       'All plans include:',
     );
     expect(footnoteLines[0]?.textContent?.replace(/\s+/g, ' ').trim()).toBe(
-      'All plans include: Encrypted secrets at rest · Configurable per-FR cost cap · Zero charges for failed infrastructure runs · Live chat support.',
+      'All plans include: Encrypted secrets at rest · Configurable per-FR cost cap · Zero charges for failed infrastructure runs · Hands-on onboarding & live engineering chat support (opt-in, zero uninvited code access).',
     );
 
     expect(footnoteLines[1]?.querySelector('strong')?.textContent?.trim()).toBe(
