@@ -49,6 +49,26 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
+it('opens the contact modal with the topic for each contact CTA', () => {
+  const container = host!;
+  const cases = [
+    ['.final-cta-panel button.cta-btn-secondary', 0, 'Book a live demo'],
+    ['.final-cta-panel button.cta-btn-secondary', 1, 'Contact us'],
+    ['.pricing-actions button', 0, 'Enterprise plan'],
+    ['.company-automations-panel button.cta-btn', 0, 'Company-wide automation'],
+  ] as const;
+  for (const [selector, index, title] of cases) {
+    const button = container.querySelectorAll<HTMLButtonElement>(selector)[index];
+    expect(button).toBeDefined();
+    act(() => button!.click());
+    expect(document.querySelector('.contact-modal__title')?.textContent).toBe(title);
+    const close = document.querySelector<HTMLButtonElement>('.contact-modal__close');
+    expect(close).not.toBeNull();
+    act(() => close!.click());
+  }
+  expect(document.querySelectorAll('a[href^="mailto:"]')).toHaveLength(0);
+});
+
 describe('asyncode.ai EN technical landing — UI, content, and accessibility regression suite', () => {
   it('renders semantic landmarks, ordered sections, unique IDs, valid internal anchors, and exactly one H1', () => {
     const container = host!;
@@ -619,25 +639,12 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     expect(container.querySelectorAll('form')).toHaveLength(0);
     const finalPrimaryCta = contactSection.querySelector<HTMLAnchorElement>('.final-cta-panel a.cta-btn');
     const finalSecondaryCtas = Array.from(
-      contactSection.querySelectorAll<HTMLAnchorElement>('.final-cta-panel a.cta-btn-secondary'),
+      contactSection.querySelectorAll<HTMLButtonElement>('.final-cta-panel button.cta-btn-secondary'),
     );
     expect(finalPrimaryCta?.textContent?.trim()).toBe('Start building now');
     expect(finalPrimaryCta?.getAttribute('href')).toBe('https://panel.asyncode.ai/en/register');
-    expect(
-      finalSecondaryCtas.map((cta) => ({
-        label: cta.textContent?.trim(),
-        href: cta.getAttribute('href'),
-      })),
-    ).toEqual([
-      {
-        label: 'Book a live demo',
-        href: 'mailto:hello@asyncode.ai?subject=asyncode.ai%20Live%20Demo%20Request',
-      },
-      {
-        label: 'Contact us',
-        href: 'mailto:hello@asyncode.ai',
-      },
-    ]);
+    expect(finalSecondaryCtas.map((cta) => cta.textContent?.trim())).toEqual(['Book a live demo', 'Contact us']);
+    expect(container.querySelectorAll('a[href^="mailto:"]')).toHaveLength(0);
   });
 
   it('renders the Pricing v3 region, 4 flat-fee plans with Starter = 1 project and featured Team, 7 CTA destinations, container-scroll table CSS, and closes the mobile menu when Pricing is selected', () => {
@@ -810,7 +817,7 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
         ctas: [
           {
             label: 'Contact sales',
-            href: 'mailto:hello@asyncode.ai?subject=asyncode.ai%20Enterprise%20Plan',
+            href: null,
             isPrimary: true,
           },
         ],
@@ -849,7 +856,7 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
         expected.priceNote,
       );
 
-      const ctaLinks = Array.from(card.querySelectorAll<HTMLAnchorElement>('.pricing-actions a'));
+      const ctaLinks = Array.from(card.querySelectorAll<HTMLElement>('.pricing-actions a, .pricing-actions button'));
       expect(ctaLinks).toHaveLength(expected.ctas.length);
       ctaLinks.forEach((cta, ctaIdx) => {
         const expectedCta = expected.ctas[ctaIdx]!;
@@ -869,14 +876,10 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     });
 
     // Total CTAs across Pricing: 7 native links (3 #contact links + 1 enterprise mailto link + 3 same-tab plan-aware register links)
-    const allPricingCtas = Array.from(pricingSection.querySelectorAll<HTMLAnchorElement>('.pricing-actions a'));
+    const allPricingCtas = Array.from(pricingSection.querySelectorAll<HTMLElement>('.pricing-actions a, .pricing-actions button'));
     expect(allPricingCtas).toHaveLength(7);
     expect(allPricingCtas.filter((a) => a.getAttribute('href') === '#contact')).toHaveLength(3);
-    expect(
-      allPricingCtas.filter(
-        (a) => a.getAttribute('href') === 'mailto:hello@asyncode.ai?subject=asyncode.ai%20Enterprise%20Plan',
-      ),
-    ).toHaveLength(1);
+    expect(allPricingCtas.filter((a) => a.tagName === 'BUTTON')).toHaveLength(1);
 
     // Company-wide automations highlight block below the pricing comparison table
     const automationsPanel = pricingSection.querySelector<HTMLElement>('.company-automations-panel');
@@ -885,10 +888,8 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
       'Full hands-on support for company-wide automations.',
     );
     expect(automationsPanel?.querySelectorAll('.company-automations-card')).toHaveLength(3);
-    const automationsCta = automationsPanel?.querySelector<HTMLAnchorElement>('a.cta-btn');
-    expect(automationsCta?.getAttribute('href')).toBe(
-      'mailto:hello@asyncode.ai?subject=asyncode.ai%20Company-Wide%20Automation',
-    );
+    const automationsCta = automationsPanel?.querySelector<HTMLButtonElement>('button.cta-btn');
+    expect(automationsCta).not.toBeNull();
     expect(
       allPricingCtas
         .map((a) => a.getAttribute('href'))

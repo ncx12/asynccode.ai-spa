@@ -1,6 +1,8 @@
 import { useRef, useState, type KeyboardEvent } from 'react';
 import { usePricingGlow } from '../hooks/usePricingGlow';
 import { PANEL_REGISTER_URL } from '../constants/navigation';
+import { useContactModal } from './contact/ContactModalProvider';
+import type { ContactTopic } from '../lib/contactForm';
 import StrokeIcon from './icons/StrokeIcon';
 
 export type PricingPlanId = 'starter' | 'team' | 'agency' | 'enterprise';
@@ -65,7 +67,8 @@ export function resolveNextAiMode(
 
 export interface PricingCta {
   readonly label: string;
-  readonly href: string;
+  readonly href?: string;
+  readonly contactTopic?: ContactTopic;
   readonly variant: PricingCtaVariant;
 }
 
@@ -210,7 +213,7 @@ export const PRICING_PLANS: readonly PricingPlan[] = [
     ctas: [
       {
         label: 'Contact sales',
-        href: 'mailto:hello@asyncode.ai?subject=asyncode.ai%20Enterprise%20Plan',
+        contactTopic: 'enterprise',
         variant: 'primary',
       },
     ],
@@ -723,8 +726,6 @@ export const COMPANY_AUTOMATION_PILLARS: readonly CompanyAutomationPillar[] = [
   },
 ];
 
-export const COMPANY_AUTOMATION_MAILTO =
-  'mailto:hello@asyncode.ai?subject=asyncode.ai%20Company-Wide%20Automation';
 
 function renderCompareCell(value: string, plan: PricingPlan) {
   const featuredClass = plan.featured ? 'pricing-compare-featured' : undefined;
@@ -779,6 +780,8 @@ export default function Pricing() {
     setAiMode(nextMode);
     optionRefs.current[nextMode]?.focus();
   }
+
+  const { openContact } = useContactModal();
 
   return (
     <section
@@ -892,18 +895,35 @@ export default function Pricing() {
 
                 <div className="pricing-actions">
                   {plan.ctas.map((cta) => (
-                    <a
-                      key={cta.label}
-                      href={cta.href}
-                      className={
-                        cta.variant === 'primary'
-                          ? 'cta-btn pricing-cta'
-                          : 'cta-btn-secondary pricing-cta'
-                      }
-                      aria-describedby={headingId}
-                    >
-                      {cta.label}
-                    </a>
+                    cta.contactTopic ? (
+                      <button
+                        key={cta.label}
+                        type="button"
+                        className={
+                          cta.variant === 'primary'
+                            ? 'cta-btn pricing-cta'
+                            : 'cta-btn-secondary pricing-cta'
+                        }
+                        aria-haspopup="dialog"
+                        aria-describedby={headingId}
+                        onClick={() => openContact(cta.contactTopic!)}
+                      >
+                        {cta.label}
+                      </button>
+                    ) : (
+                      <a
+                        key={cta.label}
+                        href={cta.href}
+                        className={
+                          cta.variant === 'primary'
+                            ? 'cta-btn pricing-cta'
+                            : 'cta-btn-secondary pricing-cta'
+                        }
+                        aria-describedby={headingId}
+                      >
+                        {cta.label}
+                      </a>
+                    )
                   ))}
                 </div>
               </li>
@@ -1032,9 +1052,14 @@ export default function Pricing() {
           </ul>
 
           <div className="company-automations-actions">
-            <a href={COMPANY_AUTOMATION_MAILTO} className="cta-btn">
+            <button
+              type="button"
+              className="cta-btn"
+              aria-haspopup="dialog"
+              onClick={() => openContact('company-automation')}
+            >
               Talk to us about company-wide rollout <span aria-hidden="true">→</span>
-            </a>
+            </button>
             <span className="company-automations-note">
               Direct engineering contact · hello@asyncode.ai
             </span>

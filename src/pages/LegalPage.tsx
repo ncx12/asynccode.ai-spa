@@ -7,7 +7,9 @@ export interface LegalPageProps {
   readonly document: LegalDocument;
 }
 
-function renderWithContactLink(text: string) {
+import { useContactModal } from '../components/contact/ContactModalProvider';
+
+function renderWithContactLink(text: string, onContact: () => void) {
   const parts = text.split(LEGAL_CONTACT_EMAIL);
   if (parts.length === 1) {
     return text;
@@ -17,15 +19,21 @@ function renderWithContactLink(text: string) {
     <span key={index}>
       {part}
       {index < parts.length - 1 && (
-        <a href={`mailto:${LEGAL_CONTACT_EMAIL}`} className="legal-mail-link">
+        <button
+          type="button"
+          className="legal-mail-link"
+          aria-haspopup="dialog"
+          onClick={onContact}
+        >
           {LEGAL_CONTACT_EMAIL}
-        </a>
+        </button>
       )}
     </span>
   ));
 }
 
 export default function LegalPage({ document: legalDocument }: LegalPageProps) {
+  const { openContact } = useContactModal();
   useEffect(() => {
     document.title = legalDocument.documentTitle;
     window.scrollTo(0, 0);
@@ -95,12 +103,12 @@ export default function LegalPage({ document: legalDocument }: LegalPageProps) {
             >
               <h2 id={`${section.id}-heading`}>{section.heading}</h2>
               {section.paragraphs.map((paragraph) => (
-                <p key={paragraph}>{renderWithContactLink(paragraph)}</p>
+                <p key={paragraph}>{renderWithContactLink(paragraph, () => openContact('legal'))}</p>
               ))}
               {section.bullets && (
                 <ul>
                   {section.bullets.map((bullet) => (
-                    <li key={bullet}>{renderWithContactLink(bullet)}</li>
+                    <li key={bullet}>{renderWithContactLink(bullet, () => openContact('legal'))}</li>
                   ))}
                 </ul>
               )}

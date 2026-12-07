@@ -1,4 +1,6 @@
 :root {
+  --color-accent-danger: rgb(220, 38, 38);
+  --color-accent-danger-soft: rgba(220, 38, 38, 0.10);
   /* ── Kolory tła (zasada 60-30-10, monochromatyczny dark enterprise) ── */
   --color-bg: #000000;
   --color-bg-soft: #09090b;

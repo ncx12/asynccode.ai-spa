@@ -5,7 +5,7 @@ import type { HtmlTagDescriptor, IndexHtmlTransformContext } from 'vite';
 function runTransform(gtmId?: string): HtmlTagDescriptor[] {
   const hook = gtmTagManager(gtmId).transformIndexHtml;
   if (typeof hook !== 'function') throw new Error('Expected a transform function');
-  const result = hook('<html></html>', {} as IndexHtmlTransformContext);
+  const result = Reflect.apply(hook, undefined, ['<html></html>', {} as IndexHtmlTransformContext]);
   if (!Array.isArray(result)) throw new Error('Expected tag descriptors');
   return result;
 }

@@ -190,8 +190,11 @@ describe('App routing for legal pages', () => {
         );
       }
       expect(
-        container.querySelector('section#contact a[href="mailto:hello@asyncode.ai"]'),
+        container.querySelector('section#contact button.legal-mail-link'),
       ).not.toBeNull();
+      act(() => container.querySelector<HTMLButtonElement>('section#contact button.legal-mail-link')!.click());
+      expect(document.querySelector('.contact-modal__title')?.textContent).toBe('Legal & privacy');
+      expect(container.querySelectorAll('a[href^="mailto:"]')).toHaveLength(0);
       expect(
         container.querySelector('section.cookie-consent__banner[aria-labelledby="cookie-consent-heading"]'),
       ).not.toBeNull();

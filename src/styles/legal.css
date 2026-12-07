@@ -141,3 +141,6 @@
     margin-top: var(--space-40);
   }
 }
+
+button.legal-mail-link { background: none; border: 0; padding: 0; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; }
+button.legal-mail-link:focus-visible { outline: 2px solid var(--brand-primary); outline-offset: 2px; }

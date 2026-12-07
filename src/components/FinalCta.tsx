@@ -1,4 +1,5 @@
-import { CONTACT_MAILTO, PANEL_REGISTER_URL } from '../constants/navigation';
+import { PANEL_REGISTER_URL } from '../constants/navigation';
+import { useContactModal } from './contact/ContactModalProvider';
 
 const START_STEPS = [
   'Connect GitHub, GitLab or local repo',
@@ -7,6 +8,7 @@ const START_STEPS = [
 ] as const;
 
 export default function FinalCta() {
+  const { openContact } = useContactModal();
   return (
     <section
       id="contact"
@@ -51,15 +53,22 @@ export default function FinalCta() {
             <a href={PANEL_REGISTER_URL} className="cta-btn">
               Start building now
             </a>
-            <a
-              href="mailto:hello@asyncode.ai?subject=asyncode.ai%20Live%20Demo%20Request"
+            <button
+              type="button"
               className="cta-btn-secondary"
+              aria-haspopup="dialog"
+              onClick={() => openContact('live-demo')}
             >
               Book a live demo
-            </a>
-            <a href={CONTACT_MAILTO} className="cta-btn-secondary">
+            </button>
+            <button
+              type="button"
+              className="cta-btn-secondary"
+              aria-haspopup="dialog"
+              onClick={() => openContact('general')}
+            >
               Contact us
-            </a>
+            </button>
           </div>
         </div>
       </div>
