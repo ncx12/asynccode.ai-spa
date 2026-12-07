@@ -1,17 +1,21 @@
-Wdrożyłem rozwiązanie dla zadania „Modal z formularzem kontaktowym zamiast linków mailto:hello@asyncode.ai”:
-
 ### Co zostało naprawione i dodane
 
-1. **Logika formularza kontaktowego i kontrakt tematów** (`src/lib/contactForm.ts`, `src/vite-env.d.ts`, `tests/contact-form.test.ts`)
+- [X] T003 — Style modala (dark/light, RWD, reduced motion):
 
-   - Zdefiniowano typ `ContactTopic`, mapę `CONTACT_TOPICS` (tytuły, opisy i placeholdery zgodne z AC1.3 i `ui-spec.md`), stałe `CONTACT_ENDPOINT`, `CONTACT_MESSAGE_MAX_LENGTH` oraz `CONTACT_REQUEST_TIMEOUT_MS`.
-   - Zaimplementowano walidację `validateContactForm` oraz wysyłkę `submitContactRequest` (POST JSON z `AbortController` i timeoutem 10 s).
-   - Pokryto logikę testami jednostkowymi (10 testów przechodzących).
+1. Utworzono kompletny arkusz stylów `src/styles/contact-modal.css`:
+   - Backdrop modala: półprzezroczysty, rozmyty (`color-mix` + `backdrop-filter: blur(9px)`), wyśrodkowanie panelu, szeroki zasięg `z-index` (>1300).
+   - Panel modala: tło `--color-bg-card`, tekst `--color-fg`, obramowanie i zaokrąglenia jak karty pricing, `max-width: 520px`, responsywne ograniczenia wysokości i szerokości (`max-height: calc(100dvh - 32px)`, marginesy, overscroll block/auto).
+   - Pola formularza: focus ring na `--brand-primary`, stany `[aria-invalid='true']` bazujące na nowych tokenach błędu (`--color-accent-danger`, `--color-accent-danger-soft`), alert błędu stylowany jasno/czytelnie.
+   - Stan sukcesu (`contact-modal-success`) — gradient na `--color-accent-success`, czytelny tekst, ikona, border-radius.
+   - Przycisk zamykania × (`contact-modal-close`): proper focus style, wysokokontrastowy, bez tła.
+   - Akcje: `.cta-btn`/`.cta-btn-secondary` mają prawidłowy styl także jako `<button>` dzięki ujednoliceniu w sekcji `.cta-btn, .cta-btn-secondary` w `sections.css` (font: inherit, cursor: pointer, border reset dla buttonów, transitions, touch area, disabled styl).
+   - Responsywność: mobile (`@media (max-width: 640px)`) — panel full-width z bezpiecznym marginesem, przyciski na 100%, żadnych poziomych scrolli nawet na najmniejszym viewport.
+   - Ruch ograniczony (`@media (prefers-reduced-motion: reduce)`) — animacje/transition wyłączone.
 
-2. **Provider kontekstu i komponent modala kontaktowego** (`src/components/contact/ContactModalProvider.tsx`, `src/components/contact/ContactModal.tsx`, `tests/contact-modal.test.tsx`)
+2. Dodano tokeny `--color-accent-danger`, `--color-accent-danger-soft` do `src/styles/tokens.css` zarówno w `:root` (dark) jak i `:root[data-theme='light']` (light), idealnie kompatybilne z aktualnymi tokenami success/warning/info.
 
-   - Utworzono `ContactModalProvider` oraz hook `useContactModal()` z bezpiecznym domyślnym no-op `openContact`, zapamiętywaniem aktywnego elementu-wyzwalacza i przywracaniem fokusu po zamknięciu oraz resetem stanu modala przy każdym otwarciu poprzez `key`.
-   - Utworzono `ContactModal` renderowany przez `createPortal` do `document.body` z pełnymi atrybutami dostępności (`role="dialog"`, `aria-modal="true"`, `aria-labelledby`, `aria-describedby`), przyciskiem zamknięcia `×` (`aria-label="Close"`), formularzem `noValidate` (pola `Email` i `Message` z licznikiem znaków i walidacją przy polach z `aria-invalid`/`aria-describedby` oraz przeniesieniem fokusu na pierwsze błędne pole).
-   - Zaimplementowano obsługę wszystkich stanów (`idle`, `submitting`, `success`, `error`): blokadę pól/przycisków i komunikat `Sending…` z zablokowanym zamykaniem w trakcie wysyłki, widok sukcesu (`role="status"`) z przyciskiem `Close` oraz alert błędu (`role="alert"`) wyświetlający `CONTACT_EMAIL` jako zwykły tekst (bez `mailto:`) z zachowaniem wpisanych danych.
-   - Zaimplementowano obsługę `Escape`, kliknięcia w backdrop (wyłącznie gdy `mousedown` i `click` nastąpią na tle), focus trap (`Tab` / `Shift+Tab`), początkowy fokus na polu e-mail oraz blokadę scrolla `document.body` z przywracaniem poprzednich stylów.
-   - Dodano zestaw 8 testów integracyjnych w `tests/contact-modal.test.tsx` (z mockiem `fetch`), wszystkie przechodzą.
+3. Ujednolicono style przycisków CTA (`.cta-btn`, `.cta-btn-secondary`) w `src/styles/sections.css`, żeby `<button>` i `<a>` wyglądały identycznie w sekcji Pricing i Final CTA niezależnie od renderowanego elementu, także full-width w panelu kontaktowym na mobile.
+
+4. W `src/styles/legal.css` dodano reset/skin do klasy `button.legal-mail-link`, by taki <button> wyglądał wizualnie jak inline-link na stronach prawnych i jasno sygnalizował focus.
+
+Wszystkie pliki CSS zostały ręcznie zredagowane, zachowane tylko konieczne nadpisania — żaden inny kod nie został zmieniony.
