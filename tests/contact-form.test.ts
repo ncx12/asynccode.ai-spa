@@ -65,7 +65,7 @@ describe('submitContactRequest', () => {
 
   it('sends POST json, trims fields and uses default endpoint', async () => {
     fetchImpl.mockResolvedValue({ ok: true });
-    const input = { email: '  alice@example.com  ', message: '  test  ', topic: 'legal', page: '/foo' };
+    const input = { email: '  alice@example.com  ', message: '  test  ', topic: 'legal' as const, page: '/foo' };
     const res = await submitContactRequest(input, { fetchImpl });
     expect(fetchImpl).toHaveBeenCalledWith(CONTACT_ENDPOINT, expect.objectContaining({
       method: 'POST',

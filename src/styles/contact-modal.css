@@ -1,6 +1,6 @@
 /* ContactModal styles: aesthetic modal for contact form, light/dark, focus ring, RWD, success/error states */
 
-.contact-modal-backdrop {
+.contact-modal {
   position: fixed;
   z-index: 1300; /* above topbar/cookie banner */
   inset: 0;
@@ -15,12 +15,12 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .contact-modal-backdrop {
+  .contact-modal {
     transition: none;
   }
 }
 
-.contact-modal-panel {
+.contact-modal__panel {
   max-width: 520px;
   width: 100%;
   max-height: calc(100dvh - 32px);
@@ -40,13 +40,13 @@
   overscroll-behavior: contain;
 }
 
-.contact-modal-title {
+.contact-modal__title {
   font-size: var(--text-h3);
   font-weight: 600;
   margin-bottom: var(--space-8);
 }
 
-.contact-modal-close {
+.contact-modal__close {
   position: absolute;
   top: var(--space-16);
   right: var(--space-16);
@@ -59,30 +59,30 @@
   border-radius: var(--radius-md);
 }
 
-.contact-modal-close:focus-visible {
+.contact-modal__close:focus-visible {
   outline: 2px solid var(--brand-primary);
   outline-offset: 2px;
 }
 
-.contact-modal-form {
+.contact-modal__form {
   display: flex;
   flex-direction: column;
   gap: var(--space-16);
 }
 
-.contact-modal-field {
+.contact-modal__field {
   display: flex;
   flex-direction: column;
   gap: 6px;
 }
 
-.contact-modal-label {
+.contact-modal__label {
   font-size: var(--text-small);
   font-weight: 500;
 }
 
-.contact-modal-input,
-.contact-modal-textarea {
+.contact-modal__input,
+.contact-modal__textarea {
   font: inherit;
   width: 100%;
   color: var(--color-fg);
@@ -94,20 +94,20 @@
   resize: none;
 }
 
-.contact-modal-input:focus,
-.contact-modal-textarea:focus {
+.contact-modal__input:focus,
+.contact-modal__textarea:focus {
   border-color: var(--brand-primary);
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--brand-primary) 38%, transparent);
   outline: none;
 }
 
-.contact-modal-input[aria-invalid='true'],
-.contact-modal-textarea[aria-invalid='true'] {
+.contact-modal__input[aria-invalid='true'],
+.contact-modal__textarea[aria-invalid='true'] {
   border-color: var(--color-accent-danger, #dc2626);
   background: var(--color-accent-danger-soft, rgba(220,38,38,0.10));
 }
 
-.contact-modal-field-error {
+.contact-modal__error {
   font-size: var(--text-xs);
   color: var(--color-accent-danger, #dc2626);
   background: var(--color-accent-danger-soft, rgba(220,38,38,0.10));
@@ -117,7 +117,7 @@
   align-self: flex-start;
 }
 
-.contact-modal-success {
+.contact-modal__success {
   display: flex;
   align-items: center;
   gap: var(--space-8);
@@ -129,7 +129,7 @@
   margin-bottom: var(--space-8);
 }
 
-.contact-modal-submit {
+.contact-modal__btn {
   margin-top: var(--space-8);
   font: inherit;
   font-weight: 600;
@@ -147,14 +147,14 @@
   display: inline-block;
 }
 
-.contact-modal-submit:disabled {
+.contact-modal__btn:disabled {
   opacity: 0.6;
   cursor: not-allowed;
   background: var(--color-border);
 }
 
 @media (max-width: 640px) {
-  .contact-modal-panel {
+  .contact-modal__panel {
     padding: var(--space-20) var(--space-12) var(--space-16);
     max-width: calc(100vw - 2 * var(--space-16));
     min-width: 0;
@@ -162,7 +162,7 @@
     box-sizing: border-box;
     border-radius: var(--radius-md);
   }
-  .contact-modal-submit {
+  .contact-modal__btn {
     width: 100%;
     min-width: 0;
     display: block;
@@ -170,37 +170,37 @@
 }
 
 @media (max-width: 450px) {
-  .contact-modal-panel {
+  .contact-modal__panel {
     padding: var(--space-12) var(--space-4) var(--space-8);
     max-width: calc(100vw - var(--space-4));
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .contact-modal-panel {
+  .contact-modal__panel {
     transition: none;
   }
 }
 
-.contact-modal-actions {
+.contact-modal__actions {
   display: flex;
   gap: var(--space-12);
   justify-content: flex-end;
 }
 
-.contact-modal-actions .cta-btn,
-.contact-modal-actions .cta-btn-secondary {
+.contact-modal__actions .cta-btn,
+.contact-modal__actions .cta-btn-secondary {
   width: auto;
   min-width: 120px;
 }
 
 @media (max-width: 640px) {
-  .contact-modal-actions .cta-btn,
-  .contact-modal-actions .cta-btn-secondary {
+  .contact-modal__actions .cta-btn,
+  .contact-modal__actions .cta-btn-secondary {
     width: 100%;
     min-width: 0;
   }
-  .contact-modal-actions {
+  .contact-modal__actions {
     flex-direction: column;
     gap: var(--space-8);
     align-items: stretch;

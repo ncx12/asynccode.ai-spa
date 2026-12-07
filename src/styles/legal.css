@@ -1,25 +1,146 @@
 /* Strony prawne (/terms, /privacy) + linki prawne w stopce — wyłącznie tokeny (Dark/Light) */
 
-...[previous rules]...
+.legal-topbar {
+  background-color: var(--color-bg-topbar);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom-color: var(--color-border);
+}
 
-/* RESET for contact modal legal mail-link BUTTON (inline as <a>, but as <button>) */
-button.legal-mail-link {
-  background: none;
+.legal-back-link {
+  padding: var(--space-8) var(--space-16);
+  font-size: var(--text-small);
+}
+
+.legal-page {
+  padding: var(--space-64) 0 var(--space-96);
+  background-color: var(--color-bg);
+  color: var(--color-fg-muted);
+}
+
+.legal-article {
+  max-width: calc(72ch + 2 * var(--space-24));
+}
+
+.legal-title {
+  font-size: var(--text-h1);
+  line-height: 1.1;
   color: var(--color-fg);
-  border: none;
-  padding: 0;
-  margin: 0;
+}
+
+.legal-updated {
+  margin-top: var(--space-12);
+  font-family: var(--font-mono);
+  font-size: var(--text-small);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-fg-subtle);
+}
+
+.legal-intro {
+  margin-top: var(--space-24);
+  font-size: var(--text-body);
+  line-height: 1.7;
+}
+
+.legal-toc {
+  margin-top: var(--space-32);
+  padding: var(--space-24);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background-color: var(--color-bg-card);
+}
+
+.legal-toc-title {
+  font-family: var(--font-mono);
+  font-size: var(--text-small);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-fg-subtle);
+}
+
+.legal-toc-list {
+  margin-top: var(--space-12);
+  padding-left: var(--space-20);
+  display: grid;
+  gap: var(--space-4);
+}
+
+.legal-toc-list a,
+.legal-section a {
+  color: var(--color-fg);
   text-decoration: underline;
-  cursor: pointer;
-  font: inherit;
-  font-size: inherit;
-  font-weight: inherit;
-  letter-spacing: inherit;
-  line-height: inherit;
-  display: inline;
-  outline: none;
+  text-underline-offset: 3px;
 }
-button.legal-mail-link:focus-visible {
-  outline: 2px solid var(--brand-primary);
-  outline-offset: 2px;
+
+.legal-toc-list a {
+  display: inline-block;
+  padding-block: var(--space-4);
 }
+
+.legal-toc-list a:hover,
+.legal-section a:hover {
+  color: var(--color-accent);
+}
+
+.legal-section {
+  margin-top: var(--space-48);
+  scroll-margin-top: calc(var(--topbar-h) + var(--space-16));
+}
+
+.legal-section h2 {
+  font-size: var(--text-h2);
+  line-height: 1.2;
+  color: var(--color-fg);
+}
+
+.legal-section p,
+.legal-section ul {
+  margin-top: var(--space-16);
+  line-height: 1.7;
+}
+
+.legal-section ul {
+  padding-left: var(--space-20);
+  list-style: disc;
+  display: grid;
+  gap: var(--space-8);
+}
+
+.footer-legal {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-4) var(--space-16);
+  margin-bottom: var(--space-8);
+}
+
+.footer-legal a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: var(--space-4);
+  font-size: var(--text-small);
+  color: var(--color-fg-muted);
+}
+
+.footer-legal a:hover {
+  color: var(--color-fg);
+}
+
+.footer-copyright {
+  display: block;
+}
+
+@media (max-width: 767px) {
+  .legal-page {
+    padding: var(--space-40) 0 var(--space-64);
+  }
+
+  .legal-section {
+    margin-top: var(--space-40);
+  }
+}
+
+button.legal-mail-link { background: none; border: 0; padding: 0; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; }
+button.legal-mail-link:focus-visible { outline: 2px solid var(--brand-primary); outline-offset: 2px; }
