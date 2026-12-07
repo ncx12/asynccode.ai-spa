@@ -171,6 +171,8 @@ function LandingPage() {
   );
 }
 
+import { ContactModalProvider } from './components/contact/ContactModalProvider';
+
 export default function App() {
   const route = resolveRoute(window.location.pathname);
   const { consent, chooseConsent } = useCookieConsent();
@@ -182,9 +184,9 @@ export default function App() {
   const legalDocument = route === 'terms' ? TERMS_OF_SERVICE : PRIVACY_POLICY;
 
   return (
-    <>
+    <ContactModalProvider>
       {route === 'home' ? <LandingPage /> : <LegalPage document={legalDocument} />}
       <CookieConsentBanner consent={consent} onChoose={chooseConsent} />
-    </>
+    </ContactModalProvider>
   );
 }

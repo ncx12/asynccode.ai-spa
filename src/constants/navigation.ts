@@ -15,7 +15,6 @@ export interface SocialLinkItem {
 export const PANEL_REGISTER_URL = 'https://panel.asyncode.ai/en/register';
 export const PANEL_LOGIN_URL = 'https://panel.asyncode.ai/login';
 export const CONTACT_EMAIL = 'hello@asyncode.ai';
-export const CONTACT_MAILTO = `mailto:${CONTACT_EMAIL}`;
 
 export const NAV_LINKS: readonly NavLinkItem[] = [
   { href: '#how', label: 'How it works', sectionIds: ['how'] },
