@@ -7,35 +7,43 @@ export type ContactTopic =
   | 'company-automation'
   | 'legal';
 
-export const CONTACT_TOPICS: Record<
-  ContactTopic,
-  { title: string; description: string }
-> = {
+export interface ContactTopicMeta {
+  readonly title: string;
+  readonly description: string;
+  readonly placeholder: string;
+}
+
+export const CONTACT_TOPICS: Record<ContactTopic, ContactTopicMeta> = {
   general: {
-    title: 'Contact Asyncode',
+    title: 'Contact us',
     description:
-      'Send us any general questions, partnership ideas or suggestions. We usually respond within 1 business day.'
+      'Questions about asyncode.ai? Send us a message and an engineer will get back to you.',
+    placeholder: 'How can we help?',
   },
   'live-demo': {
-    title: 'Request Live Demo',
+    title: 'Book a live demo',
     description:
-      'Book a live demo session with Asyncode experts for technical, product or workflow presentation.'
+      "Tell us about your team and repository — we'll reply with a few time slots for a 30-minute walkthrough.",
+    placeholder: "Team size, stack, and what you'd like to see in the demo…",
   },
   enterprise: {
-    title: 'Enterprise Plan Inquiry',
+    title: 'Enterprise plan',
     description:
-      'Contact us about the Enterprise Plan, custom needs, data residency, or advanced support.'
+      "Tell us about your infrastructure and compliance needs — we'll follow up with a tailored proposal.",
+    placeholder: 'Team size, deployment model (VPC / on-prem), SSO, compliance requirements…',
   },
   'company-automation': {
-    title: 'Company-Wide Automation',
+    title: 'Company-wide automation',
     description:
-      'Let’s discuss your organization’s automation needs, pilot programs or workflows.'
+      "Planning a multi-repo rollout? Share your goals and we'll map out the next steps together.",
+    placeholder: 'Number of repositories and teams, workflows you want to automate…',
   },
   legal: {
-    title: 'Legal & Privacy',
+    title: 'Legal & privacy',
     description:
-      'Contact Asyncode regarding legal, compliance or privacy topics.'
-  }
+      "Questions about our Terms, Privacy Policy, or your personal data — we'll respond by email.",
+    placeholder: 'Your question or data request…',
+  },
 };
 
 export const CONTACT_ENDPOINT: string =

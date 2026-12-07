@@ -1,14 +1,17 @@
-- [X] T001 — Logika formularza kontaktowego (walidacja + wysyłka)
+Wdrożyłem rozwiązanie dla zadania „Modal z formularzem kontaktowym zamiast linków mailto:hello@asyncode.ai”:
 
-Wdrożono kompletną logikę kontaktowego formularza modalnego:
-- Utworzono src/lib/contactForm.ts zawierający:
-  - typ ContactTopic ('general' | 'live-demo' | 'enterprise' | 'company-automation' | 'legal')
-  - mapę CONTACT_TOPICS z tytułami/opisami do każdego typu kontaktu,
-  - stałe CONTACT_ENDPOINT (import.meta.env.VITE_CONTACT_ENDPOINT || '/api/contact'), CONTACT_MESSAGE_MAX_LENGTH = 5000, CONTACT_REQUEST_TIMEOUT_MS = 10000,
-  - funkcję validateContactForm (pełna walidacja pól z komunikatami po angielsku, obcinanie spacji, maksymalna długość wiadomości, regex e-mail),
-  - funkcję submitContactRequest (wysyłka przez POST JSON, obsługa timeout z AbortController, zwraca {ok:true/false} w zależności od statusu HTTP/błędów/timeout, nigdy nie rzuca).
-- Rozszerzono src/vite-env.d.ts o zmienną VITE_CONTACT_ENDPOINT.
-- Dodano pełne testy jednostkowe (tests/contact-form.test.ts):
-  - przypadki walidacji (puste, złe formaty, zbyt długie, poprawne),
-  - przypadki submitContactRequest (poprawna wysyłka, błąd HTTP, reject, niestandardowy endpoint, zaimplementowany timeout na mockowanym abort event).
-Wszystkie testy przechodzą.
+### Co zostało naprawione i dodane
+
+1. **Logika formularza kontaktowego i kontrakt tematów** (`src/lib/contactForm.ts`, `src/vite-env.d.ts`, `tests/contact-form.test.ts`)
+
+   - Zdefiniowano typ `ContactTopic`, mapę `CONTACT_TOPICS` (tytuły, opisy i placeholdery zgodne z AC1.3 i `ui-spec.md`), stałe `CONTACT_ENDPOINT`, `CONTACT_MESSAGE_MAX_LENGTH` oraz `CONTACT_REQUEST_TIMEOUT_MS`.
+   - Zaimplementowano walidację `validateContactForm` oraz wysyłkę `submitContactRequest` (POST JSON z `AbortController` i timeoutem 10 s).
+   - Pokryto logikę testami jednostkowymi (10 testów przechodzących).
+
+2. **Provider kontekstu i komponent modala kontaktowego** (`src/components/contact/ContactModalProvider.tsx`, `src/components/contact/ContactModal.tsx`, `tests/contact-modal.test.tsx`)
+
+   - Utworzono `ContactModalProvider` oraz hook `useContactModal()` z bezpiecznym domyślnym no-op `openContact`, zapamiętywaniem aktywnego elementu-wyzwalacza i przywracaniem fokusu po zamknięciu oraz resetem stanu modala przy każdym otwarciu poprzez `key`.
+   - Utworzono `ContactModal` renderowany przez `createPortal` do `document.body` z pełnymi atrybutami dostępności (`role="dialog"`, `aria-modal="true"`, `aria-labelledby`, `aria-describedby`), przyciskiem zamknięcia `×` (`aria-label="Close"`), formularzem `noValidate` (pola `Email` i `Message` z licznikiem znaków i walidacją przy polach z `aria-invalid`/`aria-describedby` oraz przeniesieniem fokusu na pierwsze błędne pole).
+   - Zaimplementowano obsługę wszystkich stanów (`idle`, `submitting`, `success`, `error`): blokadę pól/przycisków i komunikat `Sending…` z zablokowanym zamykaniem w trakcie wysyłki, widok sukcesu (`role="status"`) z przyciskiem `Close` oraz alert błędu (`role="alert"`) wyświetlający `CONTACT_EMAIL` jako zwykły tekst (bez `mailto:`) z zachowaniem wpisanych danych.
+   - Zaimplementowano obsługę `Escape`, kliknięcia w backdrop (wyłącznie gdy `mousedown` i `click` nastąpią na tle), focus trap (`Tab` / `Shift+Tab`), początkowy fokus na polu e-mail oraz blokadę scrolla `document.body` z przywracaniem poprzednich stylów.
+   - Dodano zestaw 8 testów integracyjnych w `tests/contact-modal.test.tsx` (z mockiem `fetch`), wszystkie przechodzą.
