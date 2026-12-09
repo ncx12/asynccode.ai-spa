@@ -196,32 +196,25 @@ describe('Topbar active-section scroll-spy integration', () => {
     return host;
   }
 
-  it('activates the "VS Code & MCP" link when a mounted #vscode section intersects', () => {
+  it('activates the "VS Code & MCP" link when the real #vscode section intersects', () => {
     const { instances } = installIntersectionObserverMock();
-    host = document.createElement('div');
-    document.body.innerHTML = '';
-    const vscodeSection = document.createElement('section');
-    vscodeSection.id = 'vscode';
-    document.body.appendChild(vscodeSection);
-    document.body.appendChild(host);
-    root = createRoot(host);
-    act(() => {
-      root?.render(<App />);
-    });
+    const container = mountApp();
 
     const activeObserver = instances.find(
       (instance) => instance.options?.rootMargin === ACTIVE_SECTION_ROOT_MARGIN,
     )!;
+    const vscodeSection = container.querySelector<HTMLElement>('section#vscode')!;
+    expect(vscodeSection).not.toBeNull();
     expect(activeObserver.observedElements).toContain(vscodeSection);
     act(() => {
       activeObserver.triggerEntries([{ target: vscodeSection, isIntersecting: true }]);
     });
 
-    const link = host.querySelector<HTMLAnchorElement>('.topbar-nav a[href="#vscode"]')!;
+    const link = container.querySelector<HTMLAnchorElement>('.topbar-nav a[href="#vscode"]')!;
     expect(link.textContent?.trim()).toBe('VS Code & MCP');
     expect(link.classList.contains('is-active')).toBe(true);
     expect(link.getAttribute('aria-current')).toBe('location');
-    expect(host.querySelectorAll('.topbar-nav a.is-active')).toHaveLength(1);
+    expect(container.querySelectorAll('.topbar-nav a.is-active')).toHaveLength(1);
   });
 
   it('tracks active section via IntersectionObserver, updates .is-active and aria-current="location", and disconnects on unmount', () => {
@@ -232,9 +225,9 @@ describe('Topbar active-section scroll-spy integration', () => {
       (instance) => instance.options?.rootMargin === ACTIVE_SECTION_ROOT_MARGIN,
     );
     expect(activeObserver).toBeDefined();
-    expect(activeObserver!.observedElements).toHaveLength(8);
+    expect(activeObserver!.observedElements).toHaveLength(9);
     expect(activeObserver!.observedElements.map((el) => el.id)).toEqual(
-      ['how', 'quality', 'cost-control', 'telemetry', 'proof', 'comparison', 'pricing', 'contact'],
+      ['how', 'vscode', 'quality', 'cost-control', 'telemetry', 'proof', 'comparison', 'pricing', 'contact'],
     );
 
     const nav = container.querySelector<HTMLElement>('.topbar-nav')!;

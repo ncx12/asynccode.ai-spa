@@ -7,6 +7,7 @@ import FinalCta from './components/FinalCta';
 import Footer from './components/Footer';
 import Hero from './components/Hero';
 import HowItWorks from './components/HowItWorks';
+import VsCodeWorkflow from './components/VsCodeWorkflow';
 import Pricing from './components/Pricing';
 import ProductVisuals from './components/ProductVisuals';
 import QualityGate from './components/QualityGate';
@@ -156,6 +157,7 @@ function LandingPage() {
         <Hero />
         <TheShift />
         <AiAssistantShowcase />
+        <VsCodeWorkflow />
         <HowItWorks />
         <QualityGate />
         <AdaptiveCostEngine />
