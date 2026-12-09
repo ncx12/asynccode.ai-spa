@@ -2,17 +2,14 @@ import { useRef } from 'react';
 import LoginDotField from './LoginDotField';
 import HeroProductWindow from './HeroProductWindow';
 import { useHeroTilt } from '../hooks/useHeroTilt';
-import { PANEL_REGISTER_URL } from '../constants/navigation';
+import { PANEL_REGISTER_FREE_URL } from '../constants/navigation';
 
 export const HERO_VALUE_ITEMS: readonly string[] = [
-  'Start in 2 minutes',
-  'Any tech stack (TS, Python, PHP, Go, Java, .NET…)',
-  'UI/UX design systems & complex layouts',
-  'Built-in Factory Constitutions',
-  'Run 5+ tickets in parallel',
-  'Advanced AI-powered cost optimization',
-  'BYOK (0% markup) or Managed AI',
-  'Full support for company-wide automations',
+  'Free $0 · BYOK 0% markup',
+  'PO in Web ↔ Engineer in VS Code',
+  'Deterministic Test Gate + Cross-Model Review',
+  'Code Wiki + Blast-Radius Graph',
+  'Per-branch *.asyncode.dev previews',
 ];
 
 export default function Hero() {
@@ -32,7 +29,7 @@ export default function Hero() {
       <div className="hero-section-blend" aria-hidden="true" />
       <div className="container hero-grid">
         <div className="hero-copy">
-          <span className="hero-eyebrow">AUTONOMOUS TICKET-TO-PR WORKFLOW</span>
+          <span className="hero-eyebrow">AUTONOMOUS SPEC-TO-PR SOFTWARE FACTORY · WEB + VS CODE + MCP</span>
           <h1 id="hero-heading" className="hero-title">
             Add a ticket.{' '}
             <span className="hero-title-line">
@@ -40,17 +37,20 @@ export default function Hero() {
             </span>
           </h1>
           <p className="hero-lead">
-            <strong>asyncode.ai</strong> works on any tech stack and Git repo—running the full
-            engineering and UI/UX design flow automatically: spec, architecture, implementation in
-            an isolated <code>git worktree</code>, tests, visual audit, and cross-model code review
-            across <strong>Claude, OpenAI, and Gemini</strong>, delivering a live-previewed,
-            merge-ready PR.
+            <strong>asyncode.ai</strong> runs the full spec-to-PR flow on any tech stack and Git
+            repo: spec, architecture, implementation in an isolated <code>git worktree</code>,
+            tests, visual audit, and cross-model code review across{' '}
+            <strong>Claude, OpenAI, and Gemini</strong>. Your PO works in Web, your engineer
+            continues in VS Code — zero <code>git stash</code>.
           </p>
           <div className="hero-actions">
-            <a href={PANEL_REGISTER_URL} className="cta-btn">
-              Start building now
+            <a href={PANEL_REGISTER_FREE_URL} className="cta-btn">
+              Start free — $5 GitHub credits
             </a>
-            <a href="#contact" className="cta-btn-secondary">
+            <a href="#vscode" className="cta-btn-secondary">
+              Explore VS Code Extension
+            </a>
+            <a href="#contact" className="hero-demo-link">
               Book a live demo
             </a>
           </div>

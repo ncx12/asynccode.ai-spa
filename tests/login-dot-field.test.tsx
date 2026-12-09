@@ -254,7 +254,7 @@ describe('login dot effect mounted by Hero', () => {
     expect(browser.frames.size).toBe(0);
     expect(browser.observe).not.toHaveBeenCalled();
     expect(host.querySelector('#hero-heading')?.textContent).toContain('Add a ticket.');
-    expect(host.querySelector('#hero .hero-actions a[href="#contact"]')?.textContent).toBe('Book a live demo');
+    expect(host.querySelector('#hero .hero-actions a.hero-demo-link[href="#contact"]')?.textContent).toBe('Book a live demo');
   });
 
   it('renders the decorative canvas and CTAs on the server without running browser effects', () => {
@@ -263,7 +263,7 @@ describe('login dot effect mounted by Hero', () => {
     vi.stubGlobal('document', undefined);
     const markup = renderToString(<Hero />);
     expect(markup).toContain('<canvas class="hero-dot-field" aria-hidden="true"></canvas>');
-    expect(markup).toContain('Start building now');
+    expect(markup).toContain('Start free — $5 GitHub credits');
     expect(markup).toContain('href="#contact"');
     expect(browser.getContext).not.toHaveBeenCalled();
     expect(browser.frames.size).toBe(0);
