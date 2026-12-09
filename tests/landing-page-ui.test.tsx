@@ -714,7 +714,7 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
         price: '$0',
         priceNote: 'No credit card required',
         featured: false,
-        badge: 'No credit card required',
+        badge: null,
         firstPoint: '1 project · 1 user · 1 agent · Up to 10 Feature Requests / month',
         pointCount: 5,
         ctas: [{ label: 'Start free', href: `${registerUrl}?plan=free`, isPrimary: true }],

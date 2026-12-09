@@ -526,7 +526,7 @@ describe('#pricing', () => {
         period: '/ month',
         note: 'No credit card required',
         featured: false,
-        badge: 'No credit card required',
+        badge: null,
       },
       {
         name: 'Starter',
