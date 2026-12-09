@@ -69,9 +69,6 @@ it('opens the contact modal with the topic for each contact CTA', () => {
   expect(document.querySelectorAll('a[href^="mailto:"]')).toHaveLength(0);
 });
 
-// #vscode section ships in a later task; its anchors are forward-declared.
-const FORWARD_DECLARED_ANCHORS = new Set(['vscode']);
-
 describe('asyncode.ai EN technical landing — UI, content, and accessibility regression suite', () => {
   it('renders semantic landmarks, ordered sections, unique IDs, valid internal anchors, and exactly one H1', () => {
     const container = host!;
@@ -101,6 +98,7 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
       'hero',
       'shift',
       'ai-assistant',
+      'vscode',
       'how',
       'quality',
       'cost-control',
@@ -121,7 +119,6 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     for (const link of internalLinks) {
       const targetId = link.getAttribute('href')!.slice(1);
       expect(targetId.length).toBeGreaterThan(0);
-      if (FORWARD_DECLARED_ANCHORS.has(targetId)) continue;
       expect(
         container.querySelector(`[id="${targetId}"]`),
         `Broken internal anchor: #${targetId}`,
@@ -141,6 +138,7 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     expect(h2s.map((h) => h.textContent?.trim())).toEqual([
       'IDE copilots speed up typing. They still bottleneck on one human per terminal.',
       'Start from a single ticket—or drop in a full PRD.',
+      'Product delegates from the browser. Engineers supervise, diff, and merge straight from VS Code.',
       'Not one model guessing. A team of specialised agents, each checked by another.',
       'Deterministic tests first. A second model next. You stay in control throughout.',
       'One complexity slider sizes the process, the models, and the spend.',

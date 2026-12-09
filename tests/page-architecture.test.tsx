@@ -31,7 +31,7 @@ describe('landing page architecture', () => {
 
   it('renders the canonical section order and omits retired IDs', () => {
     expect(Array.from(host.querySelectorAll('main > section'), (section) => section.id)).toEqual([
-      'hero', 'shift', 'ai-assistant', 'how', 'quality', 'cost-control', 'telemetry', 'proof',
+      'hero', 'shift', 'ai-assistant', 'vscode', 'how', 'quality', 'cost-control', 'telemetry', 'proof',
       'comparison', 'pricing', 'contact',
     ]);
     expect(host.querySelectorAll(obsoleteIds.map((id) => '#' + id).join(', '))).toHaveLength(0);
@@ -42,7 +42,6 @@ describe('landing page architecture', () => {
     expect(new Set(ids).size).toBe(ids.length);
     for (const link of host.querySelectorAll<HTMLAnchorElement>('a[href^="#"]')) {
       const href = link.getAttribute('href') ?? '';
-      if (href === '#vscode') continue; // forward-declared anchor, section ships later
       expect(ids, href).toContain(href.slice(1));
     }
     expect(host.querySelectorAll('[style]')).toHaveLength(0);
