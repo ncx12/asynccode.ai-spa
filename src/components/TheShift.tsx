@@ -45,8 +45,8 @@ const SHIFT_COLUMNS: readonly ShiftColumn[] = [
       'Independent cross-model review catches regressions and drives automated fix loops.',
       'Full visibility for both engineering and product: live streams, Q&A checkpoints, and exact cost per PR.',
       <>
-        No need to leave VS Code: the VS Code Extension + MCP Server plug the async factory, Virtual
-        Diffs, and Collision Radar right next to your local work.
+        No need to leave VS Code: the native extension and MCP Server bring the async factory, Virtual
+        Diffs, and Collision Radar right alongside your local work.
       </>,
     ],
   },

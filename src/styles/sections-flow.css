@@ -1247,3 +1247,25 @@
   }
 }
 
+
+.final-cta-offer {
+  white-space: nowrap;
+}
+
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .start-steps-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .start-steps .cta-btn {
+    justify-self: start;
+  }
+}
+
+@media (max-width: 479px) {
+  .section-final-cta .cta-btn {
+    padding: var(--space-12) var(--space-16);
+    line-height: 1.25;
+    text-align: center;
+  }
+}

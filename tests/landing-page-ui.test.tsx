@@ -399,7 +399,7 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     expect(shiftCards[0]?.textContent).toContain('Synchronous AI Tools');
     expect(shiftCards[1]?.textContent).toContain('Asynchronous Software Factory');
     expect(shiftCards[1]?.querySelectorAll('li')).toHaveLength(5);
-    expect(shiftCards[1]?.textContent).toMatch(/VS Code Extension \+ MCP Server[\s\S]*Virtual\s+Diffs[\s\S]*Collision Radar/);
+    expect(shiftCards[1]?.textContent).toMatch(/native extension and MCP Server[\s\S]*Virtual\s+Diffs[\s\S]*Collision Radar/);
 
     // Section 4: How It Works (4 stages + explicit 4-role pipeline)
     // Section 3: Repo-aware AI Assistant (Single FR + Big Doc / PRD -> Sequential PR Chain)
@@ -505,20 +505,6 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
         'Yes (parallel worktrees)',
       ],
       [
-        'Native VS Code Extension (Virtual Diffs, Collision Radar, Multi-Project) + MCP',
-        'Local-only IDE',
-        'No (separate desktop IDE)',
-        'Comment inline only',
-        'Yes (VS Code Extension + MCP Server)',
-      ],
-      [
-        'Code Wiki & Interactive Codebase Q&A',
-        'Chat context only',
-        'Web DeepWiki (Devin)',
-        'No',
-        'Yes (Web + VS Code Sidebar + Insight → FR)',
-      ],
-      [
         'Large tickets & Epics',
         'Manual split',
         'Single task',
@@ -538,6 +524,20 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
         'Limited',
         'PR comments only',
         'Yes (Live Agent Stream, steer from the task chat, agents ask via awaiting_user_input)',
+      ],
+      [
+        'Native VS Code Extension (Virtual Diffs, Collision Radar, Multi-Project) + MCP',
+        'Local-only IDE',
+        'No (separate desktop IDE)',
+        'Comment inline only',
+        'Yes (VS Code Extension + MCP Server)',
+      ],
+      [
+        'Code Wiki & Interactive Codebase Q&A',
+        'Chat context only',
+        'Web DeepWiki (Devin)',
+        'No',
+        'Yes (Web + VS Code Sidebar + Insight → FR)',
       ],
       [
         'End-to-end design flow + Preview URLs',

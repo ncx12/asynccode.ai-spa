@@ -18,20 +18,6 @@ const COMPARISON_ROWS: readonly ComparisonRow[] = [
     asyncode: 'Yes (parallel worktrees)',
   },
   {
-    capability: 'Native VS Code Extension (Virtual Diffs, Collision Radar, Multi-Project) + MCP',
-    ide: 'Local-only IDE',
-    agents: 'No (separate desktop IDE)',
-    reviewBots: 'Comment inline only',
-    asyncode: 'Yes (VS Code Extension + MCP Server)',
-  },
-  {
-    capability: 'Code Wiki & Interactive Codebase Q&A',
-    ide: 'Chat context only',
-    agents: 'Web DeepWiki (Devin)',
-    reviewBots: 'No',
-    asyncode: 'Yes (Web + VS Code Sidebar + Insight → FR)',
-  },
-  {
     capability: 'Large tickets & Epics',
     ide: 'Manual split',
     agents: 'Single task',
@@ -59,6 +45,20 @@ const COMPARISON_ROWS: readonly ComparisonRow[] = [
         Yes (Live Agent Stream, steer from the task chat, agents ask via <code>awaiting_user_input</code>)
       </>
     ),
+  },
+  {
+    capability: 'Native VS Code Extension (Virtual Diffs, Collision Radar, Multi-Project) + MCP',
+    ide: 'Local-only IDE',
+    agents: 'No (separate desktop IDE)',
+    reviewBots: 'Comment inline only',
+    asyncode: 'Yes (VS Code Extension + MCP Server)',
+  },
+  {
+    capability: 'Code Wiki & Interactive Codebase Q&A',
+    ide: 'Chat context only',
+    agents: 'Web DeepWiki (Devin)',
+    reviewBots: 'No',
+    asyncode: 'Yes (Web + VS Code Sidebar + Insight → FR)',
   },
   {
     capability: 'End-to-end design flow + Preview URLs',
@@ -197,7 +197,7 @@ export default function Comparison() {
 
         <div className="comparison-table-wrap">
           <table className="comparison-table">
-            <caption className="visually-hidden">Capabilities across IDE copilots, cloud agents, review bots, and asyncode.ai</caption>
+            <caption className="visually-hidden">Capabilities across IDE copilots and VS Code Agents View, cloud agents, review bots, and asyncode.ai</caption>
             <thead>
               <tr>
                 <th scope="col">Capability</th>
