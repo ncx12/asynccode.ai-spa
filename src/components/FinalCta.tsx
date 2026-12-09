@@ -30,7 +30,10 @@ export default function FinalCta() {
               ))}
             </ol>
             <a href={PANEL_REGISTER_FREE_URL} className="cta-btn">
-              Start free ($0 · $5 GitHub credits) <span aria-hidden="true">→</span>
+              <span>
+                Start free <span className="final-cta-offer">($0 · $5 GitHub credits)</span>
+              </span>{' '}
+              <span aria-hidden="true">→</span>
             </a>
           </div>
           <p className="start-steps-support">
@@ -51,7 +54,9 @@ export default function FinalCta() {
           </p>
           <div className="final-cta-actions">
             <a href={PANEL_REGISTER_FREE_URL} className="cta-btn">
-              Start free ($0 · $5 GitHub credits)
+              <span>
+                Start free <span className="final-cta-offer">($0 · $5 GitHub credits)</span>
+              </span>
             </a>
             <button
               type="button"
