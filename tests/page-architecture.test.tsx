@@ -65,8 +65,8 @@ describe('landing page architecture', () => {
       expect(pricing?.textContent).toContain(price);
       expect(pricing?.querySelector(`a[href="${registerUrl}?plan=${plan}"]`)).toBeTruthy();
     }
-    expect(pricing?.textContent).not.toMatch(/\$4[9]\b/);
-    expect(pricing?.querySelector('aside.pricing-enterprise-band')).toBeTruthy();
+    expect(pricing?.textContent).not.toContain('$49');
+    expect(pricing?.querySelector('.pricing-enterprise-bar button.cta-btn')?.textContent).toBe('Contact sales');
     for (const path of ['/terms', '/privacy']) {
       expect(host.querySelector(`footer a[href="${path}"]`)).toBeTruthy();
     }

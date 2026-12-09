@@ -1,14 +1,15 @@
 import { useRef, useState, type KeyboardEvent } from 'react';
 import { usePricingGlow } from '../hooks/usePricingGlow';
 import { useContactModal } from './contact/ContactModalProvider';
+import StrokeIcon from './icons/StrokeIcon';
 import {
   COMPANY_AUTOMATION_PILLARS,
   PRICING_ALL_PLANS_INCLUDE,
   PRICING_AI_MODES,
   PRICING_COMPARISON_GROUPS,
+  PRICING_ENTERPRISE_PLAN,
   PRICING_INCLUDED,
   PRICING_NOT_INCLUDED,
-  PRICING_ENTERPRISE_PLAN,
   PRICING_PLANS,
   PRICING_SELF_SERVE_PLANS,
   PRICING_TOKEN_SPEND_ROI,
@@ -17,10 +18,33 @@ import {
   type PricingAiModeId,
   type PricingPlan,
 } from '../constants/pricing';
-import StrokeIcon from './icons/StrokeIcon';
 
-export * from '../constants/pricing';
-
+export {
+  COMPANY_AUTOMATION_PILLARS,
+  PRICING_ALL_PLANS_INCLUDE,
+  PRICING_AI_MODES,
+  PRICING_COMPARISON_GROUPS,
+  PRICING_ENTERPRISE_PLAN,
+  PRICING_INCLUDED,
+  PRICING_NOT_INCLUDED,
+  PRICING_PLANS,
+  PRICING_SELF_SERVE_PLANS,
+  PRICING_TOKEN_SPEND_ROI,
+  PRICING_TYPICAL_TOKEN_SPEND,
+  resolveNextAiMode,
+};
+export type {
+  CompanyAutomationPillar,
+  PricingAiMode,
+  PricingAiModeId,
+  PricingComparisonGroup,
+  PricingComparisonRow,
+  PricingCta,
+  PricingCtaVariant,
+  PricingPlan,
+  PricingPlanId,
+  PricingTokenSpendRange,
+} from '../constants/pricing';
 
 function renderCompareCell(value: string, plan: PricingPlan) {
   const featuredClass = plan.featured ? 'pricing-compare-featured' : undefined;
@@ -93,9 +117,11 @@ export default function Pricing() {
             Plans for every stage of your backlog.
           </h2>
           <p className="section-lead">
-            Start free ($0) with $5 GitHub Starter Credits—no credit card required.{' '}
-            <strong>Flat fee per organization, never per seat.</strong> Bring your own commercial
-            API keys (0% markup) or use prepaid Managed AI Credits.
+            <strong>
+              Start free ($0) with $5 GitHub Starter Credits—no credit card required.
+            </strong>{' '}
+            Flat fee per organization, never per seat. Bring your own commercial API keys (0%
+            markup) or use prepaid Managed AI Credits.
           </p>
         </header>
 
@@ -226,7 +252,7 @@ export default function Pricing() {
           })}
         </ul>
 
-        <aside className="pricing-enterprise-band" aria-labelledby="pricing-plan-enterprise">
+        <article className="pricing-enterprise-bar" aria-labelledby="pricing-plan-enterprise">
           <div className="pricing-enterprise-main">
             <h3 id="pricing-plan-enterprise" className="pricing-plan-name">
               {PRICING_ENTERPRISE_PLAN.name}
@@ -239,28 +265,26 @@ export default function Pricing() {
           </div>
           <ul className="pricing-enterprise-points">
             {PRICING_ENTERPRISE_PLAN.points.map((point) => (
-              <li key={point} className="pricing-point">
-                <span className="pricing-point-icon">
-                  <StrokeIcon size={18}>
+              <li key={point} className="pricing-enterprise-point">
+                <span className="pricing-point-icon" aria-hidden="true">
+                  <StrokeIcon size={16}>
                     <path d="M20 6 9 17l-5-5" />
                   </StrokeIcon>
                 </span>
-                <span className="pricing-point-text">{point}</span>
+                <span>{point}</span>
               </li>
             ))}
           </ul>
-          <div className="pricing-actions pricing-enterprise-actions">
-            <button
-              type="button"
-              className="cta-btn pricing-cta"
-              aria-haspopup="dialog"
-              aria-describedby="pricing-plan-enterprise"
-              onClick={() => openContact('enterprise')}
-            >
-              Contact sales
-            </button>
-          </div>
-        </aside>
+          <button
+            type="button"
+            className="cta-btn pricing-cta"
+            aria-haspopup="dialog"
+            aria-describedby="pricing-plan-enterprise"
+            onClick={() => openContact('enterprise')}
+          >
+            Contact sales
+          </button>
+        </article>
 
         <div className="pricing-ai-bar" aria-live="polite">
           <div className="pricing-ai-bar-label">

@@ -2392,6 +2392,82 @@ html[data-theme='light'] .topbar-logo-mobile {
   align-items: stretch;
 }
 
+.pricing-enterprise-bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 2fr) auto;
+  align-items: center;
+  gap: var(--space-24);
+  margin-top: var(--space-24);
+  padding: var(--space-24);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-bg-card);
+  color: var(--color-fg);
+  font-variant-numeric: tabular-nums;
+}
+
+:root[data-theme='light'] .section-pricing .pricing-enterprise-bar {
+  background-color: var(--color-bg-soft);
+  border-color: var(--color-border-strong, var(--color-border));
+}
+
+.pricing-enterprise-main > * {
+  margin: 0;
+}
+
+.pricing-enterprise-main > * + * {
+  margin-top: var(--space-8);
+}
+
+.pricing-enterprise-points {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-8) var(--space-16);
+  font-size: var(--text-small);
+  color: var(--color-fg-muted, var(--color-fg));
+}
+
+.pricing-enterprise-point {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-8);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 1199px) {
+  .pricing-enterprise-bar {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+  }
+
+  .pricing-enterprise-points {
+    width: 100%;
+  }
+}
+
+@media (max-width: 639px) {
+  .pricing-enterprise-points {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pricing-enterprise-bar .pricing-cta {
+    width: 100%;
+    min-height: 44px;
+  }
+}
+
+@media (forced-colors: active) {
+  .pricing-enterprise-bar {
+    border: 1px solid CanvasText;
+    background-color: Canvas;
+    color: CanvasText;
+  }
+}
+
 .pricing-card {
   position: relative;
   isolation: isolate;
@@ -2632,51 +2708,6 @@ html[data-theme='light'] .topbar-logo-mobile {
   background-color: var(--color-bg-card-hover);
 }
 
-.pricing-enterprise-band {
-  display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.6fr) auto;
-  gap: var(--space-24);
-  align-items: center;
-  margin-top: var(--space-24);
-  padding: var(--space-32);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  background-color: var(--color-bg-card);
-  color: var(--color-fg);
-  font-variant-numeric: tabular-nums;
-}
-
-.pricing-enterprise-points {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-8) var(--space-16);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.pricing-enterprise-actions {
-  margin-top: 0;
-  width: auto;
-  min-width: 180px;
-}
-
-@media (max-width: 1023px) {
-  .pricing-enterprise-band {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .pricing-enterprise-actions {
-    width: 100%;
-  }
-}
-
-@media (max-width: 639px) {
-  .pricing-enterprise-points {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
 .pricing-ai-bar {
   margin-top: var(--space-24);
   padding: var(--space-24);
@@ -2764,7 +2795,7 @@ html[data-theme='light'] .topbar-logo-mobile {
 
 .pricing-compare-table {
   width: 100%;
-  min-width: 860px;
+  min-width: 900px;
   border-collapse: separate;
   border-spacing: 0;
   table-layout: fixed;
@@ -2790,12 +2821,12 @@ html[data-theme='light'] .topbar-logo-mobile {
 }
 
 .pricing-compare-table thead th:not(:first-child) {
-  width: 15%;
+  width: 14.4%;
 }
 
 .pricing-compare-table thead th:first-child,
 .pricing-compare-table tbody th[scope='row'] {
-  width: 25%;
+  width: 28%;
   position: sticky;
   inset-inline-start: 0;
   z-index: 1;
@@ -2971,20 +3002,15 @@ html[data-theme='light'] .topbar-logo-mobile {
 @media (max-width: 767px) {
   .pricing-compare-table thead th:first-child,
   .pricing-compare-table tbody th[scope='row'] {
-    width: 156px;
-    min-width: 156px;
-    max-width: 156px;
+    width: 150px;
+    min-width: 150px;
+    max-width: 150px;
     padding: var(--space-12);
   }
 
   .pricing-compare-table thead th:not(:first-child) {
     width: auto;
     min-width: 124px;
-  }
-
-  .pricing-enterprise-band {
-    grid-template-columns: minmax(0, 1fr);
-    padding: var(--space-24);
   }
 }
 
