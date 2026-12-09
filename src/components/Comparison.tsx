@@ -72,11 +72,25 @@ const COMPARISON_ROWS: readonly ComparisonRow[] = [
     asyncode: 'Yes (USD per step & per run, KV-Cache, Before vs. After Time Points, AI Telemetry Analyst)',
   },
   {
-    capability: 'Cost optimization: complexity scale + multi-model',
-    ide: 'Manual switch',
-    agents: 'Fixed / opaque',
-    reviewBots: 'Flat fee',
-    asyncode: '10-level routing across Claude/OpenAI/Gemini within minModel–maxModel, KV-Cache, 2-loop cap',
+    capability: 'Native VS Code Extension (Virtual Diffs, Collision Radar, Multi-Project) + MCP',
+    ide: 'Local-only IDE',
+    agents: 'No (separate desktop IDE)',
+    reviewBots: 'Comment inline only',
+    asyncode: 'Yes (VS Code Extension + MCP Server)',
+  },
+  {
+    capability: 'Code Wiki & Interactive Codebase Q&A',
+    ide: 'Chat context only',
+    agents: 'Web DeepWiki (Devin)',
+    reviewBots: 'No',
+    asyncode: 'Yes (Web + VS Code Sidebar + Insight → FR)',
+  },
+  {
+    capability: 'Multi-LLM Cost Routing & BYOK',
+    ide: 'Manual / sub-bound',
+    agents: 'Opaque ACUs / no BYOK',
+    reviewBots: 'Fixed',
+    asyncode: '10-level routing + Free $0 + BYOK (0% markup)',
   },
   {
     capability: 'Built-in Factory Constitutions (start immediately without prompt engineering)',
@@ -90,12 +104,12 @@ const COMPARISON_ROWS: readonly ComparisonRow[] = [
     ide: 'Dev-only',
     agents: 'Dev-focused',
     reviewBots: 'Dev-only',
-    asyncode: 'Yes (intake chat + RBAC + telemetry)',
+    asyncode: 'Yes (PO in Web ↔ Dev in VS Code + RBAC)',
   },
 ];
 
 const COLUMNS = [
-  { key: 'ide', label: 'IDE Copilots', detail: '(Cursor / Copilot)' },
+  { key: 'ide', label: 'IDE Copilots & VS Code Agents View', detail: '(Cursor / Copilot / VS Code Agents View)' },
   { key: 'agents', label: 'Black-Box Cloud Agents', detail: '(Devin / Factory)' },
   { key: 'reviewBots', label: 'PR Review Bots', detail: '(CodeRabbit / Greptile)' },
   { key: 'asyncode', label: 'asyncode.ai', detail: '' },
