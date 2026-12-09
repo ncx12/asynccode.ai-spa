@@ -13,6 +13,7 @@ import QualityGate from './components/QualityGate';
 import RealProof from './components/RealProof';
 import ThemeToggle from './components/ThemeToggle';
 import TheShift from './components/TheShift';
+import VsCodeWorkflow from './components/VsCodeWorkflow';
 import { PRIVACY_POLICY, TERMS_OF_SERVICE } from './constants/legal';
 import { NAV_LINKS, PANEL_LOGIN_URL, PANEL_REGISTER_FREE_URL } from './constants/navigation';
 import { useActiveSection } from './hooks/useActiveSection';
@@ -156,6 +157,7 @@ function LandingPage() {
         <Hero />
         <TheShift />
         <AiAssistantShowcase />
+        <VsCodeWorkflow />
         <HowItWorks />
         <QualityGate />
         <AdaptiveCostEngine />
