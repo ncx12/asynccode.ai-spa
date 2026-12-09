@@ -17,7 +17,7 @@ export default function VsCodeWorkflow() {
   return (
     <section
       id={VSCODE_SECTION_ID}
-      className="section-vscode vscode-section section-pad section-fade"
+      className="section-vscode section-pad section-fade"
       aria-labelledby="vscode-heading"
     >
       <div className="container">
@@ -33,18 +33,29 @@ export default function VsCodeWorkflow() {
 
         <ul className="vscode-cards" aria-label="VS Code extension capabilities">
           {VSCODE_CARDS.map((card) => (
-            <li key={card.id} className="vscode-card" data-card={card.id}>
-              <span className="vscode-card-icon">
-                <StrokeIcon size={20}>{card.icon}</StrokeIcon>
-              </span>
-              <h3 className="vscode-card-title">{card.title}</h3>
-              <p className="vscode-card-subtitle">{card.subtitle}</p>
-              <p className="vscode-card-description">{card.description}</p>
+            <li key={card.id} className="vscode-card-item">
+              <article className="vscode-cap-card" data-card={card.id}>
+                <span className="vscode-card-icon">
+                  <StrokeIcon size={20}>{card.icon}</StrokeIcon>
+                </span>
+                <p className="vscode-card-eyebrow">{card.eyebrow}</p>
+                <h3 className="vscode-card-title">{card.title}</h3>
+                <p className="vscode-card-description">{card.description}</p>
+                {card.chips.length > 0 ? (
+                  <ul className="assistant-mode-chips vscode-card-chips" aria-label={`${card.title} highlights`}>
+                    {card.chips.map((chip) => (
+                      <li key={chip} className="assistant-mode-chip">
+                        {chip}
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
+              </article>
             </li>
           ))}
         </ul>
 
-        <div className="vscode-cta">
+        <div className="vscode-cta-bar">
           <a href={PANEL_REGISTER_FREE_URL} className="cta-btn">
             {VSCODE_PRIMARY_CTA_LABEL}
           </a>
