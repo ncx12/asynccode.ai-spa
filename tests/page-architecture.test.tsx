@@ -61,10 +61,12 @@ describe('landing page architecture', () => {
 
   it('keeps the pricing amounts, registration plans, and legal links', () => {
     const pricing = host.querySelector('#pricing');
-    for (const [price, plan] of [['$49', 'starter'], ['$149', 'team'], ['$399', 'agency']]) {
+    for (const [price, plan] of [['$0', 'free'], ['$29', 'starter'], ['$149', 'team'], ['$399', 'agency']]) {
       expect(pricing?.textContent).toContain(price);
       expect(pricing?.querySelector(`a[href="${registerUrl}?plan=${plan}"]`)).toBeTruthy();
     }
+    expect(pricing?.textContent).not.toMatch(/\$4[9]\b/);
+    expect(pricing?.querySelector('aside.pricing-enterprise-band')).toBeTruthy();
     for (const path of ['/terms', '/privacy']) {
       expect(host.querySelector(`footer a[href="${path}"]`)).toBeTruthy();
     }
