@@ -8,7 +8,8 @@ import App from '../src/App';
 import Footer from '../src/components/Footer';
 import { HERO_VALUE_ITEMS } from '../src/components/Hero';
 import { PRICING_PLANS } from '../src/components/Pricing';
-import { NAV_LINKS, PANEL_REGISTER_URL, SOCIAL_LINKS } from '../src/constants/navigation';
+import { CONTACT_TOPICS } from '../src/lib/contactForm';
+import { NAV_LINKS, PANEL_REGISTER_FREE_URL, PANEL_REGISTER_URL, SOCIAL_LINKS } from '../src/constants/navigation';
 
 const projectRoot = resolve(__dirname, '..');
 
@@ -49,6 +50,8 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
+const IDE_HEADER = 'IDE Copilots & VS Code Agents View (Cursor / Copilot / VS Code Agents View)';
+
 it('opens the contact modal with the topic for each contact CTA', () => {
   const container = host!;
   const cases = [
@@ -67,6 +70,29 @@ it('opens the contact modal with the topic for each contact CTA', () => {
     act(() => close!.click());
   }
   expect(document.querySelectorAll('a[href^="mailto:"]')).toHaveLength(0);
+});
+
+it('opens the live-demo contact modal from #contact while keeping Start free on the Free funnel', () => {
+  const contactSection = host!.querySelector('section#contact')!;
+  const freeLinks = Array.from(contactSection.querySelectorAll<HTMLAnchorElement>('a.cta-btn'));
+  expect(freeLinks).toHaveLength(2);
+  for (const link of freeLinks) {
+    expect(link.getAttribute('href')).toBe(PANEL_REGISTER_FREE_URL);
+    expect(link.textContent).toContain('Start free ($0 · $5 GitHub credits)');
+  }
+
+  const demo = Array.from(
+    contactSection.querySelectorAll<HTMLButtonElement>('.final-cta-panel button.cta-btn-secondary'),
+  ).find((button) => button.textContent?.trim() === 'Book a live demo');
+  expect(demo?.getAttribute('aria-haspopup')).toBe('dialog');
+  expect(document.querySelector('[role="dialog"]')).toBeNull();
+  act(() => demo!.click());
+  const dialog = document.querySelector('[role="dialog"]');
+  expect(dialog).not.toBeNull();
+  expect(dialog?.querySelector('.contact-modal__title')?.textContent).toBe(CONTACT_TOPICS['live-demo'].title);
+  expect(dialog?.querySelector('textarea')?.getAttribute('placeholder')).toBe(
+    CONTACT_TOPICS['live-demo'].placeholder,
+  );
 });
 
 describe('asyncode.ai EN technical landing — UI, content, and accessibility regression suite', () => {
@@ -222,8 +248,9 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
       ]);
 
     const register = start?.querySelector('a.cta-btn');
-    expect(register?.textContent?.trim()).toBe('Create your workspace →');
-    expect(register?.getAttribute('href')).toBe(PANEL_REGISTER_URL);
+    expect(register?.textContent?.trim()).toBe('Start free ($0 · $5 GitHub credits) →');
+    expect(register?.getAttribute('href')).toBe(PANEL_REGISTER_FREE_URL);
+    expect(PANEL_REGISTER_FREE_URL).toBe('https://panel.asyncode.ai/en/register?plan=free');
     expect(register?.getAttribute('target')).toBeNull();
   });
 
@@ -398,6 +425,12 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     expect(shiftCards).toHaveLength(2);
     expect(shiftCards[0]?.textContent).toContain('Synchronous AI Tools');
     expect(shiftCards[1]?.textContent).toContain('Asynchronous Software Factory');
+    expect(shiftCards[0]?.querySelectorAll('li')).toHaveLength(4);
+    const factoryPoints = shiftCards[1]!.querySelectorAll('li');
+    expect(factoryPoints).toHaveLength(5);
+    expect(factoryPoints[4]?.textContent).toContain('VS Code Extension + MCP Server');
+    expect(factoryPoints[4]?.textContent).toContain('Virtual Diffs');
+    expect(factoryPoints[4]?.textContent).toContain('Collision Radar');
 
     // Section 4: How It Works (4 stages + explicit 4-role pipeline)
     // Section 3: Repo-aware AI Assistant (Single FR + Big Doc / PRD -> Sequential PR Chain)
@@ -466,7 +499,7 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     ]);
     expect(telemetrySection.querySelector('.telemetry-analyst h3')?.textContent).toBe('AI Telemetry Analyst');
 
-    // Section 6: Comparison table (4 tool columns + 10 capability rows + lead + accessible table headers)
+    // Section 6: Comparison table (4 tool columns + 12 capability rows + lead + accessible table headers)
     const comparisonSection = container.querySelector('section#comparison')!;
     expect(comparisonSection.querySelector('.section-eyebrow')?.textContent?.trim()).toBe(
       'HOW WE COMPARE',
@@ -488,7 +521,7 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     );
     expect(colHeaders).toEqual([
       'Capability',
-      'IDE Copilots (Cursor / Copilot)',
+      IDE_HEADER,
       'Black-Box Cloud Agents (Devin / Factory)',
       'PR Review Bots (CodeRabbit / Greptile)',
       'asyncode.ai',
@@ -545,44 +578,64 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
         'Yes (USD per step & per run, KV-Cache, Before vs. After Time Points, AI Telemetry Analyst)',
       ],
       [
-        'Cost optimization: complexity scale + multi-model',
-        'Manual switch',
-        'Fixed / opaque',
-        'Flat fee',
-        '10-level routing across Claude/OpenAI/Gemini within minModel–maxModel, KV-Cache, 2-loop cap',
-      ],
-      [
         'Built-in Factory Constitutions (start immediately without prompt engineering)',
         'Manual rules files',
         'Opaque',
         'Manual review instructions',
         'Yes (SOLID / DRY / KISS / Zero Placeholder, editable on Team+)',
       ],
+    ];
+    const updatedRows = [
+      [
+        'Native VS Code Extension (Virtual Diffs, Collision Radar, Multi-Project) + MCP',
+        'Local-only IDE',
+        'No (separate desktop IDE)',
+        'Comment inline only',
+        'Yes (VS Code Extension + MCP Server)',
+      ],
+      [
+        'Code Wiki & Interactive Codebase Q&A',
+        'Chat context only',
+        'Web DeepWiki (Devin)',
+        'No',
+        'Yes (Web + VS Code Sidebar + Insight → FR)',
+      ],
+      [
+        'Multi-LLM Cost Routing & BYOK',
+        'Manual / sub-bound',
+        'Opaque ACUs / no BYOK',
+        'Fixed',
+        '10-level routing + Free $0 + BYOK (0% markup)',
+      ],
       [
         'Built for POs, CTOs & Agencies (RBAC)',
         'Dev-only',
         'Dev-focused',
         'Dev-only',
-        'Yes (intake chat + RBAC + telemetry)',
+        'Yes (PO in Web ↔ Dev in VS Code + RBAC)',
       ],
     ];
 
     const bodyRows = Array.from(table.querySelectorAll('tbody tr'));
-    expect(bodyRows).toHaveLength(10);
-    expect(
-      bodyRows.map((row) =>
-        Array.from(row.querySelectorAll('th[scope="row"], td')).map((cell) =>
-          cell.textContent?.replace(/\s+/g, ' ').trim(),
-        ),
+    expect(bodyRows).toHaveLength(12);
+    const renderedRows = bodyRows.map((row) =>
+      Array.from(row.querySelectorAll('th[scope="row"], td')).map((cell) =>
+        cell.textContent?.replace(/\s+/g, ' ').trim(),
       ),
-    ).toEqual(expectedRows);
+    );
+    const rowsByLabel = new Map(renderedRows.map((cells) => [cells[0], cells]));
+    expect(rowsByLabel.size).toBe(12);
+    for (const expected of [...expectedRows, ...updatedRows]) {
+      expect(rowsByLabel.get(expected[0])).toEqual(expected);
+    }
+    expect(rowsByLabel.has('Cost optimization: complexity scale + multi-model')).toBe(false);
 
     for (const row of bodyRows) {
       expect(row.querySelector('th[scope="row"]')).not.toBeNull();
       const cells = Array.from(row.querySelectorAll('td'));
       expect(cells).toHaveLength(4);
       expect(cells.map((td) => td.getAttribute('data-label'))).toEqual([
-        'IDE Copilots (Cursor / Copilot)',
+        IDE_HEADER,
         'Black-Box Cloud Agents (Devin / Factory)',
         'PR Review Bots (CodeRabbit / Greptile)',
         'asyncode.ai',
@@ -646,8 +699,8 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     const finalSecondaryCtas = Array.from(
       contactSection.querySelectorAll<HTMLButtonElement>('.final-cta-panel button.cta-btn-secondary'),
     );
-    expect(finalPrimaryCta?.textContent?.trim()).toBe('Start building now');
-    expect(finalPrimaryCta?.getAttribute('href')).toBe('https://panel.asyncode.ai/en/register');
+    expect(finalPrimaryCta?.textContent?.trim()).toBe('Start free ($0 · $5 GitHub credits)');
+    expect(finalPrimaryCta?.getAttribute('href')).toBe(PANEL_REGISTER_FREE_URL);
     expect(finalSecondaryCtas.map((cta) => cta.textContent?.trim())).toEqual(['Book a live demo', 'Contact us']);
     expect(container.querySelectorAll('a[href^="mailto:"]')).toHaveLength(0);
   });
