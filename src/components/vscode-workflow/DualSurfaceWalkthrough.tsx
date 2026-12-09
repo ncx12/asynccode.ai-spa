@@ -1,135 +1,60 @@
 import { useRef, useState, type KeyboardEvent } from 'react';
+import {
+  VSCODE_STEPS_ARIA_LABEL,
+  VSCODE_SURFACE_ROLES,
+  VSCODE_WORKFLOW_STEPS,
+  type VsCodeSurfacePane,
+} from '../../constants/vscodeWorkflow';
 import { resolveNextStageIndex } from '../how-it-works/HowStepper';
 
-interface WalkthroughSurface {
-  readonly windowTitle: string;
-  readonly lines: readonly string[];
-}
-
-interface WalkthroughStep {
-  readonly id: string;
-  readonly number: string;
-  readonly title: string;
-  readonly description: string;
-  readonly web: WalkthroughSurface;
-  readonly vscode: WalkthroughSurface;
-}
-
-export const VSCODE_WALKTHROUGH_STEPS: readonly WalkthroughStep[] = [
-  {
-    id: 'submit',
-    number: '01',
-    title: 'PO submits in Web',
-    description: 'Describe the change in AI Intake and attach screenshots or a PRD.',
-    web: {
-      windowTitle: 'panel · AI Intake',
-      lines: [
-        'Describe the change in plain language',
-        'Attach screenshots or a full PRD',
-        'Approve the scoped Feature Request',
-      ],
-    },
-    vscode: {
-      windowTitle: 'VS Code · asyncode sidebar',
-      lines: [
-        'New Feature Request appears in your queue',
-        'No context switch, no IDE restart',
-      ],
-    },
-  },
-  {
-    id: 'inspect',
-    number: '02',
-    title: 'Engineer checks the spec',
-    description: 'Read spec.md and ui-spec.md read-only, then reply or swap the agent.',
-    web: {
-      windowTitle: 'panel · Feature Request',
-      lines: ['Status: spec ready for review', 'Engineer questions arrive as replies'],
-    },
-    vscode: {
-      windowTitle: 'VS Code · spec.md (read-only)',
-      lines: [
-        'Open spec.md and ui-spec.md read-only',
-        'Reply to the team from the editor',
-        'Swap Agent without leaving VS Code',
-      ],
-    },
-  },
-  {
-    id: 'execute',
-    number: '03',
-    title: 'Cloud executes & verifies',
-    description: 'An isolated git worktree runs the task with live SSE and File-Collision Radar.',
-    web: {
-      windowTitle: 'panel · live progress',
-      lines: ['Live SSE stream of agent activity', 'Verification results as they land'],
-    },
-    vscode: {
-      windowTitle: 'VS Code · File-Collision Radar',
-      lines: [
-        'Runs in an isolated git worktree',
-        'Radar flags files your local edits share with the task',
-        'Zero git stash required',
-      ],
-    },
-  },
-  {
-    id: 'review',
-    number: '04',
-    title: 'Review, preview & merge',
-    description:
-      'Inspect the Virtual Diff and the *.asyncode.dev preview, then merge or take over locally.',
-    web: {
-      windowTitle: 'panel · *.asyncode.dev preview',
-      lines: ['Open the live preview', 'Approve and merge the Pull Request'],
-    },
-    vscode: {
-      windowTitle: 'VS Code · asyncode-worktree://',
-      lines: [
-        'Review the Virtual Diff (asyncode-worktree://)',
-        'Merge PR from the editor',
-        'Or Checkout in New Local Worktree',
-      ],
-    },
-  },
-];
-
 interface SurfaceWindowProps {
-  readonly side: 'web' | 'vscode';
-  readonly role: string;
-  readonly surface: WalkthroughSurface;
+  readonly surface: keyof typeof VSCODE_SURFACE_ROLES;
+  readonly pane: VsCodeSurfacePane;
 }
 
-function SurfaceWindow({ side, role, surface }: SurfaceWindowProps) {
+function SurfaceWindow({ surface, pane }: SurfaceWindowProps) {
+  const { role, note } = VSCODE_SURFACE_ROLES[surface];
   return (
-    <figure className="how-window vscode-surface" data-surface={side}>
+    <article className="how-window vscode-surface-pane" data-surface={surface}>
       <div className="how-window-bar">
         <span className="how-window-dots" aria-hidden="true">
           <span className="how-window-dot" />
           <span className="how-window-dot" />
           <span className="how-window-dot" />
         </span>
-        <span className="how-window-title">{surface.windowTitle}</span>
-        <span className="how-window-note">{role}</span>
+        <span className="how-window-title">{pane.windowTitle}</span>
+        <span className="how-window-note">{note}</span>
       </div>
       <div className="how-window-body">
-        <ul className="vscode-surface-lines">
-          {surface.lines.map((line) => (
-            <li key={line} className="vscode-surface-line">
-              {line}
+        <div>
+          <p className="vscode-role">{role}</p>
+          <h3 className="vscode-pane-title">{pane.title}</h3>
+        </div>
+        <p className="vscode-pane-summary">{pane.summary}</p>
+        <ul className="vscode-surface-list">
+          {pane.rows.map((row) => (
+            <li key={row.label} className="vscode-surface-row" data-tone={row.tone ?? 'default'}>
+              <span className="vscode-surface-label">{row.label}</span>
+              <span className="vscode-surface-detail">{row.detail}</span>
+            </li>
+          ))}
+        </ul>
+        <ul className="vscode-chips">
+          {pane.chips.map((chip) => (
+            <li key={chip} className="vscode-chip">
+              {chip}
             </li>
           ))}
         </ul>
       </div>
-    </figure>
+    </article>
   );
 }
 
 export default function DualSurfaceWalkthrough() {
   const [activeIndex, setActiveIndex] = useState(0);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
-  const steps = VSCODE_WALKTHROUGH_STEPS;
-  const activeStep = steps[activeIndex] ?? steps[0]!;
+  const steps = VSCODE_WORKFLOW_STEPS;
 
   const handleKeyDown = (event: KeyboardEvent<HTMLButtonElement>, index: number): void => {
     if (event.altKey || event.ctrlKey || event.metaKey) return;
@@ -154,7 +79,7 @@ export default function DualSurfaceWalkthrough() {
         className="vscode-tablist"
         role="tablist"
         aria-orientation="horizontal"
-        aria-label="Dual-surface workflow steps"
+        aria-label={VSCODE_STEPS_ARIA_LABEL}
       >
         {steps.map((step, index) => {
           const isSelected = index === activeIndex;
@@ -166,10 +91,10 @@ export default function DualSurfaceWalkthrough() {
               }}
               type="button"
               role="tab"
-              id={`vscode-tab-${step.id}`}
+              id={`vscode-tab-${step.number}`}
               className="vscode-tab"
               aria-selected={isSelected}
-              aria-controls={`vscode-panel-${step.id}`}
+              aria-controls={`vscode-panel-${step.number}`}
               tabIndex={isSelected ? 0 : -1}
               onClick={() => setActiveIndex(index)}
               onKeyDown={(event) => handleKeyDown(event, index)}
@@ -177,31 +102,38 @@ export default function DualSurfaceWalkthrough() {
               <span className="vscode-tab-num" aria-hidden="true">
                 {step.number}
               </span>
-              <span className="vscode-tab-title">{step.title}</span>
+              <span className="vscode-tab-label">{step.label}</span>
               <span className="vscode-tab-desc">{step.description}</span>
             </button>
           );
         })}
       </div>
 
-      {steps.map((step) => {
-        const isActive = step.id === activeStep.id;
-        return (
-          <div
-            key={step.id}
-            id={`vscode-panel-${step.id}`}
-            role="tabpanel"
-            aria-labelledby={`vscode-tab-${step.id}`}
-            className="vscode-panel"
-            tabIndex={isActive ? 0 : -1}
-            hidden={!isActive}
-            data-active={isActive ? 'true' : 'false'}
-          >
-            <SurfaceWindow side="web" role="Product Owner / Client (Web)" surface={step.web} />
-            <SurfaceWindow side="vscode" role="Engineer / Tech Lead (VS Code)" surface={step.vscode} />
-          </div>
-        );
-      })}
+      <div className="vscode-panel-stack">
+        {steps.map((step, index) => {
+          const isActive = index === activeIndex;
+          return (
+            <div
+              key={step.id}
+              id={`vscode-panel-${step.number}`}
+              role="tabpanel"
+              aria-labelledby={`vscode-tab-${step.number}`}
+              className="vscode-split-panel"
+              tabIndex={isActive ? 0 : -1}
+              data-active={isActive ? 'true' : 'false'}
+            >
+              <p className="vscode-sync">
+                <span className="vscode-chip">{step.syncDirection}</span>
+                <span>{step.syncText}</span>
+              </p>
+              <div className="vscode-split-grid">
+                <SurfaceWindow surface="web" pane={step.web} />
+                <SurfaceWindow surface="vscode" pane={step.vscode} />
+              </div>
+            </div>
+          );
+        })}
+      </div>
     </div>
   );
 }
