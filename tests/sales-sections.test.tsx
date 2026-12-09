@@ -488,7 +488,7 @@ describe('#pricing', () => {
     container.remove();
   });
 
-  it('renders 4 flat-fee v3 plans with Starter = 1 project, Team featured, no card AI Usage block, and strict copy hygiene', () => {
+  it('renders 4 self-serve plans (Free $0, Starter $29, Team $149 featured, Agency $399) plus a horizontal Enterprise bar, no card AI Usage block, and strict copy hygiene', () => {
     const section = container.querySelector<HTMLElement>('section#pricing');
     expect(section).not.toBeNull();
     expect(section?.getAttribute('data-ai-mode')).toBe('byok');
@@ -504,7 +504,7 @@ describe('#pricing', () => {
     const leadText =
       container.querySelector('.section-lead')?.textContent?.replace(/\s+/g, ' ').trim() ?? '';
     expect(leadText).toBe(
-      'Flat fee per organization, not per seat. Pick the plan that fits your team, then choose how you pay for AI: bring your own keys or use prepaid Managed AI credits.',
+      'Start free ($0) with $5 GitHub Starter Credits—no credit card required. Flat fee per organization, never per seat. Bring your own commercial API keys (0% markup) or use prepaid Managed AI Credits.',
     );
 
     const cards = Array.from(container.querySelectorAll<HTMLLIElement>('.pricing-grid > .pricing-card'));
@@ -521,10 +521,18 @@ describe('#pricing', () => {
 
     expect(planSummary).toEqual([
       {
-        name: 'Starter',
-        amount: '$49',
+        name: 'Free',
+        amount: '$0',
         period: '/ month',
-        note: 'Flat team fee · never per-seat',
+        note: 'No credit card required',
+        featured: false,
+        badge: 'No credit card required',
+      },
+      {
+        name: 'Starter',
+        amount: '$29',
+        period: '/ month',
+        note: 'Flat fee per organization · never per-seat',
         featured: false,
         badge: null,
       },
@@ -532,7 +540,7 @@ describe('#pricing', () => {
         name: 'Team',
         amount: '$149',
         period: '/ month',
-        note: 'Flat team fee · never per-seat',
+        note: 'Flat fee per organization · never per-seat',
         featured: true,
         badge: 'Most popular',
       },
@@ -540,37 +548,47 @@ describe('#pricing', () => {
         name: 'Agency / Scale',
         amount: '$399',
         period: '/ month',
-        note: 'Flat team fee · never per-seat',
-        featured: false,
-        badge: null,
-      },
-      {
-        name: 'Enterprise / Self-Hosted',
-        amount: 'from $999',
-        period: '/ month',
-        note: 'Custom contract · flat team fee',
+        note: 'Flat fee per organization · never per-seat',
         featured: false,
         badge: null,
       },
     ]);
 
-    const starterPoints = Array.from(cards[0]!.querySelectorAll('.pricing-point-text')).map((el) =>
+    const freePoints = Array.from(cards[0]!.querySelectorAll('.pricing-point-text')).map((el) =>
       el.textContent?.trim(),
     );
-    expect(starterPoints[0]).toBe('1 project · Up to 2 users · Up to 2 parallel agents');
+    expect(freePoints[0]).toBe('1 project · 1 user · 1 agent · Up to 10 Feature Requests / month');
+    expect(freePoints.some((point) => point?.includes('One-time $5 Starter Credits'))).toBe(true);
+
+    const starterPoints = Array.from(cards[1]!.querySelectorAll('.pricing-point-text')).map((el) =>
+      el.textContent?.trim(),
+    );
+    expect(starterPoints[0]).toBe('Everything in Free, plus:');
+    expect(starterPoints).toContain('Up to 3 projects · Up to 3 users · Up to 2 parallel agents');
     expect(starterPoints.some((point) => point?.includes('Battle-tested Factory Constitutions'))).toBe(
       true,
     );
 
-    const teamPoints = Array.from(cards[1]!.querySelectorAll('.pricing-point-text')).map((el) =>
+    const teamPoints = Array.from(cards[2]!.querySelectorAll('.pricing-point-text')).map((el) =>
       el.textContent?.trim(),
     );
-    expect(teamPoints.some((point) => point?.includes('Well-tailored agents'))).toBe(true);
-    expect(teamPoints.some((point) => point?.includes('Config Checkpoints (Time Points)'))).toBe(
-      true,
+    expect(teamPoints.some((point) => point?.includes('Editable role constitutions'))).toBe(true);
+    expect(teamPoints.some((point) => point?.includes('Time Points'))).toBe(true);
+
+    const enterpriseBar = container.querySelector<HTMLElement>(
+      '.pricing-grid + article.pricing-enterprise-bar[aria-labelledby="pricing-plan-enterprise"]',
     );
+    expect(enterpriseBar).not.toBeNull();
+    expect(enterpriseBar?.querySelector('#pricing-plan-enterprise')?.textContent?.trim()).toBe(
+      'Enterprise / Self-Hosted',
+    );
+    expect(
+      enterpriseBar?.querySelector('.pricing-price')?.textContent?.replace(/\s+/g, ' ').trim(),
+    ).toBe('From $999+ / Custom');
+    expect(enterpriseBar?.querySelector('button.cta-btn')?.textContent?.trim()).toBe('Contact sales');
 
     const assertCopyHygiene = (text: string) => {
+      expect(text).not.toContain('$49');
       expect(text).not.toContain('1–2');
       expect(text).not.toContain('1–2 projects');
       expect(text).not.toContain('1–2 repos');
@@ -709,10 +727,12 @@ describe('#pricing', () => {
 
     // Plan cards, comparison table, and footnote remain identical across billing mode toggle
     expect(snapshotStableContent()).toEqual(beforeSwitch);
+    expect(container.querySelectorAll('.pricing-card')).toHaveLength(4);
+    expect(container.querySelectorAll('.pricing-enterprise-bar')).toHaveLength(1);
     expect(container.querySelectorAll('[style]').length).toBe(0);
   });
 
-  it('renders the full grouped 7-group / 38-row comparison table, accessible scroll region, and 2-line footnote without inline styles or h4-h6', () => {
+  it('renders the full grouped 8-group / 5-plan comparison table, accessible scroll region, and 2-line footnote without inline styles or h4-h6', () => {
     const compareBlock = container.querySelector('.pricing-compare');
     expect(compareBlock).not.toBeNull();
 
@@ -730,17 +750,19 @@ describe('#pricing', () => {
     expect(table).not.toBeNull();
 
     const colHeaders = Array.from(table!.querySelectorAll<HTMLTableCellElement>('thead th[scope="col"]'));
-    expect(colHeaders).toHaveLength(5);
+    expect(colHeaders).toHaveLength(6);
     expect(
       colHeaders.map((th) => th.textContent?.replace(/\s+/g, ' ').trim()),
     ).toEqual([
       'Feature',
-      'Starter ($49)',
+      'Free ($0)',
+      'Starter ($29)',
       'Team ($149)',
       'Agency / Scale ($399)',
       'Enterprise (Custom)',
     ]);
     expect(colHeaders.map((th) => th.classList.contains('pricing-compare-featured'))).toEqual([
+      false,
       false,
       false,
       true,
@@ -751,11 +773,11 @@ describe('#pricing', () => {
     const groups = Array.from(
       table!.querySelectorAll<HTMLTableSectionElement>('tbody.pricing-compare-group'),
     );
-    expect(groups).toHaveLength(7);
+    expect(groups).toHaveLength(8);
 
     const groupTitles = groups.map((group) => {
       const groupHeader = group.querySelector<HTMLTableCellElement>(
-        'tr.pricing-compare-group-row > th[scope="rowgroup"][colspan="5"]',
+        'tr.pricing-compare-group-row > th[scope="rowgroup"][colspan="6"]',
       );
       expect(groupHeader).not.toBeNull();
       return groupHeader?.textContent?.trim();
@@ -767,20 +789,21 @@ describe('#pricing', () => {
       'Verification & Preview Environments',
       'Multi-LLM Routing & Cost Optimization',
       'Telemetry & Full Optimization (AI FinOps)',
+      'IDE Integration & Developer Ecosystem',
       'Governance, Security & Support',
     ]);
 
     const groupRowCounts = groups.map(
       (group) => group.querySelectorAll('tr:not(.pricing-compare-group-row)').length,
     );
-    expect(groupRowCounts).toEqual([4, 6, 4, 4, 7, 6, 8]);
+    expect(groupRowCounts).toEqual([6, 6, 4, 4, 7, 6, 3, 8]);
 
     const featureRows = Array.from(
       table!.querySelectorAll<HTMLTableRowElement>(
         'tbody.pricing-compare-group tr:not(.pricing-compare-group-row)',
       ),
     );
-    expect(featureRows).toHaveLength(39);
+    expect(featureRows).toHaveLength(44);
 
     const rowMap = new Map<string, string[]>();
 
@@ -790,8 +813,9 @@ describe('#pricing', () => {
       const label = rowHeader!.textContent?.replace(/\s+/g, ' ').trim() ?? '';
 
       const cells = Array.from(row.querySelectorAll<HTMLTableCellElement>('td[data-value]'));
-      expect(cells).toHaveLength(4);
+      expect(cells).toHaveLength(5);
       expect(cells.map((td) => td.classList.contains('pricing-compare-featured'))).toEqual([
+        false,
         false,
         true,
         false,
@@ -821,18 +845,65 @@ describe('#pricing', () => {
       rowMap.set(label, cellValues);
     }
 
-    // AC-1: Starter has 1 project everywhere
+    // AC-1: Free = 1 project, Starter = up to 3 projects / users
     expect(rowMap.get('Projects (repositories)')).toEqual([
       '1',
+      'Up to 3',
       'Up to 10',
       'Unlimited',
       'Unlimited',
     ]);
+    expect(rowMap.get('Team members / users')).toEqual([
+      '1',
+      'Up to 3',
+      'Up to 10',
+      'Unlimited',
+      'Unlimited',
+    ]);
+    expect(rowMap.get('Monthly Feature Requests')).toEqual([
+      'Up to 10/mo',
+      'Unlimited',
+      'Unlimited',
+      'Unlimited',
+      'Unlimited',
+    ]);
+    expect(rowMap.get('One-time $5 Starter Credits (GitHub verified)')).toEqual([
+      'Yes',
+      '—',
+      '—',
+      '—',
+      '—',
+    ]);
+    expect(rowMap.get('Tiered SpecKit (Fast-Track / Spec Lite / Full) + warm-batching')).toEqual([
+      '—',
+      'Yes',
+      'Yes',
+      'Yes',
+      'Yes',
+    ]);
+    expect(rowMap.get('10-level Multi-LLM complexity router (minModel–maxModel)')).toEqual([
+      '—',
+      'Yes',
+      'Yes',
+      'Yes',
+      'Yes',
+    ]);
+    // IDE Integration & Developer Ecosystem group
+    expect(rowMap.get('VS Code Extension')).toEqual(['Yes', 'Yes', 'Yes', 'Yes', 'Yes']);
+    expect(rowMap.get('Code Wiki & Codebase Q&A (Web + VS Code)')).toEqual([
+      '—',
+      '—',
+      'Yes',
+      'Yes',
+      'Yes',
+    ]);
+    expect(rowMap.get('MCP Server (@sfaas/mcp-server)')).toEqual(['Yes', 'Yes', 'Yes', 'Yes', 'Yes']);
     // AC-2: Well-Tailored Agents & Factory Constitutions + Full Telemetry (Time Points)
     expect(
       rowMap.get('Battle-tested Factory Constitutions (4 roles + .specify/memory/constitution.md)'),
-    ).toEqual(['Built-in', 'Customizable', 'Per-client', 'Org-wide']);
+    ).toEqual(['—', 'Built-in', 'Customizable', 'Per-client', 'Org-wide']);
     expect(rowMap.get('Config Checkpoints (Time Points) — Before vs. After diff')).toEqual([
+      '—',
       '—',
       'Yes',
       'Yes',
@@ -841,24 +912,26 @@ describe('#pricing', () => {
     // Deterministic Code Test Gate (all plans) + AI Telemetry Analyst (hasFullTelemetry: Team+)
     expect(
       rowMap.get('Deterministic Code Test Gate (typecheck & tests before LLM review, short-circuit on FAIL)'),
-    ).toEqual(['Yes', 'Yes', 'Yes', 'Yes']);
+    ).toEqual(['Yes', 'Yes', 'Yes', 'Yes', 'Yes']);
     expect(
       rowMap.get('AI Telemetry Analyst (natural-language EN/PL, read-only tools, Post-Checkpoint Insights)'),
-    ).toEqual(['—', 'Yes', 'Yes', 'Yes']);
-    const starterPoints = Array.from(
+    ).toEqual(['—', '—', 'Yes', 'Yes', 'Yes']);
+    const freePointTexts = Array.from(
       container.querySelectorAll('.pricing-grid > .pricing-card:first-child li'),
     ).map((li) => li.textContent?.replace(/\s+/g, ' ').trim());
-    expect(starterPoints).toContain(
-      'Deterministic Code Test Gate + Cross-Model Code Review with automated fix loops & 2-iteration cap',
+    expect(freePointTexts).toContain(
+      '4-role SpecKit in isolated git worktrees + Deterministic Test Gate + Cross-Model Review',
     );
-    // AC-3: Encrypted secrets at rest = Yes across all 4 plans
+    // AC-3: Encrypted secrets at rest = Yes across all 5 plans
     expect(rowMap.get('Encrypted secrets at rest (API keys & Git tokens)')).toEqual([
+      'Yes',
       'Yes',
       'Yes',
       'Yes',
       'Yes',
     ]);
     expect(rowMap.get('RBAC')).toEqual([
+      '—',
       'Basic',
       'Team RBAC',
       'Multi-client + Spectator / PO',
@@ -868,20 +941,22 @@ describe('#pricing', () => {
       '—',
       '—',
       '—',
+      '—',
       'Self-Hosted',
     ]);
     expect(
       rowMap.get(
         'Full support for company-wide automations (multi-repo rollout, custom workflows & onboarding)',
       ),
-    ).toEqual(['—', '—', '—', 'Yes']);
+    ).toEqual(['—', '—', '—', '—', 'Yes']);
     expect(rowMap.get('Support & Onboarding')).toEqual([
+      'Live engineering chat',
       'Onboarding + live engineering chat',
       'Onboarding + live engineering chat + proactive health alerts',
-      'Priority onboarding + Dedicated Factory Engineer & rollout partner',
+      'Priority onboarding + dedicated support',
       'Priority onboarding + Dedicated Factory Engineer & rollout partner',
     ]);
-    expect(rowMap.get('Dedicated SLA')).toEqual(['—', '—', '—', 'Yes']);
+    expect(rowMap.get('Dedicated SLA')).toEqual(['—', '—', '—', '—', 'Yes']);
 
     // 2-line summary footnote under the table (guarantees + typical raw API token spend)
     const footnote = compareBlock?.querySelector('.pricing-compare-footnote');
