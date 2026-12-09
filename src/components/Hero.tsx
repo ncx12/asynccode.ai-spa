@@ -40,8 +40,10 @@ export default function Hero() {
             <strong>asyncode.ai</strong> runs the full spec-to-PR flow on any tech stack and Git
             repo: spec, architecture, implementation in an isolated <code>git worktree</code>,
             tests, visual audit, and cross-model code review across{' '}
-            <strong>Claude, OpenAI, and Gemini</strong>. Your PO works in Web, your engineer
-            continues in VS Code — zero <code>git stash</code>.
+            <strong>Claude, OpenAI, and Gemini</strong>.{' '}
+            <strong className="hero-lead-highlight">
+              Your PO works in Web, your engineer continues in VS Code - zero <code>git stash</code>.
+            </strong>
           </p>
           <div className="hero-actions">
             <a href={PANEL_REGISTER_FREE_URL} className="cta-btn">

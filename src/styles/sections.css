@@ -1074,6 +1074,11 @@ html[data-theme='light'] .topbar-logo-mobile {
   font-weight: 600;
 }
 
+.hero-lead .hero-lead-highlight {
+  color: var(--color-accent-brand);
+  font-weight: 700;
+}
+
 .hero-actions {
   margin-top: var(--space-32);
   display: flex;

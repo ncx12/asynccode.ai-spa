@@ -1544,4 +1544,15 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     expect(lightRootBody).toContain('--shift-glow-primary: rgba(47, 91, 255, 0.16);');
     expect(lightRootBody).toContain('--shift-glow-secondary: rgba(91, 123, 255, 0.1);');
   });
+
+  it('highlights the Web + VS Code collaboration sentence in hero lead with a regular hyphen', () => {
+    renderApp();
+    const lead = host?.querySelector('.hero-lead');
+    expect(lead).not.toBeNull();
+    expect(lead?.textContent).not.toContain('—');
+
+    const highlight = lead?.querySelector('strong.hero-lead-highlight');
+    expect(highlight).not.toBeNull();
+    expect(highlight?.textContent).toContain('Your PO works in Web, your engineer continues in VS Code - zero git stash.');
+  });
 });
