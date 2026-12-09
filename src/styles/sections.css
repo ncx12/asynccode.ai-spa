@@ -610,7 +610,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-16);
+  gap: var(--space-12);
 }
 
 .topbar-brand {
@@ -648,7 +648,7 @@ html[data-theme='light'] .topbar-logo-mobile {
   justify-content: center;
   flex: 1 1 auto;
   min-width: 0;
-  gap: var(--space-4);
+  gap: 0;
 }
 
 .topbar-menu-toggle {
@@ -919,21 +919,23 @@ html[data-theme='light'] .topbar-logo-mobile {
 .hero-demo-link {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
   min-height: 44px;
-  padding-inline: var(--space-4);
-  font-size: var(--text-small);
-  font-weight: 500;
-  line-height: 1;
+  padding: var(--space-8) var(--space-8);
+  font-size: var(--text-body);
   color: var(--color-fg-muted, var(--color-fg));
   text-decoration: underline;
   text-underline-offset: 4px;
   transition: color var(--transition-fast);
 }
 
-.hero-demo-link:hover,
-.hero-demo-link:focus-visible {
+.hero-demo-link:hover {
   color: var(--color-fg);
+}
+
+.hero-demo-link:focus-visible {
+  outline: 2px solid var(--color-fg);
+  outline-offset: 2px;
+  border-radius: var(--radius-pill);
 }
 
 /* ── Sekcja 1: Hero (#hero) ────────────────────────────────────────────── */
@@ -1039,7 +1041,6 @@ html[data-theme='light'] .topbar-logo-mobile {
   color: var(--color-fg-muted);
   max-width: 100%;
   overflow-wrap: anywhere;
-  text-wrap: balance;
 }
 
 .hero-title {
@@ -1062,10 +1063,6 @@ html[data-theme='light'] .topbar-logo-mobile {
   line-height: var(--lh-lead);
   color: var(--color-fg-muted);
   max-width: 58ch;
-}
-
-.hero-lead code {
-  white-space: nowrap;
 }
 
 .hero-lead strong {
@@ -3284,7 +3281,21 @@ html[data-theme='light'] .footer-logo {
 }
 
 /* ── Responsywność: Small Desktop (< 1280px), Tablet (< 1024px) i Mobile ─ */
-@media (min-width: 1024px) and (max-width: 1359px) {
+@media (min-width: 1024px) {
+  .topbar-nav {
+    gap: 0;
+  }
+
+  .topbar-link {
+    padding-inline: 6px;
+  }
+
+  .topbar-link::after {
+    inset-inline: 6px;
+  }
+}
+
+@media (min-width: 1024px) and (max-width: 1439px) {
   .topbar-inner {
     gap: var(--space-12);
   }
@@ -3295,10 +3306,6 @@ html[data-theme='light'] .footer-logo {
 
   .topbar-logo-mobile {
     display: block;
-  }
-
-  .topbar-nav {
-    gap: 0;
   }
 }
 
@@ -3542,10 +3549,6 @@ html[data-theme='light'] .footer-logo {
 }
 
 @media (max-width: 479px) {
-  .hero-demo-link {
-    justify-content: center;
-  }
-
   .hero-actions > *,
   .final-cta-actions > * {
     width: 100%;
@@ -4024,21 +4027,5 @@ html[data-theme='light'] .footer-logo {
     background-color: Highlight;
     border-color: Highlight;
     color: HighlightText;
-  }
-}
-
-@media (min-width: 1360px) {
-  .topbar-inner {
-    max-width: 1320px;
-  }
-}
-
-@media (min-width: 1024px) and (max-width: 1099px) {
-  .topbar-link {
-    padding-inline: var(--space-4);
-  }
-
-  .topbar-link::after {
-    inset-inline: var(--space-4);
   }
 }

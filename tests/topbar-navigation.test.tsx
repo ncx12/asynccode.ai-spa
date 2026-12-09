@@ -4,7 +4,6 @@ import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from '../src/App';
-import { NAV_LINKS } from '../src/constants/navigation';
 import { ACTIVE_SECTION_ROOT_MARGIN, resolveActiveSection } from '../src/hooks/useActiveSection';
 
 const projectRoot = resolve(__dirname, '..');
@@ -197,34 +196,32 @@ describe('Topbar active-section scroll-spy integration', () => {
     return host;
   }
 
-  it('marks the VS Code & MCP link active when a #vscode section intersects', () => {
+  it('activates the "VS Code & MCP" link when a mounted #vscode section intersects', () => {
     const { instances } = installIntersectionObserverMock();
+    host = document.createElement('div');
+    document.body.innerHTML = '';
     const vscodeSection = document.createElement('section');
     vscodeSection.id = 'vscode';
-    try {
-      host = document.createElement('div');
-      document.body.innerHTML = '';
-      document.body.appendChild(host);
-      document.body.appendChild(vscodeSection);
-      root = createRoot(host);
-      act(() => {
-        root?.render(<App />);
-      });
-      const container = host;
-      const activeObserver = instances.find(
-        (instance) => instance.options?.rootMargin === ACTIVE_SECTION_ROOT_MARGIN,
-      );
-      expect(activeObserver!.observedElements.map((el) => el.id)).toContain('vscode');
-      const nav = container.querySelector<HTMLElement>('.topbar-nav')!;
-      act(() => activeObserver!.triggerEntries([{ target: vscodeSection, isIntersecting: true }]));
-      const active = nav.querySelectorAll('a.is-active');
-      expect(active).toHaveLength(1);
-      expect(active[0]?.getAttribute('href')).toBe('#vscode');
-      expect(active[0]?.getAttribute('aria-current')).toBe('location');
-      expect(active[0]?.textContent).toBe('VS Code & MCP');
-    } finally {
-      vscodeSection.remove();
-    }
+    document.body.appendChild(vscodeSection);
+    document.body.appendChild(host);
+    root = createRoot(host);
+    act(() => {
+      root?.render(<App />);
+    });
+
+    const activeObserver = instances.find(
+      (instance) => instance.options?.rootMargin === ACTIVE_SECTION_ROOT_MARGIN,
+    )!;
+    expect(activeObserver.observedElements).toContain(vscodeSection);
+    act(() => {
+      activeObserver.triggerEntries([{ target: vscodeSection, isIntersecting: true }]);
+    });
+
+    const link = host.querySelector<HTMLAnchorElement>('.topbar-nav a[href="#vscode"]')!;
+    expect(link.textContent?.trim()).toBe('VS Code & MCP');
+    expect(link.classList.contains('is-active')).toBe(true);
+    expect(link.getAttribute('aria-current')).toBe('location');
+    expect(host.querySelectorAll('.topbar-nav a.is-active')).toHaveLength(1);
   });
 
   it('tracks active section via IntersectionObserver, updates .is-active and aria-current="location", and disconnects on unmount', () => {
@@ -324,7 +321,7 @@ describe('Topbar active-section scroll-spy integration', () => {
 
     const container = mountApp();
     const nav = container.querySelector<HTMLElement>('.topbar-nav')!;
-    expect(nav.querySelectorAll('a.topbar-link')).toHaveLength(NAV_LINKS.length);
+    expect(nav.querySelectorAll('a.topbar-link')).toHaveLength(7);
     expect(nav.querySelectorAll('[aria-current]')).toHaveLength(0);
     expect(nav.querySelectorAll('a.is-active')).toHaveLength(0);
   });

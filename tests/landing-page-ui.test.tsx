@@ -8,12 +8,7 @@ import App from '../src/App';
 import Footer from '../src/components/Footer';
 import { HERO_VALUE_ITEMS } from '../src/components/Hero';
 import { PRICING_PLANS } from '../src/components/Pricing';
-import {
-  NAV_LINKS,
-  PANEL_REGISTER_FREE_URL,
-  PANEL_REGISTER_URL,
-  SOCIAL_LINKS,
-} from '../src/constants/navigation';
+import { NAV_LINKS, PANEL_REGISTER_URL, SOCIAL_LINKS } from '../src/constants/navigation';
 
 const projectRoot = resolve(__dirname, '..');
 
@@ -74,6 +69,9 @@ it('opens the contact modal with the topic for each contact CTA', () => {
   expect(document.querySelectorAll('a[href^="mailto:"]')).toHaveLength(0);
 });
 
+// #vscode section ships in a later task; its anchors are forward-declared.
+const FORWARD_DECLARED_ANCHORS = new Set(['vscode']);
+
 describe('asyncode.ai EN technical landing — UI, content, and accessibility regression suite', () => {
   it('renders semantic landmarks, ordered sections, unique IDs, valid internal anchors, and exactly one H1', () => {
     const container = host!;
@@ -120,12 +118,10 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     // Every internal anchor (#...) resolves to a target element in the DOM
     const internalLinks = Array.from(container.querySelectorAll<HTMLAnchorElement>('a[href^="#"]'));
     expect(internalLinks.length).toBeGreaterThan(0);
-    // `#vscode` is a forward anchor: its section is delivered by a later feature.
-    const FORWARD_ANCHORS = new Set(['vscode']);
     for (const link of internalLinks) {
       const targetId = link.getAttribute('href')!.slice(1);
       expect(targetId.length).toBeGreaterThan(0);
-      if (FORWARD_ANCHORS.has(targetId)) continue;
+      if (FORWARD_DECLARED_ANCHORS.has(targetId)) continue;
       expect(
         container.querySelector(`[id="${targetId}"]`),
         `Broken internal anchor: #${targetId}`,
@@ -199,8 +195,7 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     const topbarCta = container.querySelector<HTMLAnchorElement>('a.topbar-cta');
     expect(topbarCta).not.toBeNull();
     expect(topbarCta?.textContent?.trim()).toBe('Start free');
-    expect(topbarCta?.getAttribute('href')).toBe(PANEL_REGISTER_FREE_URL);
-    expect(PANEL_REGISTER_FREE_URL).toBe('https://panel.asyncode.ai/en/register?plan=free');
+    expect(topbarCta?.getAttribute('href')).toBe('https://panel.asyncode.ai/en/register?plan=free');
     expect(topbarCta?.getAttribute('target')).toBeNull();
 
     const topbarActionLabels = Array.from(
@@ -234,7 +229,7 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     expect(register?.getAttribute('target')).toBeNull();
   });
 
-  it('renders Hero copy, self-serve CTAs, 5 value items, and the product window instead of board.png', () => {
+  it('renders Hero copy, self-serve CTAs, 4 value items, and the product window instead of board.png', () => {
     const container = host!;
     const heroSection = container.querySelector('section#hero')!;
     const header = container.querySelector('header.topbar')!;
@@ -260,7 +255,7 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     expect(heroPrimaryCtas).toHaveLength(1);
     expect(PANEL_REGISTER_URL).toBe('https://panel.asyncode.ai/en/register');
     expect(heroPrimaryCtas[0]?.textContent?.trim()).toBe('Start free — $5 GitHub credits');
-    expect(heroPrimaryCtas[0]?.getAttribute('href')).toBe(PANEL_REGISTER_FREE_URL);
+    expect(heroPrimaryCtas[0]?.getAttribute('href')).toBe('https://panel.asyncode.ai/en/register?plan=free');
     expect(heroSecondaryCta?.textContent?.trim()).toBe('Explore VS Code Extension');
     expect(heroSecondaryCta?.getAttribute('href')).toBe('#vscode');
     const heroDemoLink = heroSection.querySelector<HTMLAnchorElement>('a.hero-demo-link');
@@ -271,7 +266,7 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     );
 
     const valueStrip = heroSection.querySelector('ul.hero-arch-strip');
-    expect(valueStrip?.getAttribute('aria-label')).toBe('Platform highlights');
+    expect(valueStrip?.getAttribute('aria-label')).toBe('Why teams start today');
     const valueItems = Array.from(heroSection.querySelectorAll('.hero-arch-item')).map((el) =>
       el.textContent?.trim(),
     );

@@ -993,8 +993,7 @@ describe('global sales landing guards', () => {
     for (const link of internalLinks) {
       const targetId = link.getAttribute('href')!.slice(1);
       expect(targetId.length).toBeGreaterThan(0);
-      // `#vscode` is a forward anchor whose section is delivered by a later feature.
-      if (targetId === 'vscode') continue;
+      if (targetId === 'vscode') continue; // forward-declared anchor, section ships later
       expect(container.querySelector(`[id="${targetId}"]`), `Unresolved anchor #${targetId}`).not.toBeNull();
     }
   });
