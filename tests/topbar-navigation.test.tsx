@@ -199,12 +199,12 @@ describe('Topbar active-section scroll-spy integration', () => {
   it('activates the "VS Code & MCP" link when the real #vscode section intersects', () => {
     const { instances } = installIntersectionObserverMock();
     const container = mountApp();
-    const vscodeSection = container.querySelector<HTMLElement>('main > section#vscode')!;
-    expect(vscodeSection).not.toBeNull();
 
     const activeObserver = instances.find(
       (instance) => instance.options?.rootMargin === ACTIVE_SECTION_ROOT_MARGIN,
     )!;
+    const vscodeSection = container.querySelector<HTMLElement>('section#vscode')!;
+    expect(vscodeSection).not.toBeNull();
     expect(activeObserver.observedElements).toContain(vscodeSection);
     act(() => {
       activeObserver.triggerEntries([{ target: vscodeSection, isIntersecting: true }]);

@@ -4,175 +4,173 @@ import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import VsCodeWorkflow from '../src/components/VsCodeWorkflow';
+import { VSCODE_CARDS, VSCODE_HEADING, VSCODE_STEPS } from '../src/constants/vscodeWorkflow';
 
-const css = readFileSync(resolve(__dirname, '../src/styles/vscode-workflow.css'), 'utf-8');
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
-let host: HTMLDivElement;
-let root: Root;
-
-beforeEach(() => {
-  (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
-  host = document.createElement('div');
-  document.body.appendChild(host);
-  root = createRoot(host);
-  act(() => root.render(<VsCodeWorkflow />));
-});
-
-afterEach(() => {
-  act(() => root.unmount());
-  host.remove();
-});
-
-const tabs = () => Array.from(host.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
-const activePanel = () =>
-  host.querySelector<HTMLElement>('.vscode-split-panel[data-active="true"]')!;
-
-function pressKey(el: HTMLElement, key: string): void {
-  act(() => {
-    el.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
-  });
-}
+const css = readFileSync(resolve(__dirname, '../src/styles/vscode-workflow.css'), 'utf8').replace(
+  /\/\*[\s\S]*?\*\//g,
+  '',
+);
 
 describe('#vscode section', () => {
-  it('renders the header, eyebrow, and H2', () => {
-    const section = host.querySelector('section#vscode');
+  let container: HTMLDivElement;
+  let root: Root;
+
+  beforeEach(() => {
+    container = document.createElement('div');
+    document.body.appendChild(container);
+    root = createRoot(container);
+    act(() => {
+      root.render(<VsCodeWorkflow />);
+    });
+  });
+
+  afterEach(() => {
+    act(() => root.unmount());
+    container.remove();
+  });
+
+  const tabs = () => Array.from(container.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
+  const panelText = (kind: 'web' | 'vscode') =>
+    container.querySelector(`.vscode-panel[data-active="true"] [data-surface="${kind}"]`)?.textContent ?? '';
+
+  it('renders the section heading, eyebrow and lead', () => {
+    const section = container.querySelector('section#vscode')!;
     expect(section).not.toBeNull();
-    expect(section?.querySelector('.section-eyebrow')?.textContent).toBe(
+    expect(section.querySelector('.vscode-eyebrow')?.textContent).toBe(
       'VS CODE EXTENSION · MCP · CODE WIKI',
     );
-    expect(section?.querySelector('h2')?.textContent?.replace(/\s+/g, ' ').trim()).toBe(
-      'Product delegates from the browser. Engineers supervise, diff, and merge straight from VS Code.',
-    );
-    expect(section?.getAttribute('aria-labelledby')).toBe('vscode-heading');
+    expect(section.querySelector('h2')?.textContent).toBe(VSCODE_HEADING);
+    const lead = section.querySelector('.vscode-lead')?.textContent ?? '';
+    for (const phrase of ['git stash', 'file-collision', 'multiple projects', 'Code Wiki']) {
+      expect(lead).toContain(phrase);
+    }
   });
 
   it('shows four numbered steps with the first selected', () => {
-    expect(tabs().map((t) => t.querySelector('.vscode-tab-num')?.textContent)).toEqual([
+    expect(tabs().map((t) => t.querySelector('.vscode-tab-number')?.textContent)).toEqual([
       '01', '02', '03', '04',
     ]);
-    expect(tabs().map((t) => t.getAttribute('aria-selected'))).toEqual([
-      'true', 'false', 'false', 'false',
-    ]);
-    expect(host.querySelectorAll('[role="tabpanel"]')).toHaveLength(4);
-    expect(host.querySelectorAll('.vscode-split-panel[data-active="true"]')).toHaveLength(1);
+    expect(tabs().map((t) => t.getAttribute('aria-selected'))).toEqual(['true', 'false', 'false', 'false']);
+    expect(panelText('web')).toContain('Product Owner / Client (Web)');
+    expect(panelText('vscode')).toContain('Engineer / Tech Lead (VS Code)');
+    expect(panelText('web')).toContain('AI Intake');
   });
 
   it('switches steps on click', () => {
-    act(() => tabs()[2]!.click());
-    expect(tabs()[2]!.getAttribute('aria-selected')).toBe('true');
-    expect(activePanel().id).toBe(tabs()[2]!.getAttribute('aria-controls'));
-    expect(activePanel().textContent).toContain('git worktree');
-  });
-
-  it('switches steps with arrow, Home, End keys and roving tabindex', () => {
-    pressKey(tabs()[0]!, 'ArrowRight');
-    expect(tabs()[1]!.getAttribute('aria-selected')).toBe('true');
-    expect(tabs()[1]!.tabIndex).toBe(0);
-    expect(tabs()[0]!.tabIndex).toBe(-1);
-    pressKey(tabs()[1]!, 'End');
-    expect(tabs()[3]!.getAttribute('aria-selected')).toBe('true');
-    pressKey(tabs()[3]!, 'Home');
-    expect(tabs()[0]!.getAttribute('aria-selected')).toBe('true');
-    pressKey(tabs()[0]!, 'Enter');
-    expect(tabs()[0]!.getAttribute('aria-selected')).toBe('true');
-  });
-
-  it('shows both surfaces in every step', () => {
-    tabs().forEach((tab) => {
-      act(() => tab.click());
-      const panel = activePanel();
-      expect(panel.querySelector('[data-surface="web"]')?.textContent).toContain(
-        'Product Owner / Client (Web)',
-      );
-      expect(panel.querySelector('[data-surface="vscode"]')?.textContent).toContain(
-        'Engineer / Tech Lead (VS Code)',
-      );
-    });
     act(() => tabs()[3]!.click());
-    expect(activePanel().textContent).toContain('asyncode-worktree://');
-    expect(activePanel().textContent).toContain('Checkout in New Local Worktree');
+    expect(tabs()[3]!.getAttribute('aria-selected')).toBe('true');
+    expect(panelText('vscode')).toContain('asyncode-worktree://');
+    expect(panelText('vscode')).toContain('Merge PR');
+    expect(panelText('vscode')).toContain('Checkout in New Local Worktree');
+    expect(panelText('web')).toContain('*.asyncode.dev');
   });
 
-  it('renders all six capability cards', () => {
-    const cards = Array.from(host.querySelectorAll('.vscode-capability-card'));
+  it('switches steps with the keyboard and moves focus', () => {
+    const press = (index: number, key: string) =>
+      act(() => {
+        tabs()[index]!.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+      });
+    press(0, 'ArrowRight');
+    expect(tabs()[1]!.getAttribute('aria-selected')).toBe('true');
+    expect(document.activeElement).toBe(tabs()[1]);
+    expect(panelText('vscode')).toContain('spec.md');
+    expect(panelText('vscode')).toContain('ui-spec.md');
+    expect(panelText('vscode')).toContain('Swap Agent');
+
+    press(1, 'ArrowRight');
+    expect(panelText('vscode')).toContain('File-Collision Radar');
+    expect(panelText('vscode')).toContain('SSE');
+
+    press(2, 'End');
+    expect(tabs()[3]!.getAttribute('aria-selected')).toBe('true');
+    press(3, 'Home');
+    expect(tabs()[0]!.getAttribute('aria-selected')).toBe('true');
+    press(0, 'ArrowLeft');
+    expect(tabs()[3]!.getAttribute('aria-selected')).toBe('true');
+    press(3, 'Enter');
+    expect(tabs()[3]!.getAttribute('aria-selected')).toBe('true');
+  });
+
+  it('wires tabs to a labelled tabpanel with roving tabindex', () => {
+    const panel = container.querySelector('[role="tabpanel"]')!;
+    const selected = tabs().find((t) => t.getAttribute('aria-selected') === 'true')!;
+    expect(panel.getAttribute('aria-labelledby')).toBe(selected.id);
+    expect(selected.getAttribute('aria-controls')).toBe(panel.id);
+    expect(tabs().map((t) => t.tabIndex)).toEqual([0, -1, -1, -1]);
+    expect(VSCODE_STEPS).toHaveLength(4);
+  });
+
+  it('keeps all four panels in the DOM so every aria-controls resolves', () => {
+    const panels = Array.from(container.querySelectorAll<HTMLElement>('[role="tabpanel"]'));
+    expect(panels.map((p) => p.id)).toEqual(tabs().map((t) => t.getAttribute('aria-controls')));
+    expect(panels.map((p) => p.getAttribute('data-active'))).toEqual(['true', 'false', 'false', 'false']);
+    expect(panels.map((p) => p.tabIndex)).toEqual([0, -1, -1, -1]);
+    expect(container.querySelectorAll('.vscode-split-note')).toHaveLength(1);
+    expect(container.querySelectorAll('.vscode-handoff')).toHaveLength(4);
+  });
+
+  it('renders six capability cards with stroke icons', () => {
+    const cards = Array.from(container.querySelectorAll('.vscode-cap-card'));
     expect(cards).toHaveLength(6);
-    const text = cards.map((c) => c.textContent ?? '').join('|');
-    for (const copy of [
+    expect(VSCODE_CARDS).toHaveLength(6);
+    expect(cards.map((c) => c.querySelector('.vscode-card-eyebrow')?.textContent)).toEqual([
       'ZERO GIT STASH',
       '5-SECOND DELEGATION',
-      'Cmd+Alt+A',
-      'Ctrl+Alt+A',
       'COLLISION PROTECTION',
       'MULTI-PROJECT COCKPIT',
       'CODE WIKI & CODEBASE Q&A',
-      'asyncode-wiki://',
-      '@sfaas/mcp-server',
-      '7 stdio tools',
-      'Antigravity',
-    ]) {
-      expect(text).toContain(copy);
+      'WORKS WITH YOUR AI STACK',
+    ]);
+    expect(cards.map((c) => c.querySelector('h3')?.textContent)).toEqual([
+      'Virtual Diffs & 1-Click Worktree Takeover',
+      'Code Dispatch & Unified Intake Chat',
+      'Live File-Collision Radar',
+      'Monitor Remote & Local Repos Together',
+      'DeepWiki-Style Onboarding & Blast-Radius',
+      'Companion MCP Server (@sfaas/mcp-server)',
+    ]);
+    expect(cards.map((c) => c.querySelectorAll('.assistant-mode-chip').length)).toEqual([0, 2, 0, 0, 1, 5]);
+    for (const card of cards) {
+      const svg = card.querySelector('.vscode-card-icon svg');
+      expect(svg?.getAttribute('aria-hidden')).toBe('true');
+      expect(svg?.getAttribute('stroke')).toBe('currentColor');
+    }
+    const text = cards.map((c) => c.textContent).join(' ');
+    for (const term of ['asyncode-wiki://', '@sfaas/mcp-server', 'Ctrl+Alt+A', 'Cursor', 'Windsurf', 'Claude Code', 'Antigravity']) {
+      expect(text).toContain(term);
     }
   });
 
-  it('renders the CTAs', () => {
-    expect(
-      host.querySelector('a[href="https://panel.asyncode.ai/en/register?plan=free"]')?.textContent,
-    ).toBe('Start free ($0)');
-    expect(host.querySelector('a[href="#contact"]')?.textContent).toBe('Book a live demo');
+  it('renders both CTAs', () => {
+    const primary = container.querySelector<HTMLAnchorElement>('.vscode-cta-bar a.cta-btn')!;
+    const secondary = container.querySelector<HTMLAnchorElement>('.vscode-cta-bar a.cta-btn-secondary')!;
+    expect(primary.textContent).toBe('Start free ($0)');
+    expect(primary.getAttribute('href')).toBe('https://panel.asyncode.ai/en/register?plan=free');
+    expect(secondary.textContent).toBe('Book a live demo');
+    expect(secondary.getAttribute('href')).toBe('#contact');
   });
 
-  it('uses no inline styles and no h5/h6', () => {
-    expect(host.querySelectorAll('[style]')).toHaveLength(0);
-    expect(host.querySelectorAll('h5, h6')).toHaveLength(0);
-  });
-});
-
-describe('window structure', () => {
-  it('gives every window a role, h3, summary, three rows and chips', () => {
-    const panels = Array.from(host.querySelectorAll('.vscode-split-panel'));
-    expect(panels).toHaveLength(4);
-    for (const panel of panels) {
-      expect(panel.querySelector('.vscode-sync')).not.toBeNull();
-      const windows = panel.querySelectorAll('.vscode-surface-pane');
-      expect(windows).toHaveLength(2);
-      windows.forEach((w) => {
-        expect(w.querySelector('p.vscode-role')).not.toBeNull();
-        expect(w.querySelector('h3.vscode-pane-title')).not.toBeNull();
-        expect(w.querySelector('p.vscode-pane-summary')).not.toBeNull();
-        expect(w.querySelectorAll('.vscode-surface-row')).toHaveLength(3);
-        expect(w.querySelectorAll('ul.vscode-chips > li.vscode-chip').length).toBeGreaterThan(0);
-      });
+  it('has no inline styles and no h4-h6 headings across all steps', () => {
+    for (let i = 0; i < 4; i += 1) {
+      act(() => tabs()[i]!.click());
+      expect(container.querySelectorAll('[style]')).toHaveLength(0);
+      expect(container.querySelectorAll('h4, h5, h6')).toHaveLength(0);
     }
   });
 
-  it('marks warning and success rows and keeps chips non-interactive', () => {
-    act(() => tabs()[1]!.click());
-    expect(activePanel().querySelector('[data-tone="warning"]')?.textContent).toContain(
-      'awaiting_user_input',
-    );
-    expect(host.querySelectorAll('.vscode-chip button, .vscode-chip a, button.vscode-chip')).toHaveLength(0);
-  });
-});
-
-describe('vscode-workflow.css contracts', () => {
-  const stripped = css.replace(/\/\*[\s\S]*?\*\//g, '');
-
-  it('uses theme tokens only (no hex colors, no brand accent)', () => {
-    expect(stripped.match(/#[0-9a-fA-F]{3,8}\b/g) ?? []).toEqual([]);
-    expect(stripped).not.toContain('--color-accent-brand');
-  });
-
-  it('keeps tabs 2x2 below 1024px and 4x1 from 1024px', () => {
-    expect(css).toMatch(/\.vscode-tablist\s*\{[^}]*repeat\(2,\s*minmax\(0,\s*1fr\)\)/);
-    expect(css).toMatch(/@media \(min-width: 1024px\)[\s\S]*\.vscode-tablist\s*\{[^}]*repeat\(4,/);
-    expect(css).toMatch(
-      /@media \(min-width: 1024px\)[\s\S]*\.vscode-split-grid\s*\{[^}]*repeat\(2,\s*minmax\(0,\s*1fr\)\)/,
-    );
-  });
-
-  it('stacks panels in one grid cell and respects reduced motion', () => {
-    expect(css).toMatch(/\.vscode-split-panel\s*\{[^}]*grid-area:\s*1\s*\/\s*1/);
-    expect(css).toMatch(/\.section-vscode\s*\{[^}]*overflow-x:\s*clip/);
-    expect(css).toContain('prefers-reduced-motion: reduce');
+  it('keeps a token-based, responsive CSS contract', () => {
+    expect(css).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
+    expect(css).not.toMatch(/\brgba?\(/);
+    expect(css).toMatch(/var\(--color-/);
+    expect(css).toMatch(/@media \(max-width: 1023px\)/);
+    expect(css).toMatch(/@media \(max-width: 639px\)/);
+    expect(css).not.toMatch(/overflow-x:\s*(hidden|clip)/);
+    expect(css).toMatch(/@media \(max-width: 480px\)/);
+    expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)/);
+    expect(css).toMatch(/\.vscode-tab:focus-visible/);
+    expect(css).toMatch(/\.vscode-cards\s*\{[^}]*grid-template-columns:\s*repeat\(3/);
+    expect(css).toMatch(/\.vscode-panel\s*\{[^}]*grid-area:\s*1 \/ 1/);
   });
 });

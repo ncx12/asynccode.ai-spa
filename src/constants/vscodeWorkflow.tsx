@@ -1,323 +1,267 @@
 import type { ReactNode } from 'react';
 
-export type VsCodeStepId = 'submit' | 'supervise' | 'execute' | 'review';
+export const VSCODE_SECTION_ID = 'vscode';
+export const VSCODE_EYEBROW = 'VS CODE EXTENSION · MCP · CODE WIKI';
+export const VSCODE_HEADING =
+  'Product delegates from the browser. Engineers supervise, diff, and merge straight from VS Code.';
 
-export type VsCodeStepNumber = '01' | '02' | '03' | '04';
+export const VSCODE_LEAD: ReactNode = (
+  <>
+    No IDE switching and zero <code>git stash</code>. Get live file-collision protection, monitor
+    multiple projects side by side, and explore any codebase with the built-in Code Wiki.
+  </>
+);
 
-export type VsCodeRowTone = 'default' | 'warning' | 'success';
+export const VSCODE_FREE_URL = 'https://panel.asyncode.ai/en/register?plan=free';
+export const VSCODE_DEMO_HREF = '#contact';
+export const VSCODE_PRIMARY_CTA_LABEL = 'Start free ($0)';
+export const VSCODE_SECONDARY_CTA_LABEL = 'Book a live demo';
 
-export interface VsCodeSurfaceRow {
-  readonly label: string;
-  readonly detail: ReactNode;
-  readonly tone?: VsCodeRowTone;
-}
+export const VSCODE_PO_ROLE = 'Product Owner / Client (Web)';
+export const VSCODE_ENGINEER_ROLE = 'Engineer / Tech Lead (VS Code)';
+export const VSCODE_SPLIT_NOTE = 'Illustrative views of the web panel and the VS Code extension.';
 
-export interface VsCodeSurfacePane {
-  readonly windowTitle: string;
+export type VscodeStepNumber = '01' | '02' | '03' | '04';
+export type VscodeStatusTone = 'success' | 'warning' | 'info';
+
+export type VscodeSurfaceRow =
+  | { readonly kind: 'text'; readonly content: ReactNode }
+  | { readonly kind: 'file'; readonly name: string; readonly badge?: string }
+  | { readonly kind: 'status'; readonly tone: VscodeStatusTone; readonly label: string }
+  | { readonly kind: 'action'; readonly labels: readonly string[] };
+
+export interface VscodeSurface {
   readonly title: string;
-  readonly summary: string;
-  /** Exactly three rows per window keeps every step the same height. */
-  readonly rows: readonly [VsCodeSurfaceRow, VsCodeSurfaceRow, VsCodeSurfaceRow];
-  readonly chips: readonly string[];
+  readonly rows: readonly VscodeSurfaceRow[];
 }
 
-export interface VsCodeWorkflowStep {
-  readonly id: VsCodeStepId;
-  readonly number: VsCodeStepNumber;
-  readonly label: string;
-  readonly description: string;
-  readonly syncDirection: string;
-  readonly syncText: string;
-  readonly web: VsCodeSurfacePane;
-  readonly vscode: VsCodeSurfacePane;
+export interface VscodeStep {
+  readonly number: VscodeStepNumber;
+  readonly tabLabel: string;
+  readonly summary: ReactNode;
+  readonly web: VscodeSurface;
+  readonly vscode: VscodeSurface;
 }
 
-export interface VsCodeCapabilityCard {
-  readonly id: string;
-  readonly eyebrow: string;
-  readonly title: string;
-  readonly description: ReactNode;
-  readonly chips: readonly string[];
-  /** Child nodes for `StrokeIcon` (24×24 viewBox). */
-  readonly icon: ReactNode;
-}
+const web = (rows: readonly VscodeSurfaceRow[]): VscodeSurface => ({ title: VSCODE_PO_ROLE, rows });
+const editor = (rows: readonly VscodeSurfaceRow[]): VscodeSurface => ({
+  title: VSCODE_ENGINEER_ROLE,
+  rows,
+});
 
-export const VSCODE_STEPS_ARIA_LABEL = 'Dual-surface workflow steps';
-
-export const VSCODE_SURFACE_ROLES = {
-  web: { role: 'Product Owner / Client (Web)', note: 'Web panel' },
-  vscode: { role: 'Engineer / Tech Lead (VS Code)', note: 'VS Code' },
-} as const;
-
-export const VSCODE_WORKFLOW_STEPS: readonly VsCodeWorkflowStep[] = [
+export const VSCODE_STEPS: readonly VscodeStep[] = [
   {
-    id: 'submit',
     number: '01',
-    label: 'PO submits in Web',
-    description: 'A PO describes it. Engineers see it at once.',
-    syncDirection: 'Web → VS Code',
-    syncText: 'The approved request appears in the engineer’s sidebar.',
-    web: {
-      windowTitle: 'New Feature Request',
-      title: 'Describe the outcome, not the code',
-      summary:
-        'AI Intake turns plain language, screenshots, or a full PRD into a scoped request.',
-      rows: [
-        { label: 'Request', detail: '“Let customers export invoices as CSV.”' },
-        {
-          label: 'Attachments',
-          detail: (
-            <>
-              <code>invoices-mockup.png</code>, <code>prd.md</code>
-            </>
-          ),
-        },
-        { label: 'Scope', detail: 'Confirmed by the Product Owner', tone: 'success' },
-      ],
-      chips: ['AI Intake', 'Screenshots', 'PRD'],
-    },
-    vscode: {
-      windowTitle: 'Multi-Project Cockpit',
-      title: 'The task is already in your sidebar',
-      summary: 'The full context arrives with it, so there is no browser tab to keep open.',
-      rows: [
-        { label: 'Request', detail: 'CSV export for invoices' },
-        { label: 'Context', detail: 'Brief, screenshot, and PRD attached' },
-        { label: 'Status', detail: 'Ready for spec' },
-      ],
-      chips: ['Full context attached'],
-    },
+    tabLabel: 'Submit the work',
+    summary: 'Product describes the outcome in the browser. Engineering sees it without leaving the editor.',
+    web: web([
+      { kind: 'text', content: 'Describe the change to AI Intake in plain language.' },
+      { kind: 'file', name: 'checkout-flow.png' },
+      { kind: 'file', name: 'product-requirements.md' },
+      { kind: 'action', labels: ['Approve Feature Request'] },
+    ]),
+    vscode: editor([
+      { kind: 'status', tone: 'info', label: 'New task received' },
+      { kind: 'text', content: 'The task appears live in the sidebar.' },
+      { kind: 'text', content: 'Your local branch and open files stay untouched.' },
+    ]),
   },
   {
-    id: 'supervise',
     number: '02',
-    label: 'Engineer checks the spec',
-    description: 'Read the spec. Correct course before code.',
-    syncDirection: 'Web ↔ VS Code',
-    syncText: 'Replies from both sides land in one shared task thread.',
-    web: {
-      windowTitle: 'Task thread',
-      title: 'Answer questions in plain language',
-      summary: 'The PO follows progress and unblocks the agent without reading a line of code.',
-      rows: [
-        {
-          label: 'Needs input',
-          detail: <code>awaiting_user_input</code>,
-          tone: 'warning',
-        },
-        { label: 'Question', detail: '“Should exports include archived invoices?”' },
-        { label: 'PO reply', detail: '“Yes, with a status column.”' },
-      ],
-      chips: ['Shared thread'],
-    },
-    vscode: {
-      windowTitle: 'spec.md (read-only)',
-      title: 'Read the plan before code is written',
-      summary: 'Specs open as read-only editor tabs. Reply to the agent or swap it on the spot.',
-      rows: [
-        { label: 'Spec', detail: <code>spec.md</code> },
-        { label: 'UI contract', detail: <code>ui-spec.md</code> },
-        { label: 'Your reply', detail: '“Reuse our existing table export helper.”' },
-      ],
-      chips: ['Reply', 'Swap Agent'],
-    },
+    tabLabel: 'Check the spec',
+    summary:
+      'Product follows the plan and answers questions. The engineer checks the technical direction before code is written.',
+    web: web([
+      { kind: 'status', tone: 'info', label: 'Specification in progress' },
+      { kind: 'text', content: 'Follow the plan and answer clarifying questions.' },
+    ]),
+    vscode: editor([
+      { kind: 'file', name: 'spec.md', badge: 'Read-only' },
+      { kind: 'file', name: 'ui-spec.md', badge: 'Read-only' },
+      { kind: 'text', content: 'Steer the work inline, right next to your code.' },
+      { kind: 'action', labels: ['Reply', 'Swap Agent'] },
+    ]),
   },
   {
-    id: 'execute',
     number: '03',
-    label: 'Cloud executes & verifies',
-    description: 'Agents build and test in an isolated worktree.',
-    syncDirection: 'Cloud → Web + VS Code',
-    syncText: 'Both sides watch the same run, live.',
-    web: {
-      windowTitle: 'Live progress',
-      title: 'See progress without asking for it',
-      summary:
-        'Each stage updates live while agents build and automated tests check the result.',
-      rows: [
-        { label: 'Spec', detail: 'Approved', tone: 'success' },
-        { label: 'Build', detail: 'In progress' },
-        { label: 'Tests', detail: 'Run next' },
-      ],
-      chips: ['Live status', 'Automated test gate'],
-    },
-    vscode: {
-      windowTitle: 'Agent stream',
-      title: 'Agents work. Your files stay put.',
-      summary: 'Cloud agents run in their own worktree. The radar warns you when edits overlap.',
-      rows: [
-        {
-          label: 'Workspace',
-          detail: (
-            <>
-              Isolated <code>git worktree</code>
-            </>
-          ),
-        },
-        {
-          label: 'Stream',
-          detail: (
-            <>
-              Live over <code>SSE</code>
-            </>
-          ),
-        },
-        {
-          label: 'Collision',
-          detail: (
-            <>
-              <code>src/invoices/export.ts</code> also has local edits
-            </>
-          ),
-          tone: 'warning',
-        },
-      ],
-      chips: ['File-Collision Radar', 'Zero git stash'],
-    },
+    tabLabel: 'Run & verify',
+    summary: (
+      <>
+        The cloud builds and tests in an isolated <code>git worktree</code>. Both sides watch the same
+        run.
+      </>
+    ),
+    web: web([
+      { kind: 'status', tone: 'success', label: 'Specification approved' },
+      { kind: 'status', tone: 'info', label: 'Implementation running' },
+      { kind: 'text', content: 'Follow progress and verification gates.' },
+    ]),
+    vscode: editor([
+      { kind: 'status', tone: 'info', label: 'Live SSE stream connected' },
+      {
+        kind: 'text',
+        content: (
+          <>
+            Agents work in an isolated <code>git worktree</code>, not in your folder.
+          </>
+        ),
+      },
+      { kind: 'status', tone: 'warning', label: 'File-Collision Radar: overlapping edit' },
+      { kind: 'file', name: 'src/checkout/total.ts' },
+    ]),
   },
   {
-    id: 'review',
     number: '04',
-    label: 'Review, preview & merge',
-    description: 'Try the preview. Read the diff. Ship.',
-    syncDirection: 'Web ↔ VS Code',
-    syncText: 'The PO accepts the result. The engineer merges it.',
-    web: {
-      windowTitle: 'Preview',
-      title: 'Try the real feature, then sign off',
-      summary:
-        'Every branch gets a running preview, so acceptance is a click-through, not a guess.',
-      rows: [
-        { label: 'Preview', detail: <code>*.asyncode.dev</code> },
-        { label: 'Check', detail: 'CSV export includes the status column' },
-        { label: 'Sign-off', detail: 'Accepted by the Product Owner', tone: 'success' },
-      ],
-      chips: ['Live preview'],
-    },
-    vscode: {
-      windowTitle: 'Virtual Diff (read-only)',
-      title: 'Review, then merge or take over',
-      summary: 'Inspect the change without touching your branch. Merge it, or continue locally.',
-      rows: [
-        { label: 'Diff', detail: <code>asyncode-worktree://</code> },
-        { label: 'Preview', detail: <code>*.asyncode.dev</code> },
-        { label: 'Local work', detail: 'Untouched, no git stash', tone: 'success' },
-      ],
-      chips: ['Merge PR', 'Checkout in New Local Worktree'],
-    },
+    tabLabel: 'Review & merge',
+    summary:
+      'Product accepts a working preview. The engineer reviews the real diff and decides how it lands.',
+    web: web([
+      { kind: 'status', tone: 'success', label: 'Live preview ready' },
+      { kind: 'file', name: '*.asyncode.dev' },
+      { kind: 'action', labels: ['Approve result'] },
+    ]),
+    vscode: editor([
+      {
+        kind: 'text',
+        content: (
+          <>
+            Review the Virtual Diff with zero <code>git stash</code>.
+          </>
+        ),
+      },
+      { kind: 'file', name: 'asyncode-worktree://' },
+      { kind: 'action', labels: ['Merge PR', 'Checkout in New Local Worktree'] },
+    ]),
   },
 ];
 
-export const VSCODE_CAPABILITIES: readonly VsCodeCapabilityCard[] = [
+export type VscodeCardId =
+  | 'zero-git-stash'
+  | 'five-second-delegation'
+  | 'collision-protection'
+  | 'multi-project-cockpit'
+  | 'code-wiki'
+  | 'ai-stack';
+
+export interface VscodeCapabilityCard {
+  readonly id: VscodeCardId;
+  readonly eyebrow: string;
+  readonly title: string;
+  readonly chips: readonly string[];
+  readonly description: ReactNode;
+  /** SVG geometry rendered inside <StrokeIcon> (24×24 viewBox). */
+  readonly icon: ReactNode;
+}
+
+export const VSCODE_CARDS: readonly VscodeCapabilityCard[] = [
   {
-    id: 'virtual-diffs',
+    id: 'zero-git-stash',
     eyebrow: 'ZERO GIT STASH',
     title: 'Virtual Diffs & 1-Click Worktree Takeover',
+    chips: [],
     description: (
       <>
-        Review agent changes as read-only <code>asyncode-worktree://</code> diffs. To continue by
-        hand, choose <strong>Checkout in New Local Worktree</strong>. Your uncommitted work stays
-        untouched.
+        Review agent changes through <code>asyncode-worktree://</code> without touching your working tree.
+        Take over in a new local <code>git worktree</code> with one click.
       </>
     ),
-    chips: ['Read-only diffs', '1-click takeover'],
     icon: (
       <>
-        <circle cx="6" cy="6" r="2.5" />
-        <circle cx="18" cy="18" r="2.5" />
-        <path d="M6 8.5V21" />
-        <path d="M11 6h4a3 3 0 0 1 3 3v6.5" />
+        <circle cx="6" cy="5" r="2" />
+        <circle cx="6" cy="19" r="2" />
+        <circle cx="18" cy="9" r="2" />
+        <path d="M6 7v10" />
+        <path d="M18 11c0 4-6 3-12 6" />
       </>
     ),
   },
   {
-    id: 'code-dispatch',
+    id: 'five-second-delegation',
     eyebrow: '5-SECOND DELEGATION',
     title: 'Code Dispatch & Unified Intake Chat',
+    chips: ['Cmd+Alt+A', 'Ctrl+Alt+A'],
     description: (
       <>
-        Select code, press <code>Cmd+Alt+A</code> or <code>Ctrl+Alt+A</code>, and send it as a
-        task. Or scope the work first in Unified Intake Chat.
+        Select code, press the shortcut, and hand it to an agent. Or scope a larger change in the Unified
+        Intake Chat.
       </>
     ),
-    chips: ['Any editor selection', 'Chat in VS Code'],
     icon: (
       <>
-        <path d="M21 3 10 14" />
-        <path d="M21 3l-7 18-4-7-7-4 18-7z" />
+        <path d="M13 3 5 13h6l-1 8 8-10h-6l1-8z" />
       </>
     ),
   },
   {
-    id: 'collision-radar',
+    id: 'collision-protection',
     eyebrow: 'COLLISION PROTECTION',
     title: 'Live File-Collision Radar',
+    chips: [],
     description: (
       <>
-        Get a warning over <code>SSE</code> when a cloud agent edits a file you have changed
-        locally, before it becomes a merge conflict.
+        Get a warning as soon as your local edits overlap with files an agent is changing in the cloud.
       </>
     ),
-    chips: ['Live SSE alerts', 'Uncommitted files'],
     icon: (
       <>
         <circle cx="12" cy="12" r="9" />
-        <circle cx="12" cy="12" r="4" />
-        <path d="M12 12l6.4-6.4" />
+        <circle cx="12" cy="12" r="5" />
+        <circle cx="12" cy="12" r="1" />
+        <path d="M12 12 18 6" />
       </>
     ),
   },
   {
-    id: 'cockpit',
+    id: 'multi-project-cockpit',
     eyebrow: 'MULTI-PROJECT COCKPIT',
     title: 'Monitor Remote & Local Repos Together',
-    description:
-      'Follow Feature Requests, pipeline stages, and agent streams for cloud and local repositories in one VS Code sidebar.',
-    chips: ['Remote + local', 'One sidebar'],
+    chips: [],
+    description: (
+      <>Follow remote cloud projects and local repositories from one view in your editor.</>
+    ),
     icon: (
       <>
-        <rect x="3" y="4" width="18" height="16" rx="2" />
-        <path d="M9 4v16" />
-        <path d="M13 9h4" />
-        <path d="M13 13h4" />
+        <rect x="3" y="4" width="8" height="7" rx="1" />
+        <rect x="13" y="4" width="8" height="7" rx="1" />
+        <rect x="3" y="13" width="8" height="7" rx="1" />
+        <rect x="13" y="13" width="8" height="7" rx="1" />
       </>
     ),
   },
   {
     id: 'code-wiki',
     eyebrow: 'CODE WIKI & CODEBASE Q&A',
-    title: 'DeepWiki-Style Onboarding',
+    title: 'DeepWiki-Style Onboarding & Blast-Radius',
+    chips: ['Insight -> FR'],
     description: (
       <>
-        Browse architecture at <code>asyncode-wiki://</code>, check the blast-radius of a change,
-        and ask questions about your code. Turn any answer into a task.
+        Browse <code>asyncode-wiki://</code>, ask how the code works, and check the blast radius of a
+        change. Turn any insight into a Feature Request.
       </>
     ),
-    chips: ['Blast-radius', 'Codebase Q&A', 'Insight → FR'],
     icon: (
       <>
-        <path d="M12 6.5C10 5 7 4.5 3 4.5v14c4 0 7 .5 9 2 2-1.5 5-2 9-2v-14c-4 0-7 .5-9 2z" />
-        <path d="M12 6.5v14" />
+        <path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5z" />
+        <path d="M4 19a2 2 0 0 1 2-2h13" />
+        <path d="M9 8h6" />
       </>
     ),
   },
   {
-    id: 'mcp',
+    id: 'ai-stack',
     eyebrow: 'WORKS WITH YOUR AI STACK',
-    title: 'Companion MCP Server',
+    title: 'Companion MCP Server (@sfaas/mcp-server)',
+    chips: ['Copilot Chat', 'Cursor', 'Windsurf', 'Claude Code', 'Antigravity'],
     description: (
       <>
-        <code>@sfaas/mcp-server</code> brings asyncode.ai to the assistants you already use
-        through 7 stdio tools.
+        Connect <code>@sfaas/mcp-server</code> to the AI tools you already use. It exposes 7 stdio tools.
       </>
     ),
-    chips: ['7 stdio tools', 'Copilot Chat', 'Cursor', 'Windsurf', 'Claude Code', 'Antigravity'],
     icon: (
       <>
-        <path d="M9 3v5" />
-        <path d="M15 3v5" />
-        <path d="M6 8h12v3a6 6 0 0 1-12 0V8z" />
-        <path d="M12 17v4" />
+        <polyline points="8 8 4 12 8 16" />
+        <polyline points="16 8 20 12 16 16" />
+        <path d="M14 5l-4 14" />
       </>
     ),
   },

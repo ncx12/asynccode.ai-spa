@@ -7,7 +7,6 @@ import './styles/telemetry-dots.css';
 import './styles/sections-flow.css';
 import './styles/hero-product.css';
 import './styles/differentiators.css';
-import './styles/vscode-workflow.css';
 import './styles/legal.css';
 import App from './App';
 
