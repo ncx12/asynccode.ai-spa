@@ -54,7 +54,7 @@ it('opens the contact modal with the topic for each contact CTA', () => {
   const cases = [
     ['.final-cta-panel button.cta-btn-secondary', 0, 'Book a live demo'],
     ['.final-cta-panel button.cta-btn-secondary', 1, 'Contact us'],
-    ['.pricing-actions button', 0, 'Enterprise plan'],
+    ['.pricing-enterprise-bar button.cta-btn', 0, 'Enterprise plan'],
     ['.company-automations-panel button.cta-btn', 0, 'Company-wide automation'],
   ] as const;
   for (const [selector, index, title] of cases) {
@@ -652,7 +652,7 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     expect(container.querySelectorAll('a[href^="mailto:"]')).toHaveLength(0);
   });
 
-  it('renders the Pricing v3 region, 4 flat-fee plans with Starter = 1 project and featured Team, 7 CTA destinations, container-scroll table CSS, and closes the mobile menu when Pricing is selected', () => {
+  it('renders the Pricing v3 region, 4 self-serve plans (Free $0 / Starter $29 / Team $149 featured / Agency $399), the Enterprise bar, 7 card CTA destinations, container-scroll table CSS, and closes the mobile menu when Pricing is selected', () => {
     const container = host!;
     const header = container.querySelector('header.topbar')!;
     const toggle = container.querySelector<HTMLButtonElement>('.topbar-menu-toggle')!;
@@ -690,141 +690,75 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     expect(
       pricingSection.querySelector('.section-lead')?.textContent?.replace(/\s+/g, ' ').trim(),
     ).toBe(
-      'Flat fee per organization, not per seat. Pick the plan that fits your team, then choose how you pay for AI: bring your own keys or use prepaid Managed AI credits.',
+      'Start free ($0) with $5 GitHub Starter Credits—no credit card required. Flat fee per organization, never per seat. Bring your own commercial API keys (0% markup) or use prepaid Managed AI Credits.',
     );
+    expect(pricingSection.textContent).not.toContain('$49');
 
-    // 4 plans in canonical order: Starter, Team, Agency / Scale, Enterprise / Self-Hosted
-    expect(PRICING_PLANS).toHaveLength(4);
+    // 5 plans for the comparison matrix, 4 self-serve cards in canonical order + Enterprise bar
+    expect(PRICING_PLANS.map((plan) => plan.id)).toEqual([
+      'free',
+      'starter',
+      'team',
+      'agency',
+      'enterprise',
+    ]);
     const cards = Array.from(pricingSection.querySelectorAll<HTMLLIElement>('.pricing-grid > .pricing-card'));
     expect(cards).toHaveLength(4);
 
+    const registerUrl = 'https://panel.asyncode.ai/en/register';
+    const flatFeeNote = 'Flat fee per organization · never per-seat';
     const expectedPlans = [
+      {
+        headingId: 'pricing-plan-free',
+        name: 'Free',
+        price: '$0',
+        priceNote: 'No credit card required',
+        featured: false,
+        badge: 'No credit card required',
+        firstPoint: '1 project · 1 user · 1 agent · Up to 10 Feature Requests / month',
+        pointCount: 5,
+        ctas: [{ label: 'Start free', href: `${registerUrl}?plan=free`, isPrimary: true }],
+      },
       {
         headingId: 'pricing-plan-starter',
         name: 'Starter',
-        description:
-          'Try the async pipeline on your own repository. Built for solo builders and a first production project.',
-        points: [
-          '1 project · Up to 2 users · Up to 2 parallel agents',
-          'Full 4-role SpecKit pipeline (spec.md, plan.md, tasks.md) in isolated git worktrees',
-          'Battle-tested Factory Constitutions out of the box (SOLID, DRY, zero placeholders, .specify/memory/constitution.md)',
-          'Deterministic Code Test Gate + Cross-Model Code Review with automated fix loops & 2-iteration cap',
-          'Per-branch live preview URLs (*.asyncode.dev)',
-          'Live Agent Stream, in-flight task chat & per-step token, USD & KV-Cache telemetry',
-          'Hands-on onboarding & live engineering chat support (opt-in help whenever a pipeline or preview needs tuning)',
-        ],
-        price: '$49',
-        pricePeriod: '/ month',
-        priceNote: 'Flat team fee · never per-seat',
+        price: '$29',
+        priceNote: flatFeeNote,
         featured: false,
         badge: null,
+        firstPoint: 'Everything in Free, plus:',
+        pointCount: 7,
         ctas: [
-          {
-            label: 'Get started',
-            href: 'https://panel.asyncode.ai/en/register?plan=starter',
-            isPrimary: true,
-          },
-          {
-            label: 'Book a live demo',
-            href: '#contact',
-            isPrimary: false,
-          },
+          { label: 'Get started', href: `${registerUrl}?plan=starter`, isPrimary: true },
+          { label: 'Book a live demo', href: '#contact', isPrimary: false },
         ],
       },
       {
         headingId: 'pricing-plan-team',
         name: 'Team',
-        description:
-          'For product teams clearing a real backlog in parallel. Adds visual verification, tailored agents & constitutions, and full optimization telemetry.',
-        points: [
-          'Everything in Starter, plus:',
-          'Up to 10 projects · Up to 10 users · Up to 5 parallel agents',
-          'Well-tailored agents & editable role constitutions (complexity bands 1–10, per-role & per-ticket overrides)',
-          'Visual UI Audit & ephemeral multi-DB previews (PostgreSQL, MySQL, SQLite, MongoDB)',
-          'Tiered SpecKit (Fast-Track / Lite / Full), 10-level Multi-LLM router & min–max model guardrails',
-          'Code Graph & blast-radius awareness',
-          'Full Agent Telemetry & Config Checkpoints (Time Points) — Before vs. After cost, latency & quality impact comparison',
-          'AI Telemetry Analyst — plain-language (EN/PL) answers on exact telemetry, Post-Checkpoint Insights & 1-click Recommendation → Feature Request',
-          'Team RBAC',
-          'Hands-on onboarding, proactive pipeline health alerts & live engineering chat support (opt-in)',
-        ],
         price: '$149',
-        pricePeriod: '/ month',
-        priceNote: 'Flat team fee · never per-seat',
+        priceNote: flatFeeNote,
         featured: true,
         badge: 'Most popular',
+        firstPoint: 'Everything in Starter, plus:',
+        pointCount: 7,
         ctas: [
-          {
-            label: 'Get started',
-            href: 'https://panel.asyncode.ai/en/register?plan=team',
-            isPrimary: true,
-          },
-          {
-            label: 'Book a live demo',
-            href: '#contact',
-            isPrimary: false,
-          },
+          { label: 'Get started', href: `${registerUrl}?plan=team`, isPrimary: true },
+          { label: 'Book a live demo', href: '#contact', isPrimary: false },
         ],
       },
       {
         headingId: 'pricing-plan-agency',
         name: 'Agency / Scale',
-        description:
-          'For software houses and agencies delivering across multiple client codebases in parallel.',
-        points: [
-          'Everything in Team, plus:',
-          'Unlimited projects · Unlimited users · Up to 12 parallel agents',
-          'Multi-client / organization isolation & client spectator / PO roles',
-          'Per-client agent pools & tailored constitutions across heterogeneous stacks (Laravel, Next.js, Python, Go)',
-          'Automatic Epic splitting for complex multi-module requests',
-          'Cross-project & per-client cost telemetry for margin control',
-          'Dedicated Factory Engineer & rollout partner (priority onboarding & opt-in troubleshooting)',
-          'Live engineering chat support',
-        ],
         price: '$399',
-        pricePeriod: '/ month',
-        priceNote: 'Flat team fee · never per-seat',
+        priceNote: flatFeeNote,
         featured: false,
         badge: null,
+        firstPoint: 'Everything in Team, plus:',
+        pointCount: 7,
         ctas: [
-          {
-            label: 'Get started',
-            href: 'https://panel.asyncode.ai/en/register?plan=agency',
-            isPrimary: true,
-          },
-          {
-            label: 'Book a live demo',
-            href: '#contact',
-            isPrimary: false,
-          },
-        ],
-      },
-      {
-        headingId: 'pricing-plan-enterprise',
-        name: 'Enterprise / Self-Hosted',
-        description:
-          'For organizations requiring on-premise infrastructure, strict compliance, and custom governance.',
-        points: [
-          'Everything in Agency / Scale, plus:',
-          'Unlimited parallel agents',
-          'Self-hosted / On-premise / VPC deployment on your own servers',
-          'Per-project CLI-first execution with your own CLI tools & VPC/internal LLM providers + API fallback',
-          'Gross vs. net cost telemetry across CLI & API providers with full on-prem data ownership',
-          'SSO / SAML, bespoke org-wide compliance/security constitutions & dedicated SLA',
-          'Full hands-on support for company-wide automations — multi-repo rollout, custom workflows & team onboarding',
-          'Live engineering chat support',
-        ],
-        price: 'from $999',
-        pricePeriod: '/ month',
-        priceNote: 'Custom contract · flat team fee',
-        featured: false,
-        badge: null,
-        ctas: [
-          {
-            label: 'Contact sales',
-            href: null,
-            isPrimary: true,
-          },
+          { label: 'Get started', href: `${registerUrl}?plan=agency`, isPrimary: true },
+          { label: 'Book a live demo', href: '#contact', isPrimary: false },
         ],
       },
     ];
@@ -837,15 +771,10 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
       expect(card.classList.contains('pricing-card--featured')).toBe(expected.featured);
       expect(card.querySelector('.pricing-badge')?.textContent?.trim() ?? null).toBe(expected.badge);
 
-      expect(card.querySelector('.pricing-plan-description')?.textContent?.trim()).toBe(
-        expected.description,
-      );
-
       const pointEls = Array.from(card.querySelectorAll('.pricing-points > .pricing-point'));
-      expect(pointEls).toHaveLength(expected.points.length);
+      expect(pointEls).toHaveLength(expected.pointCount);
       const points = pointEls.map((li) => li.querySelector('.pricing-point-text')?.textContent?.trim());
-      expect(points).toEqual(expected.points);
-      expect(points.filter((point) => /live engineering chat support/i.test(point ?? ''))).toHaveLength(1);
+      expect(points[0]).toBe(expected.firstPoint);
 
       for (const svg of Array.from(card.querySelectorAll('.pricing-point-icon svg'))) {
         expect(svg.getAttribute('width')).toBe('18');
@@ -854,12 +783,8 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
       }
 
       expect(card.querySelector('.pricing-price-amount')?.textContent?.trim()).toBe(expected.price);
-      expect(card.querySelector('.pricing-price-period')?.textContent?.trim() ?? null).toBe(
-        expected.pricePeriod,
-      );
-      expect(card.querySelector('.pricing-price-note')?.textContent?.trim()).toBe(
-        expected.priceNote,
-      );
+      expect(card.querySelector('.pricing-price-period')?.textContent?.trim()).toBe('/ month');
+      expect(card.querySelector('.pricing-price-note')?.textContent?.trim()).toBe(expected.priceNote);
 
       const ctaLinks = Array.from(card.querySelectorAll<HTMLElement>('.pricing-actions a, .pricing-actions button'));
       expect(ctaLinks).toHaveLength(expected.ctas.length);
@@ -880,11 +805,51 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
       });
     });
 
-    // Total CTAs across Pricing: 7 native links (3 #contact links + 1 enterprise mailto link + 3 same-tab plan-aware register links)
+    // Horizontal Enterprise bar directly below the 4 cards; its CTA opens the enterprise contact modal
+    const enterpriseBar = pricingSection.querySelector<HTMLElement>(
+      '.pricing-grid + article.pricing-enterprise-bar',
+    );
+    expect(enterpriseBar).not.toBeNull();
+    expect(enterpriseBar?.getAttribute('aria-labelledby')).toBe('pricing-plan-enterprise');
+    expect(enterpriseBar?.querySelector('h3#pricing-plan-enterprise')?.textContent?.trim()).toBe(
+      'Enterprise / Self-Hosted',
+    );
+    expect(enterpriseBar?.querySelector('.pricing-price')?.textContent?.replace(/\s+/g, ' ').trim()).toBe(
+      'From $999+ / Custom',
+    );
+    expect(
+      Array.from(enterpriseBar!.querySelectorAll('.pricing-enterprise-point')).map((li) =>
+        li.textContent?.trim(),
+      ),
+    ).toEqual([
+      'Unlimited parallel agents',
+      'Self-hosted / On-premise / VPC deployment',
+      'CLI-first execution + API fallback',
+      'Gross vs. net cost telemetry',
+      'SSO / SAML',
+      'Compliance constitutions',
+      'Dedicated SLA',
+    ]);
+    const enterpriseCta = enterpriseBar!.querySelector<HTMLButtonElement>('button.cta-btn');
+    expect(enterpriseCta?.textContent?.trim()).toBe('Contact sales');
+    expect(enterpriseCta?.getAttribute('aria-describedby')).toBe('pricing-plan-enterprise');
+    expect(enterpriseBar!.querySelector('a')).toBeNull();
+
+    // Card CTAs: 4 plan-aware register links (free|starter|team|agency) + 3 #contact demo links, no buttons
     const allPricingCtas = Array.from(pricingSection.querySelectorAll<HTMLElement>('.pricing-actions a, .pricing-actions button'));
     expect(allPricingCtas).toHaveLength(7);
     expect(allPricingCtas.filter((a) => a.getAttribute('href') === '#contact')).toHaveLength(3);
-    expect(allPricingCtas.filter((a) => a.tagName === 'BUTTON')).toHaveLength(1);
+    expect(allPricingCtas.filter((a) => a.tagName === 'BUTTON')).toHaveLength(0);
+    expect(
+      allPricingCtas
+        .map((a) => a.getAttribute('href'))
+        .filter((href) => href?.startsWith(`${registerUrl}?plan=`)),
+    ).toEqual([
+      `${registerUrl}?plan=free`,
+      `${registerUrl}?plan=starter`,
+      `${registerUrl}?plan=team`,
+      `${registerUrl}?plan=agency`,
+    ]);
 
     // Company-wide automations highlight block below the pricing comparison table
     const automationsPanel = pricingSection.querySelector<HTMLElement>('.company-automations-panel');
@@ -895,15 +860,6 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     expect(automationsPanel?.querySelectorAll('.company-automations-card')).toHaveLength(3);
     const automationsCta = automationsPanel?.querySelector<HTMLButtonElement>('button.cta-btn');
     expect(automationsCta).not.toBeNull();
-    expect(
-      allPricingCtas
-        .map((a) => a.getAttribute('href'))
-        .filter((href) => href?.startsWith('https://panel.asyncode.ai/en/register?plan=')),
-    ).toEqual([
-      'https://panel.asyncode.ai/en/register?plan=starter',
-      'https://panel.asyncode.ai/en/register?plan=team',
-      'https://panel.asyncode.ai/en/register?plan=agency',
-    ]);
 
     // Responsive 4-column desktop / 2-column tablet / 1-column mobile CSS grid rules, hover/reduced-motion glow gating, and container-scroll comparison table CSS
     const sectionsCss = readFileSync(resolve(projectRoot, 'src/styles/sections.css'), 'utf-8');
