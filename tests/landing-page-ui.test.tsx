@@ -8,7 +8,7 @@ import App from '../src/App';
 import Footer from '../src/components/Footer';
 import { HERO_VALUE_ITEMS } from '../src/components/Hero';
 import { PRICING_PLANS } from '../src/components/Pricing';
-import { NAV_LINKS, PANEL_REGISTER_URL, SOCIAL_LINKS } from '../src/constants/navigation';
+import { NAV_LINKS, PANEL_REGISTER_FREE_URL, PANEL_REGISTER_URL, SOCIAL_LINKS } from '../src/constants/navigation';
 
 const projectRoot = resolve(__dirname, '..');
 
@@ -222,8 +222,8 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
       ]);
 
     const register = start?.querySelector('a.cta-btn');
-    expect(register?.textContent?.trim()).toBe('Create your workspace →');
-    expect(register?.getAttribute('href')).toBe(PANEL_REGISTER_URL);
+    expect(register?.textContent?.trim()).toBe('Start free ($0 · $5 GitHub credits) →');
+    expect(register?.getAttribute('href')).toBe(PANEL_REGISTER_FREE_URL);
     expect(register?.getAttribute('target')).toBeNull();
   });
 
@@ -646,8 +646,8 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     const finalSecondaryCtas = Array.from(
       contactSection.querySelectorAll<HTMLButtonElement>('.final-cta-panel button.cta-btn-secondary'),
     );
-    expect(finalPrimaryCta?.textContent?.trim()).toBe('Start building now');
-    expect(finalPrimaryCta?.getAttribute('href')).toBe('https://panel.asyncode.ai/en/register');
+    expect(finalPrimaryCta?.textContent?.trim()).toBe('Start free ($0 · $5 GitHub credits)');
+    expect(finalPrimaryCta?.getAttribute('href')).toBe('https://panel.asyncode.ai/en/register?plan=free');
     expect(finalSecondaryCtas.map((cta) => cta.textContent?.trim())).toEqual(['Book a live demo', 'Contact us']);
     expect(container.querySelectorAll('a[href^="mailto:"]')).toHaveLength(0);
   });
