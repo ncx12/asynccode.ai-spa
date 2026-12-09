@@ -1,0 +1,309 @@
+/* ── Dual-Surface Workflow (#vscode) ──────────────────────────────────────
+   Dedicated stylesheet so sections.css does not keep growing. Colours,
+   spacing, radii and fonts come exclusively from tokens.css, so Dark/Light
+   are resolved by html[data-theme] without per-theme overrides here. */
+
+.vscode-section {
+  overflow-x: clip;
+}
+
+.vscode-header {
+  max-width: 860px;
+  margin: 0 auto var(--space-48);
+  text-align: center;
+}
+
+.vscode-eyebrow {
+  margin: 0 0 var(--space-12);
+  color: var(--color-fg-subtle);
+  font-size: var(--text-eyebrow);
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.vscode-heading {
+  margin: 0 0 var(--space-16);
+  color: var(--color-fg);
+  font-size: var(--text-h2);
+  line-height: var(--lh-heading);
+  overflow-wrap: anywhere;
+}
+
+.vscode-lead {
+  margin: 0;
+  color: var(--color-fg-muted);
+  font-size: var(--text-lead);
+  line-height: var(--lh-lead);
+}
+
+.vscode-section code {
+  padding: 1px var(--space-4);
+  border-radius: var(--space-4);
+  background-color: var(--color-bg-card-hover);
+  color: var(--color-fg);
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+  overflow-wrap: anywhere;
+}
+
+/* ── Walkthrough ───────────────────────────────────────────────────────── */
+.vscode-walkthrough {
+  display: grid;
+  gap: var(--space-24);
+  min-width: 0;
+}
+
+.vscode-steps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vscode-step-tab {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  width: 100%;
+  min-width: 0;
+  padding: var(--space-12) var(--space-16);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background-color: var(--color-bg-card);
+  color: var(--color-fg-muted);
+  font: inherit;
+  font-size: var(--text-small);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color var(--transition-fast),
+    background-color var(--transition-fast),
+    color var(--transition-fast);
+}
+
+.vscode-step-tab:hover {
+  border-color: var(--color-border-hover);
+  background-color: var(--color-bg-card-hover);
+}
+
+.vscode-step-tab:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.vscode-step-tab[aria-selected='true'] {
+  border-color: var(--color-accent);
+  background-color: var(--color-bg-card-hover);
+  color: var(--color-fg);
+}
+
+.vscode-step-number {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: var(--text-small);
+  font-weight: 700;
+}
+
+.vscode-step-label {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.vscode-split {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-16);
+  min-width: 0;
+}
+
+.vscode-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  min-width: 0;
+  padding: var(--space-24);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-bg-card);
+  box-shadow: var(--shadow-card);
+}
+
+.vscode-panel-role {
+  margin: 0;
+  color: var(--color-fg-subtle);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.vscode-panel-headline {
+  margin: 0;
+  color: var(--color-fg);
+  font-size: var(--text-h3);
+  line-height: var(--lh-subhead);
+}
+
+.vscode-panel-summary {
+  margin: 0;
+  color: var(--color-fg-muted);
+  font-size: var(--text-body);
+  line-height: var(--lh-body);
+}
+
+.vscode-panel-bullets {
+  display: grid;
+  gap: var(--space-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vscode-panel-bullets li {
+  position: relative;
+  padding-left: var(--space-16);
+  color: var(--color-fg-muted);
+  font-size: var(--text-small);
+  line-height: var(--lh-body);
+}
+
+.vscode-panel-bullets li::before {
+  content: '';
+  position: absolute;
+  top: 0.7em;
+  left: 0;
+  width: var(--space-4);
+  height: var(--space-4);
+  border-radius: var(--radius-pill);
+  background-color: var(--color-fg-subtle);
+}
+
+.vscode-panel-bullets strong {
+  color: var(--color-fg);
+}
+
+/* ── Capability cards ──────────────────────────────────────────────────── */
+.vscode-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-16);
+  margin: var(--space-48) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vscode-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  min-width: 0;
+  padding: var(--space-24);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-bg-card);
+  box-shadow: var(--shadow-card);
+  transition:
+    border-color var(--transition-mid),
+    box-shadow var(--transition-mid);
+}
+
+.vscode-card:hover {
+  border-color: var(--color-border-hover);
+  box-shadow: var(--shadow-card-hover);
+}
+
+.vscode-card-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--space-48);
+  height: var(--space-48);
+  border-radius: var(--radius-md);
+  background-color: var(--color-bg-card-hover);
+  color: var(--color-fg);
+}
+
+.vscode-card-title {
+  margin: var(--space-8) 0 0;
+  color: var(--color-fg);
+  font-size: var(--text-small);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: var(--lh-subhead);
+  overflow-wrap: anywhere;
+}
+
+.vscode-card-subtitle {
+  margin: 0;
+  color: var(--color-fg);
+  font-size: var(--text-body);
+  font-weight: 600;
+  line-height: var(--lh-subhead);
+}
+
+.vscode-card-description {
+  margin: 0;
+  color: var(--color-fg-muted);
+  font-size: var(--text-small);
+  line-height: var(--lh-body);
+}
+
+/* ── CTA ───────────────────────────────────────────────────────────────── */
+.vscode-cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-12);
+  margin-top: var(--space-48);
+}
+
+/* ── Responsive ────────────────────────────────────────────────────────── */
+@media (max-width: 900px) {
+  .vscode-steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 768px) {
+  .vscode-header {
+    margin-bottom: var(--space-32);
+  }
+
+  .vscode-split,
+  .vscode-cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .vscode-cards,
+  .vscode-cta {
+    margin-top: var(--space-32);
+  }
+
+  .vscode-panel,
+  .vscode-card {
+    padding: var(--space-16);
+  }
+}
+
+@media (max-width: 480px) {
+  .vscode-steps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .vscode-cta > * {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vscode-step-tab,
+  .vscode-card {
+    transition: none;
+  }
+}
