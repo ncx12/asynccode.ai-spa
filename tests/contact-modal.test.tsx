@@ -1,4 +1,6 @@
 // @vitest-environment jsdom
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -343,5 +345,19 @@ describe('ContactModalProvider & ContactModal', () => {
     expect(messageInput.disabled).toBe(false);
     expect(emailInput.value).toBe('cto@acme.io');
     expect(messageInput.value).toBe('Rolling out across 12 repositories.');
+  });
+
+  it('imports contact-modal.css from ContactModal so the portaled overlay uses fixed positioning', () => {
+    const modalSource = readFileSync(
+      resolve(__dirname, '../src/components/contact/ContactModal.tsx'),
+      'utf-8',
+    );
+    const modalCss = readFileSync(
+      resolve(__dirname, '../src/styles/contact-modal.css'),
+      'utf-8',
+    );
+
+    expect(modalSource).toMatch(/import\s+['"]\.\.\/\.\.\/styles\/contact-modal\.css['"]/);
+    expect(modalCss).toMatch(/\.contact-modal\s*\{[^}]*position:\s*fixed;/s);
   });
 });

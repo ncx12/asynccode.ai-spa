@@ -874,6 +874,8 @@ html[data-theme='light'] .topbar-logo-mobile {
   line-height: 1;
   color: var(--color-fg-inverse);
   background-color: var(--color-fg);
+  text-align: center;
+  cursor: pointer;
   transition: background-color var(--transition-fast), color var(--transition-fast),
     border-color var(--transition-fast), transform var(--transition-fast);
 }
@@ -902,6 +904,8 @@ html[data-theme='light'] .topbar-logo-mobile {
   line-height: 1;
   color: var(--color-fg);
   background-color: transparent;
+  text-align: center;
+  cursor: pointer;
   transition: background-color var(--transition-fast), color var(--transition-fast),
     border-color var(--transition-fast), transform var(--transition-fast);
 }

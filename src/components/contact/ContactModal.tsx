@@ -18,6 +18,7 @@ import {
   type ContactTopic,
 } from '../../lib/contactForm';
 import StrokeIcon from '../icons/StrokeIcon';
+import '../../styles/contact-modal.css';
 
 export type ContactModalStatus = 'idle' | 'submitting' | 'success' | 'error';
 

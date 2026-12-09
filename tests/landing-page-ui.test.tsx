@@ -1108,9 +1108,11 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
       '#5b7bff',
       '#8ea2ff',
       '#b45309',
+      '#b91c1c',
       '#cbd5e1',
       '#e5e7eb',
       '#f1f5f9',
+      '#f87171',
       '#f8fafc',
       '#fbbf24',
     ]);
