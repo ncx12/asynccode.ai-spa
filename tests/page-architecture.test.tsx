@@ -86,7 +86,7 @@ describe('landing page architecture', () => {
     expect(steps?.[0]?.textContent).toContain('Connect GitHub, GitLab or local repo');
     expect(steps?.[1]?.textContent).toContain('Pick BYOK (0% markup) or Managed AI (ready in 60s)');
     expect(steps?.[2]?.textContent).toContain('Describe your first ticket & watch agents ship a previewed PR');
-    expect(onboarding?.querySelector(`a[href="${registerUrl}?plan=free"]`)?.textContent).toContain('Start free ($0 · $5 GitHub credits)');
+    expect(onboarding?.querySelector(`a[href="${registerUrl}?plan=free"]`)?.textContent).toContain('Start free ($0 · $5 AI credits)');
   });
 });
 

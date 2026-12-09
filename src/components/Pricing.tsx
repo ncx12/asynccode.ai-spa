@@ -118,7 +118,7 @@ export default function Pricing() {
           </h2>
           <p className="section-lead">
             <strong>
-              Start free ($0) with $5 GitHub Starter Credits—no credit card required.
+              Start free ($0) with $5 AI Starter Credits—no credit card required.
             </strong>{' '}
             Flat fee per organization, never per seat. Bring your own commercial API keys (0%
             markup) or use prepaid Managed AI Credits.

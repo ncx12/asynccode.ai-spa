@@ -222,7 +222,7 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
       ]);
 
     const register = start?.querySelector('a.cta-btn');
-    expect(register?.textContent?.trim()).toBe('Start free ($0 · $5 GitHub credits) →');
+    expect(register?.textContent?.trim()).toBe('Start free ($0 · $5 AI credits) →');
     expect(register?.getAttribute('href')).toBe(PANEL_REGISTER_FREE_URL);
     expect(register?.getAttribute('target')).toBeNull();
   });
@@ -252,7 +252,7 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     const heroSecondaryCta = heroSection.querySelector<HTMLAnchorElement>('a.cta-btn-secondary');
     expect(heroPrimaryCtas).toHaveLength(1);
     expect(PANEL_REGISTER_URL).toBe('https://panel.asyncode.ai/en/register');
-    expect(heroPrimaryCtas[0]?.textContent?.trim()).toBe('Start free — $5 GitHub credits');
+    expect(heroPrimaryCtas[0]?.textContent?.trim()).toBe('Start free get $5 AI credits');
     expect(heroPrimaryCtas[0]?.getAttribute('href')).toBe('https://panel.asyncode.ai/en/register?plan=free');
     expect(heroSecondaryCta?.textContent?.trim()).toBe('Explore VS Code Extension');
     expect(heroSecondaryCta?.getAttribute('href')).toBe('#vscode');
@@ -262,6 +262,13 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     expect(heroSection.querySelector('.hero-eyebrow')?.textContent).toBe(
       'AUTONOMOUS SPEC-TO-PR SOFTWARE FACTORY · WEB + VS CODE + MCP',
     );
+
+    const note = heroSection.querySelector('.hero-cta-note');
+    expect(note?.textContent).toBe('No credit card required');
+    expect(heroSection.querySelector('.hero-actions')?.nextElementSibling).toBe(note);
+    expect(heroSection.querySelector('.hero-lead')?.textContent?.replace(/\s+/g, ' '))
+      .toContain('GitHub or GitLab repo');
+    expect(container.textContent).not.toMatch(/GitHub (?:Starter )?credits/i);
 
     const valueStrip = heroSection.querySelector('ul.hero-arch-strip');
     expect(valueStrip?.getAttribute('aria-label')).toBe('Why teams start today');
@@ -662,7 +669,7 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     const finalSecondaryCtas = Array.from(
       contactSection.querySelectorAll<HTMLButtonElement>('.final-cta-panel button.cta-btn-secondary'),
     );
-    expect(finalPrimaryCta?.textContent?.trim()).toBe('Start free ($0 · $5 GitHub credits)');
+    expect(finalPrimaryCta?.textContent?.trim()).toBe('Start free ($0 · $5 AI credits)');
     expect(finalPrimaryCta?.getAttribute('href')).toBe(PANEL_REGISTER_FREE_URL);
     expect(finalSecondaryCtas.map((cta) => cta.textContent?.trim())).toEqual(['Book a live demo', 'Contact us']);
     expect(container.querySelectorAll('a[href^="mailto:"]')).toHaveLength(0);
@@ -706,7 +713,7 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     expect(
       pricingSection.querySelector('.section-lead')?.textContent?.replace(/\s+/g, ' ').trim(),
     ).toBe(
-      'Start free ($0) with $5 GitHub Starter Credits—no credit card required. Flat fee per organization, never per seat. Bring your own commercial API keys (0% markup) or use prepaid Managed AI Credits.',
+      'Start free ($0) with $5 AI Starter Credits—no credit card required. Flat fee per organization, never per seat. Bring your own commercial API keys (0% markup) or use prepaid Managed AI Credits.',
     );
     expect(pricingSection.textContent).not.toContain('$49');
 

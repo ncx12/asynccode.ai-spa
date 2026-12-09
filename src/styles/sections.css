@@ -1091,8 +1091,15 @@ html[data-theme='light'] .topbar-logo-mobile {
   gap: var(--space-16);
 }
 
+.hero-cta-note {
+  margin-top: var(--space-12);
+  font-size: var(--text-xs);
+  line-height: 1.4;
+  color: var(--color-fg-muted);
+}
+
 .hero-arch-strip {
-  margin-top: var(--space-32);
+  margin-top: var(--space-24);
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-8);

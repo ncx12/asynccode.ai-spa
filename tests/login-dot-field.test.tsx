@@ -263,7 +263,7 @@ describe('login dot effect mounted by Hero', () => {
     vi.stubGlobal('document', undefined);
     const markup = renderToString(<Hero />);
     expect(markup).toContain('<canvas class="hero-dot-field" aria-hidden="true"></canvas>');
-    expect(markup).toContain('Start free — $5 GitHub credits');
+    expect(markup).toContain('Start free get $5 AI credits');
     expect(markup).toContain('href="#contact"');
     expect(browser.getContext).not.toHaveBeenCalled();
     expect(browser.frames.size).toBe(0);
