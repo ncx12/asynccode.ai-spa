@@ -2957,8 +2957,9 @@ html[data-theme='light'] .topbar-logo-mobile {
       align-self: start;
     }
 
-    .pricing-actions {
-      align-self: end;
+    .pricing-card .pricing-actions {
+      align-self: start;
+      margin-top: 0;
     }
   }
 }

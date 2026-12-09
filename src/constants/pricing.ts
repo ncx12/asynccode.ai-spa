@@ -113,7 +113,6 @@ export const PRICING_SELF_SERVE_PLANS: readonly PricingPlan[] = [
     priceNote: 'No credit card required',
     compareName: 'Free',
     comparePrice: '($0)',
-    badge: 'No credit card required',
     ctas: [{ label: 'Start free', href: PANEL_REGISTER_FREE_URL, variant: 'primary' }],
   },
   {
