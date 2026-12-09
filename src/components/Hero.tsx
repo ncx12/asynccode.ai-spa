@@ -37,7 +37,7 @@ export default function Hero() {
             </span>
           </h1>
           <p className="hero-lead">
-            <strong>asyncode.ai</strong> runs the full spec-to-PR flow on any tech stack and Git
+            <strong>asyncode.ai</strong> runs the full spec-to-PR flow on any tech stack and GitHub or GitLab
             repo: spec, architecture, implementation in an isolated <code>git worktree</code>,
             tests, visual audit, and cross-model code review across{' '}
             <strong>Claude, OpenAI, and Gemini</strong>.{' '}
@@ -48,7 +48,7 @@ export default function Hero() {
           </p>
           <div className="hero-actions">
             <a href={PANEL_REGISTER_FREE_URL} className="cta-btn">
-              Start free — $5 GitHub credits
+              Start free get $5 AI credits
             </a>
             <a href="#vscode" className="cta-btn-secondary">
               Explore VS Code Extension
@@ -57,6 +57,7 @@ export default function Hero() {
               Book a live demo
             </a>
           </div>
+          <p className="hero-cta-note">No credit card required</p>
           <ul className="hero-arch-strip" aria-label="Why teams start today">
             {HERO_VALUE_ITEMS.map((item) => (
               <li key={item} className="hero-arch-item">

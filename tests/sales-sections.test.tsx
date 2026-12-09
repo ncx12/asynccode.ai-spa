@@ -504,7 +504,7 @@ describe('#pricing', () => {
     const leadText =
       container.querySelector('.section-lead')?.textContent?.replace(/\s+/g, ' ').trim() ?? '';
     expect(leadText).toBe(
-      'Start free ($0) with $5 GitHub Starter Credits—no credit card required. Flat fee per organization, never per seat. Bring your own commercial API keys (0% markup) or use prepaid Managed AI Credits.',
+      'Start free ($0) with $5 AI Starter Credits—no credit card required. Flat fee per organization, never per seat. Bring your own commercial API keys (0% markup) or use prepaid Managed AI Credits.',
     );
 
     const cards = Array.from(container.querySelectorAll<HTMLLIElement>('.pricing-grid > .pricing-card'));
