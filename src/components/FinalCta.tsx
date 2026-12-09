@@ -1,4 +1,4 @@
-import { PANEL_REGISTER_URL } from '../constants/navigation';
+import { PANEL_REGISTER_FREE_URL } from '../constants/navigation';
 import { useContactModal } from './contact/ContactModalProvider';
 
 const START_STEPS = [
@@ -29,8 +29,11 @@ export default function FinalCta() {
                 </li>
               ))}
             </ol>
-            <a href={PANEL_REGISTER_URL} className="cta-btn">
-              Create your workspace <span aria-hidden="true">→</span>
+            <a href={PANEL_REGISTER_FREE_URL} className="cta-btn">
+              <span>
+                Start free <span className="final-cta-offer">($0 · $5 GitHub credits)</span>
+              </span>{' '}
+              <span aria-hidden="true">→</span>
             </a>
           </div>
           <p className="start-steps-support">
@@ -50,8 +53,10 @@ export default function FinalCta() {
             inspect the specs, tests, cross-model reviews, and exact token costs firsthand.
           </p>
           <div className="final-cta-actions">
-            <a href={PANEL_REGISTER_URL} className="cta-btn">
-              Start building now
+            <a href={PANEL_REGISTER_FREE_URL} className="cta-btn">
+              <span>
+                Start free <span className="final-cta-offer">($0 · $5 GitHub credits)</span>
+              </span>
             </a>
             <button
               type="button"
