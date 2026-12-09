@@ -916,6 +916,22 @@ html[data-theme='light'] .topbar-logo-mobile {
   transform: scale(0.98);
 }
 
+.hero-demo-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: var(--text-body);
+  color: var(--color-fg-muted, var(--color-fg));
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  transition: color var(--transition-fast);
+}
+
+.hero-demo-link:hover,
+.hero-demo-link:focus-visible {
+  color: var(--color-fg);
+}
+
 /* ── Sekcja 1: Hero (#hero) ────────────────────────────────────────────── */
 .section-hero {
   position: relative;
@@ -3517,6 +3533,10 @@ html[data-theme='light'] .footer-logo {
 }
 
 @media (max-width: 479px) {
+  .hero-demo-link {
+    justify-content: center;
+  }
+
   .hero-actions > *,
   .final-cta-actions > * {
     width: 100%;
