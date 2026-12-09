@@ -42,7 +42,8 @@ export default function Hero() {
             tests, visual audit, and cross-model code review across{' '}
             <strong>Claude, OpenAI, and Gemini</strong>.{' '}
             <strong className="hero-lead-highlight">
-              Your PO works in Web, your engineer continues in VS Code - zero <code>git stash</code>.
+              Your PO works in Web, your engineer continues in{' '}
+              <span className="hero-lead-nowrap">VS Code</span> - zero <code>git stash</code>.
             </strong>
           </p>
           <div className="hero-actions">

@@ -1554,5 +1554,9 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     const highlight = lead?.querySelector('strong.hero-lead-highlight');
     expect(highlight).not.toBeNull();
     expect(highlight?.textContent).toContain('Your PO works in Web, your engineer continues in VS Code - zero git stash.');
+
+    const nowrap = highlight?.querySelector('.hero-lead-nowrap');
+    expect(nowrap).not.toBeNull();
+    expect(nowrap?.textContent).toBe('VS Code');
   });
 });

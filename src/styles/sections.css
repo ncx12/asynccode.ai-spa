@@ -1079,6 +1079,10 @@ html[data-theme='light'] .topbar-logo-mobile {
   font-weight: 700;
 }
 
+.hero-lead .hero-lead-nowrap {
+  white-space: nowrap;
+}
+
 .hero-actions {
   margin-top: var(--space-32);
   display: flex;
