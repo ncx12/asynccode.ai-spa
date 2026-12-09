@@ -1,0 +1,3 @@
+# Tasks: 473 — Wyróżnienie zdania o współpracy Web i VS Code
+
+- [ ] T001 [US1] [C:2] **Wyróżnienie zdania w Hero lead + test**: W `src/components/Hero.tsx` owinąć zdanie „Your PO works in Web, your engineer continues in VS Code - zero git stash." w `<strong className="hero-lead-highlight">` i zamienić „—" na „ - ". W `src/styles/sections.css` dodać regułę `.hero-lead .hero-lead-highlight { color: var(--color-accent-brand); font-weight: 700; }` obok `.hero-lead strong`. W `tests/landing-page-ui.test.tsx` dodać test (≤ 80 linii) sprawdzający klasę `hero-lead-highlight`, tekst „VS Code - zero" oraz brak „—" w `.hero-lead`. Weryfikacja: `npm run typecheck` i `npx vitest run tests/landing-page-ui.test.tsx`.
