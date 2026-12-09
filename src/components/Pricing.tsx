@@ -8,7 +8,9 @@ import {
   PRICING_COMPARISON_GROUPS,
   PRICING_INCLUDED,
   PRICING_NOT_INCLUDED,
+  PRICING_ENTERPRISE_PLAN,
   PRICING_PLANS,
+  PRICING_SELF_SERVE_PLANS,
   PRICING_TOKEN_SPEND_ROI,
   PRICING_TYPICAL_TOKEN_SPEND,
   resolveNextAiMode,
@@ -91,9 +93,9 @@ export default function Pricing() {
             Plans for every stage of your backlog.
           </h2>
           <p className="section-lead">
-            <strong>Flat fee per organization, not per seat.</strong> Pick the plan that fits your
-            team, then choose how you pay for AI: bring your own keys or use prepaid Managed AI
-            credits.
+            Start free ($0) with $5 GitHub Starter Credits—no credit card required.{' '}
+            <strong>Flat fee per organization, never per seat.</strong> Bring your own commercial
+            API keys (0% markup) or use prepaid Managed AI Credits.
           </p>
         </header>
 
@@ -136,7 +138,7 @@ export default function Pricing() {
         </div>
 
         <ul ref={gridRef} className="pricing-grid">
-          {PRICING_PLANS.map((plan) => {
+          {PRICING_SELF_SERVE_PLANS.map((plan) => {
             const headingId = `pricing-plan-${plan.id}`;
 
             return (
@@ -223,6 +225,42 @@ export default function Pricing() {
             );
           })}
         </ul>
+
+        <aside className="pricing-enterprise-band" aria-labelledby="pricing-plan-enterprise">
+          <div className="pricing-enterprise-main">
+            <h3 id="pricing-plan-enterprise" className="pricing-plan-name">
+              {PRICING_ENTERPRISE_PLAN.name}
+            </h3>
+            <p className="pricing-price">
+              <span className="pricing-price-amount">{PRICING_ENTERPRISE_PLAN.price}</span>{' '}
+              <span className="pricing-price-period">{PRICING_ENTERPRISE_PLAN.pricePeriod}</span>
+            </p>
+            <p className="pricing-plan-description">{PRICING_ENTERPRISE_PLAN.description}</p>
+          </div>
+          <ul className="pricing-enterprise-points">
+            {PRICING_ENTERPRISE_PLAN.points.map((point) => (
+              <li key={point} className="pricing-point">
+                <span className="pricing-point-icon">
+                  <StrokeIcon size={18}>
+                    <path d="M20 6 9 17l-5-5" />
+                  </StrokeIcon>
+                </span>
+                <span className="pricing-point-text">{point}</span>
+              </li>
+            ))}
+          </ul>
+          <div className="pricing-actions pricing-enterprise-actions">
+            <button
+              type="button"
+              className="cta-btn pricing-cta"
+              aria-haspopup="dialog"
+              aria-describedby="pricing-plan-enterprise"
+              onClick={() => openContact('enterprise')}
+            >
+              Contact sales
+            </button>
+          </div>
+        </aside>
 
         <div className="pricing-ai-bar" aria-live="polite">
           <div className="pricing-ai-bar-label">
