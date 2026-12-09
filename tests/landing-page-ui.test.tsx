@@ -398,6 +398,8 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     expect(shiftCards).toHaveLength(2);
     expect(shiftCards[0]?.textContent).toContain('Synchronous AI Tools');
     expect(shiftCards[1]?.textContent).toContain('Asynchronous Software Factory');
+    expect(shiftCards[1]?.querySelectorAll('li')).toHaveLength(5);
+    expect(shiftCards[1]?.textContent).toMatch(/VS Code Extension \+ MCP Server[\s\S]*Virtual\s+Diffs[\s\S]*Collision Radar/);
 
     // Section 4: How It Works (4 stages + explicit 4-role pipeline)
     // Section 3: Repo-aware AI Assistant (Single FR + Big Doc / PRD -> Sequential PR Chain)
@@ -466,7 +468,7 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     ]);
     expect(telemetrySection.querySelector('.telemetry-analyst h3')?.textContent).toBe('AI Telemetry Analyst');
 
-    // Section 6: Comparison table (4 tool columns + 10 capability rows + lead + accessible table headers)
+    // Section 6: Comparison table (4 tool columns + 12 capability rows + lead + accessible table headers)
     const comparisonSection = container.querySelector('section#comparison')!;
     expect(comparisonSection.querySelector('.section-eyebrow')?.textContent?.trim()).toBe(
       'HOW WE COMPARE',
@@ -488,7 +490,7 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     );
     expect(colHeaders).toEqual([
       'Capability',
-      'IDE Copilots (Cursor / Copilot)',
+      'IDE Copilots & VS Code Agents View (Cursor / Copilot / VS Code Agents View)',
       'Black-Box Cloud Agents (Devin / Factory)',
       'PR Review Bots (CodeRabbit / Greptile)',
       'asyncode.ai',
@@ -501,6 +503,20 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
         'Yes',
         'Partial (review only)',
         'Yes (parallel worktrees)',
+      ],
+      [
+        'Native VS Code Extension (Virtual Diffs, Collision Radar, Multi-Project) + MCP',
+        'Local-only IDE',
+        'No (separate desktop IDE)',
+        'Comment inline only',
+        'Yes (VS Code Extension + MCP Server)',
+      ],
+      [
+        'Code Wiki & Interactive Codebase Q&A',
+        'Chat context only',
+        'Web DeepWiki (Devin)',
+        'No',
+        'Yes (Web + VS Code Sidebar + Insight → FR)',
       ],
       [
         'Large tickets & Epics',
@@ -545,11 +561,11 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
         'Yes (USD per step & per run, KV-Cache, Before vs. After Time Points, AI Telemetry Analyst)',
       ],
       [
-        'Cost optimization: complexity scale + multi-model',
-        'Manual switch',
-        'Fixed / opaque',
-        'Flat fee',
-        '10-level routing across Claude/OpenAI/Gemini within minModel–maxModel, KV-Cache, 2-loop cap',
+        'Multi-LLM Cost Routing & BYOK',
+        'Manual / sub-bound',
+        'Opaque ACUs / no BYOK',
+        'Fixed',
+        '10-level routing + Free $0 + BYOK (0% markup)',
       ],
       [
         'Built-in Factory Constitutions (start immediately without prompt engineering)',
@@ -563,12 +579,12 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
         'Dev-only',
         'Dev-focused',
         'Dev-only',
-        'Yes (intake chat + RBAC + telemetry)',
+        'Yes (PO in Web ↔ Dev in VS Code + RBAC)',
       ],
     ];
 
     const bodyRows = Array.from(table.querySelectorAll('tbody tr'));
-    expect(bodyRows).toHaveLength(10);
+    expect(bodyRows).toHaveLength(12);
     expect(
       bodyRows.map((row) =>
         Array.from(row.querySelectorAll('th[scope="row"], td')).map((cell) =>
@@ -582,7 +598,7 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
       const cells = Array.from(row.querySelectorAll('td'));
       expect(cells).toHaveLength(4);
       expect(cells.map((td) => td.getAttribute('data-label'))).toEqual([
-        'IDE Copilots (Cursor / Copilot)',
+        'IDE Copilots & VS Code Agents View (Cursor / Copilot / VS Code Agents View)',
         'Black-Box Cloud Agents (Devin / Factory)',
         'PR Review Bots (CodeRabbit / Greptile)',
         'asyncode.ai',
@@ -647,7 +663,7 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
       contactSection.querySelectorAll<HTMLButtonElement>('.final-cta-panel button.cta-btn-secondary'),
     );
     expect(finalPrimaryCta?.textContent?.trim()).toBe('Start free ($0 · $5 GitHub credits)');
-    expect(finalPrimaryCta?.getAttribute('href')).toBe('https://panel.asyncode.ai/en/register?plan=free');
+    expect(finalPrimaryCta?.getAttribute('href')).toBe(PANEL_REGISTER_FREE_URL);
     expect(finalSecondaryCtas.map((cta) => cta.textContent?.trim())).toEqual(['Book a live demo', 'Contact us']);
     expect(container.querySelectorAll('a[href^="mailto:"]')).toHaveLength(0);
   });
