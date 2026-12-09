@@ -1,11 +1,38 @@
 import { createGrid, dotColor } from './loginDotSimulation';
 
+export interface SparkleTuning {
+  readonly areaPerGroup: number;
+  readonly minGroups: number;
+  readonly maxGroups: number;
+  readonly minMembers: number;
+  readonly maxMembers: number;
+  readonly memberRadiusFactor: number;
+  readonly stepDelay: number;
+  readonly delayJitter: number;
+  readonly rise: number;
+  readonly hold: number;
+  readonly fall: number;
+  readonly restMin: number;
+  readonly restMax: number;
+  readonly baseAlpha: number;
+  readonly peakAlpha: number;
+  readonly peakRadius: number;
+  readonly peakHighlight: number;
+  readonly edgeFloor: number;
+  readonly fadeMinPx: number;
+  readonly fadeRatio: number;
+  readonly fadeMaxPx: number;
+  readonly minOriginGap: number;
+  readonly originAttempts: number;
+}
+
 export interface SparkleState {
   width: number;
   height: number;
   spacing: number;
   dots: ReadonlyArray<{ x: number; y: number }>;
   sparkles: Sparkle[];
+  tuning: SparkleTuning;
 }
 
 interface Sparkle {
@@ -21,7 +48,7 @@ interface Sparkle {
 type Dot = { x: number; y: number };
 
 /** Visual tuning of the #telemetry sparkle groups (final values are tuned by Design). */
-export const SPARKLE_TUNING = {
+export const SPARKLE_TUNING: SparkleTuning = {
   areaPerGroup: 120_000, // px² of section per simultaneously active group
   minGroups: 3,
   maxGroups: 28,
@@ -35,6 +62,7 @@ export const SPARKLE_TUNING = {
   fall: 1.4,
   restMin: 1.2,
   restMax: 4.0,
+  baseAlpha: 0.25,
   peakAlpha: 0.8,
   peakRadius: 2.3,
   peakHighlight: 0.5,
@@ -45,11 +73,22 @@ export const SPARKLE_TUNING = {
   fadeMaxPx: 240,
   minOriginGap: 6, // times spacing
   originAttempts: 12,
-} as const;
+};
+
+/** Visual tuning of the #vscode emerging dot background: invisible base grid + higher flash density & cadence. */
+export const VSCODE_SPARKLE_TUNING: SparkleTuning = {
+  ...SPARKLE_TUNING,
+  baseAlpha: 0,
+  areaPerGroup: 55_000,
+  minGroups: 6,
+  maxGroups: 56,
+  restMin: 0.35,
+  restMax: 1.4,
+  minOriginGap: 4,
+};
 
 const MAX_DT = 0.05;
 const BASE_RADIUS = 1.3;
-const BASE_ALPHA = 0.25;
 
 function randIn(min: number, max: number, rnd: () => number) {
   return min + (max - min) * rnd();
@@ -95,10 +134,11 @@ function findMembers(
   originIndex: number,
   spacing: number,
   rnd: () => number,
+  tuning: SparkleTuning,
 ): Array<{ index: number; dist: number }> {
   if (originIndex < 0 || originIndex >= dots.length || spacing <= 0) return [];
   const origin = dots[originIndex];
-  const radius = SPARKLE_TUNING.memberRadiusFactor * spacing;
+  const radius = tuning.memberRadiusFactor * spacing;
   const members: Array<{ index: number; dist: number; key: number }> = [];
   for (let i = 0; i < dots.length; i += 1) {
     const d = dots[i];
@@ -111,16 +151,16 @@ function findMembers(
   return members;
 }
 
-function groupCount(width: number, height: number, dotCount: number) {
+function groupCount(width: number, height: number, dotCount: number, tuning: SparkleTuning) {
   if (dotCount === 0) return 0;
-  const { areaPerGroup, minGroups, maxGroups } = SPARKLE_TUNING;
+  const { areaPerGroup, minGroups, maxGroups } = tuning;
   const count = Math.min(maxGroups, Math.max(minGroups, Math.round((width * height) / areaPerGroup)));
   return Math.max(1, Math.min(count, dotCount));
 }
 
-/** Height (px) of the faded mask band at the top and bottom — sync with --telemetry-dots-fade in telemetry-dots.css. */
-export function sparkleFadePx(height: number) {
-  const { fadeMinPx, fadeRatio, fadeMaxPx } = SPARKLE_TUNING;
+/** Height (px) of the faded mask band at the top and bottom — sync with --telemetry-dots-fade / --vscode-dots-fade. */
+export function sparkleFadePx(height: number, tuning: SparkleTuning = SPARKLE_TUNING) {
+  const { fadeMinPx, fadeRatio, fadeMaxPx } = tuning;
   return Math.min(fadeMaxPx, Math.max(fadeMinPx, fadeRatio * height));
 }
 
@@ -131,9 +171,10 @@ function pickOrigin(
   spacing: number,
   others: ReadonlyArray<Sparkle>,
   rnd: () => number,
+  tuning: SparkleTuning,
 ): number {
   // Only the fully visible (unmasked) part of the section, with room for a whole group around the origin.
-  const fade = sparkleFadePx(height);
+  const fade = sparkleFadePx(height, tuning);
   const top = fade + spacing;
   const bottom = height - fade - spacing;
   const band: number[] = [];
@@ -142,12 +183,12 @@ function pickOrigin(
     if (y >= top && y <= bottom && x >= spacing && x <= width - spacing) band.push(i);
   }
   const candidates = band.length > 0 ? band : dots.map((_, i) => i);
-  const minGap = SPARKLE_TUNING.minOriginGap * spacing;
+  const minGap = tuning.minOriginGap * spacing;
 
   // Rejection sampling; if no candidate clears minGap, keep the most isolated one tried (bounded, never loops).
   let best = candidates[0];
   let bestGap = -1;
-  for (let attempt = 0; attempt < SPARKLE_TUNING.originAttempts; attempt += 1) {
+  for (let attempt = 0; attempt < tuning.originAttempts; attempt += 1) {
     const candidate = candidates[Math.floor(rnd() * candidates.length) % candidates.length];
     const c = dots[candidate];
     const gap = others.reduce(
@@ -168,10 +209,11 @@ function buildGroup(
   origin: number,
   spacing: number,
   rnd: () => number,
+  tuning: SparkleTuning,
 ): Pick<Sparkle, 'origin' | 'members' | 'delays' | 'peaks' | 'duration'> {
   const { minMembers, maxMembers, memberRadiusFactor, stepDelay, delayJitter, edgeFloor, rise, hold, fall } =
-    SPARKLE_TUNING;
-  const all = findMembers(dots, origin, spacing, rnd);
+    tuning;
+  const all = findMembers(dots, origin, spacing, rnd, tuning);
   const size = Math.min(all.length, minMembers + Math.floor(rnd() * (maxMembers - minMembers + 1)));
   const chosen = all.slice(0, size);
   const radius = memberRadiusFactor * spacing;
@@ -189,15 +231,15 @@ function buildGroup(
 }
 
 function spawnSparkle(state: Omit<SparkleState, 'sparkles'>, others: ReadonlyArray<Sparkle>, rnd: () => number): Sparkle {
-  const origin = pickOrigin(state.dots, state.width, state.height, state.spacing, others, rnd);
-  const group = buildGroup(state.dots, origin, state.spacing, rnd);
-  return { ...group, rest: randIn(SPARKLE_TUNING.restMin, SPARKLE_TUNING.restMax, rnd), age: 0 };
+  const origin = pickOrigin(state.dots, state.width, state.height, state.spacing, others, rnd, state.tuning);
+  const group = buildGroup(state.dots, origin, state.spacing, rnd, state.tuning);
+  return { ...group, rest: randIn(state.tuning.restMin, state.tuning.restMax, rnd), age: 0 };
 }
 
 function createInitialSparkles(state: Omit<SparkleState, 'sparkles'>, rnd: () => number): Sparkle[] {
   if (state.dots.length === 0 || state.spacing <= 0) return [];
   const sparkles: Sparkle[] = [];
-  const count = groupCount(state.width, state.height, state.dots.length);
+  const count = groupCount(state.width, state.height, state.dots.length, state.tuning);
   for (let i = 0; i < count; i += 1) {
     const sparkle = spawnSparkle(state, sparkles, rnd);
     // Random negative age = random wait before the first flash, so groups never fire in sync.
@@ -208,8 +250,8 @@ function createInitialSparkles(state: Omit<SparkleState, 'sparkles'>, rnd: () =>
 }
 
 /** Flash weight (0..1) of one member at its own time t = age − delay: smoothstep rise, hold, smoothstep fall. */
-function memberEnvelope(t: number) {
-  const { rise, hold, fall } = SPARKLE_TUNING;
+function memberEnvelope(t: number, tuning: SparkleTuning) {
+  const { rise, hold, fall } = tuning;
   if (t <= 0 || t >= rise + hold + fall) return 0;
   if (t < rise) return smoothstep(t / rise);
   if (t < rise + hold) return 1;
@@ -220,12 +262,13 @@ export function createSparkleField(
   width: number,
   height: number,
   random: () => number = Math.random,
+  tuning: SparkleTuning = SPARKLE_TUNING,
 ): SparkleState {
   if (width <= 0 || height <= 0) {
-    return { width, height, spacing: 0, dots: [], sparkles: [] };
+    return { width, height, spacing: 0, dots: [], sparkles: [], tuning };
   }
   const dots = createGrid(width, height);
-  const base = { width, height, spacing: computeSpacingFromDots(dots), dots };
+  const base = { width, height, spacing: computeSpacingFromDots(dots), dots, tuning };
   return { ...base, sparkles: createInitialSparkles(base, random) };
 }
 
@@ -278,18 +321,20 @@ export function drawSparkleField(
     for (const s of state.sparkles) {
       if (s.age <= 0 || s.age >= s.duration) continue;
       for (let m = 0; m < s.members.length; m += 1) {
-        const h = memberEnvelope(s.age - s.delays[m]) * s.peaks[m];
+        const h = memberEnvelope(s.age - s.delays[m], state.tuning) * s.peaks[m];
         const idx = s.members[m];
         if (h > weights[idx]) weights[idx] = h;
       }
     }
   }
 
-  const { peakRadius, peakAlpha, peakHighlight } = SPARKLE_TUNING;
+  const { baseAlpha, peakRadius, peakAlpha, peakHighlight } = state.tuning;
   for (let i = 0; i < state.dots.length; i += 1) {
-    const d = state.dots[i];
     const h = weights[i];
-    ctx.fillStyle = dotColor(peakHighlight * h, BASE_ALPHA + (peakAlpha - BASE_ALPHA) * h);
+    const alpha = baseAlpha + (peakAlpha - baseAlpha) * h;
+    if (alpha <= 0) continue;
+    const d = state.dots[i];
+    ctx.fillStyle = dotColor(peakHighlight * h, alpha);
     ctx.beginPath();
     ctx.arc(d.x, d.y, BASE_RADIUS + (peakRadius - BASE_RADIUS) * h, 0, 2 * Math.PI);
     ctx.fill();

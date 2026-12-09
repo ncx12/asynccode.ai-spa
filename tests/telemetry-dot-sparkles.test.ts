@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { createLoginDotSimulation } from '../src/lib/loginDotSimulation';
 import {
   SPARKLE_TUNING,
+  VSCODE_SPARKLE_TUNING,
   createSparkleField,
   drawSparkleField,
   resizeSparkleField,
@@ -292,5 +293,94 @@ describe('telemetry dot sparkles', () => {
     const ages = field.sparkles.map((s) => s.age);
     expect(new Set(ages.map((a) => a.toFixed(3))).size).toBe(ages.length);
     for (const a of ages) expect(a).toBeLessThanOrEqual(0);
+  });
+
+  describe('VSCODE_SPARKLE_TUNING preset (#vscode emerging dot field)', () => {
+    it('leaves the canvas completely clear (zero fill/arc calls) when animate=false (prefers-reduced-motion)', () => {
+      const field = createSparkleField(1200, 800, seededRandom(21), VSCODE_SPARKLE_TUNING);
+      expect(field.tuning).toBe(VSCODE_SPARKLE_TUNING);
+      expect(VSCODE_SPARKLE_TUNING.baseAlpha).toBe(0);
+      expect(SPARKLE_TUNING.baseAlpha).toBe(0.25);
+
+      const calls: any[] = [];
+      const ctx = {
+        fillStyle: '',
+        clearRect: (...args: any[]) => calls.push(['clearRect', ...args]),
+        beginPath: () => calls.push(['beginPath']),
+        arc: (x: number, y: number, r: number) => calls.push(['arc', x, y, r]),
+        fill: () => calls.push(['fill', ctx.fillStyle]),
+      } as unknown as CanvasRenderingContext2D;
+
+      drawSparkleField(ctx, field, false);
+      expect(calls).toEqual([['clearRect', 0, 0, 1200, 800]]);
+    });
+
+    it('draws only actively flashing dots with alpha > 0 when animate=true and leaves inactive dots undrawn', () => {
+      const rng = seededRandom(22);
+      const field = createSparkleField(1200, 800, rng, VSCODE_SPARKLE_TUNING);
+
+      // Force all sparkles into waiting state first: even with animate=true, nothing should be drawn.
+      for (const s of field.sparkles) s.age = -0.5;
+      const idle = recordingContext();
+      drawSparkleField(idle.ctx, field, true);
+      expect(idle.alphas()).toHaveLength(0);
+      expect(idle.radii()).toHaveLength(0);
+
+      // Advance until at least one sparkle is actively flashing, then verify only active members are drawn.
+      for (
+        let i = 0;
+        i < 400 && !field.sparkles.some((s) => s.age > VSCODE_SPARKLE_TUNING.rise && s.age < s.duration);
+        i += 1
+      ) {
+        stepSparkles(field, 0.05, rng);
+      }
+
+      const active = recordingContext();
+      drawSparkleField(active.ctx, field, true);
+      const alphas = active.alphas();
+      const radii = active.radii();
+
+      expect(alphas.length).toBeGreaterThan(0);
+      expect(alphas.length).toBeLessThan(field.dots.length);
+      for (let i = 0; i < alphas.length; i += 1) {
+        expect(alphas[i]).toBeGreaterThan(0);
+        expect(alphas[i]).toBeLessThanOrEqual(VSCODE_SPARKLE_TUNING.peakAlpha + 1e-6);
+        expect(radii[i]).toBeGreaterThan(1.3);
+        expect(radii[i]).toBeLessThanOrEqual(VSCODE_SPARKLE_TUNING.peakRadius + 1e-6);
+      }
+    });
+
+    it('spawns significantly more parallel groups and uses shorter rest intervals than SPARKLE_TUNING', () => {
+      for (const [w, h] of [
+        [390, 844],
+        [1280, 900],
+        [1440, 1400],
+        [1440, 2800],
+      ] as const) {
+        const telemetryField = createSparkleField(w, h, seededRandom(31), SPARKLE_TUNING);
+        const vscodeField = createSparkleField(w, h, seededRandom(31), VSCODE_SPARKLE_TUNING);
+        expect(vscodeField.sparkles.length).toBeGreaterThan(telemetryField.sparkles.length);
+      }
+
+      expect(VSCODE_SPARKLE_TUNING.restMin).toBeLessThan(SPARKLE_TUNING.restMin);
+      expect(VSCODE_SPARKLE_TUNING.restMax).toBeLessThan(SPARKLE_TUNING.restMax);
+
+      const rng = seededRandom(32);
+      const field = createSparkleField(1440, 1200, rng, VSCODE_SPARKLE_TUNING);
+      for (const s of field.sparkles) {
+        expect(s.rest).toBeGreaterThanOrEqual(VSCODE_SPARKLE_TUNING.restMin);
+        expect(s.rest).toBeLessThanOrEqual(VSCODE_SPARKLE_TUNING.restMax);
+      }
+
+      // Preserve VSCODE_SPARKLE_TUNING across resize and respawns.
+      resizeSparkleField(field, 1440, 1600, rng);
+      expect(field.tuning).toBe(VSCODE_SPARKLE_TUNING);
+      expect(field.sparkles.length).toBeGreaterThan(SPARKLE_TUNING.maxGroups);
+      for (let t = 0; t < 160; t += 1) stepSparkles(field, 0.05, rng);
+      for (const s of field.sparkles) {
+        expect(s.rest).toBeGreaterThanOrEqual(VSCODE_SPARKLE_TUNING.restMin);
+        expect(s.rest).toBeLessThanOrEqual(VSCODE_SPARKLE_TUNING.restMax);
+      }
+    });
   });
 });

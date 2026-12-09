@@ -5,7 +5,35 @@
    Windows reuse the base .how-window* classes. */
 
 .section-vscode {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   background-color: var(--color-bg);
+}
+
+.vscode-dot-field {
+  --vscode-dots-fade: clamp(96px, 18%, 240px);
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  pointer-events: none;
+  display: block;
+  -webkit-mask-image: linear-gradient(
+    180deg,
+    transparent 0%,
+    black var(--vscode-dots-fade),
+    black calc(100% - var(--vscode-dots-fade)),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    180deg,
+    transparent 0%,
+    black var(--vscode-dots-fade),
+    black calc(100% - var(--vscode-dots-fade)),
+    transparent 100%
+  );
 }
 
 .vscode-header {
