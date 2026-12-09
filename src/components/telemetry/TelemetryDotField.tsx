@@ -1,5 +1,12 @@
 import { useEffect, useRef, type RefObject } from 'react';
-import { createSparkleField, drawSparkleField, resizeSparkleField, stepSparkles } from '../../lib/telemetryDotSparkles';
+import {
+  SPARKLE_TUNING,
+  createSparkleField,
+  drawSparkleField,
+  resizeSparkleField,
+  stepSparkles,
+  type SparkleTuning,
+} from '../../lib/telemetryDotSparkles';
 
 function getCanvasContext(canvas: HTMLCanvasElement) {
   try {
@@ -9,7 +16,17 @@ function getCanvasContext(canvas: HTMLCanvasElement) {
   }
 }
 
-export default function TelemetryDotField({ areaRef }: { areaRef: RefObject<HTMLElement | null> }) {
+export interface TelemetryDotFieldProps {
+  areaRef: RefObject<HTMLElement | null>;
+  tuning?: SparkleTuning;
+  className?: string;
+}
+
+export default function TelemetryDotField({
+  areaRef,
+  tuning = SPARKLE_TUNING,
+  className = 'telemetry-dot-field',
+}: TelemetryDotFieldProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -22,7 +39,7 @@ export default function TelemetryDotField({ areaRef }: { areaRef: RefObject<HTML
 
     const motion = window.matchMedia?.('(prefers-reduced-motion: reduce)');
     let reducedMotion = motion?.matches ?? false;
-    let state = createSparkleField(0, 0);
+    let state = createSparkleField(0, 0, Math.random, tuning);
     let frameId: number | null = null;
     let previousTime: number | null = null;
     let disposed = false;
@@ -127,7 +144,7 @@ export default function TelemetryDotField({ areaRef }: { areaRef: RefObject<HTML
       if (motion?.removeEventListener) motion.removeEventListener('change', onMotionChange);
       else motion?.removeListener?.(onMotionChange);
     };
-  }, [areaRef]);
+  }, [areaRef, tuning]);
 
-  return <canvas ref={canvasRef} className="telemetry-dot-field" aria-hidden="true" />;
+  return <canvas ref={canvasRef} className={className} aria-hidden="true" />;
 }

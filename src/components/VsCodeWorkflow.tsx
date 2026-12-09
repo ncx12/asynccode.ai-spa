@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { PANEL_REGISTER_FREE_URL } from '../constants/navigation';
 import {
   VSCODE_CARDS,
@@ -9,17 +10,27 @@ import {
   VSCODE_SECONDARY_CTA_LABEL,
   VSCODE_SECTION_ID,
 } from '../constants/vscodeWorkflow';
+import { VSCODE_SPARKLE_TUNING } from '../lib/telemetryDotSparkles';
 import '../styles/vscode-workflow.css';
 import StrokeIcon from './icons/StrokeIcon';
+import TelemetryDotField from './telemetry/TelemetryDotField';
 import DualSurfaceWalkthrough from './vscode/DualSurfaceWalkthrough';
 
 export default function VsCodeWorkflow() {
+  const sectionRef = useRef<HTMLElement>(null);
+
   return (
     <section
+      ref={sectionRef}
       id={VSCODE_SECTION_ID}
       className="section-vscode section-pad section-fade"
       aria-labelledby="vscode-heading"
     >
+      <TelemetryDotField
+        areaRef={sectionRef}
+        tuning={VSCODE_SPARKLE_TUNING}
+        className="vscode-dot-field"
+      />
       <div className="container">
         <header className="vscode-header">
           <p className="vscode-eyebrow">{VSCODE_EYEBROW}</p>

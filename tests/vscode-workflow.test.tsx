@@ -163,6 +163,27 @@ describe('#vscode section', () => {
     }
   });
 
+  it('embeds the decorative emerging dot field canvas under section content with isolation and vertical fade mask', () => {
+    const section = container.querySelector('section#vscode')!;
+    const canvas = section.querySelector<HTMLCanvasElement>('canvas.vscode-dot-field');
+    expect(canvas).not.toBeNull();
+    expect(canvas?.getAttribute('aria-hidden')).toBe('true');
+    expect(section.firstElementChild).toBe(canvas);
+    expect(section.children[1]?.classList.contains('container')).toBe(true);
+
+    const sectionRule = css.match(/\.section-vscode\s*\{([^}]*)\}/)?.[1] ?? '';
+    expect(sectionRule).toMatch(/position\s*:\s*relative/);
+    expect(sectionRule).toMatch(/isolation\s*:\s*isolate/);
+    expect(sectionRule).toMatch(/overflow\s*:\s*hidden/);
+
+    const dotFieldRule = css.match(/\.vscode-dot-field\s*\{([^}]*)\}/)?.[1] ?? '';
+    expect(dotFieldRule).toMatch(/z-index\s*:\s*-1/);
+    expect(dotFieldRule).toMatch(/pointer-events\s*:\s*none/);
+    expect(dotFieldRule).toMatch(/(?:^|[;\s])mask-image\s*:\s*linear-gradient\(/);
+    expect(dotFieldRule).toMatch(/-webkit-mask-image\s*:\s*linear-gradient\(/);
+    expect(dotFieldRule).toMatch(/--vscode-dots-fade\s*:\s*clamp\(96px,\s*18%,\s*240px\)/);
+  });
+
   it('keeps a token-based, responsive CSS contract', () => {
     expect(css).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
     expect(css).not.toMatch(/\brgba?\(/);
