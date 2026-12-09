@@ -43,7 +43,7 @@ describe('#vscode section', () => {
     );
     expect(section.querySelector('h2')?.textContent).toBe(VSCODE_HEADING);
     const lead = section.querySelector('.vscode-lead')?.textContent ?? '';
-    for (const phrase of ['git stash', 'file-collision', 'multiple projects', 'Code Wiki']) {
+    for (const phrase of ['git stash', 'file-collision', 'multiple cloud and local projects', 'Code Wiki']) {
       expect(lead).toContain(phrase);
     }
   });
@@ -127,11 +127,14 @@ describe('#vscode section', () => {
       'Virtual Diffs & 1-Click Worktree Takeover',
       'Code Dispatch & Unified Intake Chat',
       'Live File-Collision Radar',
-      'Monitor Remote & Local Repos Together',
+      'Work Across Multiple Projects in One Window',
       'DeepWiki-Style Onboarding & Blast-Radius',
       'Companion MCP Server (@sfaas/mcp-server)',
     ]);
-    expect(cards.map((c) => c.querySelectorAll('.assistant-mode-chip').length)).toEqual([0, 2, 0, 0, 1, 5]);
+    expect(cards.map((c) => c.querySelectorAll('.assistant-mode-chip').length)).toEqual([0, 2, 0, 2, 1, 5]);
+    expect(
+      Array.from(cards[3]!.querySelectorAll('.assistant-mode-chip')).map((chip) => chip.textContent),
+    ).toEqual(['Multi-project select', 'No local clone needed']);
     for (const card of cards) {
       const svg = card.querySelector('.vscode-card-icon svg');
       expect(svg?.getAttribute('aria-hidden')).toBe('true');

@@ -7,8 +7,9 @@ export const VSCODE_HEADING =
 
 export const VSCODE_LEAD: ReactNode = (
   <>
-    No IDE switching and zero <code>git stash</code>. Get live file-collision protection, monitor
-    multiple projects side by side, and explore any codebase with the built-in Code Wiki.
+    No IDE switching and zero <code>git stash</code>. Get live file-collision protection, work across
+    multiple cloud and local projects from one window, and explore any codebase with the built-in
+    Code Wiki.
   </>
 );
 
@@ -214,10 +215,13 @@ export const VSCODE_CARDS: readonly VscodeCapabilityCard[] = [
   {
     id: 'multi-project-cockpit',
     eyebrow: 'MULTI-PROJECT COCKPIT',
-    title: 'Monitor Remote & Local Repos Together',
-    chips: [],
+    title: 'Work Across Multiple Projects in One Window',
+    chips: ['Multi-project select', 'No local clone needed'],
     description: (
-      <>Follow remote cloud projects and local repositories from one view in your editor.</>
+      <>
+        Code locally in one repo while actively delegating FRs, inspecting Virtual Diffs, switching
+        Code Wiki, and merging PRs across multiple projects—even repos not cloned on your machine.
+      </>
     ),
     icon: (
       <>
