@@ -14,7 +14,7 @@ import RealProof from './components/RealProof';
 import ThemeToggle from './components/ThemeToggle';
 import TheShift from './components/TheShift';
 import { PRIVACY_POLICY, TERMS_OF_SERVICE } from './constants/legal';
-import { NAV_LINKS, PANEL_LOGIN_URL, PANEL_REGISTER_URL } from './constants/navigation';
+import { NAV_LINKS, PANEL_LOGIN_URL, PANEL_REGISTER_FREE_URL } from './constants/navigation';
 import { useActiveSection } from './hooks/useActiveSection';
 import { useCookieConsent } from './hooks/useCookieConsent';
 import { useSectionFade } from './hooks/useSectionFade';
@@ -142,11 +142,11 @@ function LandingPage() {
               Log in
             </a>
             <a
-              href={PANEL_REGISTER_URL}
+              href={PANEL_REGISTER_FREE_URL}
               className="topbar-cta"
               onClick={() => setIsMobileNavOpen(false)}
             >
-              Start building
+              Start free
             </a>
           </div>
         </div>
