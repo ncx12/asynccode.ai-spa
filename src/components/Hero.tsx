@@ -37,12 +37,10 @@ export default function Hero() {
             </span>
           </h1>
           <p className="hero-lead">
-            <strong>asyncode.ai</strong> runs the full engineering and UI/UX design flow on any
-            tech stack and Git repo: spec, architecture, implementation in an isolated{' '}
-            <code>git worktree</code>, tests, visual audit, and cross-model code review across{' '}
-            <strong>Claude, OpenAI, and Gemini</strong>. Your PO works in the Web app while the
-            engineer picks up the same ticket in VS Code—zero <code>git stash</code>—and a
-            live-previewed, merge-ready PR comes out.
+            <strong>asyncode.ai</strong> runs the full flow on any stack: spec, design, code,
+            tests, and cross-model review across <strong>Claude, OpenAI, and Gemini</strong>.
+            Product owners steer on the web, engineers join the same branch in VS Code. Zero{' '}
+            <code>git stash</code>.
           </p>
           <div className="hero-actions">
             <a href={PANEL_REGISTER_FREE_URL} className="cta-btn">
@@ -55,7 +53,7 @@ export default function Hero() {
               Book a live demo
             </a>
           </div>
-          <ul className="hero-arch-strip" aria-label="Why teams start today">
+          <ul className="hero-arch-strip" aria-label="Platform highlights">
             {HERO_VALUE_ITEMS.map((item) => (
               <li key={item} className="hero-arch-item">
                 {item}

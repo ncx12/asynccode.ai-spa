@@ -271,7 +271,7 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     );
 
     const valueStrip = heroSection.querySelector('ul.hero-arch-strip');
-    expect(valueStrip?.getAttribute('aria-label')).toBe('Why teams start today');
+    expect(valueStrip?.getAttribute('aria-label')).toBe('Platform highlights');
     const valueItems = Array.from(heroSection.querySelectorAll('.hero-arch-item')).map((el) =>
       el.textContent?.trim(),
     );
