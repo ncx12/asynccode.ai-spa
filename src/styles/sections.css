@@ -610,7 +610,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-16);
+  gap: var(--space-12);
 }
 
 .topbar-brand {
@@ -648,7 +648,7 @@ html[data-theme='light'] .topbar-logo-mobile {
   justify-content: center;
   flex: 1 1 auto;
   min-width: 0;
-  gap: var(--space-4);
+  gap: 0;
 }
 
 .topbar-menu-toggle {
@@ -3302,6 +3302,14 @@ html[data-theme='light'] .footer-logo {
 @media (min-width: 1024px) and (max-width: 1199px) {
   .topbar-inner {
     padding-inline: var(--space-24);
+  }
+
+  .topbar-link {
+    padding-inline: 6px;
+  }
+
+  .topbar-link::after {
+    inset-inline: 6px;
   }
 }
 
