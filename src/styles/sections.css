@@ -3281,7 +3281,21 @@ html[data-theme='light'] .footer-logo {
 }
 
 /* ── Responsywność: Small Desktop (< 1280px), Tablet (< 1024px) i Mobile ─ */
-@media (min-width: 1024px) and (max-width: 1279px) {
+@media (min-width: 1024px) {
+  .topbar-nav {
+    gap: 0;
+  }
+
+  .topbar-link {
+    padding-inline: 6px;
+  }
+
+  .topbar-link::after {
+    inset-inline: 6px;
+  }
+}
+
+@media (min-width: 1024px) and (max-width: 1439px) {
   .topbar-inner {
     gap: var(--space-12);
   }
@@ -3293,23 +3307,11 @@ html[data-theme='light'] .footer-logo {
   .topbar-logo-mobile {
     display: block;
   }
-
-  .topbar-nav {
-    gap: 0;
-  }
 }
 
 @media (min-width: 1024px) and (max-width: 1199px) {
   .topbar-inner {
     padding-inline: var(--space-24);
-  }
-
-  .topbar-link {
-    padding-inline: 6px;
-  }
-
-  .topbar-link::after {
-    inset-inline: 6px;
   }
 }
 
