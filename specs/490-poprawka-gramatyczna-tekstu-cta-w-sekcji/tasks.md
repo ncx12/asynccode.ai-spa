@@ -1,0 +1,3 @@
+# Lista zadań: Poprawka gramatyczna CTA w #hero
+
+- [ ] T001 [US1] [C:2] **Zmiana etykiety CTA w Hero i aktualizacja asercji testowych**: W `src/components/Hero.tsx` zmień tekst głównego `a.cta-btn` z `Start free get $5 AI credits` na `Start free and get $5 AI credits` (bez zmian `href`, klas i pozostałych elementów). W `tests/landing-page-ui.test.tsx` (asercja `heroPrimaryCtas[0]`) i `tests/login-dot-field.test.tsx` (asercja `markup` w teście SSR) zaktualizuj oczekiwaną frazę na `Start free and get $5 AI credits`. Następnie uruchom `npm run test`, `npm run typecheck`, `npm run build` oraz `grep -rn "Start free get" src tests`, potwierdzając zero wyników.
