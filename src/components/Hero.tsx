@@ -1,6 +1,12 @@
 import { useRef } from 'react';
 import LoginDotField from './LoginDotField';
-import HeroProductWindow from './HeroProductWindow';
+import HeroProductWindow, {
+  HERO_VSCODE_BRANCH,
+  HERO_VSCODE_COST,
+  HERO_VSCODE_POSTER_SRC,
+  HERO_VSCODE_PREVIEW_URL,
+  HERO_VSCODE_VIDEO_SRC,
+} from './HeroProductWindow';
 import { useHeroTilt } from '../hooks/useHeroTilt';
 import { PANEL_REGISTER_FREE_URL } from '../constants/navigation';
 
@@ -14,9 +20,9 @@ export const HERO_VALUE_ITEMS: readonly string[] = [
 
 export default function Hero() {
   const sectionRef = useRef<HTMLElement>(null);
-  const productWindowRef = useRef<HTMLDivElement>(null);
+  const vscodeWindowRef = useRef<HTMLDivElement>(null);
 
-  useHeroTilt(sectionRef, productWindowRef);
+  useHeroTilt(sectionRef, vscodeWindowRef);
 
   return (
     <section
@@ -69,9 +75,20 @@ export default function Hero() {
 
         <figure
           className="hero-visual"
-          aria-label="asyncode.ai product preview: a plain-language ticket flows through Architect, Designer, Developer and Reviewer to an approved, previewed pull request"
+          aria-label="asyncode.ai product preview: a plain-language ticket flows through Architect, Designer, Developer and Reviewer across Web and VS Code to an approved, previewed pull request"
         >
-          <HeroProductWindow ref={productWindowRef} />
+          <HeroProductWindow
+            ref={vscodeWindowRef}
+            surface="vscode"
+            videoSrc={HERO_VSCODE_VIDEO_SRC}
+            posterSrc={HERO_VSCODE_POSTER_SRC}
+            branchTitle={HERO_VSCODE_BRANCH}
+            liveLabel="VS Code · SSE"
+            videoAriaLabel="Dual-surface walkthrough: Product Owner creates Feature Request #418 in Web, Engineer watches Live Monitor, resolves File-Collision Radar, inspects Virtual Diff and merges PR in VS Code with zero git stash"
+            statusLabel="APPROVED"
+            previewUrl={HERO_VSCODE_PREVIEW_URL}
+            costLabel={HERO_VSCODE_COST}
+          />
         </figure>
       </div>
     </section>

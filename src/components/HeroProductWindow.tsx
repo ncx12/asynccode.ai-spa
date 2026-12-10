@@ -7,6 +7,24 @@ export const HERO_PRODUCT_BRANCH = 'panel.asyncode.ai — #42 onboarding-walkthr
 export const HERO_PRODUCT_PREVIEW_URL = 'https://acme--42.asyncode.dev';
 export const HERO_PRODUCT_COST = '$2.84 · 89% KV-Cache';
 
+export const HERO_VSCODE_VIDEO_SRC = '/assets/video/hero-vscode-demo.webm';
+export const HERO_VSCODE_POSTER_SRC = '/assets/video/hero-vscode-poster.png';
+export const HERO_VSCODE_BRANCH = 'VS Code — Asyncode · #418 usage-credit-ledger';
+export const HERO_VSCODE_PREVIEW_URL = 'https://pr-418.asyncode.dev';
+export const HERO_VSCODE_COST = '$0.38 · 84% KV-Cache';
+
+export interface HeroProductWindowProps {
+  readonly surface?: 'vscode' | 'web';
+  readonly videoSrc?: string;
+  readonly posterSrc?: string;
+  readonly branchTitle?: string;
+  readonly liveLabel?: string;
+  readonly videoAriaLabel?: string;
+  readonly statusLabel?: string;
+  readonly previewUrl?: string;
+  readonly costLabel?: string;
+}
+
 function CheckIcon({ size }: { readonly size: number }) {
   return (
     <StrokeIcon size={size}>
@@ -40,7 +58,21 @@ function prefersReducedMotionNow(): boolean {
   );
 }
 
-const HeroProductWindow = forwardRef<HTMLDivElement>(function HeroProductWindow(_props, ref) {
+const HeroProductWindow = forwardRef<HTMLDivElement, HeroProductWindowProps>(
+  function HeroProductWindow(
+    {
+      surface = 'web',
+      videoSrc = HERO_DEMO_VIDEO_SRC,
+      posterSrc = HERO_DEMO_POSTER_SRC,
+      branchTitle = HERO_PRODUCT_BRANCH,
+      liveLabel = 'Live',
+      videoAriaLabel = 'Live walkthrough of asyncode.ai turning a plain-language onboarding walkthrough ticket into an approved, merge-ready pull request',
+      statusLabel = 'APPROVED',
+      previewUrl = HERO_PRODUCT_PREVIEW_URL,
+      costLabel = HERO_PRODUCT_COST,
+    },
+    ref,
+  ) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const [isPlaying, setIsPlaying] = useState<boolean>(() => !prefersReducedMotionNow());
 
@@ -70,17 +102,17 @@ const HeroProductWindow = forwardRef<HTMLDivElement>(function HeroProductWindow(
   }
 
   return (
-    <div ref={ref} className="hero-product-window">
+    <div ref={ref} className="hero-product-window" data-surface={surface}>
       <div className="hero-product-chrome">
         <span className="hero-product-dots" aria-hidden="true">
           <span className="hero-product-dot" />
           <span className="hero-product-dot" />
           <span className="hero-product-dot" />
         </span>
-        <span className="hero-product-title">{HERO_PRODUCT_BRANCH}</span>
+        <span className="hero-product-title">{branchTitle}</span>
         <span className="hero-product-live">
           <span className="hero-product-live-dot" aria-hidden="true" />
-          Live
+          {liveLabel}
         </span>
       </div>
 
@@ -93,12 +125,12 @@ const HeroProductWindow = forwardRef<HTMLDivElement>(function HeroProductWindow(
           loop
           playsInline
           preload="metadata"
-          poster={HERO_DEMO_POSTER_SRC}
+          poster={posterSrc}
           width={1200}
           height={750}
-          aria-label="Live walkthrough of asyncode.ai turning a plain-language onboarding walkthrough ticket into an approved, merge-ready pull request"
+          aria-label={videoAriaLabel}
         >
-          <source src={HERO_DEMO_VIDEO_SRC} type="video/webm" />
+          <source src={videoSrc} type="video/webm" />
         </video>
         <button
           type="button"
@@ -115,16 +147,16 @@ const HeroProductWindow = forwardRef<HTMLDivElement>(function HeroProductWindow(
       <div className="hero-product-result">
         <p className="hero-product-status">
           <CheckIcon size={14} />
-          APPROVED
+          {statusLabel}
         </p>
         <dl className="hero-product-meta">
           <dt>Preview</dt>
           <dd>
-            <code className="hero-product-url">{HERO_PRODUCT_PREVIEW_URL}</code>
+            <code className="hero-product-url">{previewUrl}</code>
           </dd>
           <dt>Cost</dt>
           <dd>
-            <span className="hero-product-cost">{HERO_PRODUCT_COST}</span>
+            <span className="hero-product-cost">{costLabel}</span>
           </dd>
         </dl>
       </div>

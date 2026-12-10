@@ -325,35 +325,41 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     expect(heroVisual?.getAttribute('role')).toBeNull();
     expect(heroVisual?.getAttribute('aria-label')).toMatch(/^asyncode\.ai product preview:/);
 
-    const productWindow = heroVisual?.querySelector('.hero-product-window');
-    expect(productWindow).not.toBeNull();
+    const productWindows = Array.from(heroVisual?.querySelectorAll('.hero-product-window') ?? []);
+    expect(productWindows).toHaveLength(1);
 
-    const video = productWindow?.querySelector<HTMLVideoElement>('video.hero-product-video');
+    const [vscodeWindow] = productWindows;
+    expect(vscodeWindow?.getAttribute('data-surface')).toBe('vscode');
+
+    expect(existsSync(resolve(projectRoot, 'public/assets/video/hero-vscode-demo.webm'))).toBe(true);
+    expect(existsSync(resolve(projectRoot, 'public/assets/video/hero-vscode-poster.png'))).toBe(true);
+
+    const video = vscodeWindow?.querySelector<HTMLVideoElement>('video.hero-product-video');
     expect(video).not.toBeNull();
-    expect(video?.getAttribute('poster')).toBe('/assets/video/hero-demo-poster.png');
+    expect(video?.getAttribute('poster')).toBe('/assets/video/hero-vscode-poster.png');
     expect(video?.getAttribute('width')).toBe('1200');
     expect(video?.getAttribute('height')).toBe('750');
     expect(video?.muted).toBe(true);
     expect(video?.loop).toBe(true);
     expect(video?.playsInline).toBe(true);
     const source = video?.querySelector('source');
-    expect(source?.getAttribute('src')).toBe('/assets/video/hero-demo.webm');
+    expect(source?.getAttribute('src')).toBe('/assets/video/hero-vscode-demo.webm');
     expect(source?.getAttribute('type')).toBe('video/webm');
 
-    const playbackBtn = productWindow?.querySelector<HTMLButtonElement>(
+    const playbackBtn = vscodeWindow?.querySelector<HTMLButtonElement>(
       'button.hero-product-playback-btn',
     );
     expect(playbackBtn).not.toBeNull();
     expect(playbackBtn?.getAttribute('aria-label')).toMatch(/product walkthrough/i);
 
-    expect(productWindow?.querySelector('.hero-product-status')?.textContent?.trim()).toBe(
+    expect(vscodeWindow?.querySelector('.hero-product-status')?.textContent?.trim()).toBe(
       'APPROVED',
     );
-    const previewUrl = productWindow?.querySelector('code.hero-product-url');
-    expect(previewUrl?.textContent).toBe('https://acme--42.asyncode.dev');
+    const previewUrl = vscodeWindow?.querySelector('code.hero-product-url');
+    expect(previewUrl?.textContent).toBe('https://pr-418.asyncode.dev');
     expect(previewUrl?.closest('a')).toBeNull();
-    expect(productWindow?.querySelector('.hero-product-cost')?.textContent).toBe(
-      '$2.84 · 89% KV-Cache',
+    expect(vscodeWindow?.querySelector('.hero-product-cost')?.textContent).toBe(
+      '$0.38 · 84% KV-Cache',
     );
   });
 
