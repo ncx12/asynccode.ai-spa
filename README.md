@@ -155,3 +155,63 @@ sudo nginx -t && sudo systemctl reload nginx
 # Optional: stop the proxy service if reverting the whole integration
 sudo systemctl disable --now asyncode-chatwoot-config.service
 ```
+
+## Contact form endpoint (POST /api/contact)
+
+The contact modal sends requests to the same-origin endpoint. The Node service
+listens on loopback and delivers messages over SMTP.
+
+| Variable | Purpose and default |
+| --- | --- |
+| `SMTP_HOST` | Required SMTP hostname. |
+| `SMTP_PORT`, `SMTP_SECURE` | Defaults to port 587. Set `SMTP_SECURE=true` for implicit TLS on port 465. Port 465 also enables implicit TLS by default. |
+| `SMTP_REQUIRE_TLS` | Requires STARTTLS unless implicit TLS is enabled. Defaults to `true` on port 587. Set it to `true` for providers requiring STARTTLS on other ports. |
+| `SMTP_USER`, `SMTP_PASS` | Optional SMTP credentials. Set both if the provider requires authentication. |
+| `CONTACT_FROM` | Sender address authorized by the provider. Defaults to `SMTP_USER` when set, otherwise `no-reply@asyncode.ai`. |
+| `CONTACT_TO` | Destination mailbox. Defaults to `hello@asyncode.ai`. |
+| `PORT` | Loopback HTTP port. Defaults to `8788`. Keep it in sync with the nginx upstream. |
+| `CONTACT_SMTP_TIMEOUT_MS` | SMTP timeout in milliseconds. Defaults to `8000`. |
+| `CONTACT_MAX_BODY_BYTES` | Service request body limit. Defaults to `16384` bytes. nginx caps requests at 32 KiB. |
+| `CONTACT_RATE_LIMIT_MAX`, `CONTACT_RATE_LIMIT_WINDOW_MS` | Per-IP request limit. Defaults to 5 requests per 900000 ms (15 minutes). |
+| `CONTACT_TRUST_PROXY` | Trusts client IP headers from the loopback proxy by default. Set to `false` for direct local requests. |
+
+Run the service locally with Node.js. Replace the example SMTP hostname and
+export any other variables your provider requires before starting it.
+
+```sh
+SMTP_HOST=smtp.example.com CONTACT_TRUST_PROXY=false node server/contact.mjs
+```
+
+### Install nginx and systemd configuration
+
+From the repository root on the deployment host, install the service files and
+create an empty, root-owned environment file if one does not already exist.
+
+```sh
+sudo install -d -m 0755 /opt/asyncode-contact /etc/asyncode
+sudo install -m 0644 server/contact.mjs server/contact-smtp.mjs /opt/asyncode-contact/
+sudo install -m 0644 deploy/systemd/asyncode-contact.service /etc/systemd/system/
+sudo install -m 0644 deploy/nginx/contact.conf /etc/nginx/snippets/
+sudo test -f /etc/asyncode/contact.env || sudo install -m 0600 /dev/null /etc/asyncode/contact.env
+sudo chmod 0600 /etc/asyncode/contact.env
+sudoedit /etc/asyncode/contact.env
+```
+
+Use one `KEY=value` entry per line in `/etc/asyncode/contact.env`. Set
+`SMTP_HOST` and the credentials and sender address required by your provider.
+Keep SMTP credentials in that file on the deployment host.
+
+Add `include /etc/nginx/snippets/contact.conf;` inside the `asyncode.ai`
+HTTPS `server` block before the SPA fallback. Then start the service and reload
+nginx after validating the configuration.
+
+```sh
+sudo systemd-analyze verify /etc/systemd/system/asyncode-contact.service
+sudo systemctl daemon-reload
+sudo systemctl enable asyncode-contact.service
+sudo systemctl restart asyncode-contact.service
+sudo nginx -t && sudo systemctl reload nginx
+```
+
+Submit a message through the contact modal and confirm both the **Message sent**
+state and delivery to the configured mailbox.
