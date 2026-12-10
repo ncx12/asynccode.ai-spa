@@ -3333,7 +3333,8 @@ html[data-theme='light'] .footer-logo {
   gap: var(--space-16) var(--space-24);
 }
 
-.footer-nav-link {
+.footer-nav-link,
+.footer-marketplace-link {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
@@ -3342,8 +3343,23 @@ html[data-theme='light'] .footer-logo {
   color: var(--color-fg-subtle);
 }
 
-.footer-nav-link:hover {
+.footer-nav-link:hover,
+.footer-marketplace-link:hover {
   color: var(--color-fg);
+}
+
+.footer-marketplace-link {
+  flex-shrink: 0;
+  gap: var(--space-8);
+}
+
+.footer-marketplace-link:hover {
+  text-decoration: underline;
+}
+
+.footer-marketplace-link:focus-visible {
+  outline: 2px solid var(--color-accent-brand);
+  outline-offset: 2px;
 }
 
 .footer-socials {

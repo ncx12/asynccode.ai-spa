@@ -78,6 +78,86 @@
   overflow-wrap: anywhere;
 }
 
+.vscode-install-strip {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-16);
+  width: fit-content;
+  max-width: 100%;
+  margin: var(--space-24) auto 0;
+  padding: var(--space-12) var(--space-16);
+  border: 1px solid var(--color-border);
+  border-radius: var(--space-12);
+  background: var(--color-bg-card);
+  text-align: start;
+}
+
+.vscode-marketplace-link,
+.vscode-copy-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  padding-inline: var(--space-12);
+  border: 1px solid var(--color-border);
+  border-radius: var(--space-8);
+  color: var(--color-fg);
+}
+
+.vscode-marketplace-link {
+  border-color: var(--color-border-hover);
+  background: var(--color-bg-card-hover);
+  font-weight: 600;
+  text-align: center;
+}
+
+.vscode-install-instructions {
+  min-width: 0;
+  color: var(--color-fg-muted);
+}
+
+.vscode-install-instructions p {
+  margin: 0;
+}
+
+.vscode-install-command-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+.vscode-install-cmd {
+  min-width: 0;
+}
+
+.vscode-copy-btn {
+  gap: var(--space-4);
+  background: var(--color-bg-card);
+  font: inherit;
+  cursor: pointer;
+}
+
+.vscode-marketplace-link:hover,
+.vscode-copy-btn:hover {
+  border-color: var(--color-accent-brand);
+}
+
+.vscode-marketplace-link:focus-visible,
+.vscode-copy-btn:focus-visible {
+  outline: 2px solid var(--color-accent-brand);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .vscode-marketplace-link,
+  .vscode-copy-btn {
+    transition: border-color 150ms ease;
+  }
+}
+
 /* ── Cinema Video Showcase ─────────────────────────────────────────────── */
 .vscode-cinema {
   max-width: 1020px;
@@ -602,6 +682,10 @@
 }
 
 @media (max-width: 639px) {
+  .vscode-install-strip {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .vscode-tablist {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -624,6 +708,15 @@
 }
 
 @media (max-width: 480px) {
+  .vscode-install-strip {
+    width: 100%;
+  }
+
+  .vscode-install-command-row {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
   .vscode-cinema-badge {
     display: none;
   }

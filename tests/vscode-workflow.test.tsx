@@ -2,8 +2,9 @@ import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import VsCodeWorkflow from '../src/components/VsCodeWorkflow';
+import { VSCODE_MARKETPLACE_URL } from '../src/constants/navigation';
 import { VSCODE_CARDS, VSCODE_HEADING, VSCODE_STEPS } from '../src/constants/vscodeWorkflow';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -47,6 +48,56 @@ describe('#vscode section', () => {
       expect(lead).toContain(phrase);
     }
   });
+
+  it('offers the Marketplace listing and manual installation command below the lead', () => {
+    const strip = container.querySelector('#vscode .vscode-header > .vscode-lead + .vscode-install-strip');
+    const link = strip?.querySelector('a.vscode-marketplace-link');
+
+    expect(link?.textContent?.trim()).toBe('Install from VS Code Marketplace');
+    expect(link?.getAttribute('href')).toBe(VSCODE_MARKETPLACE_URL);
+    expect(link?.getAttribute('target')).toBe('_blank');
+    expect(link?.getAttribute('rel')).toBe('noopener noreferrer');
+    expect(strip?.textContent).toContain('Or press Cmd+P / Ctrl+P in VS Code and run:');
+    expect(strip?.querySelector('code')?.textContent).toBe('ext install asyncode.asyncode-vscode');
+  });
+
+  it.each(['success', 'rejected', 'unavailable'] as const)(
+    'handles clipboard access when it is %s',
+    async (outcome) => {
+      const writeText = vi.fn().mockResolvedValue(undefined);
+      if (outcome === 'rejected') writeText.mockRejectedValue(new Error('Permission denied'));
+
+      const clipboard = Object.getOwnPropertyDescriptor(navigator, 'clipboard');
+      Object.defineProperty(navigator, 'clipboard', {
+        configurable: true,
+        value: outcome === 'unavailable' ? undefined : { writeText },
+      });
+      vi.useFakeTimers();
+      try {
+        const button = container.querySelector<HTMLButtonElement>('.vscode-copy-btn')!;
+        const status = button.querySelector('[aria-live="polite"]');
+        expect(status?.textContent).toBe('Copy');
+
+        await act(async () => button.click());
+        if (outcome === 'unavailable') {
+          expect(writeText).not.toHaveBeenCalled();
+          expect(status?.textContent).toBe('Copy');
+          return;
+        }
+
+        expect(writeText).toHaveBeenCalledTimes(1);
+        expect(writeText).toHaveBeenCalledWith('ext install asyncode.asyncode-vscode');
+        expect(status?.textContent).toBe(outcome === 'success' ? 'Copied' : 'Copy failed');
+
+        act(() => vi.advanceTimersByTime(2000));
+        expect(status?.textContent).toBe('Copy');
+      } finally {
+        vi.useRealTimers();
+        if (clipboard) Object.defineProperty(navigator, 'clipboard', clipboard);
+        else Reflect.deleteProperty(navigator, 'clipboard');
+      }
+    },
+  );
 
   it('renders the interactive VS Code cinema video showcase with 4 clickable chapters', () => {
     expect(

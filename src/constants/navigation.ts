@@ -15,6 +15,7 @@ export interface SocialLinkItem {
 export const PANEL_REGISTER_URL = 'https://panel.asyncode.ai/en/register';
 export const PANEL_REGISTER_FREE_URL = `${PANEL_REGISTER_URL}?plan=free`;
 export const PANEL_LOGIN_URL = 'https://panel.asyncode.ai/login';
+export const VSCODE_MARKETPLACE_URL = 'https://marketplace.visualstudio.com/items?itemName=asyncode.asyncode-vscode';
 export const CONTACT_EMAIL = 'hello@asyncode.ai';
 
 export const NAV_LINKS: readonly NavLinkItem[] = [

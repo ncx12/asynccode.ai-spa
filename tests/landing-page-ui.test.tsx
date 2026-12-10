@@ -8,7 +8,7 @@ import App from '../src/App';
 import Footer from '../src/components/Footer';
 import { HERO_VALUE_ITEMS } from '../src/components/Hero';
 import { PRICING_PLANS } from '../src/components/Pricing';
-import { NAV_LINKS, PANEL_REGISTER_FREE_URL, PANEL_REGISTER_URL, SOCIAL_LINKS } from '../src/constants/navigation';
+import { NAV_LINKS, PANEL_REGISTER_FREE_URL, PANEL_REGISTER_URL, SOCIAL_LINKS, VSCODE_MARKETPLACE_URL } from '../src/constants/navigation';
 
 const projectRoot = resolve(__dirname, '..');
 
@@ -904,6 +904,27 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     expect(sectionsCss).toMatch(
       /\.pricing-compare-spend-amount\s*\{[\s\S]*?font-family:\s*var\(--font-mono\)[\s\S]*?font-variant-numeric:\s*tabular-nums/,
     );
+  });
+
+  it('links to the VS Code Marketplace from the landing and terms footers', () => {
+    const assertMarketplaceLink = (container: HTMLElement) => {
+      const link = container.querySelector('footer.site-footer .footer-top > a.footer-marketplace-link');
+      expect(link?.textContent?.trim()).toBe('VS Code Extension');
+      expect(link?.getAttribute('href')).toBe(VSCODE_MARKETPLACE_URL);
+      expect(link?.getAttribute('target')).toBe('_blank');
+      expect(link?.getAttribute('rel')).toBe('noopener noreferrer');
+    };
+
+    assertMarketplaceLink(host!);
+    const originalUrl = window.location.href;
+    window.history.replaceState(null, '', '/terms');
+    try {
+      const termsPage = renderApp();
+      expect(termsPage.querySelector('h1')?.textContent).toBe('Terms of Service');
+      assertMarketplaceLink(termsPage);
+    } finally {
+      window.history.replaceState(null, '', originalUrl);
+    }
   });
 
   it('renders no dead LiveChat placeholder and exposes English footer metadata', () => {
