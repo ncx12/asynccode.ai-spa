@@ -15,6 +15,7 @@ import '../styles/vscode-workflow.css';
 import StrokeIcon from './icons/StrokeIcon';
 import TelemetryDotField from './telemetry/TelemetryDotField';
 import DualSurfaceWalkthrough from './vscode/DualSurfaceWalkthrough';
+import VsCodeCinemaShowcase from './vscode/VsCodeCinemaShowcase';
 
 export default function VsCodeWorkflow() {
   const sectionRef = useRef<HTMLElement>(null);
@@ -39,6 +40,8 @@ export default function VsCodeWorkflow() {
           </h2>
           <p className="vscode-lead">{VSCODE_LEAD}</p>
         </header>
+
+        <VsCodeCinemaShowcase />
 
         <DualSurfaceWalkthrough />
 

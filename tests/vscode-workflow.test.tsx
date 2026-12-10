@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
@@ -46,6 +46,39 @@ describe('#vscode section', () => {
     for (const phrase of ['git stash', 'file-collision', 'multiple cloud and local projects', 'Code Wiki']) {
       expect(lead).toContain(phrase);
     }
+  });
+
+  it('renders the interactive VS Code cinema video showcase with 4 clickable chapters', () => {
+    expect(
+      existsSync(resolve(__dirname, '../public/assets/video/vscode-extension-demo.webm')),
+    ).toBe(true);
+    expect(
+      existsSync(resolve(__dirname, '../public/assets/video/vscode-extension-poster.png')),
+    ).toBe(true);
+
+    const video = container.querySelector<HTMLVideoElement>('video.vscode-cinema-video');
+    expect(video).not.toBeNull();
+    expect(video?.getAttribute('poster')).toBe('/assets/video/vscode-extension-poster.png');
+    expect(video?.getAttribute('width')).toBe('1200');
+    expect(video?.getAttribute('height')).toBe('750');
+    expect(video?.muted).toBe(true);
+    expect(video?.loop).toBe(true);
+    expect(video?.playsInline).toBe(true);
+    expect(video?.querySelector('source')?.getAttribute('src')).toBe(
+      '/assets/video/vscode-extension-demo.webm',
+    );
+
+    const chapterBtns = Array.from(
+      container.querySelectorAll<HTMLButtonElement>('.vscode-chapter-btn'),
+    );
+    expect(chapterBtns).toHaveLength(4);
+    expect(chapterBtns[0]?.getAttribute('data-active')).toBe('true');
+
+    act(() => {
+      chapterBtns[2]!.click();
+    });
+    expect(chapterBtns[2]?.getAttribute('data-active')).toBe('true');
+    expect(chapterBtns[0]?.getAttribute('data-active')).toBe('false');
   });
 
   it('shows four numbered steps with the first selected', () => {
