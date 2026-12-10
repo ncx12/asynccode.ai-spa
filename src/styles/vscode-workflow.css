@@ -501,14 +501,22 @@
   background-color: var(--color-bg-card);
 }
 
+.vscode-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8);
+  margin-bottom: var(--space-8);
+}
+
 .vscode-card-icon {
   display: inline-flex;
+  flex: none;
   align-items: center;
-  align-self: flex-start;
   justify-content: center;
   width: var(--space-40);
   height: var(--space-40);
-  margin-bottom: var(--space-8);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-sm);
   color: var(--color-fg);
@@ -547,6 +555,54 @@
 
 .vscode-card-chips .assistant-mode-chip {
   overflow-wrap: anywhere;
+}
+
+.vscode-card-badge {
+  min-width: 0;
+  padding: var(--space-4) var(--space-8);
+  border: 1px solid color-mix(in srgb, var(--color-accent-brand) 45%, var(--color-border));
+  border-radius: var(--radius-pill);
+  background-color: var(--color-accent-brand-soft);
+  color: var(--color-fg);
+  font-family: var(--font-mono);
+  font-size: var(--text-eyebrow);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  overflow-wrap: anywhere;
+}
+
+.vscode-cap-card--featured {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-color: color-mix(in srgb, var(--color-accent-brand) 75%, var(--color-border));
+  box-shadow: 0 0 var(--space-24) var(--color-accent-brand-soft), var(--shadow-card);
+  transition: border-color var(--transition-fast);
+}
+
+.vscode-cap-card--featured::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: radial-gradient(ellipse at top, var(--color-accent-brand-soft), transparent 65%);
+  pointer-events: none;
+  content: '';
+}
+
+.vscode-cap-card--featured .vscode-card-icon {
+  border-color: color-mix(in srgb, var(--color-accent-brand) 45%, var(--color-border));
+  background-color: var(--color-accent-brand-soft);
+  color: var(--color-accent-brand);
+}
+
+.vscode-cap-card--featured .vscode-card-eyebrow {
+  color: var(--color-accent-brand);
+}
+
+@media (hover: hover) {
+  .vscode-cap-card--featured:hover {
+    border-color: var(--color-accent-brand);
+  }
 }
 
 /* ── CTA ───────────────────────────────────────────────────────────────── */
@@ -643,7 +699,8 @@
 @media (prefers-reduced-motion: reduce) {
   .vscode-tab,
   .vscode-chapter-btn,
-  .vscode-panel[data-active='true'] {
+  .vscode-panel[data-active='true'],
+  .vscode-cap-card--featured {
     transition: none;
   }
 }

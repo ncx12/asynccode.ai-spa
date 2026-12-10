@@ -146,6 +146,8 @@ export type VscodeCardId =
 
 export interface VscodeCapabilityCard {
   readonly id: VscodeCardId;
+  readonly featured?: boolean;
+  readonly featuredBadge?: string;
   readonly eyebrow: string;
   readonly title: string;
   readonly chips: readonly string[];
@@ -155,6 +157,28 @@ export interface VscodeCapabilityCard {
 }
 
 export const VSCODE_CARDS: readonly VscodeCapabilityCard[] = [
+  {
+    id: 'multi-project-cockpit',
+    featured: true,
+    featuredBadge: 'KEY DIFFERENTIATOR',
+    eyebrow: 'MULTI-PROJECT COCKPIT',
+    title: 'Work Across Multiple Projects in One Window',
+    chips: ['Multi-project select', 'No local clone needed'],
+    description: (
+      <>
+        Code locally in one repo while actively delegating FRs, inspecting Virtual Diffs, switching
+        Code Wiki, and merging PRs across multiple projects—even repos not cloned on your machine.
+      </>
+    ),
+    icon: (
+      <>
+        <rect x="3" y="4" width="8" height="7" rx="1" />
+        <rect x="13" y="4" width="8" height="7" rx="1" />
+        <rect x="3" y="13" width="8" height="7" rx="1" />
+        <rect x="13" y="13" width="8" height="7" rx="1" />
+      </>
+    ),
+  },
   {
     id: 'zero-git-stash',
     eyebrow: 'ZERO GIT STASH',
@@ -209,26 +233,6 @@ export const VSCODE_CARDS: readonly VscodeCapabilityCard[] = [
         <circle cx="12" cy="12" r="5" />
         <circle cx="12" cy="12" r="1" />
         <path d="M12 12 18 6" />
-      </>
-    ),
-  },
-  {
-    id: 'multi-project-cockpit',
-    eyebrow: 'MULTI-PROJECT COCKPIT',
-    title: 'Work Across Multiple Projects in One Window',
-    chips: ['Multi-project select', 'No local clone needed'],
-    description: (
-      <>
-        Code locally in one repo while actively delegating FRs, inspecting Virtual Diffs, switching
-        Code Wiki, and merging PRs across multiple projects—even repos not cloned on your machine.
-      </>
-    ),
-    icon: (
-      <>
-        <rect x="3" y="4" width="8" height="7" rx="1" />
-        <rect x="13" y="4" width="8" height="7" rx="1" />
-        <rect x="3" y="13" width="8" height="7" rx="1" />
-        <rect x="13" y="13" width="8" height="7" rx="1" />
       </>
     ),
   },

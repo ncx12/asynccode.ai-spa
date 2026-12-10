@@ -145,29 +145,43 @@ describe('#vscode section', () => {
   });
 
   it('renders six capability cards with stroke icons', () => {
-    const cards = Array.from(container.querySelectorAll('.vscode-cap-card'));
+    const cards = Array.from(container.querySelectorAll('#vscode .vscode-cards .vscode-cap-card'));
     expect(cards).toHaveLength(6);
     expect(VSCODE_CARDS).toHaveLength(6);
+    expect(cards.map((card) => card.getAttribute('data-card'))).toEqual([
+      'multi-project-cockpit',
+      'zero-git-stash',
+      'five-second-delegation',
+      'collision-protection',
+      'code-wiki',
+      'ai-stack',
+    ]);
     expect(cards.map((c) => c.querySelector('.vscode-card-eyebrow')?.textContent)).toEqual([
+      'MULTI-PROJECT COCKPIT',
       'ZERO GIT STASH',
       '5-SECOND DELEGATION',
       'COLLISION PROTECTION',
-      'MULTI-PROJECT COCKPIT',
       'CODE WIKI & CODEBASE Q&A',
       'WORKS WITH YOUR AI STACK',
     ]);
     expect(cards.map((c) => c.querySelector('h3')?.textContent)).toEqual([
+      'Work Across Multiple Projects in One Window',
       'Virtual Diffs & 1-Click Worktree Takeover',
       'Code Dispatch & Unified Intake Chat',
       'Live File-Collision Radar',
-      'Work Across Multiple Projects in One Window',
       'DeepWiki-Style Onboarding & Blast-Radius',
       'Companion MCP Server (@sfaas/mcp-server)',
     ]);
-    expect(cards.map((c) => c.querySelectorAll('.assistant-mode-chip').length)).toEqual([0, 2, 0, 2, 1, 5]);
+    expect(cards.map((c) => c.querySelectorAll('.assistant-mode-chip').length)).toEqual([2, 0, 2, 0, 1, 5]);
     expect(
-      Array.from(cards[3]!.querySelectorAll('.assistant-mode-chip')).map((chip) => chip.textContent),
+      Array.from(cards[0]!.querySelectorAll('.assistant-mode-chip')).map((chip) => chip.textContent),
     ).toEqual(['Multi-project select', 'No local clone needed']);
+    expect(cards.filter((card) => card.classList.contains('vscode-cap-card--featured'))).toEqual([cards[0]]);
+    expect(cards.map((card) => card.getAttribute('data-featured'))).toEqual(['true', null, null, null, null, null]);
+    expect(cards.map((card) => card.querySelector('.vscode-card-badge')?.textContent)).toEqual([
+      'KEY DIFFERENTIATOR', undefined, undefined, undefined, undefined, undefined,
+    ]);
+    expect(cards[0]!.querySelector('.vscode-card-head > .vscode-card-badge')).not.toBeNull();
     for (const card of cards) {
       const svg = card.querySelector('.vscode-card-icon svg');
       expect(svg?.getAttribute('aria-hidden')).toBe('true');
@@ -225,7 +239,10 @@ describe('#vscode section', () => {
     expect(css).toMatch(/@media \(max-width: 639px\)/);
     expect(css).not.toMatch(/overflow-x:\s*(hidden|clip)/);
     expect(css).toMatch(/@media \(max-width: 480px\)/);
-    expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)/);
+    expect(css).toMatch(/\.vscode-cap-card--featured\s*\{[^}]*border-color:[^;]*var\(--color-accent-brand\)/);
+    expect(css).toMatch(/\.vscode-cap-card--featured::before\s*\{[^}]*radial-gradient\(/);
+    expect(css).toMatch(/\.vscode-card-head\s*\{[^}]*flex-wrap:\s*wrap/);
+    expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)\s*\{[^}]*\.vscode-cap-card--featured\s*\{[^}]*transition:\s*none/);
     expect(css).toMatch(/\.vscode-tab:focus-visible/);
     expect(css).toMatch(/\.vscode-cards\s*\{[^}]*grid-template-columns:\s*repeat\(3/);
     expect(css).toMatch(/\.vscode-panel\s*\{[^}]*grid-area:\s*1 \/ 1/);

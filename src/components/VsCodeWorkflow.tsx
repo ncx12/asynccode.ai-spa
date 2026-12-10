@@ -48,10 +48,19 @@ export default function VsCodeWorkflow() {
         <ul className="vscode-cards" aria-label="VS Code extension capabilities">
           {VSCODE_CARDS.map((card) => (
             <li key={card.id} className="vscode-card-item">
-              <article className="vscode-cap-card" data-card={card.id}>
-                <span className="vscode-card-icon">
-                  <StrokeIcon size={20}>{card.icon}</StrokeIcon>
-                </span>
+              <article
+                className={card.featured ? 'vscode-cap-card vscode-cap-card--featured' : 'vscode-cap-card'}
+                data-card={card.id}
+                data-featured={card.featured ? 'true' : undefined}
+              >
+                <div className="vscode-card-head">
+                  <span className="vscode-card-icon">
+                    <StrokeIcon size={20}>{card.icon}</StrokeIcon>
+                  </span>
+                  {card.featured && card.featuredBadge && (
+                    <span className="vscode-card-badge">{card.featuredBadge}</span>
+                  )}
+                </div>
                 <p className="vscode-card-eyebrow">{card.eyebrow}</p>
                 <h3 className="vscode-card-title">{card.title}</h3>
                 <p className="vscode-card-description">{card.description}</p>
