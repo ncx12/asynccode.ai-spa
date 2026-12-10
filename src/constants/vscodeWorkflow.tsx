@@ -13,6 +13,11 @@ export const VSCODE_LEAD: ReactNode = (
   </>
 );
 
+export const VSCODE_EXTENSION_ID = 'asyncode.asyncode-vscode';
+export const VSCODE_INSTALL_COMMAND = `ext install ${VSCODE_EXTENSION_ID}`;
+export const VSCODE_MARKETPLACE_CTA_LABEL = 'Install from VS Code Marketplace';
+export const VSCODE_INSTALL_HINT = 'Or press Cmd+P / Ctrl+P in VS Code and run:';
+
 export const VSCODE_FREE_URL = 'https://panel.asyncode.ai/en/register?plan=free';
 export const VSCODE_DEMO_HREF = '#contact';
 export const VSCODE_PRIMARY_CTA_LABEL = 'Start free ($0)';

@@ -1,11 +1,14 @@
-import { useRef } from 'react';
-import { PANEL_REGISTER_FREE_URL } from '../constants/navigation';
+import { useEffect, useRef, useState } from 'react';
+import { PANEL_REGISTER_FREE_URL, VSCODE_MARKETPLACE_URL } from '../constants/navigation';
 import {
   VSCODE_CARDS,
   VSCODE_DEMO_HREF,
   VSCODE_EYEBROW,
   VSCODE_HEADING,
+  VSCODE_INSTALL_COMMAND,
+  VSCODE_INSTALL_HINT,
   VSCODE_LEAD,
+  VSCODE_MARKETPLACE_CTA_LABEL,
   VSCODE_PRIMARY_CTA_LABEL,
   VSCODE_SECONDARY_CTA_LABEL,
   VSCODE_SECTION_ID,
@@ -19,6 +22,26 @@ import VsCodeCinemaShowcase from './vscode/VsCodeCinemaShowcase';
 
 export default function VsCodeWorkflow() {
   const sectionRef = useRef<HTMLElement>(null);
+  const [copyLabel, setCopyLabel] = useState('Copy');
+
+  useEffect(() => {
+    if (copyLabel === 'Copy' || copyLabel === 'Copying…') return;
+
+    const timer = window.setTimeout(() => setCopyLabel('Copy'), 2000);
+    return () => window.clearTimeout(timer);
+  }, [copyLabel]);
+
+  async function copyInstallCommand() {
+    if (!navigator.clipboard?.writeText || copyLabel === 'Copying…') return;
+
+    setCopyLabel('Copying…');
+    try {
+      await navigator.clipboard.writeText(VSCODE_INSTALL_COMMAND);
+      setCopyLabel('Copied');
+    } catch {
+      setCopyLabel('Copy failed');
+    }
+  }
 
   return (
     <section
@@ -39,6 +62,34 @@ export default function VsCodeWorkflow() {
             {VSCODE_HEADING}
           </h2>
           <p className="vscode-lead">{VSCODE_LEAD}</p>
+          <div className="vscode-install-strip">
+            <a
+              className="vscode-marketplace-link"
+              href={VSCODE_MARKETPLACE_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {VSCODE_MARKETPLACE_CTA_LABEL}
+            </a>
+            <div className="vscode-install-instructions">
+              <p>{VSCODE_INSTALL_HINT}</p>
+              <div className="vscode-install-command-row">
+                <code className="vscode-install-cmd">{VSCODE_INSTALL_COMMAND}</code>
+                <button
+                  type="button"
+                  className="vscode-copy-btn"
+                  aria-disabled={copyLabel === 'Copying…'}
+                  onClick={copyInstallCommand}
+                >
+                  <StrokeIcon size={16}>
+                    <rect x="8" y="8" width="12" height="12" rx="2" />
+                    <path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" />
+                  </StrokeIcon>
+                  <span aria-live="polite">{copyLabel}</span>
+                </button>
+              </div>
+            </div>
+          </div>
         </header>
 
         <VsCodeCinemaShowcase />

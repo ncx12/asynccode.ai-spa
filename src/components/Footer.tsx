@@ -1,5 +1,6 @@
-import { NAV_LINKS, SOCIAL_LINKS, type SocialLinkItem, type SocialPlatform } from '../constants/navigation';
+import { NAV_LINKS, SOCIAL_LINKS, VSCODE_MARKETPLACE_URL, type SocialLinkItem, type SocialPlatform } from '../constants/navigation';
 import LinkedInIcon from './icons/LinkedIn';
+import StrokeIcon from './icons/StrokeIcon';
 
 export interface FooterProps {
   readonly socialLinks?: readonly SocialLinkItem[];
@@ -92,6 +93,18 @@ export default function Footer({
               </a>
             ))}
           </nav>
+
+          <a
+            className="footer-marketplace-link"
+            href={VSCODE_MARKETPLACE_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            VS Code Extension
+            <StrokeIcon size={16}>
+              <path d="M13 5h6v6m0-6-8 8m7 0v5a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />
+            </StrokeIcon>
+          </a>
 
           {verifiedSocialLinks.length > 0 && (
             <div className="footer-socials" aria-label="Social links">
