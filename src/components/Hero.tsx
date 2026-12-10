@@ -54,7 +54,7 @@ export default function Hero() {
           </p>
           <div className="hero-actions">
             <a href={PANEL_REGISTER_FREE_URL} className="cta-btn">
-              Start free get $5 AI credits
+              Start free and get $5 AI credits
             </a>
             <a href="#vscode" className="cta-btn-secondary">
               Explore VS Code Extension

@@ -252,7 +252,7 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     const heroSecondaryCta = heroSection.querySelector<HTMLAnchorElement>('a.cta-btn-secondary');
     expect(heroPrimaryCtas).toHaveLength(1);
     expect(PANEL_REGISTER_URL).toBe('https://panel.asyncode.ai/en/register');
-    expect(heroPrimaryCtas[0]?.textContent?.trim()).toBe('Start free get $5 AI credits');
+    expect(heroPrimaryCtas[0]?.textContent?.trim()).toBe('Start free and get $5 AI credits');
     expect(heroPrimaryCtas[0]?.getAttribute('href')).toBe('https://panel.asyncode.ai/en/register?plan=free');
     expect(heroSecondaryCta?.textContent?.trim()).toBe('Explore VS Code Extension');
     expect(heroSecondaryCta?.getAttribute('href')).toBe('#vscode');

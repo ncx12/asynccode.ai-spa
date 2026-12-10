@@ -7,6 +7,8 @@ process.env.NODE_ENV = 'test';
 
 export default defineConfig({
   mode: 'test',
+  // Keep Vite from loading PostCSS configuration outside this worktree.
+  css: { postcss: { plugins: [] } },
   test: {
     globals: true,
     environment: 'jsdom',
