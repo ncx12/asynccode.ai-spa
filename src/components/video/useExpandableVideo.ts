@@ -60,8 +60,8 @@ export interface UseExpandableVideoOptions {
 }
 
 export interface UseExpandableVideoResult {
-  readonly videoRef: RefObject<HTMLVideoElement | null>;
-  readonly expandTriggerRef: RefObject<HTMLButtonElement | null>;
+  readonly videoRef: RefObject<HTMLVideoElement>;
+  readonly expandTriggerRef: RefObject<HTMLButtonElement>;
   readonly isPlaying: boolean;
   readonly setIsPlaying: Dispatch<SetStateAction<boolean>>;
   readonly prefersReducedMotion: boolean;
