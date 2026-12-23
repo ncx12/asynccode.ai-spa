@@ -174,6 +174,7 @@ function LandingPage() {
 }
 
 import { ContactModalProvider } from './components/contact/ContactModalProvider';
+import { VideoLightboxProvider } from './components/video/VideoLightboxProvider';
 
 export default function App() {
   const route = resolveRoute(window.location.pathname);
@@ -187,8 +188,10 @@ export default function App() {
 
   return (
     <ContactModalProvider>
-      {route === 'home' ? <LandingPage /> : <LegalPage document={legalDocument} />}
-      <CookieConsentBanner consent={consent} onChoose={chooseConsent} />
+      <VideoLightboxProvider>
+        {route === 'home' ? <LandingPage /> : <LegalPage document={legalDocument} />}
+        <CookieConsentBanner consent={consent} onChoose={chooseConsent} />
+      </VideoLightboxProvider>
     </ContactModalProvider>
   );
 }
