@@ -1,5 +1,11 @@
-import { forwardRef, useEffect, useRef, useState } from 'react';
+import { forwardRef } from 'react';
 import StrokeIcon from './icons/StrokeIcon';
+import {
+  useExpandableVideo,
+  VideoExpandIcon,
+  VideoPauseIcon,
+  VideoPlayIcon,
+} from './video/useExpandableVideo';
 
 export const HERO_DEMO_VIDEO_SRC = '/assets/video/hero-demo.webm';
 export const HERO_DEMO_POSTER_SRC = '/assets/video/hero-demo-poster.png';
@@ -33,31 +39,6 @@ function CheckIcon({ size }: { readonly size: number }) {
   );
 }
 
-function PlayIcon({ size }: { readonly size: number }) {
-  return (
-    <StrokeIcon size={size}>
-      <polygon points="6 4 20 12 6 20 6 4" />
-    </StrokeIcon>
-  );
-}
-
-function PauseIcon({ size }: { readonly size: number }) {
-  return (
-    <StrokeIcon size={size}>
-      <rect x="6" y="4" width="4" height="16" />
-      <rect x="14" y="4" width="4" height="16" />
-    </StrokeIcon>
-  );
-}
-
-function prefersReducedMotionNow(): boolean {
-  return Boolean(
-    typeof window !== 'undefined' &&
-      typeof window.matchMedia === 'function' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)')?.matches,
-  );
-}
-
 const HeroProductWindow = forwardRef<HTMLDivElement, HeroProductWindowProps>(
   function HeroProductWindow(
     {
@@ -73,33 +54,22 @@ const HeroProductWindow = forwardRef<HTMLDivElement, HeroProductWindowProps>(
     },
     ref,
   ) {
-  const videoRef = useRef<HTMLVideoElement | null>(null);
-  const [isPlaying, setIsPlaying] = useState<boolean>(() => !prefersReducedMotionNow());
-
-  useEffect(() => {
-    const video = videoRef.current;
-    if (!video || !prefersReducedMotionNow()) return;
-
-    video.pause?.();
-    setIsPlaying(false);
-  }, []);
-
-  function handleTogglePlayback() {
-    const video = videoRef.current;
-    if (!video) return;
-    if (isPlaying) {
-      video.pause?.();
-      setIsPlaying(false);
-    } else {
-      const playPromise = video.play?.();
-      setIsPlaying(true);
-      if (playPromise && typeof playPromise.catch === 'function') {
-        playPromise.catch(() => {
-          setIsPlaying(false);
-        });
-      }
-    }
-  }
+  const {
+    videoRef,
+    expandTriggerRef,
+    isPlaying,
+    prefersReducedMotion,
+    handleTogglePlayback,
+    handleOpenLightbox,
+    handleMediaClick,
+  } = useExpandableVideo({
+    src: videoSrc,
+    poster: posterSrc,
+    title: branchTitle,
+    ariaLabel: videoAriaLabel,
+    width: 1200,
+    height: 750,
+  });
 
   return (
     <div ref={ref} className="hero-product-window" data-surface={surface}>
@@ -116,11 +86,11 @@ const HeroProductWindow = forwardRef<HTMLDivElement, HeroProductWindowProps>(
         </span>
       </div>
 
-      <div className="hero-product-media">
+      <div className="hero-product-media video-expandable-media" onClick={handleMediaClick}>
         <video
           ref={videoRef}
           className="hero-product-video"
-          autoPlay={!prefersReducedMotionNow()}
+          autoPlay={!prefersReducedMotion}
           muted
           loop
           playsInline
@@ -128,10 +98,21 @@ const HeroProductWindow = forwardRef<HTMLDivElement, HeroProductWindowProps>(
           poster={posterSrc}
           width={1200}
           height={750}
+          onClick={handleOpenLightbox}
           aria-label={videoAriaLabel}
         >
           <source src={videoSrc} type="video/webm" />
         </video>
+        <button
+          ref={expandTriggerRef}
+          type="button"
+          className="video-expand-trigger"
+          onClick={handleOpenLightbox}
+          aria-label="Expand product walkthrough video"
+        >
+          <VideoExpandIcon size={12} />
+          <span>Expand</span>
+        </button>
         <button
           type="button"
           className="hero-product-playback-btn"
@@ -139,7 +120,7 @@ const HeroProductWindow = forwardRef<HTMLDivElement, HeroProductWindowProps>(
           aria-label={isPlaying ? 'Pause product walkthrough' : 'Play product walkthrough'}
           aria-pressed={!isPlaying}
         >
-          {isPlaying ? <PauseIcon size={12} /> : <PlayIcon size={12} />}
+          {isPlaying ? <VideoPauseIcon size={12} /> : <VideoPlayIcon size={12} />}
           <span>{isPlaying ? 'Pause' : 'Play'}</span>
         </button>
       </div>
