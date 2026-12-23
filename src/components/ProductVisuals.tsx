@@ -1,35 +1,19 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
-import StrokeIcon from './icons/StrokeIcon';
+import { useRef, type ReactNode } from 'react';
 import TelemetryAnalyst from './telemetry/TelemetryAnalyst';
 import TelemetryDotField from './telemetry/TelemetryDotField';
+import {
+  useExpandableVideo,
+  VideoExpandIcon,
+  VideoPauseIcon,
+  VideoPlayIcon,
+} from './video/useExpandableVideo';
 
 export const TIME_POINTS_VIDEO_SRC = '/assets/video/time-points-demo.webm';
 export const TIME_POINTS_POSTER_SRC = '/assets/video/time-points-poster.png';
 
-function PlayIcon({ size }: { readonly size: number }) {
-  return (
-    <StrokeIcon size={size}>
-      <polygon points="6 4 20 12 6 20 6 4" />
-    </StrokeIcon>
-  );
-}
-
-function PauseIcon({ size }: { readonly size: number }) {
-  return (
-    <StrokeIcon size={size}>
-      <rect x="6" y="4" width="4" height="16" />
-      <rect x="14" y="4" width="4" height="16" />
-    </StrokeIcon>
-  );
-}
-
-function prefersReducedMotionNow(): boolean {
-  return Boolean(
-    typeof window !== 'undefined' &&
-      typeof window.matchMedia === 'function' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)')?.matches,
-  );
-}
+const TIME_POINTS_VIDEO_TITLE = 'config-checkpoints';
+const TIME_POINTS_VIDEO_ARIA_LABEL =
+  'Live asyncode.ai panel recording of Config Checkpoints comparing Before vs. After cost, duration, review loops, and AI impact analysis across comparison windows';
 
 export interface ShowcaseCallout {
   readonly id: string;
@@ -110,33 +94,22 @@ const SHOWCASE_CALLOUTS: readonly ShowcaseCallout[] = [
 ];
 
 export default function ProductVisuals() {
-  const checkpointVideoRef = useRef<HTMLVideoElement | null>(null);
-  const [isPlaying, setIsPlaying] = useState<boolean>(() => !prefersReducedMotionNow());
-
-  useEffect(() => {
-    const video = checkpointVideoRef.current;
-    if (!video || !prefersReducedMotionNow()) return;
-
-    video.pause?.();
-    setIsPlaying(false);
-  }, []);
-
-  function handleTogglePlayback() {
-    const video = checkpointVideoRef.current;
-    if (!video) return;
-    if (isPlaying) {
-      video.pause?.();
-      setIsPlaying(false);
-    } else {
-      const playPromise = video.play?.();
-      setIsPlaying(true);
-      if (playPromise && typeof playPromise.catch === 'function') {
-        playPromise.catch(() => {
-          setIsPlaying(false);
-        });
-      }
-    }
-  }
+  const {
+    videoRef: checkpointVideoRef,
+    expandTriggerRef,
+    isPlaying,
+    prefersReducedMotion,
+    handleTogglePlayback,
+    handleOpenLightbox,
+    handleMediaClick,
+  } = useExpandableVideo({
+    src: TIME_POINTS_VIDEO_SRC,
+    poster: TIME_POINTS_POSTER_SRC,
+    title: TIME_POINTS_VIDEO_TITLE,
+    ariaLabel: TIME_POINTS_VIDEO_ARIA_LABEL,
+    width: 1200,
+    height: 750,
+  });
 
   const sectionRef = useRef<HTMLElement | null>(null);
 
@@ -221,14 +194,17 @@ export default function ProductVisuals() {
                   <span className="how-window-dot" />
                   <span className="how-window-dot" />
                 </span>
-                <span className="how-window-title">config-checkpoints</span>
+                <span className="how-window-title">{TIME_POINTS_VIDEO_TITLE}</span>
                 <span className="how-window-note">Live panel UI</span>
               </div>
-              <div className="how-window-body how-window-body--media telemetry-checkpoints-media">
+              <div
+                className="how-window-body how-window-body--media telemetry-checkpoints-media video-expandable-media"
+                onClick={handleMediaClick}
+              >
                 <video
                   ref={checkpointVideoRef}
                   className="telemetry-checkpoints-video"
-                  autoPlay={!prefersReducedMotionNow()}
+                  autoPlay={!prefersReducedMotion}
                   muted
                   loop
                   playsInline
@@ -236,10 +212,21 @@ export default function ProductVisuals() {
                   poster={TIME_POINTS_POSTER_SRC}
                   width={1200}
                   height={750}
-                  aria-label="Live asyncode.ai panel recording of Config Checkpoints comparing Before vs. After cost, duration, review loops, and AI impact analysis across comparison windows"
+                  onClick={handleOpenLightbox}
+                  aria-label={TIME_POINTS_VIDEO_ARIA_LABEL}
                 >
                   <source src={TIME_POINTS_VIDEO_SRC} type="video/webm" />
                 </video>
+                <button
+                  ref={expandTriggerRef}
+                  type="button"
+                  className="video-expand-trigger"
+                  onClick={handleOpenLightbox}
+                  aria-label="Expand Config Checkpoints walkthrough video"
+                >
+                  <VideoExpandIcon size={12} />
+                  <span>Expand</span>
+                </button>
                 <button
                   type="button"
                   className="hero-product-playback-btn"
@@ -251,7 +238,7 @@ export default function ProductVisuals() {
                   }
                   aria-pressed={!isPlaying}
                 >
-                  {isPlaying ? <PauseIcon size={12} /> : <PlayIcon size={12} />}
+                  {isPlaying ? <VideoPauseIcon size={12} /> : <VideoPlayIcon size={12} />}
                   <span>{isPlaying ? 'Pause' : 'Play'}</span>
                 </button>
               </div>

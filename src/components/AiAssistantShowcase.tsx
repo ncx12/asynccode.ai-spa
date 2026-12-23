@@ -1,5 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
-import StrokeIcon from './icons/StrokeIcon';
+import {
+  useExpandableVideo,
+  VideoExpandIcon,
+  VideoPauseIcon,
+  VideoPlayIcon,
+} from './video/useExpandableVideo';
 
 export const AI_ASSISTANT_VIDEO_SRC = '/assets/video/ai-assistant-demo.webm';
 export const AI_ASSISTANT_POSTER_SRC = '/assets/video/ai-assistant-poster.png';
@@ -31,59 +35,27 @@ export const AI_ASSISTANT_MODES: readonly AssistantModeCard[] = [
   },
 ];
 
-function PlayIcon({ size }: { readonly size: number }) {
-  return (
-    <StrokeIcon size={size}>
-      <polygon points="6 4 20 12 6 20 6 4" />
-    </StrokeIcon>
-  );
-}
-
-function PauseIcon({ size }: { readonly size: number }) {
-  return (
-    <StrokeIcon size={size}>
-      <rect x="6" y="4" width="4" height="16" />
-      <rect x="14" y="4" width="4" height="16" />
-    </StrokeIcon>
-  );
-}
-
-function prefersReducedMotionNow(): boolean {
-  return Boolean(
-    typeof window !== 'undefined' &&
-      typeof window.matchMedia === 'function' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)')?.matches,
-  );
-}
+const AI_ASSISTANT_VIDEO_TITLE = 'ai-assistant · PRD → sequential PR chain';
+const AI_ASSISTANT_VIDEO_ARIA_LABEL =
+  'Live asyncode.ai panel recording of the AI Assistant turning a full Managed AI PRD into an editable 3-PR sequential chain and queueing merge-dependent Feature Requests in one click';
 
 export default function AiAssistantShowcase() {
-  const videoRef = useRef<HTMLVideoElement | null>(null);
-  const [isPlaying, setIsPlaying] = useState<boolean>(() => !prefersReducedMotionNow());
-
-  useEffect(() => {
-    const video = videoRef.current;
-    if (!video || !prefersReducedMotionNow()) return;
-
-    video.pause?.();
-    setIsPlaying(false);
-  }, []);
-
-  function handleTogglePlayback() {
-    const video = videoRef.current;
-    if (!video) return;
-    if (isPlaying) {
-      video.pause?.();
-      setIsPlaying(false);
-    } else {
-      const playPromise = video.play?.();
-      setIsPlaying(true);
-      if (playPromise && typeof playPromise.catch === 'function') {
-        playPromise.catch(() => {
-          setIsPlaying(false);
-        });
-      }
-    }
-  }
+  const {
+    videoRef,
+    expandTriggerRef,
+    isPlaying,
+    prefersReducedMotion,
+    handleTogglePlayback,
+    handleOpenLightbox,
+    handleMediaClick,
+  } = useExpandableVideo({
+    src: AI_ASSISTANT_VIDEO_SRC,
+    poster: AI_ASSISTANT_POSTER_SRC,
+    title: AI_ASSISTANT_VIDEO_TITLE,
+    ariaLabel: AI_ASSISTANT_VIDEO_ARIA_LABEL,
+    width: 1200,
+    height: 750,
+  });
 
   return (
     <section
@@ -133,15 +105,18 @@ export default function AiAssistantShowcase() {
                 <span className="how-window-dot" />
                 <span className="how-window-dot" />
               </span>
-              <span className="how-window-title">ai-assistant · PRD → sequential PR chain</span>
+              <span className="how-window-title">{AI_ASSISTANT_VIDEO_TITLE}</span>
               <span className="how-window-note">Live panel UI</span>
             </div>
 
-            <div className="how-window-body how-window-body--media assistant-video-media">
+            <div
+              className="how-window-body how-window-body--media assistant-video-media video-expandable-media"
+              onClick={handleMediaClick}
+            >
               <video
                 ref={videoRef}
                 className="assistant-video"
-                autoPlay={!prefersReducedMotionNow()}
+                autoPlay={!prefersReducedMotion}
                 muted
                 loop
                 playsInline
@@ -149,10 +124,21 @@ export default function AiAssistantShowcase() {
                 poster={AI_ASSISTANT_POSTER_SRC}
                 width={1200}
                 height={750}
-                aria-label="Live asyncode.ai panel recording of the AI Assistant turning a full Managed AI PRD into an editable 3-PR sequential chain and queueing merge-dependent Feature Requests in one click"
+                onClick={handleOpenLightbox}
+                aria-label={AI_ASSISTANT_VIDEO_ARIA_LABEL}
               >
                 <source src={AI_ASSISTANT_VIDEO_SRC} type="video/webm" />
               </video>
+              <button
+                ref={expandTriggerRef}
+                type="button"
+                className="video-expand-trigger"
+                onClick={handleOpenLightbox}
+                aria-label="Expand AI Assistant walkthrough video"
+              >
+                <VideoExpandIcon size={12} />
+                <span>Expand</span>
+              </button>
               <button
                 type="button"
                 className="hero-product-playback-btn"
@@ -164,7 +150,7 @@ export default function AiAssistantShowcase() {
                 }
                 aria-pressed={!isPlaying}
               >
-                {isPlaying ? <PauseIcon size={12} /> : <PlayIcon size={12} />}
+                {isPlaying ? <VideoPauseIcon size={12} /> : <VideoPlayIcon size={12} />}
                 <span>{isPlaying ? 'Pause' : 'Play'}</span>
               </button>
             </div>

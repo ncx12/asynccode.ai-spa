@@ -1,5 +1,11 @@
-import { useEffect, useRef, useState } from 'react';
-import StrokeIcon from '../icons/StrokeIcon';
+import { useCallback, useState } from 'react';
+import {
+  prefersReducedMotionNow,
+  useExpandableVideo,
+  VideoExpandIcon,
+  VideoPauseIcon,
+  VideoPlayIcon,
+} from '../video/useExpandableVideo';
 
 export const VSCODE_EXTENSION_VIDEO_SRC = '/assets/video/vscode-extension-demo.webm';
 export const VSCODE_EXTENSION_POSTER_SRC = '/assets/video/vscode-extension-poster.png';
@@ -38,30 +44,10 @@ export const VSCODE_VIDEO_CHAPTERS: readonly VsCodeVideoChapter[] = [
   },
 ];
 
-function PlayIcon({ size }: { readonly size: number }) {
-  return (
-    <StrokeIcon size={size}>
-      <polygon points="6 4 20 12 6 20 6 4" />
-    </StrokeIcon>
-  );
-}
-
-function PauseIcon({ size }: { readonly size: number }) {
-  return (
-    <StrokeIcon size={size}>
-      <rect x="6" y="4" width="4" height="16" />
-      <rect x="14" y="4" width="4" height="16" />
-    </StrokeIcon>
-  );
-}
-
-function prefersReducedMotionNow(): boolean {
-  return Boolean(
-    typeof window !== 'undefined' &&
-      typeof window.matchMedia === 'function' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)')?.matches,
-  );
-}
+const VSCODE_CINEMA_TITLE =
+  'VS Code Extension · Dispatch · Multi-Project · Code Wiki · Virtual Diff';
+const VSCODE_CINEMA_ARIA_LABEL =
+  'VS Code Extension walkthrough covering 5-second Code Dispatch, Multi-Project Cockpit without local clones, Code Wiki with Blast-Radius Graph, and Zero-Disruption Virtual Diff merge';
 
 function chapterIndexForTime(seconds: number): number {
   for (let i = VSCODE_VIDEO_CHAPTERS.length - 1; i >= 0; i -= 1) {
@@ -73,34 +59,31 @@ function chapterIndexForTime(seconds: number): number {
 }
 
 export default function VsCodeCinemaShowcase() {
-  const videoRef = useRef<HTMLVideoElement | null>(null);
-  const [isPlaying, setIsPlaying] = useState<boolean>(() => !prefersReducedMotionNow());
   const [activeChapter, setActiveChapter] = useState<number>(0);
 
-  useEffect(() => {
-    const video = videoRef.current;
-    if (!video || !prefersReducedMotionNow()) return;
-
-    video.pause?.();
-    setIsPlaying(false);
+  const handleSyncTime = useCallback((currentTime: number) => {
+    const next = chapterIndexForTime(currentTime);
+    setActiveChapter((prev) => (prev === next ? prev : next));
   }, []);
 
-  function handleTogglePlayback() {
-    const video = videoRef.current;
-    if (!video) return;
-    if (isPlaying) {
-      video.pause?.();
-      setIsPlaying(false);
-    } else {
-      const playPromise = video.play?.();
-      setIsPlaying(true);
-      if (playPromise && typeof playPromise.catch === 'function') {
-        playPromise.catch(() => {
-          setIsPlaying(false);
-        });
-      }
-    }
-  }
+  const {
+    videoRef,
+    expandTriggerRef,
+    isPlaying,
+    setIsPlaying,
+    prefersReducedMotion,
+    handleTogglePlayback,
+    handleOpenLightbox,
+    handleMediaClick,
+  } = useExpandableVideo({
+    src: VSCODE_EXTENSION_VIDEO_SRC,
+    poster: VSCODE_EXTENSION_POSTER_SRC,
+    title: VSCODE_CINEMA_TITLE,
+    ariaLabel: VSCODE_CINEMA_ARIA_LABEL,
+    width: 1200,
+    height: 750,
+    onSyncTime: handleSyncTime,
+  });
 
   function handleSelectChapter(index: number) {
     const chapter = VSCODE_VIDEO_CHAPTERS[index];
@@ -140,20 +123,18 @@ export default function VsCodeCinemaShowcase() {
             <span className="how-window-dot" />
             <span className="how-window-dot" />
           </span>
-          <span className="how-window-title">
-            VS Code Extension · Dispatch · Multi-Project · Code Wiki · Virtual Diff
-          </span>
+          <span className="how-window-title">{VSCODE_CINEMA_TITLE}</span>
           <span className="vscode-cinema-badge">
             <span className="vscode-cinema-badge-dot" aria-hidden="true" />
             VS Code · Live
           </span>
         </div>
 
-        <div className="vscode-cinema-media">
+        <div className="vscode-cinema-media video-expandable-media" onClick={handleMediaClick}>
           <video
             ref={videoRef}
             className="vscode-cinema-video"
-            autoPlay={!prefersReducedMotionNow()}
+            autoPlay={!prefersReducedMotion}
             muted
             loop
             playsInline
@@ -162,10 +143,22 @@ export default function VsCodeCinemaShowcase() {
             width={1200}
             height={750}
             onTimeUpdate={handleTimeUpdate}
-            aria-label="VS Code Extension walkthrough covering 5-second Code Dispatch, Multi-Project Cockpit without local clones, Code Wiki with Blast-Radius Graph, and Zero-Disruption Virtual Diff merge"
+            onClick={handleOpenLightbox}
+            aria-label={VSCODE_CINEMA_ARIA_LABEL}
           >
             <source src={VSCODE_EXTENSION_VIDEO_SRC} type="video/webm" />
           </video>
+
+          <button
+            ref={expandTriggerRef}
+            type="button"
+            className="video-expand-trigger"
+            onClick={handleOpenLightbox}
+            aria-label="Expand VS Code walkthrough video"
+          >
+            <VideoExpandIcon size={12} />
+            <span>Expand</span>
+          </button>
 
           <button
             type="button"
@@ -174,7 +167,7 @@ export default function VsCodeCinemaShowcase() {
             aria-label={isPlaying ? 'Pause VS Code walkthrough' : 'Play VS Code walkthrough'}
             aria-pressed={!isPlaying}
           >
-            {isPlaying ? <PauseIcon size={12} /> : <PlayIcon size={12} />}
+            {isPlaying ? <VideoPauseIcon size={12} /> : <VideoPlayIcon size={12} />}
             <span>{isPlaying ? 'Pause' : 'Play'}</span>
           </button>
         </div>
