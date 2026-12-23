@@ -13,6 +13,9 @@ import HeroProductWindow, {
 import ProductVisuals, {
   TIME_POINTS_VIDEO_SRC,
 } from '../src/components/ProductVisuals';
+import EnvironmentsClickToPr, {
+  VSCODE_ENV_VIDEO_SRC,
+} from '../src/components/vscode/EnvironmentsClickToPr';
 import VsCodeCinemaShowcase, {
   VSCODE_EXTENSION_VIDEO_SRC,
 } from '../src/components/vscode/VsCodeCinemaShowcase';
@@ -449,7 +452,7 @@ describe('VideoLightbox & expandable video players', () => {
     });
   });
 
-  describe('Integration: all 4 landing-page video players', () => {
+  describe('Integration: all 5 landing-page video players', () => {
     const players = [
       {
         name: 'HeroProductWindow',
@@ -457,6 +460,7 @@ describe('VideoLightbox & expandable video players', () => {
         mediaSelector: '.hero-product-media',
         videoSelector: 'video.hero-product-video',
         expectedSrc: HERO_DEMO_VIDEO_SRC,
+        expectedType: 'video/webm',
       },
       {
         name: 'AiAssistantShowcase',
@@ -464,6 +468,7 @@ describe('VideoLightbox & expandable video players', () => {
         mediaSelector: '.assistant-video-media',
         videoSelector: 'video.assistant-video',
         expectedSrc: AI_ASSISTANT_VIDEO_SRC,
+        expectedType: 'video/webm',
       },
       {
         name: 'VsCodeCinemaShowcase',
@@ -471,6 +476,15 @@ describe('VideoLightbox & expandable video players', () => {
         mediaSelector: '.vscode-cinema-media',
         videoSelector: 'video.vscode-cinema-video',
         expectedSrc: VSCODE_EXTENSION_VIDEO_SRC,
+        expectedType: 'video/webm',
+      },
+      {
+        name: 'EnvironmentsClickToPr',
+        render: () => <EnvironmentsClickToPr />,
+        mediaSelector: '.vscode-env-media',
+        videoSelector: 'video.vscode-env-video',
+        expectedSrc: VSCODE_ENV_VIDEO_SRC,
+        expectedType: 'video/mp4',
       },
       {
         name: 'ProductVisuals (Config Checkpoints)',
@@ -478,12 +492,13 @@ describe('VideoLightbox & expandable video players', () => {
         mediaSelector: '.telemetry-checkpoints-media',
         videoSelector: 'video.telemetry-checkpoints-video',
         expectedSrc: TIME_POINTS_VIDEO_SRC,
+        expectedType: 'video/webm',
       },
     ] as const;
 
     it.each(players)(
       'opens in-page lightbox, preserves playback continuity, and avoids Play/Pause collisions for $name',
-      ({ render, mediaSelector, videoSelector, expectedSrc }) => {
+      ({ render, mediaSelector, videoSelector, expectedSrc, expectedType }) => {
         renderInProvider(render());
 
         const media = container.querySelector<HTMLElement>(mediaSelector);
@@ -527,6 +542,7 @@ describe('VideoLightbox & expandable video players', () => {
         expect(requestFullscreenSpy).not.toHaveBeenCalled();
         expect(document.body.style.overflow).toBe('hidden');
         expect(lightboxVideo?.querySelector('source')?.getAttribute('src')).toBe(expectedSrc);
+        expect(lightboxVideo?.querySelector('source')?.getAttribute('type')).toBe(expectedType);
         expect(lightboxVideo?.currentTime).toBeCloseTo(6.5, 2);
         expect(getBackdrop()?.querySelectorAll('[style]').length).toBe(0);
 
