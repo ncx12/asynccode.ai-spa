@@ -251,7 +251,7 @@ export default function VideoLightbox({ item, onClose }: VideoLightboxProps) {
             onLoadedMetadata={handleLoadedMetadata}
             aria-label={item.ariaLabel}
           >
-            <source src={item.src} type="video/webm" />
+            <source src={item.src} type={item.type ?? 'video/webm'} />
           </video>
         </div>
       </div>
