@@ -193,8 +193,8 @@ export function useExpandableVideo({
   );
 
   return {
-    videoRef,
-    expandTriggerRef,
+    videoRef: videoRef as RefObject<HTMLVideoElement>,
+    expandTriggerRef: expandTriggerRef as RefObject<HTMLButtonElement>,
     isPlaying,
     setIsPlaying,
     prefersReducedMotion,
