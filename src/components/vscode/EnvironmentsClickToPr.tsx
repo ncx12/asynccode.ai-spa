@@ -4,6 +4,7 @@ import {
   VSCODE_ENV_LEAD,
   VSCODE_ENV_POINTS,
 } from '../../constants/vscodeWorkflow';
+import '../../styles/vscode-environments.css';
 import StrokeIcon from '../icons/StrokeIcon';
 import {
   useExpandableVideo,
