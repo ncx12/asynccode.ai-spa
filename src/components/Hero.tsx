@@ -35,7 +35,7 @@ export default function Hero() {
       <div className="hero-section-blend" aria-hidden="true" />
       <div className="container hero-grid">
         <div className="hero-copy">
-          <span className="hero-eyebrow">AUTONOMOUS SPEC-TO-PR SOFTWARE FACTORY · WEB + VS CODE + MCP</span>
+          <span className="hero-eyebrow">AUTONOMOUS SPEC-TO-PR SOFTWARE FACTORY · ONE ENGINEER, MULTIPLE REMOTE PROJECTS · WEB + VS CODE + MCP</span>
           <h1 id="hero-heading" className="hero-title">
             Add a ticket.{' '}
             <span className="hero-title-line">

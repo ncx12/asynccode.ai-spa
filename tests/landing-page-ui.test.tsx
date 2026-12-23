@@ -260,7 +260,7 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     expect(heroDemoLink?.textContent?.trim()).toBe('Book a live demo');
     expect(heroDemoLink?.getAttribute('href')).toBe('#contact');
     expect(heroSection.querySelector('.hero-eyebrow')?.textContent).toBe(
-      'AUTONOMOUS SPEC-TO-PR SOFTWARE FACTORY · WEB + VS CODE + MCP',
+      'AUTONOMOUS SPEC-TO-PR SOFTWARE FACTORY · ONE ENGINEER, MULTIPLE REMOTE PROJECTS · WEB + VS CODE + MCP',
     );
 
     const note = heroSection.querySelector('.hero-cta-note');
