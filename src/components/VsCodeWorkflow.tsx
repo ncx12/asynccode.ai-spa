@@ -18,6 +18,7 @@ import '../styles/vscode-workflow.css';
 import StrokeIcon from './icons/StrokeIcon';
 import TelemetryDotField from './telemetry/TelemetryDotField';
 import DualSurfaceWalkthrough from './vscode/DualSurfaceWalkthrough';
+import EnvironmentsClickToPr from './vscode/EnvironmentsClickToPr';
 import VsCodeCinemaShowcase from './vscode/VsCodeCinemaShowcase';
 
 export default function VsCodeWorkflow() {
@@ -95,6 +96,8 @@ export default function VsCodeWorkflow() {
         <VsCodeCinemaShowcase />
 
         <DualSurfaceWalkthrough />
+
+        <EnvironmentsClickToPr />
 
         <ul className="vscode-cards" aria-label="VS Code extension capabilities">
           {VSCODE_CARDS.map((card) => (
