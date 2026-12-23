@@ -82,8 +82,8 @@ export function useExpandableVideo({
   onSyncTime,
 }: UseExpandableVideoOptions): UseExpandableVideoResult {
   const { openVideoLightbox } = useVideoLightbox();
-  const videoRef = useRef<HTMLVideoElement | null>(null);
-  const expandTriggerRef = useRef<HTMLButtonElement | null>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const expandTriggerRef = useRef<HTMLButtonElement>(null);
   const prefersReducedMotion = prefersReducedMotionNow();
   const [isPlaying, setIsPlayingState] = useState<boolean>(() => !prefersReducedMotion);
   const isPlayingRef = useRef<boolean>(isPlaying);
