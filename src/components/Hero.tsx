@@ -40,6 +40,9 @@ export default function Hero() {
             Add a ticket.{' '}
             <span className="hero-title-line">
               Watch the entire engineering flow run live.
+            </span>{' '}
+            <span className="hero-title-line">
+              You'll be part of the engineering process across multiple remotes.
             </span>
           </h1>
           <p className="hero-lead">
