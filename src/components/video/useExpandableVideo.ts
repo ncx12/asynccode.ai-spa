@@ -51,6 +51,7 @@ export function VideoExpandIcon({ size }: { readonly size: number }) {
 
 export interface UseExpandableVideoOptions {
   readonly src: string;
+  readonly type?: string;
   readonly poster?: string;
   readonly title: string;
   readonly ariaLabel: string;
@@ -72,6 +73,7 @@ export interface UseExpandableVideoResult {
 
 export function useExpandableVideo({
   src,
+  type,
   poster,
   title,
   ariaLabel,
@@ -80,8 +82,8 @@ export function useExpandableVideo({
   onSyncTime,
 }: UseExpandableVideoOptions): UseExpandableVideoResult {
   const { openVideoLightbox } = useVideoLightbox();
-  const videoRef = useRef<HTMLVideoElement | null>(null);
-  const expandTriggerRef = useRef<HTMLButtonElement | null>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const expandTriggerRef = useRef<HTMLButtonElement>(null);
   const prefersReducedMotion = prefersReducedMotionNow();
   const [isPlaying, setIsPlayingState] = useState<boolean>(() => !prefersReducedMotion);
   const isPlayingRef = useRef<boolean>(isPlaying);
@@ -136,6 +138,7 @@ export function useExpandableVideo({
 
       openVideoLightbox({
         src,
+        type,
         poster,
         title,
         ariaLabel,
@@ -177,7 +180,7 @@ export function useExpandableVideo({
         },
       });
     },
-    [ariaLabel, height, openVideoLightbox, poster, setIsPlaying, src, title, width],
+    [ariaLabel, height, openVideoLightbox, poster, setIsPlaying, src, title, type, width],
   );
 
   const handleMediaClick = useCallback(

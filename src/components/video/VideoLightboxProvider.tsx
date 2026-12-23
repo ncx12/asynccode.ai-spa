@@ -17,6 +17,7 @@ export interface VideoSyncState {
 
 export interface VideoLightboxItem {
   readonly src: string;
+  readonly type?: string;
   readonly poster?: string;
   readonly title: string;
   readonly ariaLabel: string;

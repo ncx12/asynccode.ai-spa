@@ -4,8 +4,19 @@ import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import VsCodeWorkflow from '../src/components/VsCodeWorkflow';
+import {
+  VSCODE_ENV_POSTER_SRC,
+  VSCODE_ENV_VIDEO_SRC,
+} from '../src/components/vscode/EnvironmentsClickToPr';
 import { VSCODE_MARKETPLACE_URL } from '../src/constants/navigation';
-import { VSCODE_CARDS, VSCODE_HEADING, VSCODE_STEPS } from '../src/constants/vscodeWorkflow';
+import {
+  VSCODE_CARDS,
+  VSCODE_ENV_EYEBROW,
+  VSCODE_ENV_HEADING,
+  VSCODE_ENV_POINTS,
+  VSCODE_HEADING,
+  VSCODE_STEPS,
+} from '../src/constants/vscodeWorkflow';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -13,6 +24,11 @@ const css = readFileSync(resolve(__dirname, '../src/styles/vscode-workflow.css')
   /\/\*[\s\S]*?\*\//g,
   '',
 );
+
+const envCss = readFileSync(
+  resolve(__dirname, '../src/styles/vscode-environments.css'),
+  'utf8',
+).replace(/\/\*[\s\S]*?\*\//g, '');
 
 describe('#vscode section', () => {
   let container: HTMLDivElement;
@@ -44,7 +60,13 @@ describe('#vscode section', () => {
     );
     expect(section.querySelector('h2')?.textContent).toBe(VSCODE_HEADING);
     const lead = section.querySelector('.vscode-lead')?.textContent ?? '';
-    for (const phrase of ['git stash', 'file-collision', 'multiple cloud and local projects', 'Code Wiki']) {
+    for (const phrase of [
+      'git stash',
+      'file-collision',
+      'multiple cloud and local projects',
+      'remote preview environments',
+      'Code Wiki',
+    ]) {
       expect(lead).toContain(phrase);
     }
   });
@@ -297,5 +319,75 @@ describe('#vscode section', () => {
     expect(css).toMatch(/\.vscode-tab:focus-visible/);
     expect(css).toMatch(/\.vscode-cards\s*\{[^}]*grid-template-columns:\s*repeat\(3/);
     expect(css).toMatch(/\.vscode-panel\s*\{[^}]*grid-area:\s*1 \/ 1/);
+  });
+
+  it('renders the Live Environments & Click-to-PR block with video demo, assets, and 4 value points', () => {
+    expect(existsSync(resolve(__dirname, '../public/assets/video/vscode-envs-demo.mp4'))).toBe(true);
+    expect(existsSync(resolve(__dirname, '../public/assets/video/vscode-envs-poster.png'))).toBe(
+      true,
+    );
+
+    const containerEl = container.querySelector('#vscode .container')!;
+    const children = Array.from(containerEl.children);
+    const walkthroughIdx = children.findIndex((el) => el.classList.contains('vscode-walkthrough'));
+    const envBlockIdx = children.findIndex((el) => el.classList.contains('vscode-env-block'));
+    const cardsIdx = children.findIndex((el) => el.classList.contains('vscode-cards'));
+    expect(walkthroughIdx).toBeGreaterThan(-1);
+    expect(envBlockIdx).toBeGreaterThan(walkthroughIdx);
+    expect(cardsIdx).toBeGreaterThan(envBlockIdx);
+
+    const envBlock = children[envBlockIdx]!;
+    expect(envBlock.querySelector('.vscode-env-eyebrow')?.textContent).toBe(VSCODE_ENV_EYEBROW);
+    expect(envBlock.querySelector('h3#vscode-env-heading')?.textContent).toBe(VSCODE_ENV_HEADING);
+    expect(envBlock.querySelector('.vscode-env-lead')?.textContent?.trim().length).toBeGreaterThan(
+      0,
+    );
+
+    const video = envBlock.querySelector<HTMLVideoElement>('video.vscode-env-video');
+    expect(video).not.toBeNull();
+    expect(video?.getAttribute('poster')).toBe(VSCODE_ENV_POSTER_SRC);
+    expect(video?.getAttribute('width')).toBe('1920');
+    expect(video?.getAttribute('height')).toBe('1080');
+    expect(video?.muted).toBe(true);
+    expect(video?.loop).toBe(true);
+    expect(video?.playsInline).toBe(true);
+    const source = video?.querySelector('source');
+    expect(source?.getAttribute('src')).toBe(VSCODE_ENV_VIDEO_SRC);
+    expect(source?.getAttribute('type')).toBe('video/mp4');
+
+    const points = Array.from(envBlock.querySelectorAll<HTMLLIElement>('.vscode-env-point'));
+    expect(points).toHaveLength(4);
+    expect(VSCODE_ENV_POINTS).toHaveLength(4);
+    expect(points.map((point) => point.getAttribute('data-env-point'))).toEqual([
+      'remote-multi-project',
+      'one-click-logs',
+      'simple-browser-auth',
+      'click-to-pr',
+    ]);
+    expect(points.map((point) => point.querySelector('.vscode-env-point-num')?.textContent)).toEqual(
+      ['01', '02', '03', '04'],
+    );
+    for (const point of points) {
+      const svg = point.querySelector('.vscode-env-point-icon svg');
+      expect(svg?.getAttribute('aria-hidden')).toBe('true');
+      expect(svg?.getAttribute('stroke')).toBe('currentColor');
+    }
+
+    const pointsText = points.map((point) => point.textContent).join(' ');
+    for (const term of ['VS Code Output Channel', 'Simple Browser', 'DOM selector', 'Playwright']) {
+      expect(pointsText).toContain(term);
+    }
+
+    const multiProjectCard = container.querySelector('[data-card="multi-project-cockpit"]');
+    expect(multiProjectCard?.textContent).toContain('remote preview environments');
+  });
+
+  it('keeps a token-based, responsive CSS contract for vscode-environments.css', () => {
+    expect(envCss).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
+    expect(envCss).not.toMatch(/\brgba?\(/);
+    expect(envCss).toMatch(/var\(--color-/);
+    expect(envCss).toMatch(/@media \(max-width: 899px\)/);
+    expect(envCss).toMatch(/@media \(prefers-reduced-motion: reduce\)/);
+    expect(envCss).not.toMatch(/overflow-x:\s*(hidden|clip)/);
   });
 });

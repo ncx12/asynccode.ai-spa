@@ -8,8 +8,8 @@ export const VSCODE_HEADING =
 export const VSCODE_LEAD: ReactNode = (
   <>
     No IDE switching and zero <code>git stash</code>. Get live file-collision protection, work across
-    multiple cloud and local projects from one window, and explore any codebase with the built-in
-    Code Wiki.
+    multiple cloud and local projects from one window, launch remote preview environments, and
+    explore any codebase with the built-in Code Wiki.
   </>
 );
 
@@ -173,6 +173,8 @@ export const VSCODE_CARDS: readonly VscodeCapabilityCard[] = [
       <>
         Code locally in one repo while actively delegating FRs, inspecting Virtual Diffs, switching
         Code Wiki, and merging PRs across multiple projects—even repos not cloned on your machine.
+        Create, edit, and launch remote preview environments for any of them straight from the
+        same cockpit.
       </>
     ),
     icon: (
@@ -275,6 +277,93 @@ export const VSCODE_CARDS: readonly VscodeCapabilityCard[] = [
         <polyline points="8 8 4 12 8 16" />
         <polyline points="16 8 20 12 16 16" />
         <path d="M14 5l-4 14" />
+      </>
+    ),
+  },
+];
+
+export type VscodeEnvPointId =
+  | 'remote-multi-project'
+  | 'one-click-logs'
+  | 'simple-browser-auth'
+  | 'click-to-pr';
+
+export interface VscodeEnvPoint {
+  readonly id: VscodeEnvPointId;
+  readonly number: '01' | '02' | '03' | '04';
+  readonly title: string;
+  readonly description: ReactNode;
+  /** SVG geometry rendered inside <StrokeIcon> (24×24 viewBox). */
+  readonly icon: ReactNode;
+}
+
+export const VSCODE_ENV_EYEBROW = 'LIVE ENVIRONMENTS · SIMPLE BROWSER · CLICK-TO-PR';
+export const VSCODE_ENV_HEADING = 'Live Environments & Click-to-PR in VS Code';
+export const VSCODE_ENV_LEAD: ReactNode = (
+  <>
+    Spin up remote preview environments for any branch, inspect the running app in VS Code&apos;s
+    Simple Browser, and turn any clicked UI element into a tested Pull Request.
+  </>
+);
+
+export const VSCODE_ENV_POINTS: readonly VscodeEnvPoint[] = [
+  {
+    id: 'remote-multi-project',
+    number: '01',
+    title: '100% remote multi-project workflow',
+    description:
+      'Create, edit, and run preview environments for all your projects directly from VS Code without cloning repositories locally.',
+    icon: (
+      <path d="M6.5 19h11a4 4 0 0 0 .8-7.9A5.5 5.5 0 0 0 7.6 9.5 3.5 3.5 0 0 0 6.5 19Z" />
+    ),
+  },
+  {
+    id: 'one-click-logs',
+    number: '02',
+    title: 'One-click start & live logs',
+    description: (
+      <>
+        Start a preview for any branch with one click and stream build and startup logs straight in
+        the <code>VS Code Output Channel</code>.
+      </>
+    ),
+    icon: (
+      <>
+        <rect x="3" y="4" width="18" height="16" rx="2" />
+        <polyline points="7 10 10 12.5 7 15" />
+        <line x1="12" y1="15" x2="17" y2="15" />
+      </>
+    ),
+  },
+  {
+    id: 'simple-browser-auth',
+    number: '03',
+    title: 'Built-in Simple Browser with auto-authorized overlay',
+    description:
+      'Preview the live application right beside your editor with automatic overlay authorization—no extra login required.',
+    icon: (
+      <>
+        <rect x="3" y="4" width="18" height="16" rx="2" />
+        <line x1="3" y1="9" x2="21" y2="9" />
+        <path d="m9.5 14.5 1.8 1.8 3.5-3.6" />
+      </>
+    ),
+  },
+  {
+    id: 'click-to-pr',
+    number: '04',
+    title: 'Click-to-PR from the live UI',
+    description: (
+      <>
+        Point at any element on the page, dictate or type the change, and the <code>DOM selector</code>,{' '}
+        <code>route</code>, and <code>viewport</code> attach automatically—followed by implementation,
+        tests, Playwright visual audit, and a ready PR.
+      </>
+    ),
+    icon: (
+      <>
+        <path d="M5 4l6.5 15 2.2-5.3L19 11.5 5 4Z" />
+        <path d="m14 14 5 5" />
       </>
     ),
   },
