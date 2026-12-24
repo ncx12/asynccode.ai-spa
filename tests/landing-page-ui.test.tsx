@@ -246,7 +246,9 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
 
     expect(
       heroSection.querySelector('h1#hero-heading')?.textContent?.replace(/\s+/g, ' ').trim(),
-    ).toBe('Add a ticket. Watch the entire engineering flow run live.');
+    ).toBe(
+      "Add a ticket. Watch the entire engineering flow run live. You'll be part of the engineering process across multiple remotes.",
+    );
 
     const heroPrimaryCtas = heroSection.querySelectorAll<HTMLAnchorElement>('a.cta-btn');
     const heroSecondaryCta = heroSection.querySelector<HTMLAnchorElement>('a.cta-btn-secondary');
