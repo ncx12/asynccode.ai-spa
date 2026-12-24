@@ -132,13 +132,13 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     const h1s = Array.from(container.querySelectorAll('h1'));
     const h2s = Array.from(container.querySelectorAll('main h2'));
     expect(h1s).toHaveLength(1);
-    expect(h1s[0]?.textContent).toContain('Add a ticket.');
-    expect(h1s[0]?.textContent).toContain('Watch the entire engineering flow run live.');
+    expect(h1s[0]?.textContent).toContain('Stay in the engineering flow.');
+    expect(h1s[0]?.querySelector('.hero-title-line')?.textContent).toBe('Multiple remotes, from one place.');
 
     expect(h2s.map((h) => h.textContent?.trim())).toEqual([
       'IDE copilots speed up typing. They still bottleneck on one human per terminal.',
       'Start from a single ticket—or drop in a full PRD.',
-      'Product delegates from the browser. Engineers supervise, diff, and merge straight from VS Code.',
+      'Product delegates from the browser. Engineers stay in the process across multiple remotes from VS Code.',
       'Not one model guessing. A team of specialised agents, each checked by another.',
       'Deterministic tests first. A second model next. You stay in control throughout.',
       'One complexity slider sizes the process, the models, and the spend.',
@@ -146,7 +146,7 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
       'Asyncode built asyncode.ai in 1 day.',
       'Why teams choose an async factory over single-agent tools.',
       'Plans for every stage of your backlog.',
-      'Ready to put your backlog on async autopilot?',
+      'Ready to ship across multiple remotes from one place?',
     ]);
   });
 
@@ -218,7 +218,7 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
       .toEqual([
         'Connect GitHub, GitLab or local repo',
         'Pick BYOK (0% markup) or Managed AI (ready in 60s)',
-        'Describe your first ticket & watch agents ship a previewed PR',
+        'Describe your first ticket, steer the flow & merge a previewed PR',
       ]);
 
     const register = start?.querySelector('a.cta-btn');
@@ -246,7 +246,7 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
 
     expect(
       heroSection.querySelector('h1#hero-heading')?.textContent?.replace(/\s+/g, ' ').trim(),
-    ).toBe('Add a ticket. Watch the entire engineering flow run live.');
+    ).toBe('Stay in the engineering flow. Multiple remotes, from one place.');
 
     const heroPrimaryCtas = heroSection.querySelectorAll<HTMLAnchorElement>('a.cta-btn');
     const heroSecondaryCta = heroSection.querySelector<HTMLAnchorElement>('a.cta-btn-secondary');
@@ -492,7 +492,7 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     expect(
       comparisonSection.querySelector('header .section-lead')?.textContent?.replace(/\s+/g, ' ').trim(),
     ).toBe(
-      'Not one agent with one prompt — a factory that takes large tickets, Epics and full specs from specification to a merged, reviewed Pull Request, with every step visible and costed.',
+      'With asyncode.ai, you guide the software factory across multiple remotes from one place. Review specs, track costs, and decide which pull requests to merge.',
     );
     const table = comparisonSection.querySelector('table.comparison-table')!;
     expect(table).not.toBeNull();
@@ -1579,7 +1579,7 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     expect(lightRootBody).toContain('--shift-glow-secondary: rgba(91, 123, 255, 0.1);');
   });
 
-  it('highlights the Web + VS Code collaboration sentence in hero lead with a regular hyphen', () => {
+  it('highlights the engineer’s VS Code workflow in hero lead with a regular hyphen', () => {
     renderApp();
     const lead = host?.querySelector('.hero-lead');
     expect(lead).not.toBeNull();
@@ -1587,7 +1587,7 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
 
     const highlight = lead?.querySelector('strong.hero-lead-highlight');
     expect(highlight).not.toBeNull();
-    expect(highlight?.textContent).toContain('Your PO works in Web, your engineer continues in VS Code - zero git stash.');
+    expect(highlight?.textContent).toContain('Guide agents, review diffs, and merge from VS Code - zero git stash.');
 
     const nowrap = highlight?.querySelector('.hero-lead-nowrap');
     expect(nowrap).not.toBeNull();

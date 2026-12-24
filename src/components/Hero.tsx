@@ -37,18 +37,17 @@ export default function Hero() {
         <div className="hero-copy">
           <span className="hero-eyebrow">AUTONOMOUS SPEC-TO-PR SOFTWARE FACTORY · ONE ENGINEER, MULTIPLE REMOTE PROJECTS · WEB + VS CODE + MCP</span>
           <h1 id="hero-heading" className="hero-title">
-            Add a ticket.{' '}
+            Stay in the engineering flow.{' '}
             <span className="hero-title-line">
-              Watch the entire engineering flow run live.
+              Multiple remotes, from one place.
             </span>
           </h1>
           <p className="hero-lead">
-            <strong>asyncode.ai</strong> runs the full spec-to-PR flow on any tech stack and GitHub or GitLab
-            repo: spec, architecture, implementation in an isolated <code>git worktree</code>,
-            tests, visual audit, and cross-model code review across{' '}
+            <strong>asyncode.ai</strong> brings your remote repositories together. Connect any GitHub or GitLab repo.
+            Each ticket runs in an isolated <code>git worktree</code> with cross-model review by{' '}
             <strong>Claude, OpenAI, and Gemini</strong>.{' '}
             <strong className="hero-lead-highlight">
-              Your PO works in Web, your engineer continues in{' '}
+              Guide agents, review diffs, and merge from{' '}
               <span className="hero-lead-nowrap">VS Code</span> - zero <code>git stash</code>.
             </strong>
           </p>
