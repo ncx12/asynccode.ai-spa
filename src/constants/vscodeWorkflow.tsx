@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 export const VSCODE_SECTION_ID = 'vscode';
 export const VSCODE_EYEBROW = 'VS CODE EXTENSION · MCP · CODE WIKI';
 export const VSCODE_HEADING =
-  'Product delegates from the browser. Engineers supervise, diff, and merge straight from VS Code.';
+  'Product delegates from the browser. Engineers stay in the process across multiple remotes from VS Code.';
 
 export const VSCODE_LEAD: ReactNode = (
   <>

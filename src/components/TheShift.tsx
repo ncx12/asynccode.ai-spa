@@ -36,14 +36,14 @@ const SHIFT_COLUMNS: readonly ShiftColumn[] = [
     emphasized: true,
     points: [
       <>
-        Queue multiple tickets in parallel across isolated <code>git worktree</code> sandboxes.
+        Run tickets in parallel across multiple remotes from one place, each in an isolated <code>git worktree</code>.
       </>,
       <>
         Explicit artifacts before code: <code>spec.md</code>, <code>ui-spec.md</code>,{' '}
         <code>plan.md</code>, and atomic <code>tasks.md</code>.
       </>,
       'Independent cross-model review catches regressions and drives automated fix loops.',
-      'Full visibility for both engineering and product: live streams, Q&A checkpoints, and exact cost per PR.',
+      'Engineers use live streams to steer agents mid-task, answer questions at Q&A checkpoints, and track costs per PR.',
       <>
         No need to leave VS Code: the native extension and MCP Server bring the async factory, Virtual
         Diffs, and Collision Radar right alongside your local work.

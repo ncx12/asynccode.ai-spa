@@ -4,7 +4,7 @@ import { useContactModal } from './contact/ContactModalProvider';
 const START_STEPS = [
   'Connect GitHub, GitLab or local repo',
   'Pick BYOK (0% markup) or Managed AI (ready in 60s)',
-  'Describe your first ticket & watch agents ship a previewed PR',
+  'Describe your first ticket, steer the flow & merge a previewed PR',
 ] as const;
 
 export default function FinalCta() {
@@ -46,11 +46,10 @@ export default function FinalCta() {
         <div className="final-cta-panel">
           <span className="section-eyebrow final-cta-eyebrow">GET STARTED</span>
           <h2 id="final-cta-heading" className="section-heading final-cta-heading">
-            Ready to put your backlog on async autopilot?
+            Ready to ship across multiple remotes from one place?
           </h2>
           <p className="section-lead final-cta-body">
-            Run three real tickets from your repository through <strong>asyncode.ai</strong> and
-            inspect the specs, tests, cross-model reviews, and exact token costs firsthand.
+            Use <strong>asyncode.ai</strong> to guide three tickets across your remote repositories from one place. Review each preview, check costs, and choose what to merge.
           </p>
           <div className="final-cta-actions">
             <a href={PANEL_REGISTER_FREE_URL} className="cta-btn">

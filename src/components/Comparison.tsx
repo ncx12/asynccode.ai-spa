@@ -138,7 +138,7 @@ export const USE_CASE_CARDS: readonly UseCaseCard[] = [
     index: '01',
     title: 'Software Houses & Agencies',
     description:
-      'Manage multiple client repositories under strict project isolation and RBAC. Deliver bugfixes, new screens, and tested PRs across Laravel, Next.js, React, Python, and Go without expanding headcount.',
+      'Review changes across client repositories from one place. Project isolation and RBAC keep each client’s code separate.',
     icon: useCaseGridIcon,
   },
   {
@@ -146,7 +146,7 @@ export const USE_CASE_CARDS: readonly UseCaseCard[] = [
     index: '02',
     title: 'SaaS Product Teams (5–50)',
     description:
-      'Offload well-scoped backlog features, UI iterations, integrations, and regression test coverage to parallel async agents while senior engineers focus on core architecture.',
+      'Coordinate changes across services from one place. Run frontend and API tickets in parallel, check both previews, and decide what to merge first.',
     icon: (
       <StrokeIcon size={20}>
         <circle cx={6} cy={6} r={2.5} />
@@ -191,7 +191,7 @@ export default function Comparison() {
             Why teams choose an async factory over single-agent tools.
           </h2>
           <p className="section-lead">
-            Not one agent with one prompt - a factory that takes large tickets, Epics and full specs from specification to a merged, reviewed Pull Request, with every step visible and costed.
+            With asyncode.ai, you guide the software factory across multiple remotes from one place. Review specs, track costs, and decide which pull requests to merge.
           </p>
         </header>
 

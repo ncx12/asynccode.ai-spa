@@ -31,7 +31,7 @@ export default function HowItWorks() {
             Not one model guessing. A team of specialised agents, each checked by another.
           </h2>
           <p className="section-lead">
-            asyncode.ai is a multi-model software factory where <code>Architect → Designer → Developer → Reviewer</code> work as a team. Requests are routed across Claude, GPT, Gemini by complexity 1–10, and every agent rigorously applies <strong>Factory Constitutions</strong> (SOLID, DRY, zero placeholders).
+            You guide the same team across remote repositories: <code>Architect → Designer → Developer → Reviewer</code> handle each ticket. You clarify requirements and approve changes. Every agent follows <strong>Factory Constitutions</strong> (SOLID, DRY, zero placeholders).
           </p>
         </header>
         <ul className="how-pillars" aria-label="Why it beats a single-model oneshot">
