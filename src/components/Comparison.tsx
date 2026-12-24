@@ -162,7 +162,7 @@ export const USE_CASE_CARDS: readonly UseCaseCard[] = [
     index: '03',
     title: 'Technical Founders & CTOs',
     description:
-      'Turn product ideas and annotated screenshots directly into specs, live branch previews, and cross-model reviewed Pull Requests—with transparent token cost per ticket.',
+      'Turn product ideas and annotated screenshots directly into specs, live branch previews, and cross-model reviewed Pull Requests-with transparent token cost per ticket.',
     icon: (
       <StrokeIcon size={20}>
         <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
@@ -191,7 +191,7 @@ export default function Comparison() {
             Why teams choose an async factory over single-agent tools.
           </h2>
           <p className="section-lead">
-            Not one agent with one prompt — a factory that takes large tickets, Epics and full specs from specification to a merged, reviewed Pull Request, with every step visible and costed.
+            Not one agent with one prompt - a factory that takes large tickets, Epics and full specs from specification to a merged, reviewed Pull Request, with every step visible and costed.
           </p>
         </header>
 

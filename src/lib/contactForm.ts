@@ -23,13 +23,13 @@ export const CONTACT_TOPICS: Record<ContactTopic, ContactTopicMeta> = {
   'live-demo': {
     title: 'Book a live demo',
     description:
-      "Tell us about your team and repository — we'll reply with a few time slots for a 30-minute walkthrough.",
+      "Tell us about your team and repository - we'll reply with a few time slots for a 30-minute walkthrough.",
     placeholder: "Team size, stack, and what you'd like to see in the demo…",
   },
   enterprise: {
     title: 'Enterprise plan',
     description:
-      "Tell us about your infrastructure and compliance needs — we'll follow up with a tailored proposal.",
+      "Tell us about your infrastructure and compliance needs - we'll follow up with a tailored proposal.",
     placeholder: 'Team size, deployment model (VPC / on-prem), SSO, compliance requirements…',
   },
   'company-automation': {
@@ -41,7 +41,7 @@ export const CONTACT_TOPICS: Record<ContactTopic, ContactTopicMeta> = {
   legal: {
     title: 'Legal & privacy',
     description:
-      "Questions about our Terms, Privacy Policy, or your personal data — we'll respond by email.",
+      "Questions about our Terms, Privacy Policy, or your personal data - we'll respond by email.",
     placeholder: 'Your question or data request…',
   },
 };

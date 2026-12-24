@@ -91,7 +91,7 @@ export const HOW_STAGES: readonly HowStage[] = [
     number: '01',
     title: 'Connect Repo & Delegate',
     description:
-      'Connect your GitHub, GitLab or local Git repository, set model and budget guardrails, and submit a feature request—optionally refining scope and attaching screenshots with the built-in AI intake assistant.',
+      'Connect your GitHub, GitLab or local Git repository, set model and budget guardrails, and submit a feature request-optionally refining scope and attaching screenshots with the built-in AI intake assistant.',
     contract: {
       you: 'Describe the ticket in plain language, attach a screenshot, and set model & budget guardrails.',
       factory: 'AI Intake clarifies scope, flags gaps, and scores complexity 1–10, then drafts either a single Feature Request or a stacked set of FRs when the scope warrants it.',
@@ -263,7 +263,7 @@ export const HOW_STAGES: readonly HowStage[] = [
       <>
         UI work is visually audited on a live ephemeral environment; an independent Reviewer from
         another LLM family audits the PR and triggers automated fixes until <code>APPROVED</code>.
-        Preview live on <code>*.asyncode.dev</code> and merge with one click—or let auto-merge close
+        Preview live on <code>*.asyncode.dev</code> and merge with one click-or let auto-merge close
         the loop.
       </>
     ),
@@ -289,7 +289,7 @@ export const HOW_STAGES: readonly HowStage[] = [
     screenshot: {
       src: '/assets/img/how/stage-04-merge.png',
       alt: 'asyncode.ai Pull Request #84 panel showing GitHub Gates Passed, CI checks 3/3, AI Reviewer VERDICT APPROVED, and Squash & Merge / Auto-merge controls',
-      caption: 'Cross-Model Review (GPT-6.2 Astra) verifies CI, visual audit, and mergeability—ready for one-click merge or Auto-merge.',
+      caption: 'Cross-Model Review (GPT-6.2 Astra) verifies CI, visual audit, and mergeability-ready for one-click merge or Auto-merge.',
       width: 1200,
       height: 750,
     },
@@ -340,7 +340,7 @@ export const HOW_PILLARS: readonly HowPillar[] = [
     title: 'Specialist agents, routed by complexity',
     description: (
       <>
-        Claude · GPT · Gemini — each Feature Request is routed by complexity 1–10. The Reviewer always comes from a different LLM family than the Developer.
+        Claude · GPT · Gemini - each Feature Request is routed by complexity 1–10. The Reviewer always comes from a different LLM family than the Developer.
       </>
     ),
     icon: (

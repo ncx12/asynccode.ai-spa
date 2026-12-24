@@ -122,7 +122,7 @@ describe('heroPointerFollower', () => {
     const follower = createPointerFollower(BASE_DIR_X, BASE_DIR_Y);
     setPointerTarget(follower, 200, 150, 'mouse');
 
-    // Step 220 ms using 22 steps of 10 ms (0.01 s <= 0.1 s clamp) — QA 5
+    // Step 220 ms using 22 steps of 10 ms (0.01 s <= 0.1 s clamp) - QA 5
     for (let i = 0; i < 22; i += 1) {
       stepPointerFollower(follower, 0.01);
     }

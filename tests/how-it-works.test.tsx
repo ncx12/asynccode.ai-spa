@@ -681,7 +681,7 @@ describe('HowItWorks Factory Constitutions panel (#337 T004)', () => {
 
     const heading = panel!.querySelector('h3#how-constitutions-heading');
     expect(heading?.textContent).toBe(
-      'Battle-tested Factory Constitutions — start building immediately',
+      'Battle-tested Factory Constitutions - start building immediately',
     );
     const lead = panel!.querySelector('.how-constitutions-lead')?.textContent ?? '';
     expect(lead).toContain('built-in engineering constitutions from minute one');

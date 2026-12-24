@@ -68,7 +68,7 @@ describe('#quality', () => {
 
     const deterministicText = gateSteps[0]?.textContent ?? '';
     expect(deterministicText).toContain(
-      'Typecheck, linters, and unit & integration tests must exit green before any model reviews the diff—no LLM opinion can override a failing test.',
+      'Typecheck, linters, and unit & integration tests must exit green before any model reviews the diff-no LLM opinion can override a failing test.',
     );
 
     const diffAsset = resolve(process.cwd(), 'public/assets/img/quality/code-diff-review.png');
@@ -279,7 +279,7 @@ describe('#telemetry', () => {
     expect(card?.querySelector('h3')?.textContent).toBe('Config Checkpoints (Time Points)');
     const description = card?.querySelector('.telemetry-checkpoints-desc')?.textContent;
     expect(description?.replace(/\s+/g, ' ').trim()).toBe(
-      'Before vs. After Config Checkpoints — measure exact Δ cost, P95 latency, success rate, and review loops after every settings change.',
+      'Before vs. After Config Checkpoints - measure exact Δ cost, P95 latency, success rate, and review loops after every settings change.',
     );
 
     const videoPath = resolve(process.cwd(), 'public/assets/video/time-points-demo.webm');
@@ -373,7 +373,7 @@ describe('#proof', () => {
     expect(facts).toEqual([
       'Every PR went through spec → deterministic tests → cross-model review → *.asyncode.dev preview.',
       'This page’s design system and layout, along with its hero, pricing, and legal pages, were all shipped as reviewed tickets.',
-      'The same pipeline runs daily on production Next.js/TypeScript and Laravel/PHP repositories—not toy demos.',
+      'The same pipeline runs daily on production Next.js/TypeScript and Laravel/PHP repositories-not toy demos.',
     ]);
     expect(section?.querySelector('.proof-facts code')?.textContent).toBe('*.asyncode.dev');
     expect(section?.querySelectorAll('h4, h5, h6').length).toBe(0);
@@ -504,7 +504,7 @@ describe('#pricing', () => {
     const leadText =
       container.querySelector('.section-lead')?.textContent?.replace(/\s+/g, ' ').trim() ?? '';
     expect(leadText).toBe(
-      'Start free ($0) with $5 AI Starter Credits—no credit card required. Flat fee per organization, never per seat. Bring your own commercial API keys (0% markup) or use prepaid Managed AI Credits.',
+      'Start free ($0) with $5 AI Starter Credits-no credit card required. Flat fee per organization, never per seat. Bring your own commercial API keys (0% markup) or use prepaid Managed AI Credits.',
     );
 
     const cards = Array.from(container.querySelectorAll<HTMLLIElement>('.pricing-grid > .pricing-card'));
@@ -869,20 +869,20 @@ describe('#pricing', () => {
     ]);
     expect(rowMap.get('One-time $5 Starter Credits (GitHub verified)')).toEqual([
       'Yes',
-      '—',
-      '—',
-      '—',
-      '—',
+      '-',
+      '-',
+      '-',
+      '-',
     ]);
     expect(rowMap.get('Tiered SpecKit (Fast-Track / Spec Lite / Full) + warm-batching')).toEqual([
-      '—',
+      '-',
       'Yes',
       'Yes',
       'Yes',
       'Yes',
     ]);
     expect(rowMap.get('10-level Multi-LLM complexity router (minModel–maxModel)')).toEqual([
-      '—',
+      '-',
       'Yes',
       'Yes',
       'Yes',
@@ -891,8 +891,8 @@ describe('#pricing', () => {
     // IDE Integration & Developer Ecosystem group
     expect(rowMap.get('VS Code Extension')).toEqual(['Yes', 'Yes', 'Yes', 'Yes', 'Yes']);
     expect(rowMap.get('Code Wiki & Codebase Q&A (Web + VS Code)')).toEqual([
-      '—',
-      '—',
+      '-',
+      '-',
       'Yes',
       'Yes',
       'Yes',
@@ -901,10 +901,10 @@ describe('#pricing', () => {
     // AC-2: Well-Tailored Agents & Factory Constitutions + Full Telemetry (Time Points)
     expect(
       rowMap.get('Battle-tested Factory Constitutions (4 roles + .specify/memory/constitution.md)'),
-    ).toEqual(['—', 'Built-in', 'Customizable', 'Per-client', 'Org-wide']);
-    expect(rowMap.get('Config Checkpoints (Time Points) — Before vs. After diff')).toEqual([
-      '—',
-      '—',
+    ).toEqual(['-', 'Built-in', 'Customizable', 'Per-client', 'Org-wide']);
+    expect(rowMap.get('Config Checkpoints (Time Points) - Before vs. After diff')).toEqual([
+      '-',
+      '-',
       'Yes',
       'Yes',
       'Yes',
@@ -915,7 +915,7 @@ describe('#pricing', () => {
     ).toEqual(['Yes', 'Yes', 'Yes', 'Yes', 'Yes']);
     expect(
       rowMap.get('AI Telemetry Analyst (natural-language EN/PL, read-only tools, Post-Checkpoint Insights)'),
-    ).toEqual(['—', '—', 'Yes', 'Yes', 'Yes']);
+    ).toEqual(['-', '-', 'Yes', 'Yes', 'Yes']);
     const freePointTexts = Array.from(
       container.querySelectorAll('.pricing-grid > .pricing-card:first-child li'),
     ).map((li) => li.textContent?.replace(/\s+/g, ' ').trim());
@@ -931,24 +931,24 @@ describe('#pricing', () => {
       'Yes',
     ]);
     expect(rowMap.get('RBAC')).toEqual([
-      '—',
+      '-',
       'Basic',
       'Team RBAC',
       'Multi-client + Spectator / PO',
       'Full RBAC + SSO / SAML',
     ]);
     expect(rowMap.get('Per-project CLI-first execution + API fallback (own licenses)')).toEqual([
-      '—',
-      '—',
-      '—',
-      '—',
+      '-',
+      '-',
+      '-',
+      '-',
       'Self-Hosted',
     ]);
     expect(
       rowMap.get(
         'Full support for company-wide automations (multi-repo rollout, custom workflows & onboarding)',
       ),
-    ).toEqual(['—', '—', '—', '—', 'Yes']);
+    ).toEqual(['-', '-', '-', '-', 'Yes']);
     expect(rowMap.get('Support & Onboarding')).toEqual([
       'Live engineering chat',
       'Onboarding + live engineering chat',
@@ -956,7 +956,7 @@ describe('#pricing', () => {
       'Priority onboarding + dedicated support',
       'Priority onboarding + Dedicated Factory Engineer & rollout partner',
     ]);
-    expect(rowMap.get('Dedicated SLA')).toEqual(['—', '—', '—', '—', 'Yes']);
+    expect(rowMap.get('Dedicated SLA')).toEqual(['-', '-', '-', '-', 'Yes']);
 
     // 2-line summary footnote under the table (guarantees + typical raw API token spend)
     const footnote = compareBlock?.querySelector('.pricing-compare-footnote');

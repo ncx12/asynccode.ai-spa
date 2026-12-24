@@ -3236,7 +3236,7 @@ describe('HeroDotField – 2D parallax integration, enableParallax prop & mobile
       expect(engageStepsX[i]!).toBeGreaterThan(engageStepsX[i - 1]!);
     }
 
-    // Converge to full HERO_DOTS_PARALLAX_MAX_OFFSET_PX (24 px) — amplitude unchanged
+    // Converge to full HERO_DOTS_PARALLAX_MAX_OFFSET_PX (24 px) - amplitude unchanged
     for (let f = 0; f < 35; f += 1) {
       nowTs += 100;
       ctx.arc.mockClear();

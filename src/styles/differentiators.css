@@ -119,7 +119,7 @@
   color: var(--color-accent-brand);
 }
 
-/* Non-interactive evidence marker (mock) — styled as a pill so it never reads as a link. */
+/* Non-interactive evidence marker (mock) - styled as a pill so it never reads as a link. */
 .analyst-evidence {
   display: inline-flex;
   align-items: center;

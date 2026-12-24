@@ -736,7 +736,7 @@ describe('Quality Gate scroll parallax', () => {
   });
 });
 
-describe('Section 2 (#shift) scroll parallax — useScrollParallax & TheShift integration (#273)', () => {
+describe('Section 2 (#shift) scroll parallax - useScrollParallax & TheShift integration (#273)', () => {
   it('computes initial offset on viewport entry (restored scroll), maps scroll directly without lerp, clamps to ±128 px, skips redundant writes, and leaves other elements untouched', () => {
     expect(SHIFT_GLOW_SCROLL_PARALLAX_PX).toBe(128);
     expect(existsSync(resolve(projectRoot, 'src/hooks/usePointerParallax.ts'))).toBe(false);

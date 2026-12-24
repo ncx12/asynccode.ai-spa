@@ -118,7 +118,7 @@ export default function Pricing() {
           </h2>
           <p className="section-lead">
             <strong>
-              Start free ($0) with $5 AI Starter Credits—no credit card required.
+              Start free ($0) with $5 AI Starter Credits-no credit card required.
             </strong>{' '}
             Flat fee per organization, never per seat. Bring your own commercial API keys (0%
             markup) or use prepaid Managed AI Credits.
@@ -389,7 +389,7 @@ export default function Pricing() {
             </h3>
             <p className="company-automations-lead">
               Going beyond a single repository? Our engineering team works directly with yours to
-              design, deploy, and scale autonomous delivery across your entire organization—so
+              design, deploy, and scale autonomous delivery across your entire organization-so
               automation becomes a company-wide standard, not an isolated experiment.
             </p>
           </div>

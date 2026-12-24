@@ -18,7 +18,7 @@ const PROOF_FACTS: readonly ReactNode[] = [
     <code>*.asyncode.dev</code> preview.
   </>,
   'This page\u2019s design system and layout, along with its hero, pricing, and legal pages, were all shipped as reviewed tickets.',
-  'The same pipeline runs daily on production Next.js/TypeScript and Laravel/PHP repositories—not toy demos.',
+  'The same pipeline runs daily on production Next.js/TypeScript and Laravel/PHP repositories-not toy demos.',
 ];
 
 export default function RealProof() {
@@ -125,8 +125,8 @@ export default function RealProof() {
             A typical UI iteration (<code>#250</code>–<code>#254</code>) runs in{' '}
             <strong>{PROOF_TYPICAL_ITERATION_TIME}</strong> for{' '}
             <strong>{PROOF_TYPICAL_ITERATION_COST}</strong>. Building the entire site from an empty
-            repo plus {PROOF_POLISH_ROUNDS} follow-up PRs—full landing copy, pricing, animations,
-            and Light Mode—comes to <strong>{PROOF_TOTAL_COST}</strong> ({PROOF_TOTAL_DURATION_HOURS}{' '}
+            repo plus {PROOF_POLISH_ROUNDS} follow-up PRs-full landing copy, pricing, animations,
+            and Light Mode-comes to <strong>{PROOF_TOTAL_COST}</strong> ({PROOF_TOTAL_DURATION_HOURS}{' '}
             active) in raw API tokens.*
           </p>
           <p className="proof-footnote">

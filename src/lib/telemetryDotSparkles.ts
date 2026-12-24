@@ -158,7 +158,7 @@ function groupCount(width: number, height: number, dotCount: number, tuning: Spa
   return Math.max(1, Math.min(count, dotCount));
 }
 
-/** Height (px) of the faded mask band at the top and bottom — sync with --telemetry-dots-fade / --vscode-dots-fade. */
+/** Height (px) of the faded mask band at the top and bottom - sync with --telemetry-dots-fade / --vscode-dots-fade. */
 export function sparkleFadePx(height: number, tuning: SparkleTuning = SPARKLE_TUNING) {
   const { fadeMinPx, fadeRatio, fadeMaxPx } = tuning;
   return Math.min(fadeMaxPx, Math.max(fadeMinPx, fadeRatio * height));

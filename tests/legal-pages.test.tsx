@@ -46,10 +46,10 @@ describe('legal documents content contract', () => {
   it('exposes route, titles and last-updated date', () => {
     expect(TERMS_OF_SERVICE.route).toBe('terms');
     expect(TERMS_OF_SERVICE.title).toBe('Terms of Service');
-    expect(TERMS_OF_SERVICE.documentTitle).toBe('Terms of Service — asyncode.ai');
+    expect(TERMS_OF_SERVICE.documentTitle).toBe('Terms of Service - asyncode.ai');
     expect(PRIVACY_POLICY.route).toBe('privacy');
     expect(PRIVACY_POLICY.title).toBe('Privacy Policy');
-    expect(PRIVACY_POLICY.documentTitle).toBe('Privacy Policy — asyncode.ai');
+    expect(PRIVACY_POLICY.documentTitle).toBe('Privacy Policy - asyncode.ai');
     for (const document of documents) {
       expect(document.lastUpdated).toBe(LEGAL_LAST_UPDATED);
       expect(document.intro.length).toBeGreaterThan(0);

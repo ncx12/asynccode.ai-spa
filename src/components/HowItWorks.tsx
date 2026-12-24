@@ -49,10 +49,10 @@ export default function HowItWorks() {
 
         <article className="how-constitutions" aria-labelledby="how-constitutions-heading">
           <h3 id="how-constitutions-heading" className="how-constitutions-title">
-            Battle-tested Factory Constitutions — start building immediately
+            Battle-tested Factory Constitutions - start building immediately
           </h3>
           <p className="how-constitutions-lead">
-            Every role ships with built-in engineering constitutions from minute one — zero tedious
+            Every role ships with built-in engineering constitutions from minute one - zero tedious
             system-prompt writing before your first ticket.
           </p>
           <ul className="how-constitutions-principles" aria-label="Built-in engineering principles">

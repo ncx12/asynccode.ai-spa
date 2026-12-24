@@ -268,7 +268,7 @@ export default function ContactModal({ topic, onClose }: ContactModalProps) {
               Message sent
             </h3>
             <p className="contact-modal__success-text">
-              Thanks — we&apos;ll get back to you at <strong>{submittedEmail}</strong> within one
+              Thanks - we&apos;ll get back to you at <strong>{submittedEmail}</strong> within one
               business day.
             </p>
             <button

@@ -509,7 +509,7 @@
 }
 
 .model-fact::before {
-  content: '—';
+  content: '-';
   color: var(--color-fg-subtle);
   flex-shrink: 0;
 }

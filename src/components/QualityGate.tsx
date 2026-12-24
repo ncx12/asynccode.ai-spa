@@ -120,7 +120,7 @@ export default function QualityGate() {
           </h2>
           <p className="section-lead">
             Every diff passes hard tests, an independent model review, a real-browser audit on its
-            own preview, and optional human-in-the-loop code review—while you watch and steer agents
+            own preview, and optional human-in-the-loop code review-while you watch and steer agents
             live.
           </p>
         </header>
@@ -135,7 +135,7 @@ export default function QualityGate() {
                 <h3 className="quality-gate-title">Deterministic Code Test Gate</h3>
                 <p className="review-verdict-desc">
                   Typecheck, linters, and unit &amp; integration tests must exit green before any
-                  model reviews the diff—no LLM opinion can override a failing test.
+                  model reviews the diff-no LLM opinion can override a failing test.
                 </p>
                 <ul className="db-chips quality-gate-checks" aria-label="Deterministic gate checks">
                   {DETERMINISTIC_CHECKS.map((check) => (
@@ -223,7 +223,7 @@ export default function QualityGate() {
                 <h3 className="quality-gate-title">Human-in-the-Loop Code Review</h3>
                 <p className="review-verdict-desc">
                   Inspect every modified file, unified Git diff, and commit directly in the panel
-                  before merging—or request targeted adjustments from the agent without opening an
+                  before merging-or request targeted adjustments from the agent without opening an
                   IDE.
                 </p>
                 <ul
@@ -266,7 +266,7 @@ export default function QualityGate() {
                   </div>
 
                   <figcaption className="stream-caption">
-                    Built-in changed-code diff viewer — human-in-the-loop review before merge
+                    Built-in changed-code diff viewer - human-in-the-loop review before merge
                   </figcaption>
                 </figure>
               </div>

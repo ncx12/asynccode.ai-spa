@@ -36,7 +36,7 @@ const TELEMETRY_METRICS: readonly TelemetryMetric[] = [
   {
     id: 'tokens-kv-cache',
     label: 'Tokens & KV-Cache hit ratio',
-    detail: 'Input, cached, and output token accounting — typically 78–94% KV-Cache hit ratio.',
+    detail: 'Input, cached, and output token accounting - typically 78–94% KV-Cache hit ratio.',
   },
   {
     id: 'success-rate',
@@ -184,7 +184,7 @@ export default function ProductVisuals() {
           <article className="telemetry-checkpoints">
             <h3 className="telemetry-checkpoints-title">Config Checkpoints (Time Points)</h3>
             <p className="telemetry-checkpoints-desc">
-              Before vs. After Config Checkpoints — measure exact Δ cost, P95 latency, success rate,
+              Before vs. After Config Checkpoints - measure exact Δ cost, P95 latency, success rate,
               and review loops after every settings change.
             </p>
             <figure className="how-window telemetry-checkpoints-window">
@@ -249,15 +249,15 @@ export default function ProductVisuals() {
 
             <ul className="telemetry-checkpoints-points" aria-label="Config Checkpoints highlights">
               <li>
-                <strong>Auto &amp; manual markers</strong> — recorded automatically on every model
+                <strong>Auto &amp; manual markers</strong> - recorded automatically on every model
                 pool, role, or rate change, or dropped manually before an experiment.
               </li>
               <li>
-                <strong>Exact config diff &amp; windows</strong> — inspect every changed key side by
+                <strong>Exact config diff &amp; windows</strong> - inspect every changed key side by
                 side with Before vs. After deltas across Adjacent, ±24 h, ±3 d, and ±7 d windows.
               </li>
               <li>
-                <strong>Post-checkpoint AI analysis</strong> — deterministic verdict citing sample
+                <strong>Post-checkpoint AI analysis</strong> - deterministic verdict citing sample
                 size, median vs. mean shifts, and review-loop cost reduction.
               </li>
             </ul>

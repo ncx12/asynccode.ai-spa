@@ -207,7 +207,7 @@ describe('#proof section', () => {
     expect(facts).toEqual([
       'Every PR went through spec → deterministic tests → cross-model review → *.asyncode.dev preview.',
       'This page\u2019s design system and layout, along with its hero, pricing, and legal pages, were all shipped as reviewed tickets.',
-      'The same pipeline runs daily on production Next.js/TypeScript and Laravel/PHP repositories—not toy demos.',
+      'The same pipeline runs daily on production Next.js/TypeScript and Laravel/PHP repositories-not toy demos.',
     ]);
     expect(host.querySelector('ul.proof-facts code')?.textContent).toBe('*.asyncode.dev');
   });

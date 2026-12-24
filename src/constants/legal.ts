@@ -23,7 +23,7 @@ export const LEGAL_CONTACT_EMAIL = 'hello@asyncode.ai';
 export const TERMS_OF_SERVICE: LegalDocument = {
   route: 'terms',
   title: 'Terms of Service',
-  documentTitle: 'Terms of Service — asyncode.ai',
+  documentTitle: 'Terms of Service - asyncode.ai',
   lastUpdated: LEGAL_LAST_UPDATED,
   intro:
     'These Terms of Service govern your access to and use of asyncode.ai, including the marketing site at asyncode.ai and the application at panel.asyncode.ai (together, the "Service"). Please read them carefully before creating an account.',
@@ -119,7 +119,7 @@ export const TERMS_OF_SERVICE: LegalDocument = {
 export const PRIVACY_POLICY: LegalDocument = {
   route: 'privacy',
   title: 'Privacy Policy',
-  documentTitle: 'Privacy Policy — asyncode.ai',
+  documentTitle: 'Privacy Policy - asyncode.ai',
   lastUpdated: LEGAL_LAST_UPDATED,
   intro:
     'This Privacy Policy explains what information asyncode.ai collects when you use the marketing site and the application at panel.asyncode.ai, how we use it, and the choices you have.',
