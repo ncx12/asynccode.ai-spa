@@ -119,9 +119,7 @@ export default function QualityGate() {
             Deterministic tests first. A second model next. You stay in control throughout.
           </h2>
           <p className="section-lead">
-            Every diff passes hard tests, an independent model review, a real-browser audit on its
-            own preview, and optional human-in-the-loop code review—while you watch and steer agents
-            live.
+            On every remote branch, you can steer agents and review changes before merging. Automated tests, independent model review, and a browser audit check each diff.
           </p>
         </header>
 
@@ -222,9 +220,7 @@ export default function QualityGate() {
               <div className="review-card quality-hitl-card">
                 <h3 className="quality-gate-title">Human-in-the-Loop Code Review</h3>
                 <p className="review-verdict-desc">
-                  Inspect every modified file, unified Git diff, and commit directly in the panel
-                  before merging—or request targeted adjustments from the agent without opening an
-                  IDE.
+                  Review files, diffs, and commits from any remote repository in the web app or VS Code. Request targeted changes or merge without switching tools.
                 </p>
                 <ul
                   className="db-chips quality-gate-checks"

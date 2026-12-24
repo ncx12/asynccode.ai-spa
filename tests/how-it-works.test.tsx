@@ -376,7 +376,7 @@ describe('HowItWorks section structure and copy (#281 T010)', () => {
     expect(section!.querySelector('#how-heading')?.textContent).toBe(
       'Not one model guessing. A team of specialised agents, each checked by another.',
     );
-    expect(section!.querySelector('.section-lead')?.textContent).toContain('Claude, GPT, Gemini');
+    expect(section!.querySelector('.section-lead')?.textContent).toContain('remote repositories');
     expect(section!.querySelector('.section-lead code')?.textContent).toBe(
       'Architect → Designer → Developer → Reviewer',
     );
