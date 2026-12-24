@@ -69,7 +69,7 @@ it('opens the contact modal with the topic for each contact CTA', () => {
   expect(document.querySelectorAll('a[href^="mailto:"]')).toHaveLength(0);
 });
 
-describe('asyncode.ai EN technical landing — UI, content, and accessibility regression suite', () => {
+describe('asyncode.ai EN technical landing - UI, content, and accessibility regression suite', () => {
   it('renders semantic landmarks, ordered sections, unique IDs, valid internal anchors, and exactly one H1', () => {
     const container = host!;
 
@@ -137,7 +137,7 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
 
     expect(h2s.map((h) => h.textContent?.trim())).toEqual([
       'IDE copilots speed up typing. They still bottleneck on one human per terminal.',
-      'Start from a single ticket—or drop in a full PRD.',
+      'Start from a single ticket-or drop in a full PRD.',
       'Product delegates from the browser. Engineers stay in the process across multiple remotes from VS Code.',
       'Not one model guessing. A team of specialised agents, each checked by another.',
       'Deterministic tests first. A second model next. You stay in control throughout.',
@@ -719,7 +719,7 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     expect(
       pricingSection.querySelector('.section-lead')?.textContent?.replace(/\s+/g, ' ').trim(),
     ).toBe(
-      'Start free ($0) with $5 AI Starter Credits—no credit card required. Flat fee per organization, never per seat. Bring your own commercial API keys (0% markup) or use prepaid Managed AI Credits.',
+      'Start free ($0) with $5 AI Starter Credits-no credit card required. Flat fee per organization, never per seat. Bring your own commercial API keys (0% markup) or use prepaid Managed AI Credits.',
     );
     expect(pricingSection.textContent).not.toContain('$49');
 
@@ -1583,7 +1583,7 @@ describe('asyncode.ai EN technical landing — UI, content, and accessibility re
     renderApp();
     const lead = host?.querySelector('.hero-lead');
     expect(lead).not.toBeNull();
-    expect(lead?.textContent).not.toContain('—');
+    expect(lead?.textContent).not.toContain('\u2014');
 
     const highlight = lead?.querySelector('strong.hero-lead-highlight');
     expect(highlight).not.toBeNull();

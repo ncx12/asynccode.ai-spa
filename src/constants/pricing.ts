@@ -18,7 +18,7 @@ export const PRICING_AI_MODES: readonly PricingAiMode[] = [
     barLines: [
       'Bring your own Anthropic / OpenAI / Google Gemini / OpenRouter keys',
       'Keys encrypted at rest, per organization',
-      '0% markup — you pay your AI provider directly',
+      '0% markup - you pay your AI provider directly',
       'Keep your own Compliance / ZDR agreements and Tier 4/5 limits',
     ],
   },
@@ -26,11 +26,11 @@ export const PRICING_AI_MODES: readonly PricingAiMode[] = [
     id: 'managed-ai',
     label: 'Managed AI',
     barLines: [
-      'Platform keys for Claude + OpenAI + Gemini — ready in 60 s, zero key setup',
+      'Platform keys for Claude + OpenAI + Gemini - ready in 60 s, zero key setup',
       'One invoice for plan and AI usage',
       'Prepaid Credits via Stripe · Optional Auto-Topup',
       'Top-up packs: $50 / $100 / $250 · Funds never expire',
-      'Hard pause at $0 balance — no surprise bills',
+      'Hard pause at $0 balance - no surprise bills',
     ],
   },
 ];
@@ -100,7 +100,7 @@ export const PRICING_SELF_SERVE_PLANS: readonly PricingPlan[] = [
     id: 'free',
     name: 'Free',
     description:
-      'Ship your first feature requests on your own repository — no credit card required.',
+      'Ship your first feature requests on your own repository - no credit card required.',
     points: [
       '1 project · 1 user · 1 agent · Up to 10 Feature Requests / month',
       'One-time $5 Starter Credits after GitHub verification ($3 per-FR cap), then BYOK (0% markup) or Managed AI',
@@ -210,7 +210,7 @@ export const PRICING_PLANS: readonly PricingPlan[] = [
 ];
 
 export const PRICING_INCLUDED = 'Yes';
-export const PRICING_NOT_INCLUDED = '—';
+export const PRICING_NOT_INCLUDED = '-';
 
 export interface PricingComparisonRow {
   readonly id: string;
@@ -300,7 +300,7 @@ export const PRICING_COMPARISON_GROUPS: readonly PricingComparisonGroup[] = [
     rows: [
       row('step-ledger', 'Per-step token, USD cost & KV-Cache hit-rate ledger', ALL_YES),
       row('agent-telemetry', 'Full Agent Telemetry (role, stage, model, P95, review loops)', [NO, NO, YES, YES, YES]),
-      row('time-points', 'Config Checkpoints (Time Points) — Before vs. After diff', [NO, NO, YES, YES, YES]),
+      row('time-points', 'Config Checkpoints (Time Points) - Before vs. After diff', [NO, NO, YES, YES, YES]),
       row('ai-telemetry-analyst', 'AI Telemetry Analyst (natural-language EN/PL, read-only tools, Post-Checkpoint Insights)', [NO, NO, YES, YES, YES]),
       row('client-cost-reporting', 'Cross-project & per-client margin / cost reporting', [NO, NO, NO, YES, YES]),
       row('gross-net-cost', 'Gross vs. net cost tracking (CLI + API) & on-prem logs', [NO, NO, NO, NO, YES]),
@@ -389,6 +389,6 @@ export const COMPANY_AUTOMATION_PILLARS: readonly CompanyAutomationPillar[] = [
     index: '03',
     title: 'Dedicated Engineering Partner',
     description:
-      'Hands-on onboarding for CTOs, tech leads, and Product Owners—plus ongoing support as you scale automations company-wide.',
+      'Hands-on onboarding for CTOs, tech leads, and Product Owners-plus ongoing support as you scale automations company-wide.',
   },
 ];

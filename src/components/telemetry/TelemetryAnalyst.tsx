@@ -45,7 +45,7 @@ export default function TelemetryAnalyst() {
           AI Telemetry Analyst
         </h3>
         <p className="telemetry-analyst-lead">
-          Understand your factory&apos;s performance in plain language (EN/PL) — ask about costs,
+          Understand your factory&apos;s performance in plain language (EN/PL) - ask about costs,
           P95, errors, KV-Cache, model &amp; role effectiveness, and outliers.
         </p>
       </header>

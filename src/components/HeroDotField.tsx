@@ -242,7 +242,7 @@ export default function HeroDotField({
     const canvas = canvasRef.current;
     const area = areaRef.current;
 
-    // ── Early exits — before any observer / listener creation ─────────────
+    // ── Early exits - before any observer / listener creation ─────────────
     if (canvas === null || area === null) return;
     if (typeof window.matchMedia !== 'function') return;
     if (typeof window.IntersectionObserver !== 'function') return;

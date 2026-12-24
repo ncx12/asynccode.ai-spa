@@ -172,7 +172,7 @@ export const VSCODE_CARDS: readonly VscodeCapabilityCard[] = [
     description: (
       <>
         Code locally in one repo while actively delegating FRs, inspecting Virtual Diffs, switching
-        Code Wiki, and merging PRs across multiple projects—even repos not cloned on your machine.
+        Code Wiki, and merging PRs across multiple projects-even repos not cloned on your machine.
         Create, edit, and launch remote preview environments for any of them straight from the
         same cockpit.
       </>
@@ -340,7 +340,7 @@ export const VSCODE_ENV_POINTS: readonly VscodeEnvPoint[] = [
     number: '03',
     title: 'Built-in Simple Browser with auto-authorized overlay',
     description:
-      'Preview the live application right beside your editor with automatic overlay authorization—no extra login required.',
+      'Preview the live application right beside your editor with automatic overlay authorization-no extra login required.',
     icon: (
       <>
         <rect x="3" y="4" width="18" height="16" rx="2" />
@@ -356,7 +356,7 @@ export const VSCODE_ENV_POINTS: readonly VscodeEnvPoint[] = [
     description: (
       <>
         Point at any element on the page, dictate or type the change, and the <code>DOM selector</code>,{' '}
-        <code>route</code>, and <code>viewport</code> attach automatically—followed by implementation,
+        <code>route</code>, and <code>viewport</code> attach automatically-followed by implementation,
         tests, Playwright visual audit, and a ready PR.
       </>
     ),

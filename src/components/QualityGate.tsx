@@ -133,7 +133,7 @@ export default function QualityGate() {
                 <h3 className="quality-gate-title">Deterministic Code Test Gate</h3>
                 <p className="review-verdict-desc">
                   Typecheck, linters, and unit &amp; integration tests must exit green before any
-                  model reviews the diff—no LLM opinion can override a failing test.
+                  model reviews the diff-no LLM opinion can override a failing test.
                 </p>
                 <ul className="db-chips quality-gate-checks" aria-label="Deterministic gate checks">
                   {DETERMINISTIC_CHECKS.map((check) => (
@@ -262,7 +262,7 @@ export default function QualityGate() {
                   </div>
 
                   <figcaption className="stream-caption">
-                    Built-in changed-code diff viewer — human-in-the-loop review before merge
+                    Built-in changed-code diff viewer - human-in-the-loop review before merge
                   </figcaption>
                 </figure>
               </div>

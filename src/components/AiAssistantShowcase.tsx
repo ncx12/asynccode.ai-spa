@@ -30,7 +30,7 @@ export const AI_ASSISTANT_MODES: readonly AssistantModeCard[] = [
     eyebrow: 'MODE 02 · BIG DOC / FULL PRD',
     title: 'Full specification → self-unblocking sequential PR chain',
     description:
-      'Paste a multi-page PRD or upload a .md spec (up to 100,000 characters). The Assistant verifies what already exists in your repo, slices the rollout into merge-ordered PRs (DB → API → UI), and queues them with depends_on—so PR #2 wakes up automatically after PR #1 merges with zero schema conflicts.',
+      'Paste a multi-page PRD or upload a .md spec (up to 100,000 characters). The Assistant verifies what already exists in your repo, slices the rollout into merge-ordered PRs (DB → API → UI), and queues them with depends_on-so PR #2 wakes up automatically after PR #1 merges with zero schema conflicts.',
     chips: ['Load .md (100k chars)', 'Editable <fr-plan>', 'Auto-unblocks on merge'],
   },
 ];
@@ -67,7 +67,7 @@ export default function AiAssistantShowcase() {
         <header className="section-header">
           <span className="section-eyebrow">REPO-AWARE AI ASSISTANT</span>
           <h2 id="ai-assistant-heading" className="section-heading">
-            Start from a single ticket—or drop in a full PRD.
+            Start from a single ticket-or drop in a full PRD.
           </h2>
           <p className="section-lead">
             Consult an AI Assistant that reads your repository before writing a line of code. Launch

@@ -68,7 +68,7 @@ export default function Footer({
           <div className="footer-brand">
             <a
               href={`${sectionHrefPrefix}#hero`}
-              className="footer-logo-link" aria-label="asyncode.ai — back to top">
+              className="footer-logo-link" aria-label="asyncode.ai - back to top">
               <img
                 src="/assets/brand/asyncode-logo-mono-white.svg"
                 alt="asyncode.ai"

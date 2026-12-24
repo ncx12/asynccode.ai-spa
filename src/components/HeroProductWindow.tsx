@@ -9,13 +9,13 @@ import {
 
 export const HERO_DEMO_VIDEO_SRC = '/assets/video/hero-demo.webm';
 export const HERO_DEMO_POSTER_SRC = '/assets/video/hero-demo-poster.png';
-export const HERO_PRODUCT_BRANCH = 'panel.asyncode.ai — #42 onboarding-walkthrough';
+export const HERO_PRODUCT_BRANCH = 'panel.asyncode.ai - #42 onboarding-walkthrough';
 export const HERO_PRODUCT_PREVIEW_URL = 'https://acme--42.asyncode.dev';
 export const HERO_PRODUCT_COST = '$2.84 · 89% KV-Cache';
 
 export const HERO_VSCODE_VIDEO_SRC = '/assets/video/hero-vscode-demo.webm';
 export const HERO_VSCODE_POSTER_SRC = '/assets/video/hero-vscode-poster.png';
-export const HERO_VSCODE_BRANCH = 'VS Code — Asyncode · #418 usage-credit-ledger';
+export const HERO_VSCODE_BRANCH = 'VS Code - Asyncode · #418 usage-credit-ledger';
 export const HERO_VSCODE_PREVIEW_URL = 'https://pr-418.asyncode.dev';
 export const HERO_VSCODE_COST = '$0.38 · 84% KV-Cache';
 
