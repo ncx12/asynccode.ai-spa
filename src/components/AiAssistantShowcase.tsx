@@ -37,7 +37,7 @@ export const AI_ASSISTANT_MODES: readonly AssistantModeCard[] = [
 
 const AI_ASSISTANT_VIDEO_TITLE = 'ai-assistant · PRD → sequential PR chain';
 const AI_ASSISTANT_VIDEO_ARIA_LABEL =
-  'Live asyncode.ai panel recording of the AI Assistant turning a full Managed AI PRD into an editable 3-PR sequential chain and queueing merge-dependent Feature Requests in one click';
+  'Stage 01 Intake recording: the repo-aware AI Assistant inspects existing code before coding, turns a full PRD into an editable fr-plan, and queues a merge-dependent PR chain with depends_on in one click';
 
 export default function AiAssistantShowcase() {
   const {
@@ -45,6 +45,7 @@ export default function AiAssistantShowcase() {
     expandTriggerRef,
     isPlaying,
     prefersReducedMotion,
+    preload,
     handleTogglePlayback,
     handleOpenLightbox,
     handleMediaClick,
@@ -121,7 +122,7 @@ export default function AiAssistantShowcase() {
                 muted
                 loop
                 playsInline
-                preload="metadata"
+                preload={preload}
                 poster={AI_ASSISTANT_POSTER_SRC}
                 width={1200}
                 height={750}
@@ -157,8 +158,8 @@ export default function AiAssistantShowcase() {
             </div>
 
             <figcaption className="stream-caption">
-              Edit steps inline, launch a merge-ordered PR chain in one click, and watch dependent
-              tasks queue with “Waiting for merge #X”
+              Inspect existing repo context before coding, edit the {'<fr-plan>'} inline, and
+              launch a merge-ordered PR chain queued with depends_on (After merge: #1).
             </figcaption>
           </figure>
         </div>

@@ -11,7 +11,7 @@ import QualityGate from '../src/components/QualityGate';
 import RealProof from '../src/components/RealProof';
 
 const TELEMETRY_SCREENSHOT_LABEL =
-  'asyncode.ai telemetry dashboard showing the detailed history of AI decisions with per-step token and cost accounting';
+  'asyncode.ai Maintenance and telemetry dashboard showing per-stage AI decisions, model routing, KV-Cache efficiency, and token cost accounting across the closed SDLC loop';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -152,7 +152,7 @@ describe('#quality', () => {
     expect(figure).not.toBeNull();
     expect(figure?.querySelector('.how-window-note')?.textContent?.trim()).toBe('Live panel UI');
     expect(figure?.querySelector('figcaption')?.textContent?.trim()).toBe(
-      'Live agent stream & mid-flight steering in the panel',
+      'Live agent stream with Code Graph context, mid-flight steering, and Deterministic Code Test Gate output.',
     );
 
     const img = figure?.querySelector<HTMLImageElement>('img.how-screenshot-img');

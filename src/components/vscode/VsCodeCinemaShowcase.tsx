@@ -20,20 +20,20 @@ export interface VsCodeVideoChapter {
 export const VSCODE_VIDEO_CHAPTERS: readonly VsCodeVideoChapter[] = [
   {
     number: '01',
-    title: '5-Second Code Dispatch',
-    caption: 'Ctrl+Alt+A → Intake Chat',
+    title: '5-Second Intake Dispatch',
+    caption: 'Ctrl+Alt+A → Scoped FR',
     startSec: 0,
   },
   {
     number: '02',
     title: 'Multi-Project Cockpit',
-    caption: 'Cloud repos, no local clone',
+    caption: 'GitHub, GitLab & local repos',
     startSec: 5,
   },
   {
     number: '03',
-    title: 'Code Wiki & Blast-Radius',
-    caption: 'asyncode-wiki:// → FR',
+    title: 'Code Health & Code Wiki',
+    caption: 'Code Graph · asyncode-wiki:// → FR',
     startSec: 10,
   },
   {
@@ -47,7 +47,7 @@ export const VSCODE_VIDEO_CHAPTERS: readonly VsCodeVideoChapter[] = [
 const VSCODE_CINEMA_TITLE =
   'VS Code Extension · Dispatch · Multi-Project · Code Wiki · Virtual Diff';
 const VSCODE_CINEMA_ARIA_LABEL =
-  'VS Code Extension walkthrough covering 5-second Code Dispatch, Multi-Project Cockpit without local clones, Code Wiki with Blast-Radius Graph, and Zero-Disruption Virtual Diff merge';
+  'VS Code Extension walkthrough across the multi-project cockpit: 5-second intake dispatch, remote repositories without local clones, Code Graph blast radius and Code Wiki (asyncode-wiki:// to FR), and Virtual Diff merge with zero git stash';
 
 function chapterIndexForTime(seconds: number): number {
   for (let i = VSCODE_VIDEO_CHAPTERS.length - 1; i >= 0; i -= 1) {
@@ -72,6 +72,7 @@ export default function VsCodeCinemaShowcase() {
     isPlaying,
     setIsPlaying,
     prefersReducedMotion,
+    preload,
     handleTogglePlayback,
     handleOpenLightbox,
     handleMediaClick,
@@ -138,7 +139,7 @@ export default function VsCodeCinemaShowcase() {
             muted
             loop
             playsInline
-            preload="metadata"
+            preload={preload}
             poster={VSCODE_EXTENSION_POSTER_SRC}
             width={1200}
             height={750}

@@ -18,9 +18,9 @@ export const VSCODE_ENV_POSTER_SRC = '/assets/video/vscode-envs-poster.png';
 
 const VSCODE_ENV_WINDOW_TITLE = 'VS Code · Live Environments & Click-to-PR';
 const VSCODE_ENV_VIDEO_ARIA_LABEL =
-  'VS Code extension demo showing remote preview environments, one-click branch start with live Output Channel logs, built-in Simple Browser with auto-authorized overlay, and Click-to-PR from the live UI';
+  'VS Code multi-project cockpit demo showing 3 remote repositories, SDLC stage progress bars (Specify, Design, Implement, Test Gate, Review, Visual Audit, PR), built-in Simple Browser preview, and Click-to-PR from the live UI';
 const VSCODE_ENV_CAPTION =
-  'Click any element in the Simple Browser overlay to attach DOM selector, route, and viewport directly to a new Feature Request.';
+  'Track remote projects across SDLC stages, open branch previews in Simple Browser, and click any UI element to attach DOM selector, route, and viewport to a new Feature Request.';
 
 export default function EnvironmentsClickToPr() {
   const {
@@ -28,6 +28,7 @@ export default function EnvironmentsClickToPr() {
     expandTriggerRef,
     isPlaying,
     prefersReducedMotion,
+    preload,
     handleTogglePlayback,
     handleOpenLightbox,
     handleMediaClick,
@@ -78,7 +79,7 @@ export default function EnvironmentsClickToPr() {
                 muted
                 loop
                 playsInline
-                preload="metadata"
+                preload={preload}
                 poster={VSCODE_ENV_POSTER_SRC}
                 width={1920}
                 height={1080}

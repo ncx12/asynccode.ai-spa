@@ -253,7 +253,7 @@ export default function QualityGate() {
                   <div className="how-window-body how-window-body--media">
                     <img
                       src={QUALITY_CODE_DIFF_IMG}
-                      alt="asyncode.ai changed files diff viewer showing modified application code, unified red and green Git diff lines, and per-task commit history for human-in-the-loop code review"
+                      alt="asyncode.ai changed-files diff viewer showing Application code vs. Specification filters, unified Git diff lines, and per-commit history for human-in-the-loop review"
                       width={1200}
                       height={750}
                       loading="lazy"
@@ -263,7 +263,8 @@ export default function QualityGate() {
                   </div>
 
                   <figcaption className="stream-caption">
-                    Built-in changed-code diff viewer - human-in-the-loop review before merge
+                    Unified changed-files diff viewer with Application code vs. Specification
+                    filters for human-in-the-loop review before merge.
                   </figcaption>
                 </figure>
               </div>
@@ -295,7 +296,7 @@ export default function QualityGate() {
               <div className="how-window-body how-window-body--media">
                 <img
                   src={QUALITY_LIVE_STREAM_IMG}
-                  alt="asyncode.ai Live Agent Stream showing Developer-1 applying mid-flight user guidance and passing the Deterministic Code Test Gate in real time"
+                  alt="asyncode.ai Live Agent Stream showing Code Graph inspection, mid-flight user steering, and a passing Deterministic Code Test Gate in real time"
                   width={1200}
                   height={750}
                   loading="lazy"
@@ -305,7 +306,8 @@ export default function QualityGate() {
               </div>
 
               <figcaption className="stream-caption">
-                Live agent stream &amp; mid-flight steering in the panel
+                Live agent stream with Code Graph context, mid-flight steering, and Deterministic
+                Code Test Gate output.
               </figcaption>
             </figure>
           </div>

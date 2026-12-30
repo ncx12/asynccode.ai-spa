@@ -112,8 +112,8 @@ export const HOW_STAGES: readonly HowStage[] = [
     windowTitle: 'new-ticket',
     screenshot: {
       src: '/assets/img/how/stage-01-delegate.png',
-      alt: 'asyncode.ai panel showing the Feature Requests board and AI Assistant drafting a new onboarding walkthrough ticket with SpecKit auto-tiering',
-      caption: 'AI Intake Assistant turns plain-language requirements into a structured Feature Request draft.',
+      alt: 'asyncode.ai Intake view showing the Feature Requests board and AI Intake Assistant scoping a multi-project ticket with complexity auto-tiering',
+      caption: 'AI Intake Assistant turns plain-language requirements or a PRD into a scoped Feature Request draft with complexity tiering.',
       width: 1200,
       height: 750,
     },
@@ -166,8 +166,8 @@ export const HOW_STAGES: readonly HowStage[] = [
     windowTitle: 'spec artifacts',
     screenshot: {
       src: '/assets/img/how/stage-02-spec.png',
-      alt: 'asyncode.ai stage history showing Architect generating spec.md, plan.md, tasks.md and Designer producing the ui-spec.md contract',
-      caption: 'Architect (Claude Opus) and Designer (Claude Sonnet) publish spec.md, plan.md, tasks.md, and ui-spec.md with per-stage token telemetry.',
+      alt: 'asyncode.ai Spec/UI stage showing Architect mapping Code Graph blast radius into spec.md, plan.md, tasks.md and Designer producing ui-spec.md',
+      caption: 'Architect and Designer publish spec.md, plan.md, tasks.md, and ui-spec.md from your Code Graph with per-stage token telemetry.',
       width: 1200,
       height: 750,
     },
@@ -236,8 +236,8 @@ export const HOW_STAGES: readonly HowStage[] = [
     windowTitle: 'parallel worktrees',
     screenshot: {
       src: '/assets/img/how/stage-03-implement.png',
-      alt: 'asyncode.ai live implementation view with Developer-1 running in an isolated git worktree and streaming the Deterministic Code Test Gate in the Live Reasoning Terminal',
-      caption: 'Developer-1 (GPT-6.2 Sol) implements subtasks in an isolated git worktree while streaming live reasoning and Deterministic Code Test Gate checks.',
+      alt: 'asyncode.ai Implementation view with Developer-1 executing subtasks inside an isolated git worktree and streaming the Deterministic Code Test Gate',
+      caption: 'Developer agents implement subtasks in an isolated git worktree while streaming live reasoning and Deterministic Code Test Gate checks.',
       width: 1200,
       height: 750,
     },
@@ -288,8 +288,8 @@ export const HOW_STAGES: readonly HowStage[] = [
     windowTitle: 'review & merge',
     screenshot: {
       src: '/assets/img/how/stage-04-merge.png',
-      alt: 'asyncode.ai Pull Request #84 panel showing GitHub Gates Passed, CI checks 3/3, AI Reviewer VERDICT APPROVED, and Squash & Merge / Auto-merge controls',
-      caption: 'Cross-Model Review (GPT-6.2 Astra) verifies CI, visual audit, and mergeability-ready for one-click merge or Auto-merge.',
+      alt: 'asyncode.ai Review and Merge view showing passing CI checks, visual UI audit, Cross-Model Reviewer APPROVED verdict, and Squash & Merge or Auto-merge controls',
+      caption: 'Cross-Model Review verifies CI, visual audit on *.asyncode.dev, and mergeability — ready for one-click merge or Auto-merge.',
       width: 1200,
       height: 750,
     },
