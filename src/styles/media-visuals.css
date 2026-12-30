@@ -1,0 +1,443 @@
+/* ── Lekkie wizualizacje UI/SVG dla Code Health i zamkniętej pętli SDLC ── */
+
+.media-diagram {
+  margin: var(--space-24) 0 0;
+  padding: var(--space-20);
+  background: var(--color-bg-soft);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  color: var(--color-fg);
+  min-width: 0;
+}
+
+.sdlc-loop-diagram {
+  margin: 0 0 var(--space-32);
+}
+
+.media-diagram-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8);
+  padding-bottom: var(--space-12);
+  margin-bottom: var(--space-16);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.media-diagram-eyebrow {
+  font-family: var(--font-mono);
+  font-size: var(--text-eyebrow);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-fg-subtle);
+}
+
+.media-diagram-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--space-4) var(--space-12);
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-border);
+  background: var(--color-bg-card);
+  font-family: var(--font-mono);
+  font-size: var(--text-eyebrow);
+  color: var(--color-fg-muted);
+}
+
+/* ── CodeHealthDiagram (4-step pipeline) ── */
+
+.code-health-diagram-flow {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-16);
+}
+
+.code-health-diagram-node {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding: var(--space-16);
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  min-width: 0;
+  transition: border-color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.code-health-diagram-node:hover {
+  border-color: var(--color-border-hover);
+  background: var(--color-bg-card-hover);
+}
+
+.code-health-diagram-node-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8);
+}
+
+.media-diagram-step-num {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-fg-subtle);
+}
+
+.code-health-diagram-svg {
+  display: block;
+  width: 100%;
+  max-width: 120px;
+  height: auto;
+  color: var(--color-fg-subtle);
+}
+
+.media-svg-stroke {
+  stroke: var(--color-fg-subtle);
+}
+
+.media-svg-stroke-muted {
+  stroke: var(--color-border-hover);
+}
+
+.media-svg-surface {
+  fill: var(--color-bg-soft);
+  stroke: var(--color-border-hover);
+}
+
+.media-svg-brand-fill {
+  fill: var(--color-accent-brand-soft);
+  stroke: var(--color-accent-brand);
+}
+
+.media-svg-brand-stroke {
+  stroke: var(--color-accent-brand);
+}
+
+.media-svg-info-fill {
+  fill: var(--color-accent-info-soft);
+  stroke: var(--color-accent-info);
+}
+
+.media-svg-success-fill {
+  fill: var(--color-accent-success-soft);
+  stroke: var(--color-accent-success);
+}
+
+.media-svg-success-bar {
+  fill: var(--color-accent-success);
+}
+
+.media-svg-muted-bar {
+  fill: var(--color-border-hover);
+}
+
+.media-diagram-node-title {
+  font-size: var(--text-small);
+  font-weight: 600;
+  line-height: var(--lh-subhead);
+  color: var(--color-fg);
+}
+
+.media-diagram-meta {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  line-height: 1.45;
+  color: var(--color-fg-muted);
+  overflow-wrap: anywhere;
+}
+
+/* ── SdlcLoopDiagram (3-zone multi-project closed loop) ── */
+
+.sdlc-diagram-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1fr) minmax(0, 1.35fr);
+  gap: var(--space-16);
+  align-items: stretch;
+}
+
+.sdlc-zone {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  padding: var(--space-16);
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  min-width: 0;
+}
+
+.sdlc-zone-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8);
+}
+
+.sdlc-zone-label {
+  font-family: var(--font-mono);
+  font-size: var(--text-eyebrow);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-fg-subtle);
+}
+
+.sdlc-zone-body {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  min-width: 0;
+  flex: 1;
+}
+
+.sdlc-source-list,
+.sdlc-worktree-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  flex: 1;
+  min-width: 0;
+}
+
+.sdlc-source-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  padding: var(--space-8) var(--space-12);
+  background: var(--color-bg-soft);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  color: var(--color-fg);
+  min-width: 0;
+}
+
+.sdlc-source-chip svg {
+  flex-shrink: 0;
+  color: var(--color-fg-subtle);
+}
+
+.sdlc-zone-connector {
+  flex-shrink: 0;
+  width: 28px;
+  height: 76px;
+  color: var(--color-border-hover);
+}
+
+.sdlc-worktree-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8);
+  padding: var(--space-8) var(--space-12);
+  background: var(--color-bg-soft);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  min-width: 0;
+}
+
+.sdlc-worktree-item[data-tone='info'] {
+  border-color: var(--color-accent-info);
+  background: var(--color-accent-info-soft);
+}
+
+.sdlc-worktree-code {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--color-fg);
+  overflow-wrap: anywhere;
+}
+
+.sdlc-worktree-tag {
+  flex-shrink: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-eyebrow);
+  color: var(--color-fg-subtle);
+}
+
+.sdlc-worktree-item[data-tone='info'] .sdlc-worktree-tag {
+  color: var(--color-accent-info);
+}
+
+.sdlc-stage-pills {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+  align-content: flex-start;
+}
+
+.sdlc-stage-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  padding: var(--space-4) var(--space-12);
+  background: var(--color-bg-soft);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-xs);
+  color: var(--color-fg);
+  min-width: 0;
+}
+
+.sdlc-stage-pill[data-tone='success'] {
+  border-color: var(--color-accent-success);
+  background: var(--color-accent-success-soft);
+  color: var(--color-accent-success-on-soft);
+}
+
+.sdlc-stage-pill[data-loops-back='true'] {
+  border-color: var(--color-accent-brand);
+  background: var(--color-accent-brand-soft);
+}
+
+.sdlc-stage-pill-num {
+  font-family: var(--font-mono);
+  font-size: var(--text-eyebrow);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-fg-subtle);
+}
+
+.sdlc-stage-pill[data-tone='success'] .sdlc-stage-pill-num {
+  color: var(--color-accent-success-on-soft);
+}
+
+.sdlc-stage-pill[data-loops-back='true'] .sdlc-stage-pill-num {
+  color: var(--color-accent-brand);
+}
+
+/* ── Shared feedback return bar & figcaption ── */
+
+.media-diagram-return {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  margin-top: var(--space-16);
+  padding: var(--space-8) var(--space-12);
+  background: var(--color-bg-card);
+  border: 1px dashed var(--color-border-hover);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--color-fg-muted);
+  min-width: 0;
+}
+
+.media-diagram-return--brand {
+  border-color: var(--color-accent-brand);
+  background: var(--color-accent-brand-soft);
+  color: var(--color-fg);
+}
+
+.media-diagram-return-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: var(--color-accent-brand);
+}
+
+.media-diagram-return-text {
+  overflow-wrap: anywhere;
+}
+
+.media-diagram-caption {
+  margin-top: var(--space-12);
+  font-size: var(--text-xs);
+  line-height: var(--lh-body);
+  color: var(--color-fg-muted);
+  max-width: 72ch;
+}
+
+/* ── Responsive breakpoints ── */
+
+@media (max-width: 1023px) {
+  .code-health-diagram-flow {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .sdlc-diagram-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .sdlc-zone--loop {
+    grid-column: 1 / -1;
+  }
+
+  .sdlc-zone-connector {
+    display: none;
+  }
+}
+
+@media (max-width: 639px) {
+  .media-diagram {
+    padding: var(--space-16);
+  }
+
+  .code-health-diagram-flow,
+  .sdlc-diagram-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-12);
+  }
+
+  .sdlc-zone--loop {
+    grid-column: auto;
+  }
+}
+
+/* ── Reduced motion & High Contrast (forced-colors) ── */
+
+@media (prefers-reduced-motion: reduce) {
+  .code-health-diagram-node {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .media-diagram,
+  .code-health-diagram-node,
+  .sdlc-zone,
+  .sdlc-source-chip,
+  .sdlc-worktree-item,
+  .sdlc-stage-pill,
+  .media-diagram-badge,
+  .media-diagram-return {
+    border-color: CanvasText;
+    background: Canvas;
+    color: CanvasText;
+  }
+
+  .code-health-diagram-svg,
+  .sdlc-zone-connector,
+  .media-diagram-return-icon {
+    color: CanvasText;
+  }
+
+  .media-svg-stroke,
+  .media-svg-stroke-muted,
+  .media-svg-surface,
+  .media-svg-brand-fill,
+  .media-svg-brand-stroke,
+  .media-svg-info-fill,
+  .media-svg-success-fill {
+    stroke: CanvasText;
+    fill: Canvas;
+  }
+
+  .media-svg-success-bar,
+  .media-svg-muted-bar {
+    fill: CanvasText;
+  }
+}
