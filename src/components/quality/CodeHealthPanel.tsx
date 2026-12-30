@@ -6,6 +6,7 @@ import {
   type CodeHealthItemId,
 } from '../../constants/codeHealth';
 import StrokeIcon from '../icons/StrokeIcon';
+import CodeHealthDiagram from './CodeHealthDiagram';
 
 const CODE_HEALTH_ITEM_ICONS: Record<CodeHealthItemId, ReactNode> = {
   'code-graph': (
@@ -71,6 +72,7 @@ export default function CodeHealthPanel() {
           ))}
         </ul>
       )}
+      <CodeHealthDiagram />
     </article>
   );
 }

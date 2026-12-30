@@ -8,6 +8,7 @@ import { useScrollParallax } from '../hooks/useScrollParallax';
 import { HOW_GRID_SCROLL_PARALLAX_PX } from '../lib/parallax';
 import HowStageList from './how-it-works/HowStageList';
 import HowStepper from './how-it-works/HowStepper';
+import SdlcLoopDiagram from './how-it-works/SdlcLoopDiagram';
 import { useHowLayoutMode } from './how-it-works/useHowLayoutMode';
 import StrokeIcon from './icons/StrokeIcon';
 
@@ -86,6 +87,8 @@ export default function HowItWorks() {
             })}
           </ol>
         )}
+
+        <SdlcLoopDiagram />
 
         {layoutMode === 'tabs' ? <HowStepper /> : <HowStageList />}
 
