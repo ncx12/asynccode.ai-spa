@@ -44,8 +44,9 @@ export default function AdaptiveCostEngine() {
             One complexity slider sizes the process, the models, and the spend.
           </h2>
           <p className="section-lead">
-            Drag the slider from 1 to 10 to see the spec track, artifacts, per-role model routing,
-            and KV-cache savings adapt live in one view.
+            Drag the slider from 1 to 10 to see the spec track, artifacts, per-role model routing, and
+            KV-cache savings adapt live in one view. Model ranges can be set per project
+            or per ticket.
           </p>
         </header>
 

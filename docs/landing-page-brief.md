@@ -98,6 +98,8 @@ Lead with the engineer guiding agents, reviewing diffs and merging from VS Code.
 
 ### 5. How it works
 
+Show the seven stages from Intake through Spec/UI, Implementation, Quality Gate, Preview and Merge to Maintenance. Compare runs after merge and turn an insight into the next Feature Request. Use four interactive steps to explore delivery.
+
 1. **Connect Repo & Delegate** — select the repository and describe the change.
 2. **Architecture, Spec & UI Contract** — inspect affected code and review `spec.md`, `plan.md`, `tasks.md` and, where relevant, `ui-spec.md`.
 3. **Parallel Implementation in Isolated Worktrees** — run independent work together and respect dependencies.
@@ -108,6 +110,8 @@ Explain how Factory Constitutions apply SOLID, DRY, KISS and Zero Placeholder ru
 ### 6. Quality Gate
 
 “Deterministic tests first. A second model next. You stay in control throughout.” Show the Deterministic Code Test Gate before Cross-Model Review. A reviewer from a different model family audits the work. Engineers can inspect the live stream, answer questions and request targeted changes.
+
+Code Health connects Code Graph blast radius checks before planning, Code Wiki, Factory Constitutions and run evidence from Time Points and the AI Telemetry Analyst.
 
 ### 7. Cost Control
 
@@ -123,7 +127,7 @@ Explain how Factory Constitutions apply SOLID, DRY, KISS and Zero Placeholder ru
 
 ### 10. Comparison
 
-“Why teams choose an async factory over single-agent tools.” Compare IDE assistants, coding agents and PR review bots on concrete capabilities such as “Full specs & PRDs before code”. Keep the use-case cards within Comparison, including “Software Houses & Agencies” and “SaaS Product Teams (5–50)”.
+“Why teams choose an async factory over single-agent tools.” Lead the 13 rows with “Closed-loop SDLC (intake → merge → next ticket)” and include “Code Health context (Code Graph blast radius + Code Wiki)”. Compare IDE assistants, coding agents and PR review bots on concrete capabilities such as “Full specs & PRDs before code”. Keep the use-case cards within Comparison, including “Software Houses & Agencies” and “SaaS Product Teams (5–50)”.
 
 ### 11. Pricing
 
@@ -139,7 +143,7 @@ Explain how Factory Constitutions apply SOLID, DRY, KISS and Zero Placeholder ru
 
 ### 12. Final CTA
 
-“Ready to ship across multiple remotes from one place?” Pair “Start in 2 minutes” with “Start free ($0 · $5 AI credits)” and “Book a live demo”.
+“Ready to close the loop on your next ticket?” Show how to follow one ticket through review and preview, inspect costs and decide what to merge. Pair “Start in 2 minutes” with “Start free ($0 · $5 AI credits)” and “Book a live demo”.
 
 ### Footer
 

@@ -1,6 +1,7 @@
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import App from '../src/App';
 import QualityGate from '../src/components/QualityGate';
 import CodeHealthPanel from '../src/components/quality/CodeHealthPanel';
 import {
@@ -133,4 +134,29 @@ describe('Code Health constants and panel (#755 T002)', () => {
     expect(layout!.compareDocumentPosition(panel!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(section!.querySelectorAll('[style]')).toHaveLength(0);
   });
+});
+
+it('keeps the landing page narrative consistent from intake to the next ticket', () => {
+  act(() => root!.render(<App />));
+  const main = container!.querySelector('main')!;
+  const headings = Array.from(main.querySelectorAll('h2'), (h2) =>
+    h2.textContent!.replace(/\s+/g, ' ').trim(),
+  );
+  expect(new Set(headings).size).toBe(headings.length);
+
+  const sections = Array.from(main.querySelectorAll(':scope > section'));
+  expect(sections.map(({ id }) => id)).toEqual([
+    'hero', 'shift', 'vscode', 'ai-assistant', 'how', 'quality',
+    'cost-control', 'telemetry', 'proof', 'comparison', 'pricing', 'contact',
+  ]);
+  for (const section of sections) {
+    const copy = section.textContent!.replace(/\s+/g, ' ');
+    if (!['hero', 'vscode'].includes(section.id)) {
+      expect(copy).not.toMatch(/multiple remotes from one place/i);
+    }
+    if (section.matches('#how, #how ~ section')) {
+      for (const phrase of FORBIDDEN_PHRASES) expect(copy).not.toMatch(phrase);
+    }
+  }
+  expect(main.querySelector('#comparison')?.textContent).toContain('Closed-loop SDLC');
 });

@@ -55,7 +55,10 @@ describe('costControl pure tier functions and constants', () => {
       'Step 0 Escape Hatch',
       'Manual override',
     ]);
-    expect(CODE_GRAPH_POINTS).toHaveLength(3);
+    expect(CODE_GRAPH_POINTS).toEqual([
+      'A narrow, single-module change stays on Fast-Track at a lower tier.',
+      'A wide blast radius moves the ticket to Full Spec with stronger models.',
+    ]);
   });
 
   describe('clampTier', () => {
@@ -446,12 +449,10 @@ describe('AdaptiveCostEngine interactive control plane', () => {
       Array.from(modeCard?.querySelectorAll('.cost-modes-list > li .cost-modes-title') ?? [], (el) => el.textContent),
     ).toEqual(['Auto classifier', 'Step 0 Escape Hatch', 'Manual override']);
     expect(modeCard?.querySelector('h4.cost-modes-subhead')?.textContent).toBe(
-      'Code Graph & blast radius',
+      'Scope signals',
     );
     const graphItems = Array.from(modeCard?.querySelectorAll('.cost-graph-list > li') ?? []);
-    expect(graphItems).toHaveLength(3);
-    expect(modeCard?.textContent).toContain('DRY');
-    expect(modeCard?.textContent).toContain('Full Spec');
+    expect(graphItems.map((item) => item.textContent)).toEqual(CODE_GRAPH_POINTS);
 
     expect(section.querySelector('form, button, a, [style], h5, h6')).toBeNull();
   });

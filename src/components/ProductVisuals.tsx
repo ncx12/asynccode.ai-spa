@@ -129,8 +129,9 @@ export default function ProductVisuals() {
             Every decision, diff, and cent accounted for.
           </h2>
           <p className="section-lead">
-            Inspect cost, cache efficiency, review iterations, and stage durations across every
-            ticket from initial specification to merge.
+            Inspect cost, cache efficiency, review iterations, and stage durations across every ticket
+            from initial specification to merge, then feed what you learn into the next
+            request.
           </p>
         </header>
 

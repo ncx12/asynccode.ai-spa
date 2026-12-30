@@ -15,7 +15,7 @@ export default function ModeSelectionCard() {
       </ul>
 
       <div className="cost-modes-graph">
-        <h4 className="cost-modes-subhead">Code Graph &amp; blast radius</h4>
+        <h4 className="cost-modes-subhead">Scope signals</h4>
         <ul className="cost-graph-list">
           {CODE_GRAPH_POINTS.map((point) => (
             <li key={point} className="cost-graph-item">

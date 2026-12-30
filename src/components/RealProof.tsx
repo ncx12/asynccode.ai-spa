@@ -47,7 +47,8 @@ export default function RealProof() {
               Asyncode built asyncode.ai in 1 day.
             </h2>
             <p className="section-lead proof-credibility">
-              <em>Asyncode builds Asyncode.</em> This page is the case study.
+              <em>Asyncode builds Asyncode.</em> This page is the case study: every section shipped
+              through the same closed loop.
             </p>
           </header>
 

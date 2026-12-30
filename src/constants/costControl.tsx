@@ -232,7 +232,6 @@ export const MODE_SELECTION_RULES: readonly ModeSelectionRule[] = [
 ];
 
 export const CODE_GRAPH_POINTS: readonly string[] = [
-  'Architecture map read before coding so agents respect module boundaries up front.',
-  'Reuse of canonical modules (DRY) instead of duplicating helpers or business logic.',
-  'A wide blast radius routes the ticket to Full Spec and triggers a deeper audit.',
+  'A narrow, single-module change stays on Fast-Track at a lower tier.',
+  'A wide blast radius moves the ticket to Full Spec with stronger models.',
 ];
