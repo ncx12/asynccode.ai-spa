@@ -437,6 +437,8 @@ describe('VideoLightbox & expandable video players', () => {
       expect(css).toContain('cursor: zoom-in');
       expect(css).toContain('position: fixed');
       expect(css).toContain('object-fit: contain');
+      expect(css).toContain(".video-lightbox__video[data-aspect='16-9']");
+      expect(css).toContain('aspect-ratio: 16 / 9');
       expect(css).toContain('@media (max-width: 640px)');
       expect(css).toContain('@media (prefers-reduced-motion: reduce)');
       expect(css).toContain('animation: none');
@@ -461,6 +463,8 @@ describe('VideoLightbox & expandable video players', () => {
         videoSelector: 'video.hero-product-video',
         expectedSrc: HERO_DEMO_VIDEO_SRC,
         expectedType: 'video/webm',
+        expectedAspect: '16-10',
+        expectedPreload: 'metadata',
       },
       {
         name: 'AiAssistantShowcase',
@@ -469,6 +473,8 @@ describe('VideoLightbox & expandable video players', () => {
         videoSelector: 'video.assistant-video',
         expectedSrc: AI_ASSISTANT_VIDEO_SRC,
         expectedType: 'video/webm',
+        expectedAspect: '16-10',
+        expectedPreload: 'none',
       },
       {
         name: 'VsCodeCinemaShowcase',
@@ -477,6 +483,8 @@ describe('VideoLightbox & expandable video players', () => {
         videoSelector: 'video.vscode-cinema-video',
         expectedSrc: VSCODE_EXTENSION_VIDEO_SRC,
         expectedType: 'video/webm',
+        expectedAspect: '16-10',
+        expectedPreload: 'none',
       },
       {
         name: 'EnvironmentsClickToPr',
@@ -485,6 +493,8 @@ describe('VideoLightbox & expandable video players', () => {
         videoSelector: 'video.vscode-env-video',
         expectedSrc: VSCODE_ENV_VIDEO_SRC,
         expectedType: 'video/mp4',
+        expectedAspect: '16-9',
+        expectedPreload: 'none',
       },
       {
         name: 'ProductVisuals (Config Checkpoints)',
@@ -493,12 +503,22 @@ describe('VideoLightbox & expandable video players', () => {
         videoSelector: 'video.telemetry-checkpoints-video',
         expectedSrc: TIME_POINTS_VIDEO_SRC,
         expectedType: 'video/webm',
+        expectedAspect: '16-10',
+        expectedPreload: 'none',
       },
     ] as const;
 
     it.each(players)(
-      'opens in-page lightbox, preserves playback continuity, and avoids Play/Pause collisions for $name',
-      ({ render, mediaSelector, videoSelector, expectedSrc, expectedType }) => {
+      'opens in-page lightbox with matching data-aspect, preload, playback continuity, and no Play/Pause collisions for $name',
+      ({
+        render,
+        mediaSelector,
+        videoSelector,
+        expectedSrc,
+        expectedType,
+        expectedAspect,
+        expectedPreload,
+      }) => {
         renderInProvider(render());
 
         const media = container.querySelector<HTMLElement>(mediaSelector);
@@ -512,6 +532,7 @@ describe('VideoLightbox & expandable video players', () => {
         );
 
         expect(video).not.toBeNull();
+        expect(video?.getAttribute('preload')).toBe(expectedPreload);
         expect(expandBtn).not.toBeNull();
         expect(expandBtn?.getAttribute('aria-label')?.trim().length).toBeGreaterThan(0);
         expect(playbackBtn).not.toBeNull();
@@ -531,7 +552,7 @@ describe('VideoLightbox & expandable video players', () => {
         expect(playbackBtn!.getAttribute('aria-pressed')).toBe('false');
         video!.currentTime = 6.5;
 
-        // Clicking video opens portaled lightbox with matching source and currentTime
+        // Clicking video opens portaled lightbox with matching source, data-aspect, and currentTime
         act(() => {
           video!.click();
         });
@@ -541,6 +562,7 @@ describe('VideoLightbox & expandable video players', () => {
         expect(dialog).not.toBeNull();
         expect(requestFullscreenSpy).not.toHaveBeenCalled();
         expect(document.body.style.overflow).toBe('hidden');
+        expect(lightboxVideo?.getAttribute('data-aspect')).toBe(expectedAspect);
         expect(lightboxVideo?.querySelector('source')?.getAttribute('src')).toBe(expectedSrc);
         expect(lightboxVideo?.querySelector('source')?.getAttribute('type')).toBe(expectedType);
         expect(lightboxVideo?.currentTime).toBeCloseTo(6.5, 2);
@@ -626,6 +648,155 @@ describe('VideoLightbox & expandable video players', () => {
       expect(getDialog()).not.toBeNull();
       expect(getLightboxPlaybackBtn()?.getAttribute('aria-pressed')).toBe('true');
       expect(playSpy).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('IntersectionObserver viewport preload & playback optimization', () => {
+    interface MockIntersectionController {
+      readonly options: IntersectionObserverInit | undefined;
+      readonly observed: Element[];
+      readonly disconnect: ReturnType<typeof vi.fn>;
+      trigger: (isIntersecting: boolean) => void;
+    }
+
+    function stubIntersectionObserver(): MockIntersectionController[] {
+      const controllers: MockIntersectionController[] = [];
+
+      class MockIntersectionObserver implements IntersectionObserver {
+        readonly root: Element | Document | null = null;
+        readonly rootMargin: string;
+        readonly thresholds: ReadonlyArray<number> = [0];
+        private readonly callback: IntersectionObserverCallback;
+        private readonly controller: MockIntersectionController;
+
+        constructor(callback: IntersectionObserverCallback, options?: IntersectionObserverInit) {
+          this.callback = callback;
+          this.rootMargin = options?.rootMargin ?? '0px';
+          const observed: Element[] = [];
+          const disconnect = vi.fn();
+          this.controller = {
+            options,
+            observed,
+            disconnect,
+            trigger: (isIntersecting: boolean) => {
+              const target = observed[0] ?? document.createElement('video');
+              this.callback(
+                [
+                  {
+                    isIntersecting,
+                    target,
+                    boundingClientRect: target.getBoundingClientRect(),
+                    intersectionRatio: isIntersecting ? 1 : 0,
+                    intersectionRect: target.getBoundingClientRect(),
+                    rootBounds: null,
+                    time: Date.now(),
+                  } as IntersectionObserverEntry,
+                ],
+                this,
+              );
+            },
+          };
+          controllers.push(this.controller);
+        }
+
+        observe(target: Element): void {
+          this.controller.observed.push(target);
+        }
+
+        unobserve(): void {}
+
+        disconnect(): void {
+          this.controller.disconnect();
+        }
+
+        takeRecords(): IntersectionObserverEntry[] {
+          return [];
+        }
+      }
+
+      vi.stubGlobal('IntersectionObserver', MockIntersectionObserver);
+      return controllers;
+    }
+
+    it('promotes preload from none to metadata on intersection, pauses off-screen, and resumes on return', () => {
+      const controllers = stubIntersectionObserver();
+      renderInProvider(<EnvironmentsClickToPr />);
+
+      const video = container.querySelector<HTMLVideoElement>('video.vscode-env-video')!;
+      const playbackBtn = container.querySelector<HTMLButtonElement>(
+        'button.hero-product-playback-btn',
+      )!;
+
+      expect(controllers).toHaveLength(1);
+      expect(controllers[0]!.options?.rootMargin).toBe('250px 0px');
+      expect(controllers[0]!.observed).toContain(video);
+      expect(video.getAttribute('preload')).toBe('none');
+
+      // Leaving viewport pauses playback
+      pauseSpy.mockClear();
+      act(() => {
+        controllers[0]!.trigger(false);
+      });
+      expect(pauseSpy).toHaveBeenCalledTimes(1);
+      expect(playbackBtn.getAttribute('aria-pressed')).toBe('true');
+
+      // Returning to viewport switches preload to metadata and resumes playback
+      playSpy.mockClear();
+      act(() => {
+        controllers[0]!.trigger(true);
+      });
+      expect(video.getAttribute('preload')).toBe('metadata');
+      expect(playSpy).toHaveBeenCalledTimes(1);
+      expect(playbackBtn.getAttribute('aria-pressed')).toBe('false');
+    });
+
+    it('does not override a manual user pause when scrolling out and back into the viewport', () => {
+      const controllers = stubIntersectionObserver();
+      renderInProvider(<AiAssistantShowcase />);
+
+      const playbackBtn = container.querySelector<HTMLButtonElement>(
+        'button.hero-product-playback-btn',
+      )!;
+
+      // User manually pauses the video
+      act(() => {
+        playbackBtn.click();
+      });
+      expect(playbackBtn.getAttribute('aria-pressed')).toBe('true');
+
+      playSpy.mockClear();
+      act(() => {
+        controllers[0]!.trigger(false);
+      });
+      act(() => {
+        controllers[0]!.trigger(true);
+      });
+
+      expect(playSpy).not.toHaveBeenCalled();
+      expect(playbackBtn.getAttribute('aria-pressed')).toBe('true');
+    });
+
+    it('keeps video paused on viewport intersection when prefers-reduced-motion: reduce is active', () => {
+      stubMatchMedia(true);
+      const controllers = stubIntersectionObserver();
+      renderInProvider(<ProductVisuals />);
+
+      const video = container.querySelector<HTMLVideoElement>('video.telemetry-checkpoints-video')!;
+      const playbackBtn = container.querySelector<HTMLButtonElement>(
+        'button.hero-product-playback-btn',
+      )!;
+
+      expect(video.getAttribute('preload')).toBe('none');
+      expect(playbackBtn.getAttribute('aria-pressed')).toBe('true');
+
+      playSpy.mockClear();
+      act(() => {
+        controllers[0]!.trigger(true);
+      });
+
+      expect(video.getAttribute('preload')).toBe('metadata');
+      expect(playSpy).not.toHaveBeenCalled();
+      expect(playbackBtn.getAttribute('aria-pressed')).toBe('true');
     });
   });
 });
