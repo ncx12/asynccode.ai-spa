@@ -14,20 +14,20 @@ export interface ShiftColumn {
 const SHIFT_COLUMNS: readonly ShiftColumn[] = [
   {
     id: 'synchronous',
-    badge: 'SYNCHRONOUS WORKFLOW',
-    title: 'Synchronous AI Tools',
+    badge: 'SINGLE-IDE ASSISTANT',
+    title: 'Single IDE Assistant',
     subtitle: '(IDE Copilots & Terminal Agents)',
     points: [
-      'One engineer babysits one prompt loop at a time.',
-      'Context drifts across long sessions; single models miss their own blind spots.',
-      'No specification contract before editing production files.',
-      'Hard to delegate from Product, QA, or CTO level without opening an IDE.',
+      'One engineer is tied to one local branch and one prompt loop at a time.',
+      'Switching projects forces manual branch juggling, git stash, and lost engineering flow.',
+      'No shared specification or UI contract before edits touch production files.',
+      'Long single-model sessions drift and keep Product or QA outside the delivery loop.',
     ],
   },
   {
     id: 'asynchronous',
-    badge: 'ASYNCHRONOUS FACTORY',
-    title: 'Asynchronous Software Factory',
+    badge: 'CLOSED-LOOP SDLC',
+    title: 'Closed-Loop Multi-Project SDLC',
     subtitle: (
       <>
         (<code>asyncode.ai</code>)
@@ -36,17 +36,17 @@ const SHIFT_COLUMNS: readonly ShiftColumn[] = [
     emphasized: true,
     points: [
       <>
-        Run tickets in parallel across multiple remotes from one place, each in an isolated <code>git worktree</code>.
+        One engineer orchestrates parallel tickets across multiple remote repos, each in an isolated <code>git worktree</code>.
       </>,
       <>
-        Explicit artifacts before code: <code>spec.md</code>, <code>ui-spec.md</code>,{' '}
+        Closed-loop artifacts before code: <code>spec.md</code>, <code>ui-spec.md</code>,{' '}
         <code>plan.md</code>, and atomic <code>tasks.md</code>.
       </>,
-      'Independent cross-model review catches regressions and drives automated fix loops.',
-      'Engineers use live streams to steer agents mid-task, answer questions at Q&A checkpoints, and track costs per PR.',
+      'Deterministic test gate followed by independent cross-model review with capped fix loops.',
+      'Live streams, Q&A checkpoints, and per-branch *.asyncode.dev previews keep the engineer in control.',
       <>
-        No need to leave VS Code: the native extension and MCP Server bring the async factory, Virtual
-        Diffs, and Collision Radar right alongside your local work.
+        Stay in VS Code: the native extension and MCP Server bring Virtual Diffs, File-Collision
+        Radar, and Code Wiki right alongside your local work.
       </>,
     ],
   },
