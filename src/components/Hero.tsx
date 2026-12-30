@@ -11,11 +11,11 @@ import { useHeroTilt } from '../hooks/useHeroTilt';
 import { PANEL_REGISTER_FREE_URL } from '../constants/navigation';
 
 export const HERO_VALUE_ITEMS: readonly string[] = [
-  'Free $0 · BYOK 0% markup',
-  'PO in Web ↔ Engineer in VS Code',
-  'Deterministic Test Gate + Cross-Model Review',
-  'Code Wiki + Blast-Radius Graph',
-  'Per-branch *.asyncode.dev previews',
+  'Closed-loop SDLC: Intake → Preview → Merge',
+  'PO in Web ↔ Engineer in VS Code + MCP',
+  'Multiple GitHub, GitLab & local repos',
+  'Parallel git worktrees · Adaptive multi-LLM',
+  'Test Gate, Cross-Model Review & *.asyncode.dev',
 ];
 
 export default function Hero() {
@@ -35,7 +35,7 @@ export default function Hero() {
       <div className="hero-section-blend" aria-hidden="true" />
       <div className="container hero-grid">
         <div className="hero-copy">
-          <span className="hero-eyebrow">AUTONOMOUS SPEC-TO-PR SOFTWARE FACTORY · ONE ENGINEER, MULTIPLE REMOTE PROJECTS · WEB + VS CODE + MCP</span>
+          <span className="hero-eyebrow">CLOSED-LOOP SDLC PLATFORM · ONE ENGINEER, MULTIPLE REMOTE PROJECTS · WEB + VS CODE + MCP</span>
           <h1 id="hero-heading" className="hero-title">
             Stay in the engineering flow.{' '}
             <span className="hero-title-line">
@@ -43,8 +43,9 @@ export default function Hero() {
             </span>
           </h1>
           <p className="hero-lead">
-            <strong>asyncode.ai</strong> brings your remote repositories together. Connect any GitHub or GitLab repo.
-            Each ticket runs in an isolated <code>git worktree</code> with cross-model review by{' '}
+            <strong>asyncode.ai</strong> is a closed-loop SDLC platform for managing multiple projects across
+            GitHub, GitLab, or local repos. Run features in parallel, each in an isolated <code>git worktree</code>.
+            The platform routes tasks by complexity across{' '}
             <strong>Claude, OpenAI, and Gemini</strong>.{' '}
             <strong className="hero-lead-highlight">
               Guide agents, review diffs, and merge from{' '}
@@ -62,7 +63,7 @@ export default function Hero() {
               Book a live demo
             </a>
           </div>
-          <p className="hero-cta-note">No credit card required</p>
+          <p className="hero-cta-note">No credit card required · BYOK (0% markup) or Managed AI</p>
           <ul className="hero-arch-strip" aria-label="Why teams start today">
             {HERO_VALUE_ITEMS.map((item) => (
               <li key={item} className="hero-arch-item">
