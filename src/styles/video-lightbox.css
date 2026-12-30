@@ -220,6 +220,10 @@
   background: var(--color-bg);
 }
 
+.video-lightbox__video[data-aspect='16-9'] {
+  aspect-ratio: 16 / 9;
+}
+
 /* ── Mobile & small viewport adjustments ────────────────────────────────── */
 
 @media (max-width: 640px) {

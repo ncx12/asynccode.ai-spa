@@ -57,6 +57,7 @@ export interface UseExpandableVideoOptions {
   readonly ariaLabel: string;
   readonly width?: number;
   readonly height?: number;
+  readonly eager?: boolean;
   readonly onSyncTime?: (currentTime: number) => void;
 }
 
@@ -66,10 +67,13 @@ export interface UseExpandableVideoResult {
   readonly isPlaying: boolean;
   readonly setIsPlaying: Dispatch<SetStateAction<boolean>>;
   readonly prefersReducedMotion: boolean;
+  readonly preload: 'metadata' | 'none';
   readonly handleTogglePlayback: (event?: MouseEvent<HTMLButtonElement>) => void;
   readonly handleOpenLightbox: (event?: MouseEvent<HTMLElement>) => void;
   readonly handleMediaClick: (event: MouseEvent<HTMLElement>) => void;
 }
+
+const VIEWPORT_OBSERVER_ROOT_MARGIN = '250px 0px';
 
 export function useExpandableVideo({
   src,
@@ -79,6 +83,7 @@ export function useExpandableVideo({
   ariaLabel,
   width,
   height,
+  eager = false,
   onSyncTime,
 }: UseExpandableVideoOptions): UseExpandableVideoResult {
   const { openVideoLightbox } = useVideoLightbox();
@@ -86,7 +91,12 @@ export function useExpandableVideo({
   const expandTriggerRef = useRef<HTMLButtonElement>(null);
   const prefersReducedMotion = prefersReducedMotionNow();
   const [isPlaying, setIsPlayingState] = useState<boolean>(() => !prefersReducedMotion);
+  const [preload, setPreload] = useState<'metadata' | 'none'>(() =>
+    eager ? 'metadata' : 'none',
+  );
   const isPlayingRef = useRef<boolean>(isPlaying);
+  const userPausedRef = useRef<boolean>(false);
+  const isLightboxOpenRef = useRef<boolean>(false);
   const onSyncTimeRef = useRef(onSyncTime);
 
   onSyncTimeRef.current = onSyncTime;
@@ -100,11 +110,56 @@ export function useExpandableVideo({
   }, []);
 
   useEffect(() => {
+    if (eager) {
+      setPreload('metadata');
+    }
+  }, [eager]);
+
+  useEffect(() => {
     const video = videoRef.current;
     if (!video || !prefersReducedMotionNow()) return;
 
     video.pause?.();
     setIsPlaying(false);
+  }, [setIsPlaying]);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video || typeof IntersectionObserver !== 'function') return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[entries.length - 1];
+        if (!entry) return;
+
+        if (entry.isIntersecting) {
+          setPreload('metadata');
+          if (
+            !userPausedRef.current &&
+            !isLightboxOpenRef.current &&
+            !prefersReducedMotionNow() &&
+            !isPlayingRef.current
+          ) {
+            const playPromise = video.play?.();
+            setIsPlaying(true);
+            if (playPromise && typeof playPromise.catch === 'function') {
+              playPromise.catch(() => {
+                setIsPlaying(false);
+              });
+            }
+          }
+        } else if (isPlayingRef.current) {
+          video.pause?.();
+          setIsPlaying(false);
+        }
+      },
+      { rootMargin: VIEWPORT_OBSERVER_ROOT_MARGIN },
+    );
+
+    observer.observe(video);
+    return () => {
+      observer.disconnect();
+    };
   }, [setIsPlaying]);
 
   const handleTogglePlayback = useCallback(
@@ -114,9 +169,12 @@ export function useExpandableVideo({
       if (!video) return;
 
       if (isPlayingRef.current) {
+        userPausedRef.current = true;
         video.pause?.();
         setIsPlaying(false);
       } else {
+        userPausedRef.current = false;
+        setPreload('metadata');
         const playPromise = video.play?.();
         setIsPlaying(true);
         if (playPromise && typeof playPromise.catch === 'function') {
@@ -136,6 +194,8 @@ export function useExpandableVideo({
       const currentTime =
         video && Number.isFinite(video.currentTime) ? video.currentTime : 0;
 
+      isLightboxOpenRef.current = true;
+
       openVideoLightbox({
         src,
         type,
@@ -149,6 +209,9 @@ export function useExpandableVideo({
         sourceVideo: video,
         triggerElement: expandTriggerRef.current,
         onSyncBack: ({ currentTime: syncedTime, isPlaying: syncedPlaying }) => {
+          isLightboxOpenRef.current = false;
+          userPausedRef.current = !syncedPlaying;
+
           const targetVideo = videoRef.current;
           if (targetVideo && Number.isFinite(syncedTime)) {
             try {
@@ -166,6 +229,7 @@ export function useExpandableVideo({
           }
 
           if (syncedPlaying) {
+            setPreload('metadata');
             const playPromise = targetVideo.play?.();
             setIsPlaying(true);
             if (playPromise && typeof playPromise.catch === 'function') {
@@ -198,6 +262,7 @@ export function useExpandableVideo({
     isPlaying,
     setIsPlaying,
     prefersReducedMotion,
+    preload,
     handleTogglePlayback,
     handleOpenLightbox,
     handleMediaClick,

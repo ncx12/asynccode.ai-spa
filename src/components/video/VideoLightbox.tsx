@@ -194,6 +194,10 @@ export default function VideoLightbox({ item, onClose }: VideoLightboxProps) {
     }
   };
 
+  const videoWidth = item.width ?? 1200;
+  const videoHeight = item.height ?? 750;
+  const videoAspect = videoWidth / videoHeight > 1.7 ? '16-9' : '16-10';
+
   return createPortal(
     <div
       className="video-lightbox"
@@ -241,13 +245,14 @@ export default function VideoLightbox({ item, onClose }: VideoLightboxProps) {
           <video
             ref={videoRef}
             className="video-lightbox__video"
+            data-aspect={videoAspect}
             muted
             loop
             playsInline
             preload="auto"
             poster={item.poster}
-            width={item.width ?? 1200}
-            height={item.height ?? 750}
+            width={videoWidth}
+            height={videoHeight}
             onLoadedMetadata={handleLoadedMetadata}
             aria-label={item.ariaLabel}
           >
