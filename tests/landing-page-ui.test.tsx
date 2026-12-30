@@ -139,14 +139,14 @@ describe('asyncode.ai EN technical landing - UI, content, and accessibility regr
       'IDE copilots speed up typing. They still bottleneck on one human per terminal.',
       'Product delegates from the browser. Engineers stay in the process across multiple remotes from VS Code.',
       'Start from a single ticket-or drop in a full PRD.',
-      'Not one model guessing. A team of specialised agents, each checked by another.',
+      'One closed loop, from intake to merge-and back into the next ticket.',
       'Deterministic tests first. A second model next. You stay in control throughout.',
       'One complexity slider sizes the process, the models, and the spend.',
       'Every decision, diff, and cent accounted for.',
       'Asyncode built asyncode.ai in 1 day.',
       'Why teams choose an async factory over single-agent tools.',
       'Plans for every stage of your backlog.',
-      'Ready to ship across multiple remotes from one place?',
+      'Ready to close the loop on your next ticket?',
     ]);
   });
 
@@ -508,7 +508,7 @@ describe('asyncode.ai EN technical landing - UI, content, and accessibility regr
     ]);
     expect(telemetrySection.querySelector('.telemetry-analyst h3')?.textContent).toBe('AI Telemetry Analyst');
 
-    // Section 10: Comparison table (4 tool columns + 12 capability rows + lead + accessible table headers)
+    // Section 10: Comparison table (4 tool columns + 13 capability rows + lead + accessible table headers)
     const comparisonSection = container.querySelector('section#comparison')!;
     expect(comparisonSection.querySelector('.section-eyebrow')?.textContent?.trim()).toBe(
       'HOW WE COMPARE',
@@ -519,7 +519,7 @@ describe('asyncode.ai EN technical landing - UI, content, and accessibility regr
     expect(
       comparisonSection.querySelector('header .section-lead')?.textContent?.replace(/\s+/g, ' ').trim(),
     ).toBe(
-      'With asyncode.ai, you guide the software factory across multiple remotes from one place. Review specs, track costs, and decide which pull requests to merge.',
+      'IDE assistants help inside one editor session. asyncode.ai runs the whole loop (spec, tests, cross-model review, preview and merge) across several repositories in parallel, with the cost of every step on record.',
     );
     const table = comparisonSection.querySelector('table.comparison-table')!;
     expect(table).not.toBeNull();
@@ -537,6 +537,13 @@ describe('asyncode.ai EN technical landing - UI, content, and accessibility regr
     ]);
 
     const expectedRows = [
+      [
+        'Closed-loop SDLC (intake → merge → next ticket)',
+        'Per-session, in-editor',
+        'Task-scoped',
+        'Review stage only',
+        'Yes (AI Intake → spec → test gate → cross-model review → preview → merge → Time Points → follow-up FR)',
+      ],
       [
         'Asynchronous background execution',
         'No (IDE-bound)',
@@ -573,11 +580,11 @@ describe('asyncode.ai EN technical landing - UI, content, and accessibility regr
         'Yes (VS Code Extension + MCP Server)',
       ],
       [
-        'Code Wiki & Interactive Codebase Q&A',
+        'Code Health context (Code Graph blast radius + Code Wiki)',
         'Chat context only',
         'Web DeepWiki (Devin)',
         'No',
-        'Yes (Web + VS Code Sidebar + Insight → FR)',
+        'Yes (blast radius before planning + Code Wiki in Web & VS Code + Insight → FR)',
       ],
       [
         'End-to-end design flow + Preview URLs',
@@ -624,7 +631,7 @@ describe('asyncode.ai EN technical landing - UI, content, and accessibility regr
     ];
 
     const bodyRows = Array.from(table.querySelectorAll('tbody tr'));
-    expect(bodyRows).toHaveLength(12);
+    expect(bodyRows).toHaveLength(13);
     expect(
       bodyRows.map((row) =>
         Array.from(row.querySelectorAll('th[scope="row"], td')).map((cell) =>

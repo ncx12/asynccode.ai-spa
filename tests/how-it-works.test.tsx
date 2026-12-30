@@ -10,7 +10,12 @@ import {
   computeStageProgress,
   computeStageRootMargin,
 } from '../src/components/how-it-works/useStageScroll';
-import { FACTORY_CONSTITUTION_PRINCIPLES, HOW_PILLARS, HOW_STAGES } from '../src/constants/howItWorks';
+import {
+  FACTORY_CONSTITUTION_PRINCIPLES,
+  HOW_PILLARS,
+  HOW_SDLC_LOOP,
+  HOW_STAGES,
+} from '../src/constants/howItWorks';
 import { SCROLL_PARALLAX_CSS_VAR, SCROLL_PARALLAX_MEDIA_QUERY } from '../src/hooks/useScrollParallax';
 import { HOW_GRID_SCROLL_PARALLAX_PX } from '../src/lib/parallax';
 
@@ -372,9 +377,9 @@ describe('HowItWorks section structure and copy (#281 T010)', () => {
     expect(section!.classList.contains('section-fade')).toBe(true);
     expect(section!.getAttribute('aria-labelledby')).toBe('how-heading');
 
-    expect(section!.querySelector('.section-eyebrow')?.textContent).toBe('MULTI-MODEL SOFTWARE FACTORY');
+    expect(section!.querySelector('.section-eyebrow')?.textContent).toBe('CLOSED-LOOP SDLC');
     expect(section!.querySelector('#how-heading')?.textContent).toBe(
-      'Not one model guessing. A team of specialised agents, each checked by another.',
+      'One closed loop, from intake to merge-and back into the next ticket.',
     );
     expect(section!.querySelector('.section-lead')?.textContent).toContain('remote repositories');
     expect(section!.querySelector('.section-lead code')?.textContent).toBe(
@@ -385,18 +390,65 @@ describe('HowItWorks section structure and copy (#281 T010)', () => {
     );
   });
 
-  it.each([{ desktop: true }, { desktop: false }])('places the three pillars before the workflow (desktop: $desktop)', ({ desktop }) => {
-    arrange({ desktop });
-    const container = mountHowItWorks();
-    const pillars = container.querySelector('.how-pillars')!;
-    expect(Array.from(pillars.querySelectorAll('.how-pillar-title'), (el) => el.textContent)).toEqual(
-      HOW_PILLARS.map((pillar) => pillar.title),
-    );
-    expect(pillars.querySelectorAll('.how-pillar')).toHaveLength(3);
-    const workflow = container.querySelector(desktop ? '.how-stepper' : '.how-list')!;
-    expect(pillars.compareDocumentPosition(workflow) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(container.querySelector('article.how-constitutions')).not.toBeNull();
+  it('defines the 7 closed-loop SDLC steps and 3 non-duplicative pillars', () => {
+    expect(HOW_SDLC_LOOP.map((step) => step.id)).toEqual([
+      'intake',
+      'spec',
+      'implementation',
+      'quality-gate',
+      'preview',
+      'merge',
+      'maintenance',
+    ]);
+    expect(HOW_PILLARS.map((pillar) => pillar.id)).toEqual([
+      'parallel-delivery',
+      'multi-project',
+      'closed-loop',
+    ]);
   });
+
+  it.each([{ desktop: true }, { desktop: false }])(
+    'places the three pillars and 7-step closed loop before the workflow (desktop: $desktop)',
+    ({ desktop }) => {
+      arrange({ desktop });
+      const container = mountHowItWorks();
+      const pillars = container.querySelector('.how-pillars')!;
+      expect(Array.from(pillars.querySelectorAll('.how-pillar-title'), (el) => el.textContent)).toEqual(
+        HOW_PILLARS.map((pillar) => pillar.title),
+      );
+      expect(pillars.querySelectorAll('.how-pillar')).toHaveLength(3);
+
+      const loop = container.querySelector<HTMLOListElement>('ol.how-loop');
+      expect(loop).not.toBeNull();
+      expect(loop!.getAttribute('aria-label')).toBe('Closed-loop SDLC');
+      expect(loop!.querySelectorAll('h4')).toHaveLength(0);
+
+      const loopSteps = Array.from(loop!.querySelectorAll<HTMLLIElement>('li.how-loop-step'));
+      expect(loopSteps).toHaveLength(7);
+      expect(loopSteps.map((step) => step.getAttribute('data-step'))).toEqual(
+        HOW_SDLC_LOOP.map((step) => step.id),
+      );
+      loopSteps.forEach((step, index) => {
+        const num = step.querySelector('.how-loop-num');
+        expect(num?.getAttribute('aria-hidden')).toBe('true');
+        expect(num?.textContent).toBe(String(index + 1).padStart(2, '0'));
+        expect(step.querySelector('strong.how-loop-label')?.textContent).toContain(
+          HOW_SDLC_LOOP[index]!.label,
+        );
+        expect(step.querySelector('.how-loop-desc')?.textContent?.trim()).toBeTruthy();
+      });
+
+      const lastStep = loopSteps[loopSteps.length - 1]!;
+      expect(lastStep.getAttribute('data-loops-back')).toBe('true');
+      expect(lastStep.querySelector('.how-loop-return')?.getAttribute('aria-hidden')).toBe('true');
+      expect(lastStep.querySelector('.how-loop-return svg')?.getAttribute('aria-hidden')).toBe('true');
+
+      const workflow = container.querySelector(desktop ? '.how-stepper' : '.how-list')!;
+      expect(pillars.compareDocumentPosition(loop!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      expect(loop!.compareDocumentPosition(workflow) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      expect(container.querySelector('article.how-constitutions')).not.toBeNull();
+    },
+  );
 
   it('renders all three differentiators for each mobile stage', () => {
     arrange({ desktop: false });

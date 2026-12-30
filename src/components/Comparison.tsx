@@ -11,6 +11,13 @@ export interface ComparisonRow {
 
 const COMPARISON_ROWS: readonly ComparisonRow[] = [
   {
+    capability: 'Closed-loop SDLC (intake → merge → next ticket)',
+    ide: 'Per-session, in-editor',
+    agents: 'Task-scoped',
+    reviewBots: 'Review stage only',
+    asyncode: 'Yes (AI Intake → spec → test gate → cross-model review → preview → merge → Time Points → follow-up FR)',
+  },
+  {
     capability: 'Asynchronous background execution',
     ide: 'No (IDE-bound)',
     agents: 'Yes',
@@ -54,11 +61,11 @@ const COMPARISON_ROWS: readonly ComparisonRow[] = [
     asyncode: 'Yes (VS Code Extension + MCP Server)',
   },
   {
-    capability: 'Code Wiki & Interactive Codebase Q&A',
+    capability: 'Code Health context (Code Graph blast radius + Code Wiki)',
     ide: 'Chat context only',
     agents: 'Web DeepWiki (Devin)',
     reviewBots: 'No',
-    asyncode: 'Yes (Web + VS Code Sidebar + Insight → FR)',
+    asyncode: 'Yes (blast radius before planning + Code Wiki in Web & VS Code + Insight → FR)',
   },
   {
     capability: 'End-to-end design flow + Preview URLs',
@@ -191,7 +198,9 @@ export default function Comparison() {
             Why teams choose an async factory over single-agent tools.
           </h2>
           <p className="section-lead">
-            With asyncode.ai, you guide the software factory across multiple remotes from one place. Review specs, track costs, and decide which pull requests to merge.
+            IDE assistants help inside one editor session. asyncode.ai runs the whole loop (spec,
+            tests, cross-model review, preview and merge) across several repositories in
+            parallel, with the cost of every step on record.
           </p>
         </header>
 
