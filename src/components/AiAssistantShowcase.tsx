@@ -22,7 +22,7 @@ export const AI_ASSISTANT_MODES: readonly AssistantModeCard[] = [
     eyebrow: 'MODE 01 · SINGLE FR',
     title: 'One sentence or screenshot → scoped Feature Request',
     description:
-      'Describe a bugfix, UI tweak, or feature in plain language. The repo-aware Assistant inspects your codebase, resolves ambiguities before coding starts, and generates an editable draft ready for 1-click approval.',
+      'Describe a bugfix, UI tweak, or feature in plain language. The Assistant analyzes your repository, resolves ambiguities before coding starts, and drafts an editable Feature Request that moves into the Spec/UI stage after one-click approval.',
     chips: ['Up to 32k chars', 'Codebase & screenshot aware', '1-click FR approval'],
   },
   {
@@ -30,7 +30,7 @@ export const AI_ASSISTANT_MODES: readonly AssistantModeCard[] = [
     eyebrow: 'MODE 02 · BIG DOC / FULL PRD',
     title: 'Full specification → self-unblocking sequential PR chain',
     description:
-      'Paste a multi-page PRD or upload a .md spec (up to 100,000 characters). The Assistant verifies what already exists in your repo, slices the rollout into merge-ordered PRs (DB → API → UI), and queues them with depends_on-so PR #2 wakes up automatically after PR #1 merges with zero schema conflicts.',
+      'Paste a multi-page PRD or upload a .md spec (up to 100,000 characters). The Assistant checks what already exists in your repo, slices the rollout into merge-ordered PRs (DB → API → UI), and queues them with depends_on, so PR #2 starts automatically after PR #1 merges and lands in VS Code for review.',
     chips: ['Load .md (100k chars)', 'Editable <fr-plan>', 'Auto-unblocks on merge'],
   },
 ];
@@ -65,14 +65,15 @@ export default function AiAssistantShowcase() {
     >
       <div className="container">
         <header className="section-header">
-          <span className="section-eyebrow">REPO-AWARE AI ASSISTANT</span>
+          <span className="section-eyebrow">CLOSED-LOOP SDLC · STAGE 01: INTAKE</span>
           <h2 id="ai-assistant-heading" className="section-heading">
             Start from a single ticket-or drop in a full PRD.
           </h2>
           <p className="section-lead">
-            Consult an AI Assistant that reads your repository before writing a line of code. Launch
-            a quick Single FR in seconds, or turn a 100,000-character spec into a dependency-ordered
-            chain of Pull Requests.
+            Every closed-loop run starts here. The repo-aware AI Assistant analyzes your existing
+            codebase before a single line is written, then hands a scoped request to the Spec/UI
+            stage and to your engineer in VS Code. Launch a Single FR in seconds, or turn a
+            100,000-character spec into a dependency-ordered chain of Pull Requests.
           </p>
         </header>
 

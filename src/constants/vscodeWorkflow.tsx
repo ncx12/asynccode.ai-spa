@@ -7,9 +7,11 @@ export const VSCODE_HEADING =
 
 export const VSCODE_LEAD: ReactNode = (
   <>
-    No IDE switching and zero <code>git stash</code>. Get live file-collision protection, work across
-    multiple cloud and local projects from one window, launch remote preview environments, and
-    explore any codebase with the built-in Code Wiki.
+    Follow the closed-loop SDLC from requirements and repository analysis through spec, isolated{' '}
+    <code>git worktree</code> runs, Virtual Diffs, and merge across multiple cloud and local
+    projects from one window. Get live file-collision protection, launch remote preview
+    environments, and explore any codebase with the built-in Code Wiki, with zero{' '}
+    <code>git stash</code>.
   </>
 );
 
@@ -59,16 +61,17 @@ export const VSCODE_STEPS: readonly VscodeStep[] = [
   {
     number: '01',
     tabLabel: 'Submit the work',
-    summary: 'Product describes the outcome in the browser. Engineering sees it without leaving the editor.',
+    summary:
+      'Product describes the outcome in the browser and AI Intake analyzes the repository. Engineering sees the scoped task across remote projects without leaving the editor.',
     web: web([
-      { kind: 'text', content: 'Describe the change to AI Intake in plain language.' },
+      { kind: 'text', content: 'Describe the change to repo-aware AI Intake in plain language.' },
       { kind: 'file', name: 'checkout-flow.png' },
       { kind: 'file', name: 'product-requirements.md' },
       { kind: 'action', labels: ['Approve Feature Request'] },
     ]),
     vscode: editor([
       { kind: 'status', tone: 'info', label: 'New task received' },
-      { kind: 'text', content: 'The task appears live in the sidebar.' },
+      { kind: 'text', content: 'The scoped task appears live in your multi-project sidebar.' },
       { kind: 'text', content: 'Your local branch and open files stay untouched.' },
     ]),
   },
@@ -76,7 +79,7 @@ export const VSCODE_STEPS: readonly VscodeStep[] = [
     number: '02',
     tabLabel: 'Check the spec',
     summary:
-      'Product follows the plan and answers questions. The engineer checks the technical direction before code is written.',
+      'Product follows the specification and answers questions. The engineer reviews the technical plan before agents write production code.',
     web: web([
       { kind: 'status', tone: 'info', label: 'Specification in progress' },
       { kind: 'text', content: 'Follow the plan and answer clarifying questions.' },
@@ -84,7 +87,7 @@ export const VSCODE_STEPS: readonly VscodeStep[] = [
     vscode: editor([
       { kind: 'file', name: 'spec.md', badge: 'Read-only' },
       { kind: 'file', name: 'ui-spec.md', badge: 'Read-only' },
-      { kind: 'text', content: 'Steer the work inline, right next to your code.' },
+      { kind: 'text', content: 'Inspect the spec and steer the plan inline, right next to your code.' },
       { kind: 'action', labels: ['Reply', 'Swap Agent'] },
     ]),
   },
@@ -93,14 +96,14 @@ export const VSCODE_STEPS: readonly VscodeStep[] = [
     tabLabel: 'Run & verify',
     summary: (
       <>
-        The cloud builds and tests in an isolated <code>git worktree</code>. Both sides watch the same
-        run.
+        Agents build and verify in an isolated <code>git worktree</code> with deterministic tests
+        and Cross-Model Review. Both sides watch the same run.
       </>
     ),
     web: web([
       { kind: 'status', tone: 'success', label: 'Specification approved' },
-      { kind: 'status', tone: 'info', label: 'Implementation running' },
-      { kind: 'text', content: 'Follow progress and verification gates.' },
+      { kind: 'status', tone: 'info', label: 'Implementation & quality gates running' },
+      { kind: 'text', content: 'Follow live progress, test gate, and Cross-Model Review.' },
     ]),
     vscode: editor([
       { kind: 'status', tone: 'info', label: 'Live SSE stream connected' },
@@ -119,8 +122,12 @@ export const VSCODE_STEPS: readonly VscodeStep[] = [
   {
     number: '04',
     tabLabel: 'Review & merge',
-    summary:
-      'Product accepts a working preview. The engineer reviews the real diff and decides how it lands.',
+    summary: (
+      <>
+        Product approves a working <code>*.asyncode.dev</code> preview. The engineer reviews the
+        Virtual Diff across remote projects and merges with zero <code>git stash</code>.
+      </>
+    ),
     web: web([
       { kind: 'status', tone: 'success', label: 'Live preview ready' },
       { kind: 'file', name: '*.asyncode.dev' },
@@ -131,7 +138,7 @@ export const VSCODE_STEPS: readonly VscodeStep[] = [
         kind: 'text',
         content: (
           <>
-            Review the Virtual Diff with zero <code>git stash</code>.
+            Review the Virtual Diff across remote projects with zero <code>git stash</code>.
           </>
         ),
       },
@@ -172,7 +179,7 @@ export const VSCODE_CARDS: readonly VscodeCapabilityCard[] = [
     description: (
       <>
         Code locally in one repo while actively delegating FRs, inspecting Virtual Diffs, switching
-        Code Wiki, and merging PRs across multiple projects-even repos not cloned on your machine.
+        Code Wiki, and merging PRs across multiple projects, even repos not cloned on your machine.
         Create, edit, and launch remote preview environments for any of them straight from the
         same cockpit.
       </>
@@ -340,7 +347,7 @@ export const VSCODE_ENV_POINTS: readonly VscodeEnvPoint[] = [
     number: '03',
     title: 'Built-in Simple Browser with auto-authorized overlay',
     description:
-      'Preview the live application right beside your editor with automatic overlay authorization-no extra login required.',
+      'Preview the live application right beside your editor with automatic overlay authorization, no extra login required.',
     icon: (
       <>
         <rect x="3" y="4" width="18" height="16" rx="2" />
@@ -356,7 +363,7 @@ export const VSCODE_ENV_POINTS: readonly VscodeEnvPoint[] = [
     description: (
       <>
         Point at any element on the page, dictate or type the change, and the <code>DOM selector</code>,{' '}
-        <code>route</code>, and <code>viewport</code> attach automatically-followed by implementation,
+        <code>route</code>, and <code>viewport</code> attach automatically, followed by implementation,
         tests, Playwright visual audit, and a ready PR.
       </>
     ),
