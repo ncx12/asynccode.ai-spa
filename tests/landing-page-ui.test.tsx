@@ -97,8 +97,8 @@ describe('asyncode.ai EN technical landing - UI, content, and accessibility regr
     expect(sectionIds).toEqual([
       'hero',
       'shift',
-      'ai-assistant',
       'vscode',
+      'ai-assistant',
       'how',
       'quality',
       'cost-control',
@@ -137,8 +137,8 @@ describe('asyncode.ai EN technical landing - UI, content, and accessibility regr
 
     expect(h2s.map((h) => h.textContent?.trim())).toEqual([
       'IDE copilots speed up typing. They still bottleneck on one human per terminal.',
-      'Start from a single ticket-or drop in a full PRD.',
       'Product delegates from the browser. Engineers stay in the process across multiple remotes from VS Code.',
+      'Start from a single ticket-or drop in a full PRD.',
       'Not one model guessing. A team of specialised agents, each checked by another.',
       'Deterministic tests first. A second model next. You stay in control throughout.',
       'One complexity slider sizes the process, the models, and the spend.',
@@ -150,7 +150,7 @@ describe('asyncode.ai EN technical landing - UI, content, and accessibility regr
     ]);
   });
 
-  it('exposes the canonical navigation links, How it works and Pricing anchors, demo CTA, and persistent same-tab panel.asyncode.ai login', () => {
+  it('exposes the canonical navigation links, Closed SDLC and Pricing anchors, demo CTA, and persistent same-tab panel.asyncode.ai login', () => {
     const container = host!;
 
     const expectedNav = NAV_LINKS.map(({ href, label }) => ({ href, label }));
@@ -167,10 +167,9 @@ describe('asyncode.ai EN technical landing - UI, content, and accessibility regr
     expect(topbarLinks).toEqual(expectedNav);
     expect(footerLinks).toEqual(expectedNav);
 
-    // "How it works" anchor exists and resolves to <section id="how">
-    const howNavLink = container.querySelector<HTMLAnchorElement>('.topbar-nav a[href="#how"]');
-    expect(howNavLink?.textContent?.trim()).toBe('How it works');
-    expect(container.querySelector('section#how')).not.toBeNull();
+    const sdlcNavLink = container.querySelector<HTMLAnchorElement>('.topbar-nav a[href="#ai-assistant"]');
+    expect(sdlcNavLink?.textContent?.trim()).toBe('Closed SDLC');
+    expect(container.querySelector('section#ai-assistant')).not.toBeNull();
 
     // "Pricing" anchor appears immediately after "Comparison" and resolves to exactly one <section id="pricing">
     const pricingNavLink = container.querySelector<HTMLAnchorElement>(
@@ -414,8 +413,7 @@ describe('asyncode.ai EN technical landing - UI, content, and accessibility regr
     expect(shiftCards[1]?.querySelectorAll('li')).toHaveLength(5);
     expect(shiftCards[1]?.textContent).toMatch(/native extension and MCP Server[\s\S]*Virtual\s+Diffs[\s\S]*Collision Radar/);
 
-    // Section 4: How It Works (4 stages + explicit 4-role pipeline)
-    // Section 3: Repo-aware AI Assistant (Single FR + Big Doc / PRD -> Sequential PR Chain)
+    // Section 4: Repo-aware AI Assistant (Single FR + Big Doc / PRD -> Sequential PR Chain)
     const assistantSection = container.querySelector('section#ai-assistant')!;
     expect(assistantSection).not.toBeNull();
     expect(assistantSection.querySelectorAll('.assistant-mode-card')).toHaveLength(2);
@@ -445,7 +443,7 @@ describe('asyncode.ai EN technical landing - UI, content, and accessibility regr
       'Visual Audit, Cross-Model Review & Merge',
     ]);
 
-    // Section 4B: Adaptive Cost Engine (condensed single-view control plane, zero collapsed details)
+    // Section 7: Adaptive Cost Engine (condensed single-view control plane, zero collapsed details)
     const multiLlmSection = container.querySelector('section#cost-control')!;
     expect(multiLlmSection.querySelector('.section-eyebrow')?.textContent?.trim()).toBe(
       'ADAPTIVE COST ENGINE',
@@ -481,7 +479,7 @@ describe('asyncode.ai EN technical landing - UI, content, and accessibility regr
     ]);
     expect(telemetrySection.querySelector('.telemetry-analyst h3')?.textContent).toBe('AI Telemetry Analyst');
 
-    // Section 6: Comparison table (4 tool columns + 12 capability rows + lead + accessible table headers)
+    // Section 10: Comparison table (4 tool columns + 12 capability rows + lead + accessible table headers)
     const comparisonSection = container.querySelector('section#comparison')!;
     expect(comparisonSection.querySelector('.section-eyebrow')?.textContent?.trim()).toBe(
       'HOW WE COMPARE',
@@ -618,7 +616,7 @@ describe('asyncode.ai EN technical landing - UI, content, and accessibility regr
       ]);
     }
 
-    // Section 7: Use Cases (4 cards + shared 20x20 StrokeIcon SVGs)
+    // Comparison: Use Cases (4 cards + shared 20x20 StrokeIcon SVGs)
     const useCaseTitles = Array.from(
       container.querySelectorAll('.use-cases .use-case-title'),
     ).map((el) => el.textContent?.trim());
@@ -668,7 +666,7 @@ describe('asyncode.ai EN technical landing - UI, content, and accessibility regr
       ]),
     );
 
-    // Section 9: Final CTA (self-serve register + static demo & contact mailto, zero backend forms)
+    // Section 12: Final CTA
     const contactSection = container.querySelector('section#contact')!;
     expect(container.querySelectorAll('form')).toHaveLength(0);
     const finalPrimaryCta = contactSection.querySelector<HTMLAnchorElement>('.final-cta-panel a.cta-btn');
