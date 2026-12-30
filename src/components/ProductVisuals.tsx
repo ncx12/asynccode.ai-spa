@@ -13,7 +13,7 @@ export const TIME_POINTS_POSTER_SRC = '/assets/video/time-points-poster.png';
 
 const TIME_POINTS_VIDEO_TITLE = 'config-checkpoints';
 const TIME_POINTS_VIDEO_ARIA_LABEL =
-  'Live asyncode.ai panel recording of Config Checkpoints comparing Before vs. After cost, duration, review loops, and AI impact analysis across comparison windows';
+  'Maintenance stage recording of Config Checkpoints (Time Points) comparing Before vs. After cost, duration, review loops, and AI Telemetry Analyst insights feeding the next Feature Request';
 
 export interface ShowcaseCallout {
   readonly id: string;
@@ -65,7 +65,7 @@ const TELEMETRY_METRICS: readonly TelemetryMetric[] = [
 ];
 
 const TELEMETRY_SCREENSHOT_LABEL =
-  'asyncode.ai telemetry dashboard showing the detailed history of AI decisions with per-step token and cost accounting';
+  'asyncode.ai Maintenance and telemetry dashboard showing per-stage AI decisions, model routing, KV-Cache efficiency, and token cost accounting across the closed SDLC loop';
 
 const TELEMETRY_BREAKDOWNS: readonly string[] = [
   'per role',
@@ -99,6 +99,7 @@ export default function ProductVisuals() {
     expandTriggerRef,
     isPlaying,
     prefersReducedMotion,
+    preload,
     handleTogglePlayback,
     handleOpenLightbox,
     handleMediaClick,
@@ -209,7 +210,7 @@ export default function ProductVisuals() {
                   muted
                   loop
                   playsInline
-                  preload="metadata"
+                  preload={preload}
                   poster={TIME_POINTS_POSTER_SRC}
                   width={1200}
                   height={750}
@@ -244,7 +245,8 @@ export default function ProductVisuals() {
                 </button>
               </div>
               <figcaption className="stream-caption">
-                Before vs. After deltas, config diff, and post-checkpoint AI analysis
+                Compare Before vs. After deltas, inspect config diffs, and turn a Maintenance
+                insight into the next Feature Request.
               </figcaption>
             </figure>
 

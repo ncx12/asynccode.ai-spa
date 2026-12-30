@@ -75,7 +75,7 @@ export default function Hero() {
 
         <figure
           className="hero-visual"
-          aria-label="asyncode.ai product preview: a plain-language ticket flows through Architect, Designer, Developer and Reviewer across Web and VS Code to an approved, previewed pull request"
+          aria-label="asyncode.ai product preview: closed-loop SDLC where a Feature Request moves from Web intake through isolated git worktrees, Deterministic Test Gate, Cross-Model Review, and Virtual Diff merge in VS Code"
         >
           <HeroProductWindow
             ref={vscodeWindowRef}
@@ -84,7 +84,7 @@ export default function Hero() {
             posterSrc={HERO_VSCODE_POSTER_SRC}
             branchTitle={HERO_VSCODE_BRANCH}
             liveLabel="VS Code · SSE"
-            videoAriaLabel="Dual-surface walkthrough: Product Owner creates Feature Request #418 in Web, Engineer watches Live Monitor, resolves File-Collision Radar, inspects Virtual Diff and merges PR in VS Code with zero git stash"
+            videoAriaLabel="Closed-loop SDLC walkthrough across Web and VS Code: Product Owner creates Feature Request #418 in Web, Engineer monitors the isolated git worktree live stream, checks File-Collision Radar, inspects Virtual Diff, and merges the reviewed PR in VS Code with zero git stash"
             statusLabel="APPROVED"
             previewUrl={HERO_VSCODE_PREVIEW_URL}
             costLabel={HERO_VSCODE_COST}

@@ -47,7 +47,7 @@ const HeroProductWindow = forwardRef<HTMLDivElement, HeroProductWindowProps>(
       posterSrc = HERO_DEMO_POSTER_SRC,
       branchTitle = HERO_PRODUCT_BRANCH,
       liveLabel = 'Live',
-      videoAriaLabel = 'Live walkthrough of asyncode.ai turning a plain-language onboarding walkthrough ticket into an approved, merge-ready pull request',
+      videoAriaLabel = 'Closed-loop SDLC walkthrough of asyncode.ai turning a plain-language Feature Request into an isolated git worktree implementation, Deterministic Test Gate pass, Cross-Model Review approval, and merge-ready pull request',
       statusLabel = 'APPROVED',
       previewUrl = HERO_PRODUCT_PREVIEW_URL,
       costLabel = HERO_PRODUCT_COST,
@@ -59,6 +59,7 @@ const HeroProductWindow = forwardRef<HTMLDivElement, HeroProductWindowProps>(
     expandTriggerRef,
     isPlaying,
     prefersReducedMotion,
+    preload,
     handleTogglePlayback,
     handleOpenLightbox,
     handleMediaClick,
@@ -69,6 +70,7 @@ const HeroProductWindow = forwardRef<HTMLDivElement, HeroProductWindowProps>(
     ariaLabel: videoAriaLabel,
     width: 1200,
     height: 750,
+    eager: true,
   });
 
   return (
@@ -94,7 +96,7 @@ const HeroProductWindow = forwardRef<HTMLDivElement, HeroProductWindowProps>(
           muted
           loop
           playsInline
-          preload="metadata"
+          preload={preload}
           poster={posterSrc}
           width={1200}
           height={750}
