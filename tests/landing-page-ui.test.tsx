@@ -139,7 +139,7 @@ describe('asyncode.ai EN technical landing - UI, content, and accessibility regr
       'IDE copilots speed up typing. They still bottleneck on one human per terminal.',
       'Product delegates from the browser. Engineers stay in the process across multiple remotes from VS Code.',
       'Start from a single ticket-or drop in a full PRD.',
-      'Not one model guessing. A team of specialised agents, each checked by another.',
+      'One closed loop, from intake to merge-and back into the next ticket.',
       'Deterministic tests first. A second model next. You stay in control throughout.',
       'One complexity slider sizes the process, the models, and the spend.',
       'Every decision, diff, and cent accounted for.',

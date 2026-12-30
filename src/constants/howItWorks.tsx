@@ -325,8 +325,75 @@ export const FACTORY_CONSTITUTION_PRINCIPLES: readonly ConstitutionPrinciple[] =
   { id: 'project-constitution', label: '.specify/memory/constitution.md', isCode: true },
 ];
 
+export type HowLoopStepId =
+  | 'intake'
+  | 'spec'
+  | 'implementation'
+  | 'quality-gate'
+  | 'preview'
+  | 'merge'
+  | 'maintenance';
+
+export interface HowLoopStep {
+  readonly id: HowLoopStepId;
+  readonly label: string;
+  readonly description: ReactNode;
+}
+
+export const HOW_SDLC_LOOP: readonly HowLoopStep[] = [
+  {
+    id: 'intake',
+    label: 'Intake',
+    description: 'Scope one Feature Request or approve a PR chain with the AI Intake Assistant.',
+  },
+  {
+    id: 'spec',
+    label: 'Spec/UI',
+    description: (
+      <>
+        Review <code>spec.md</code>, <code>plan.md</code>, <code>tasks.md</code> and, for UI work,{' '}
+        <code>ui-spec.md</code>.
+      </>
+    ),
+  },
+  {
+    id: 'implementation',
+    label: 'Implementation',
+    description: (
+      <>
+        Independent changes run in isolated <code>git worktree</code>s.
+      </>
+    ),
+  },
+  {
+    id: 'quality-gate',
+    label: 'Quality Gate',
+    description: 'Tests must pass before a reviewer from another model family audits the diff.',
+  },
+  {
+    id: 'preview',
+    label: 'Preview',
+    description: (
+      <>
+        Inspect the branch on a private <code>*.asyncode.dev</code> environment.
+      </>
+    ),
+  },
+  {
+    id: 'merge',
+    label: 'Merge',
+    description: 'Request changes or merge the reviewed pull request.',
+  },
+  {
+    id: 'maintenance',
+    label: 'Maintenance',
+    description:
+      'Compare runs and turn an insight into the next Feature Request. The loop starts again.',
+  },
+];
+
 export interface HowPillar {
-  readonly id: 'multi-model' | 'optimised-setup' | 'tune-with-ai';
+  readonly id: 'parallel-delivery' | 'multi-project' | 'closed-loop';
   readonly label: string;
   readonly title: string;
   readonly description: ReactNode;
@@ -335,68 +402,48 @@ export interface HowPillar {
 
 export const HOW_PILLARS: readonly HowPillar[] = [
   {
-    id: 'multi-model',
-    label: 'Claude · GPT · Gemini',
-    title: 'Specialist agents, routed by complexity',
+    id: 'parallel-delivery',
+    label: 'Isolated git worktrees',
+    title: 'Parallel waves, not one terminal',
     description: (
       <>
-        Claude · GPT · Gemini - each Feature Request is routed by complexity 1–10. The Reviewer always comes from a different LLM family than the Developer.
+        Independent modules run side by side in <code>git worktree</code> sandboxes; dependent
+        tickets wait on <code>depends_on</code> and start once their parent merges.
       </>
     ),
     icon: (
       <>
-        {/* routing nodes icon */}
-        <path d="M6 3v12" />
-        <circle cx={18} cy={6} r={3} />
-        <circle cx={6} cy={18} r={3} />
-        <path d="M18 9a9 9 0 0 1-9 9" />
+        <circle cx="6" cy="6" r="2" />
+        <circle cx="6" cy="18" r="2" />
+        <circle cx="18" cy="8" r="2" />
+        <path d="M6 8v8" />
+        <path d="M18 10c0 4-6 3-10 6" />
       </>
     ),
   },
   {
-    id: 'optimised-setup',
-    label: 'Zero-config defaults',
-    title: 'Optimised setup from day one',
-    description: (
-      <>
-        Default agent pools and best modes picked for you: SpecKit Fast-Track, Spec Lite or Full Spec. 2-loop fix caps and budget guardrails. CLI-first, automatic API fallback.
-      </>
-    ),
+    id: 'multi-project',
+    label: 'GitHub · GitLab · local Git',
+    title: 'Many projects, one control plane',
+    description:
+      'Run tickets across client repositories in parallel within your plan limits. Organization and project isolation plus RBAC keep each codebase separate.',
     icon: (
       <>
-        {/* sliders icon */}
-        <line x1="4" y1="21" x2="4" y2="14" />
-        <line x1="4" y1="10" x2="4" y2="3" />
-        <line x1="12" y1="21" x2="12" y2="12" />
-        <line x1="12" y1="8" x2="12" y2="3" />
-        <line x1="20" y1="21" x2="20" y2="16" />
-        <line x1="20" y1="12" x2="20" y2="3" />
-        <line x1="1" y1="14" x2="7" y2="14" />
-        <line x1="9" y1="8" x2="15" y2="8" />
-        <line x1="17" y1="16" x2="23" y2="16" />
+        <polygon points="12 3 21 8 12 13 3 8 12 3" />
+        <polyline points="3 13 12 18 21 13" />
       </>
     ),
   },
   {
-    id: 'tune-with-ai',
-    label: 'AI Assistant + Telemetry Analyst',
-    title: 'Tweak settings with AI',
-    description: (
-      <>
-        The AI Assistant and AI Telemetry Analyst convert cost, model and quality recommendations into ready Feature Requests or settings changes.
-      </>
-    ),
+    id: 'closed-loop',
+    label: 'Time Points · AI Telemetry Analyst',
+    title: 'The loop continues after merge',
+    description:
+      'Evidence from each run flows back into intake: compare runs before and after a settings change and turn an insight into the next Feature Request.',
     icon: (
       <>
-        {/* spark icon */}
-        <path d="M12 2v6" />
-        <path d="M12 16v6" />
-        <path d="M2 12h6" />
-        <path d="M16 12h6" />
-        <path d="m19 9-4 4" />
-        <path d="m9 11-4-4" />
-        <path d="m15 9-3 3" />
-        <path d="m9 15 3-3" />
+        <polyline points="1 4 1 10 7 10" />
+        <path d="M3.5 15a9 9 0 1 0 2.1-9.4L1 10" />
       </>
     ),
   },

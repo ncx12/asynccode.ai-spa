@@ -2,6 +2,7 @@ import { useRef, type ReactNode } from 'react';
 import { useScrollParallax } from '../hooks/useScrollParallax';
 import { QUALITY_GLARE_SCROLL_PARALLAX_PX } from '../lib/parallax';
 import StrokeIcon from './icons/StrokeIcon';
+import CodeHealthPanel from './quality/CodeHealthPanel';
 
 interface ReviewStep {
   readonly number: string;
@@ -114,12 +115,12 @@ export default function QualityGate() {
       </div>
       <div className="container">
         <header className="section-header">
-          <span className="section-eyebrow">QUALITY GATE &amp; LIVE CONTROL</span>
+          <span className="section-eyebrow">QUALITY GATE &amp; CODE HEALTH</span>
           <h2 id="quality-heading" className="section-heading">
             Deterministic tests first. A second model next. You stay in control throughout.
           </h2>
           <p className="section-lead">
-            On every remote branch, you can steer agents and review changes before merging. Automated tests, independent model review, and a browser audit check each diff.
+            On every remote branch, you can steer agents and review changes before merging. Automated tests, independent model review, and a browser audit check each diff, and Code Health keeps the next change grounded in the same context.
           </p>
         </header>
 
@@ -309,6 +310,8 @@ export default function QualityGate() {
             </figure>
           </div>
         </div>
+
+        <CodeHealthPanel />
       </div>
     </section>
   );

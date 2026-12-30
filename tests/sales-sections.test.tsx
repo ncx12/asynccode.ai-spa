@@ -44,7 +44,7 @@ describe('#quality', () => {
     expect(section?.classList.contains('section-fade')).toBe(true);
 
     expect(section?.querySelector('.section-eyebrow')?.textContent).toBe(
-      'QUALITY GATE & LIVE CONTROL',
+      'QUALITY GATE & CODE HEALTH',
     );
     expect(section?.querySelector('h2#quality-heading')?.textContent).toBe(
       'Deterministic tests first. A second model next. You stay in control throughout.',

@@ -1,5 +1,9 @@
 import { useRef } from 'react';
-import { FACTORY_CONSTITUTION_PRINCIPLES, HOW_PILLARS } from '../constants/howItWorks';
+import {
+  FACTORY_CONSTITUTION_PRINCIPLES,
+  HOW_PILLARS,
+  HOW_SDLC_LOOP,
+} from '../constants/howItWorks';
 import { useScrollParallax } from '../hooks/useScrollParallax';
 import { HOW_GRID_SCROLL_PARALLAX_PX } from '../lib/parallax';
 import HowStageList from './how-it-works/HowStageList';
@@ -26,15 +30,18 @@ export default function HowItWorks() {
       </div>
       <div className="container">
         <header className="section-header">
-          <span className="section-eyebrow">MULTI-MODEL SOFTWARE FACTORY</span>
+          <span className="section-eyebrow">CLOSED-LOOP SDLC</span>
           <h2 id="how-heading" className="section-heading">
-            Not one model guessing. A team of specialised agents, each checked by another.
+            One closed loop, from intake to merge-and back into the next ticket.
           </h2>
           <p className="section-lead">
-            You guide the same team across remote repositories: <code>Architect → Designer → Developer → Reviewer</code> handle each ticket. You clarify requirements and approve changes. Every agent follows <strong>Factory Constitutions</strong> (SOLID, DRY, zero placeholders).
+            Each ticket moves through the same loop across your remote repositories:{' '}
+            <code>Architect → Designer → Developer → Reviewer</code>. You clarify scope, approve the
+            plan and choose what to merge. Every agent follows{' '}
+            <strong>Factory Constitutions</strong>.
           </p>
         </header>
-        <ul className="how-pillars" aria-label="Why it beats a single-model oneshot">
+        <ul className="how-pillars" aria-label="What the closed loop adds">
           {HOW_PILLARS.map((pillar) => (
             <li className="how-pillar" key={pillar.id}>
               <span className="how-pillar-icon"><StrokeIcon size={20}>{pillar.icon}</StrokeIcon></span>
@@ -44,6 +51,41 @@ export default function HowItWorks() {
             </li>
           ))}
         </ul>
+
+        {HOW_SDLC_LOOP.length > 0 && (
+          <ol className="how-loop" aria-label="Closed-loop SDLC">
+            {HOW_SDLC_LOOP.map((step, index) => {
+              const isLoopBack = step.id === 'maintenance';
+              const stepNumber = String(index + 1).padStart(2, '0');
+              return (
+                <li
+                  key={step.id}
+                  className="how-loop-step"
+                  data-step={step.id}
+                  data-loops-back={isLoopBack ? 'true' : undefined}
+                >
+                  <span className="how-loop-num" aria-hidden="true">
+                    {stepNumber}
+                  </span>
+                  <span className="how-loop-body">
+                    <strong className="how-loop-label">
+                      {step.label}
+                      {isLoopBack && (
+                        <span className="how-loop-return" aria-hidden="true">
+                          <StrokeIcon size={14}>
+                            <polyline points="1 4 1 10 7 10" />
+                            <path d="M3.5 15a9 9 0 1 0 2.1-9.4L1 10" />
+                          </StrokeIcon>
+                        </span>
+                      )}
+                    </strong>
+                    <span className="how-loop-desc">{step.description}</span>
+                  </span>
+                </li>
+              );
+            })}
+          </ol>
+        )}
 
         {layoutMode === 'tabs' ? <HowStepper /> : <HowStageList />}
 
