@@ -196,7 +196,7 @@ describe('Topbar active-section scroll-spy integration', () => {
     return host;
   }
 
-  it('activates the "VS Code & MCP" link when the real #vscode section intersects', () => {
+  it('activates the "Engineers & Agents" link when the real #vscode section intersects', () => {
     const { instances } = installIntersectionObserverMock();
     const container = mountApp();
 
@@ -211,7 +211,7 @@ describe('Topbar active-section scroll-spy integration', () => {
     });
 
     const link = container.querySelector<HTMLAnchorElement>('.topbar-nav a[href="#vscode"]')!;
-    expect(link.textContent?.trim()).toBe('VS Code & MCP');
+    expect(link.textContent?.trim()).toBe('Engineers & Agents');
     expect(link.classList.contains('is-active')).toBe(true);
     expect(link.getAttribute('aria-current')).toBe('location');
     expect(container.querySelectorAll('.topbar-nav a.is-active')).toHaveLength(1);
@@ -225,9 +225,9 @@ describe('Topbar active-section scroll-spy integration', () => {
       (instance) => instance.options?.rootMargin === ACTIVE_SECTION_ROOT_MARGIN,
     );
     expect(activeObserver).toBeDefined();
-    expect(activeObserver!.observedElements).toHaveLength(9);
+    expect(activeObserver!.observedElements).toHaveLength(10);
     expect(activeObserver!.observedElements.map((el) => el.id)).toEqual(
-      ['how', 'vscode', 'quality', 'cost-control', 'telemetry', 'proof', 'comparison', 'pricing', 'contact'],
+      ['vscode', 'ai-assistant', 'how', 'quality', 'cost-control', 'telemetry', 'proof', 'comparison', 'pricing', 'contact'],
     );
 
     const nav = container.querySelector<HTMLElement>('.topbar-nav')!;
@@ -248,7 +248,7 @@ describe('Topbar active-section scroll-spy integration', () => {
     expect(currentLinksAfterPricing[0]?.getAttribute('href')).toBe('#pricing');
     expect(currentLinksAfterPricing[0]?.getAttribute('aria-current')).toBe('location');
 
-    // 2. #pricing leaves; #how and #cost-control intersect simultaneously -> #how wins (earlier in NAV_LINKS)
+    // 2. #pricing leaves; #how and #cost-control intersect simultaneously -> Closed SDLC wins (earlier in NAV_LINKS)
     act(() => {
       activeObserver!.triggerEntries([
         { target: pricingSection, isIntersecting: false },
@@ -260,9 +260,10 @@ describe('Topbar active-section scroll-spy integration', () => {
     const activeLinksAfterDual = Array.from(nav.querySelectorAll('a.is-active'));
     const currentLinksAfterDual = Array.from(nav.querySelectorAll('a[aria-current]'));
     expect(activeLinksAfterDual).toHaveLength(1);
-    expect(activeLinksAfterDual[0]?.getAttribute('href')).toBe('#how');
+    expect(activeLinksAfterDual[0]?.getAttribute('href')).toBe('#ai-assistant');
+    expect(activeLinksAfterDual[0]?.textContent?.trim()).toBe('Closed SDLC');
     expect(currentLinksAfterDual).toHaveLength(1);
-    expect(currentLinksAfterDual[0]?.getAttribute('href')).toBe('#how');
+    expect(currentLinksAfterDual[0]?.getAttribute('href')).toBe('#ai-assistant');
     expect(currentLinksAfterDual[0]?.getAttribute('aria-current')).toBe('location');
 
     function expectActiveLink(href: string, label: string) {

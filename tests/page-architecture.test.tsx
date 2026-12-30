@@ -4,10 +4,23 @@ import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from '../src/App';
+import { NAV_LINKS } from '../src/constants/navigation';
 
 const projectRoot = resolve(__dirname, '..');
+const sectionIds = [
+  'hero', 'shift', 'vscode', 'ai-assistant', 'how', 'quality', 'cost-control', 'telemetry', 'proof',
+  'comparison', 'pricing', 'contact',
+];
 const registerUrl = 'https://panel.asyncode.ai/en/register';
 const obsoleteIds = ['capabilities', 'speckit', 'multi-llm', 'review', 'live-stream', 'use-cases'];
+
+it('documents the landing sections and navigation in the canonical brief', () => {
+  const brief = readFileSync(resolve(projectRoot, 'docs/landing-page-brief.md'), 'utf8');
+  for (const id of sectionIds) expect(brief).toContain(`\`${id}\``);
+  for (const { label, href } of NAV_LINKS) {
+    expect(brief).toContain(`| \`${label}\` | \`${href}\` |`);
+  }
+});
 
 describe('landing page architecture', () => {
   let host: HTMLDivElement;
@@ -30,10 +43,7 @@ describe('landing page architecture', () => {
   });
 
   it('renders the canonical section order and omits retired IDs', () => {
-    expect(Array.from(host.querySelectorAll('main > section'), (section) => section.id)).toEqual([
-      'hero', 'shift', 'ai-assistant', 'vscode', 'how', 'quality', 'cost-control', 'telemetry', 'proof',
-      'comparison', 'pricing', 'contact',
-    ]);
+    expect(Array.from(host.querySelectorAll('main > section'), (section) => section.id)).toEqual(sectionIds);
     expect(host.querySelectorAll(obsoleteIds.map((id) => '#' + id).join(', '))).toHaveLength(0);
   });
 

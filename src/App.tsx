@@ -156,8 +156,8 @@ function LandingPage() {
       <main id="main-content">
         <Hero />
         <TheShift />
-        <AiAssistantShowcase />
         <VsCodeWorkflow />
+        <AiAssistantShowcase />
         <HowItWorks />
         <QualityGate />
         <AdaptiveCostEngine />

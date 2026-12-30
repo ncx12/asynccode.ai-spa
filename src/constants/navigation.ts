@@ -19,8 +19,8 @@ export const VSCODE_MARKETPLACE_URL = 'https://marketplace.visualstudio.com/item
 export const CONTACT_EMAIL = 'hello@asyncode.ai';
 
 export const NAV_LINKS: readonly NavLinkItem[] = [
-  { href: '#how', label: 'How it works', sectionIds: ['how'] },
-  { href: '#vscode', label: 'VS Code & MCP', sectionIds: ['vscode'] },
+  { href: '#vscode', label: 'Engineers & Agents', sectionIds: ['vscode'] },
+  { href: '#ai-assistant', label: 'Closed SDLC', sectionIds: ['ai-assistant', 'how'] },
   { href: '#quality', label: 'Quality & Cost', sectionIds: ['quality', 'cost-control'] },
   { href: '#telemetry', label: 'Telemetry & Proof', sectionIds: ['telemetry', 'proof'] },
   { href: '#comparison', label: 'Comparison', sectionIds: ['comparison'] },
