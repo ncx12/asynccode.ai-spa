@@ -59,11 +59,16 @@ describe('#vscode section', () => {
       'VS CODE EXTENSION · MCP · CODE WIKI',
     );
     expect(section.querySelector('h2')?.textContent).toBe(VSCODE_HEADING);
+    expect(VSCODE_HEADING).toBe(
+      'Product delegates from the browser. Engineers stay in the process across multiple remotes from VS Code.',
+    );
     const lead = section.querySelector('.vscode-lead')?.textContent ?? '';
     for (const phrase of [
-      'git stash',
+      'closed-loop SDLC from requirements and repository analysis through spec',
+      'isolated git worktree runs, Virtual Diffs, and merge',
+      'zero git stash',
       'file-collision',
-      'multiple cloud and local projects',
+      'multiple cloud and local projects from one window',
       'remote preview environments',
       'Code Wiki',
     ]) {

@@ -226,7 +226,18 @@ describe('asyncode.ai EN technical landing - UI, content, and accessibility regr
     expect(register?.getAttribute('target')).toBeNull();
   });
 
-  it('renders Hero copy, self-serve CTAs, 4 value items, and the product window instead of board.png', () => {
+  it('excludes retired claims from the SDLC sections', () => {
+    for (const id of ['hero', 'shift', 'vscode', 'ai-assistant']) {
+      const section = host!.querySelector(`section#${id}`);
+      expect(section, id).not.toBeNull();
+      expect(section!.textContent, id).not.toMatch(/babysit/i);
+      if (id === 'ai-assistant') {
+        expect(section!.textContent).not.toMatch(/zero\s+schema\s+conflicts/i);
+      }
+    }
+  });
+
+  it('renders Hero copy, self-serve CTAs, 5 value items, and the product window instead of board.png', () => {
     const container = host!;
     const heroSection = container.querySelector('section#hero')!;
     const header = container.querySelector('header.topbar')!;
@@ -259,14 +270,18 @@ describe('asyncode.ai EN technical landing - UI, content, and accessibility regr
     expect(heroDemoLink?.textContent?.trim()).toBe('Book a live demo');
     expect(heroDemoLink?.getAttribute('href')).toBe('#contact');
     expect(heroSection.querySelector('.hero-eyebrow')?.textContent).toBe(
-      'AUTONOMOUS SPEC-TO-PR SOFTWARE FACTORY · ONE ENGINEER, MULTIPLE REMOTE PROJECTS · WEB + VS CODE + MCP',
+      'CLOSED-LOOP SDLC PLATFORM · ONE ENGINEER, MULTIPLE REMOTE PROJECTS · WEB + VS CODE + MCP',
     );
 
     const note = heroSection.querySelector('.hero-cta-note');
-    expect(note?.textContent).toBe('No credit card required');
+    expect(note?.textContent).toBe('No credit card required · BYOK (0% markup) or Managed AI');
     expect(heroSection.querySelector('.hero-actions')?.nextElementSibling).toBe(note);
-    expect(heroSection.querySelector('.hero-lead')?.textContent?.replace(/\s+/g, ' '))
-      .toContain('GitHub or GitLab repo');
+    const lead = heroSection.querySelector('.hero-lead')?.textContent?.replace(/\s+/g, ' ');
+    expect(lead).toContain(
+      'closed-loop SDLC platform for managing multiple projects across GitHub, GitLab, or local repos.',
+    );
+    expect(lead).toContain('Run features in parallel, each in an isolated git worktree.');
+    expect(lead).toContain('routes tasks by complexity across Claude, OpenAI, and Gemini');
     expect(container.textContent).not.toMatch(/GitHub (?:Starter )?credits/i);
 
     const valueStrip = heroSection.querySelector('ul.hero-arch-strip');
@@ -275,11 +290,11 @@ describe('asyncode.ai EN technical landing - UI, content, and accessibility regr
       el.textContent?.trim(),
     );
     expect(HERO_VALUE_ITEMS).toEqual([
-      'Free $0 · BYOK 0% markup',
-      'PO in Web ↔ Engineer in VS Code',
-      'Deterministic Test Gate + Cross-Model Review',
-      'Code Wiki + Blast-Radius Graph',
-      'Per-branch *.asyncode.dev previews',
+      'Closed-loop SDLC: Intake → Preview → Merge',
+      'PO in Web ↔ Engineer in VS Code + MCP',
+      'Multiple GitHub, GitLab & local repos',
+      'Parallel git worktrees · Adaptive multi-LLM',
+      'Test Gate, Cross-Model Review & *.asyncode.dev',
     ]);
     expect(valueItems).toEqual([...HERO_VALUE_ITEMS]);
 
@@ -408,10 +423,24 @@ describe('asyncode.ai EN technical landing - UI, content, and accessibility regr
     // Section 2: The Shift (2 contrast columns)
     const shiftCards = Array.from(container.querySelectorAll('#shift .shift-card'));
     expect(shiftCards).toHaveLength(2);
-    expect(shiftCards[0]?.textContent).toContain('Synchronous AI Tools');
-    expect(shiftCards[1]?.textContent).toContain('Asynchronous Software Factory');
-    expect(shiftCards[1]?.querySelectorAll('li')).toHaveLength(5);
-    expect(shiftCards[1]?.textContent).toMatch(/native extension and MCP Server[\s\S]*Virtual\s+Diffs[\s\S]*Collision Radar/);
+    expect(shiftCards[0]?.querySelector('h3')?.textContent).toContain('Single IDE Assistant');
+    expect(shiftCards[1]?.querySelector('h3')?.textContent).toContain('Closed-Loop Multi-Project SDLC');
+    const points = shiftCards.map((card) =>
+      Array.from(card.querySelectorAll('li'), (item) => item.textContent?.replace(/\s+/g, ' ')),
+    );
+    expect(points[0]).toEqual([
+      expect.stringContaining('one local branch and one prompt loop'),
+      expect.stringContaining('git stash'),
+      expect.stringContaining('No shared specification or UI contract'),
+      expect.stringContaining('Product or QA outside the delivery loop'),
+    ]);
+    expect(points[1]).toEqual([
+      expect.stringContaining('One engineer orchestrates parallel tickets across multiple remote repos, each in an isolated git worktree'),
+      expect.stringContaining('spec.md, ui-spec.md, plan.md, and atomic tasks.md'),
+      expect.stringContaining('Deterministic test gate followed by independent cross-model review'),
+      expect.stringContaining('per-branch *.asyncode.dev previews'),
+      expect.stringContaining('native extension and MCP Server bring Virtual Diffs, File-Collision Radar, and Code Wiki'),
+    ]);
 
     // Section 4: Repo-aware AI Assistant (Single FR + Big Doc / PRD -> Sequential PR Chain)
     const assistantSection = container.querySelector('section#ai-assistant')!;
