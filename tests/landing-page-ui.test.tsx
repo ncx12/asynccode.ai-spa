@@ -347,19 +347,19 @@ describe('asyncode.ai EN technical landing - UI, content, and accessibility regr
     const [vscodeWindow] = productWindows;
     expect(vscodeWindow?.getAttribute('data-surface')).toBe('vscode');
 
-    expect(existsSync(resolve(projectRoot, 'public/assets/video/hero-vscode-demo.webm'))).toBe(true);
-    expect(existsSync(resolve(projectRoot, 'public/assets/video/hero-vscode-poster.png'))).toBe(true);
+    expect(existsSync(resolve(projectRoot, 'public/assets/video/hero-vscode-demo-v2.webm'))).toBe(true);
+    expect(existsSync(resolve(projectRoot, 'public/assets/video/hero-vscode-poster-v2.png'))).toBe(true);
 
     const video = vscodeWindow?.querySelector<HTMLVideoElement>('video.hero-product-video');
     expect(video).not.toBeNull();
-    expect(video?.getAttribute('poster')).toBe('/assets/video/hero-vscode-poster.png');
+    expect(video?.getAttribute('poster')).toBe('/assets/video/hero-vscode-poster-v2.png');
     expect(video?.getAttribute('width')).toBe('1200');
     expect(video?.getAttribute('height')).toBe('750');
     expect(video?.muted).toBe(true);
     expect(video?.loop).toBe(true);
     expect(video?.playsInline).toBe(true);
     const source = video?.querySelector('source');
-    expect(source?.getAttribute('src')).toBe('/assets/video/hero-vscode-demo.webm');
+    expect(source?.getAttribute('src')).toBe('/assets/video/hero-vscode-demo-v2.webm');
     expect(source?.getAttribute('type')).toBe('video/webm');
 
     const playbackBtn = vscodeWindow?.querySelector<HTMLButtonElement>(
