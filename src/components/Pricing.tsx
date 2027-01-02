@@ -4,6 +4,7 @@ import { useContactModal } from './contact/ContactModalProvider';
 import StrokeIcon from './icons/StrokeIcon';
 import {
   COMPANY_AUTOMATION_PILLARS,
+  DESIGN_PARTNER_PROGRAM,
   PRICING_ALL_PLANS_INCLUDE,
   PRICING_AI_MODES,
   PRICING_COMPARISON_GROUPS,
@@ -21,6 +22,7 @@ import {
 
 export {
   COMPANY_AUTOMATION_PILLARS,
+  DESIGN_PARTNER_PROGRAM,
   PRICING_ALL_PLANS_INCLUDE,
   PRICING_AI_MODES,
   PRICING_COMPARISON_GROUPS,
@@ -35,6 +37,8 @@ export {
 };
 export type {
   CompanyAutomationPillar,
+  DesignPartnerColumn,
+  DesignPartnerProgram,
   PricingAiMode,
   PricingAiModeId,
   PricingComparisonGroup,
@@ -312,6 +316,67 @@ export default function Pricing() {
             })}
           </div>
         </div>
+
+        <aside
+          id="design-partners"
+          className="design-partners-panel"
+          aria-labelledby="design-partners-heading"
+        >
+          <div className="design-partners-header">
+            <div className="design-partners-meta">
+              <span className="section-eyebrow design-partners-eyebrow">
+                {DESIGN_PARTNER_PROGRAM.eyebrow}
+              </span>
+              <span className="design-partners-badge">
+                <span className="design-partners-badge-dot" aria-hidden="true" />
+                {DESIGN_PARTNER_PROGRAM.badge}
+              </span>
+            </div>
+            <h3 id="design-partners-heading" className="design-partners-heading">
+              {DESIGN_PARTNER_PROGRAM.heading}
+            </h3>
+            <p className="design-partners-lead">{DESIGN_PARTNER_PROGRAM.lead}</p>
+          </div>
+
+          <div className="design-partners-grid">
+            {DESIGN_PARTNER_PROGRAM.columns.map((column) => (
+              <div
+                key={column.id}
+                className={`design-partners-card design-partners-card--${column.id}`}
+              >
+                <span className="design-partners-card-index">{column.index}</span>
+                <p className="design-partners-card-title">{column.title}</p>
+                <ul className="design-partners-list" role="list">
+                  {column.items.map((item) => (
+                    <li key={item} className="design-partners-item">
+                      <span className="design-partners-item-icon" aria-hidden="true">
+                        <StrokeIcon size={16}>
+                          <path d="M20 6 9 17l-5-5" />
+                        </StrokeIcon>
+                      </span>
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+
+          <div className="design-partners-actions">
+            <button
+              type="button"
+              className="cta-btn"
+              aria-haspopup="dialog"
+              aria-describedby="design-partners-heading"
+              onClick={() =>
+                openContact('company-automation', DESIGN_PARTNER_PROGRAM.modalPreset)
+              }
+            >
+              {DESIGN_PARTNER_PROGRAM.ctaLabel} <span aria-hidden="true">→</span>
+            </button>
+            <span className="design-partners-note">{DESIGN_PARTNER_PROGRAM.note}</span>
+          </div>
+        </aside>
 
         <div className="pricing-compare">
           <h3 id="pricing-compare-heading" className="pricing-compare-heading">

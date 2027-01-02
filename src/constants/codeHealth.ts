@@ -13,35 +13,35 @@ export interface CodeHealthItem {
 }
 
 export const CODE_HEALTH_HEADING =
-  'Code Health: keep the codebase maintainable with every change';
+  'Code Health Engine: 5-pillar scoring, SAST/SCA & Pre-Merge Health Delta';
 
 export const CODE_HEALTH_LEAD =
-  'Code Health is part of every ticket, not a separate scan. The same context and rules that shape one change protect the next one.';
+  'Code Health is part of every ticket, not a separate scan. Asyncode scores SOLID, DRY/KISS, Type Hygiene, SAST/SCA security, and Git churn - blocking quality regressions before merge and turning hotspots into 1-click Feature Requests.';
 
 export const CODE_HEALTH_ITEMS: readonly CodeHealthItem[] = [
   {
     id: 'code-graph',
-    title: 'Code Graph & blast radius',
+    title: '5-pillar scoring, Code Graph & hotspots',
     description:
-      'Before planning, the Architect maps affected modules and their dependents. A wide blast radius routes the ticket to Full Spec and a deeper audit.',
+      'Deterministic scoring across placeholders, SOLID, type hygiene, SAST/SCA security, and test/Git-churn hotspots. Before planning, the Architect maps blast radius so wide-impact changes route to Full Spec.',
   },
   {
     id: 'code-wiki',
-    title: 'Code Wiki',
+    title: 'Code Health Advisor & Code Wiki → 1-click FR',
     description:
-      'Ask how existing behavior works in the web app or the VS Code sidebar, then turn an insight into a Feature Request.',
+      'Inspect architectural hotspots or ask Code Wiki how existing modules behave in Web or VS Code, then turn any finding into a scoped refactoring Feature Request in one click.',
   },
   {
     id: 'constitutions',
-    title: 'Factory Constitutions',
+    title: 'Pre-Merge Health Delta Gate & Constitutions',
     description:
-      'Every role reuses canonical modules instead of duplicating helpers and leaves no placeholders behind.',
+      'Every branch is scored against base before merge under SOLID, DRY, and Zero Placeholder Factory Constitutions so AI-generated diffs never quietly degrade your codebase.',
   },
   {
     id: 'run-evidence',
-    title: 'Run evidence',
+    title: 'Run evidence & telemetry loop',
     description:
-      'Time Points and the AI Telemetry Analyst show how a settings change affected cost, duration and review loops.',
+      'Time Points and the AI Telemetry Analyst show how configuration or model changes affected Code Health scores, cost, duration, and review loops.',
     link: {
       href: '#telemetry',
       label: 'See telemetry',

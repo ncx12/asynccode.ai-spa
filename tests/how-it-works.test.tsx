@@ -607,7 +607,7 @@ describe('HowItWorks section structure and copy (#281 T010)', () => {
       'For UI work, the Designer uses ui-spec.md to define design tokens, reusable components, and responsive layouts.',
     );
     expect(specStage?.querySelectorAll('dl.how-contract dd')[1]?.textContent).toBe(
-      'The Architect reads your Code Graph and applies built-in Factory Constitutions (SOLID, DRY, zero placeholders). The Designer documents token rules, component usage, and how layouts adapt across screen sizes.',
+      'The Architect reads your Code Graph, computes blast radius, and compiles the Execution Blueprint under built-in Factory Constitutions (SOLID, DRY, zero placeholders). The Designer defines token and responsive rules in ui-spec.md.',
     );
   });
 
@@ -643,11 +643,11 @@ describe('HowItWorks section structure and copy (#281 T010)', () => {
     expect(reviewContractSnapshot(true)).toMatchInlineSnapshot(`
       [
         "You",
-        "Open the preview and merge with one click.",
+        "Open the preview, merge, and approve staging-to-production release with 1-click Rollback.",
         "Factory",
-        "Visual UI audit plus cross-model review with automated fix loops.",
+        "Visual UI audit, cross-model review, Release Risk Card, Post-Deploy Smoke Tests, and Sentry incident correlation.",
         "Artifacts",
-        "APPROVED, *.asyncode.dev, per-step cost log",
+        "APPROVED, *.asyncode.dev, Release Risk Card, Smoke Tests",
       ]
     `);
   });
@@ -656,11 +656,11 @@ describe('HowItWorks section structure and copy (#281 T010)', () => {
     expect(reviewContractSnapshot(false)).toMatchInlineSnapshot(`
       [
         "You",
-        "Open the preview and merge with one click.",
+        "Open the preview, merge, and approve staging-to-production release with 1-click Rollback.",
         "Factory",
-        "Visual UI audit plus cross-model review with automated fix loops.",
+        "Visual UI audit, cross-model review, Release Risk Card, Post-Deploy Smoke Tests, and Sentry incident correlation.",
         "Artifacts",
-        "APPROVED, *.asyncode.dev, per-step cost log",
+        "APPROVED, *.asyncode.dev, Release Risk Card, Smoke Tests",
       ]
     `);
   });

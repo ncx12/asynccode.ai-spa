@@ -132,8 +132,8 @@ describe('asyncode.ai EN technical landing - UI, content, and accessibility regr
     const h1s = Array.from(container.querySelectorAll('h1'));
     const h2s = Array.from(container.querySelectorAll('main h2'));
     expect(h1s).toHaveLength(1);
-    expect(h1s[0]?.textContent).toContain('Stay in the engineering flow.');
-    expect(h1s[0]?.querySelector('.hero-title-line')?.textContent).toBe('Multiple remotes, from one place.');
+    expect(h1s[0]?.textContent).toContain('Run a multi-agent software factory.');
+    expect(h1s[0]?.querySelector('.hero-title-line')?.textContent).toBe('Blueprint first. Code Health gated.');
 
     expect(h2s.map((h) => h.textContent?.trim())).toEqual([
       'IDE copilots speed up typing. They still bottleneck on one human per terminal.',
@@ -256,7 +256,7 @@ describe('asyncode.ai EN technical landing - UI, content, and accessibility regr
 
     expect(
       heroSection.querySelector('h1#hero-heading')?.textContent?.replace(/\s+/g, ' ').trim(),
-    ).toBe('Stay in the engineering flow. Multiple remotes, from one place.');
+    ).toBe('Run a multi-agent software factory. Blueprint first. Code Health gated.');
 
     const heroPrimaryCtas = heroSection.querySelectorAll<HTMLAnchorElement>('a.cta-btn');
     const heroSecondaryCta = heroSection.querySelector<HTMLAnchorElement>('a.cta-btn-secondary');
@@ -267,34 +267,36 @@ describe('asyncode.ai EN technical landing - UI, content, and accessibility regr
     expect(heroSecondaryCta?.textContent?.trim()).toBe('Explore VS Code Extension');
     expect(heroSecondaryCta?.getAttribute('href')).toBe('#vscode');
     const heroDemoLink = heroSection.querySelector<HTMLAnchorElement>('a.hero-demo-link');
-    expect(heroDemoLink?.textContent?.trim()).toBe('Book a live demo');
-    expect(heroDemoLink?.getAttribute('href')).toBe('#contact');
+    expect(heroDemoLink?.textContent?.trim()).toBe('Design Partners: 3 mo Team free (5 spots)');
+    expect(heroDemoLink?.getAttribute('href')).toBe('#design-partners');
     expect(heroSection.querySelector('.hero-eyebrow')?.textContent).toBe(
-      'CLOSED-LOOP SDLC PLATFORM · ONE ENGINEER, MULTIPLE REMOTE PROJECTS · WEB + VS CODE + MCP',
+      'MULTI-AGENT SOFTWARE FACTORY · BLUEPRINT · CODE HEALTH · SANDBOXES · DEPLOYMENTS',
     );
 
     const note = heroSection.querySelector('.hero-cta-note');
     expect(note?.textContent).toBe('No credit card required · BYOK (0% markup) or Managed AI');
     expect(heroSection.querySelector('.hero-actions')?.nextElementSibling).toBe(note);
     const lead = heroSection.querySelector('.hero-lead')?.textContent?.replace(/\s+/g, ' ');
-    expect(lead).toContain(
-      'closed-loop SDLC platform for managing multiple projects across GitHub, GitLab, or local repos.',
-    );
-    expect(lead).toContain('Run features in parallel, each in an isolated git worktree.');
-    expect(lead).toContain('routes tasks by complexity across Claude, OpenAI, and Gemini');
+    expect(lead).toContain('closed-loop multi-agent SDLC platform');
+    expect(lead).toContain('isolated git worktree and Docker sandbox');
+    expect(lead).toContain('Execution Blueprint');
+    expect(lead).toContain('5-pillar Code Health & SAST');
+    expect(lead).toContain('Claude, OpenAI, and Gemini');
+    expect(lead).toContain('Release Pipelines');
     expect(container.textContent).not.toMatch(/GitHub (?:Starter )?credits/i);
 
-    const valueStrip = heroSection.querySelector('ul.hero-arch-strip');
+    const valueStrip = heroSection.querySelector('.hero-visual-col > ul.hero-arch-strip');
     expect(valueStrip?.getAttribute('aria-label')).toBe('Why teams start today');
+    expect(heroSection.querySelector('.hero-copy ul.hero-arch-strip')).toBeNull();
     const valueItems = Array.from(heroSection.querySelectorAll('.hero-arch-item')).map((el) =>
       el.textContent?.trim(),
     );
     expect(HERO_VALUE_ITEMS).toEqual([
-      'Closed-loop SDLC: Intake → Preview → Merge',
-      'PO in Web ↔ Engineer in VS Code + MCP',
-      'Multiple GitHub, GitLab & local repos',
-      'Parallel git worktrees · Adaptive multi-LLM',
-      'Test Gate, Cross-Model Review & *.asyncode.dev',
+      'Execution Blueprint: subtasks, file scope & USD estimate before coding',
+      'Multi-Agent team across Claude, OpenAI & Gemini in Docker worktrees',
+      '5-Pillar Code Health (SOLID, DRY, SAST/SCA) + Pre-Merge Delta Gate',
+      'Click-to-PR directly inside live *.asyncode.dev sandboxes',
+      'Release Pipeline: Risk Card, Smoke Tests, 1-click Rollback & VS Code/MCP',
     ]);
     expect(valueItems).toEqual([...HERO_VALUE_ITEMS]);
 
@@ -424,22 +426,22 @@ describe('asyncode.ai EN technical landing - UI, content, and accessibility regr
     const shiftCards = Array.from(container.querySelectorAll('#shift .shift-card'));
     expect(shiftCards).toHaveLength(2);
     expect(shiftCards[0]?.querySelector('h3')?.textContent).toContain('Single IDE Assistant');
-    expect(shiftCards[1]?.querySelector('h3')?.textContent).toContain('Closed-Loop Multi-Project SDLC');
+    expect(shiftCards[1]?.querySelector('h3')?.textContent).toContain('Multi-Agent Closed-Loop SDLC');
     const points = shiftCards.map((card) =>
       Array.from(card.querySelectorAll('li'), (item) => item.textContent?.replace(/\s+/g, ' ')),
     );
     expect(points[0]).toEqual([
-      expect.stringContaining('one local branch and one prompt loop'),
-      expect.stringContaining('git stash'),
-      expect.stringContaining('No shared specification or UI contract'),
-      expect.stringContaining('Product or QA outside the delivery loop'),
+      expect.stringContaining('one local branch and one synchronous prompt loop'),
+      expect.stringContaining('Execution Blueprint'),
+      expect.stringContaining('SAST regressions'),
+      expect.stringContaining('clicking directly inside a live sandbox'),
     ]);
     expect(points[1]).toEqual([
-      expect.stringContaining('One engineer orchestrates parallel tickets across multiple remote repos, each in an isolated git worktree'),
-      expect.stringContaining('spec.md, ui-spec.md, plan.md, and atomic tasks.md'),
-      expect.stringContaining('Deterministic test gate followed by independent cross-model review'),
-      expect.stringContaining('per-branch *.asyncode.dev previews'),
-      expect.stringContaining('native extension and MCP Server bring Virtual Diffs, File-Collision Radar, and Code Wiki'),
+      expect.stringContaining('Specialized roles (Architect, Designer, Developer, Reviewer)'),
+      expect.stringContaining('Execution Blueprint'),
+      expect.stringContaining('5-pillar Code Health + SAST/SCA'),
+      expect.stringContaining('live *.asyncode.dev sandboxes'),
+      expect.stringContaining('Release Pipelines'),
     ]);
 
     // Section 4: Repo-aware AI Assistant (Single FR + Big Doc / PRD -> Sequential PR Chain)
@@ -467,10 +469,14 @@ describe('asyncode.ai EN technical landing - UI, content, and accessibility regr
     );
     expect(stepTitles).toEqual([
       'Connect Repo & Delegate',
-      'Architecture, Spec & UI Contract',
+      'Architecture, Spec & Execution Blueprint',
       'Parallel Implementation in Isolated Worktrees',
-      'Visual Audit, Cross-Model Review & Merge',
+      'Visual Audit, Review, Merge & Deploy',
     ]);
+    expect(howSection.querySelector('#execution-blueprint')).not.toBeNull();
+    expect(howSection.querySelector('#execution-blueprint-heading')?.textContent).toContain(
+      'Execution Blueprint',
+    );
 
     // Section 7: Adaptive Cost Engine (condensed single-view control plane, zero collapsed details)
     const multiLlmSection = container.querySelector('section#cost-control')!;
@@ -559,11 +565,11 @@ describe('asyncode.ai EN technical landing - UI, content, and accessibility regr
         'Yes (auto-split into child tickets, parallel agents, lossless conflict resolution & auto-merge)',
       ],
       [
-        'Full specs & PRDs before code',
+        'Full specs, PRDs & Pre-Flight Execution Blueprint',
         'Manual',
         'Opaque',
         'No',
-        'Yes (spec.md + plan.md + tasks.md; a PRD becomes a chain of dependent tickets merged in order)',
+        'Yes (spec.md + plan.md + tasks.md + editable Execution Blueprint with file-scope guardrails & USD estimate before code)',
       ],
       [
         'In-flight chat & agent Q&A',
@@ -580,25 +586,32 @@ describe('asyncode.ai EN technical landing - UI, content, and accessibility regr
         'Yes (VS Code Extension + MCP Server)',
       ],
       [
-        'Code Health context (Code Graph blast radius + Code Wiki)',
+        '5-Pillar Code Health, SAST/SCA & Pre-Merge Health Delta',
         'Chat context only',
         'Web DeepWiki (Devin)',
-        'No',
-        'Yes (blast radius before planning + Code Wiki in Web & VS Code + Insight → FR)',
+        'Lint comments only',
+        'Yes (SOLID/DRY/SAST/SCA + Git churn hotspots + Pre-Merge Delta Gate + Advisor → 1-click FR)',
       ],
       [
-        'End-to-end design flow + Preview URLs',
+        'Live Sandboxes & Click-to-PR directly from the running UI',
         'No',
         'Limited',
         'No',
-        'Yes (ui-spec.md → implementation → Visual Audit on private *.asyncode.dev previews)',
+        'Yes (ui-spec.md + multi-DB *.asyncode.dev sandboxes + Click-to-PR overlay with DOM selector + Visual Audit)',
       ],
       [
         'Deterministic Code Test Gate + Cross-Model Review',
         'No',
         'Single-stack',
         'Comments only',
-        'Yes (typecheck & tests first, then cross-model review + fix loops)',
+        'Yes (typecheck, tests, SAST & Health Delta first, then cross-model review + fix loops)',
+      ],
+      [
+        'Release Pipelines, Post-Deploy Smoke Tests & 1-Click Rollback',
+        'No',
+        'No',
+        'No',
+        'Yes (staging → prod via SSH/Webhook/Actions, Release Risk Card, HTTP + Playwright Smoke Tests, 1-click Rollback & Sentry → Fix FR)',
       ],
       [
         'Cost & quality telemetry',
@@ -631,7 +644,7 @@ describe('asyncode.ai EN technical landing - UI, content, and accessibility regr
     ];
 
     const bodyRows = Array.from(table.querySelectorAll('tbody tr'));
-    expect(bodyRows).toHaveLength(13);
+    expect(bodyRows).toHaveLength(14);
     expect(
       bodyRows.map((row) =>
         Array.from(row.querySelectorAll('th[scope="row"], td')).map((cell) =>
@@ -1621,7 +1634,7 @@ describe('asyncode.ai EN technical landing - UI, content, and accessibility regr
 
     const highlight = lead?.querySelector('strong.hero-lead-highlight');
     expect(highlight).not.toBeNull();
-    expect(highlight?.textContent).toContain('Guide agents, review diffs, and merge from VS Code - zero git stash.');
+    expect(highlight?.textContent).toContain('file FRs straight from live *.asyncode.dev sandboxes or review in VS Code - zero git stash.');
 
     const nowrap = highlight?.querySelector('.hero-lead-nowrap');
     expect(nowrap).not.toBeNull();

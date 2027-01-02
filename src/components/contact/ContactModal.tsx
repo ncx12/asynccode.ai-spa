@@ -22,8 +22,19 @@ import '../../styles/contact-modal.css';
 
 export type ContactModalStatus = 'idle' | 'submitting' | 'success' | 'error';
 
+export interface ContactModalPreset {
+  readonly eyebrow?: string;
+  readonly title?: string;
+  readonly description?: string;
+  readonly placeholder?: string;
+  readonly submitLabel?: string;
+  readonly pageContext?: string;
+  readonly messagePrefix?: string;
+}
+
 export interface ContactModalProps {
   readonly topic: ContactTopic;
+  readonly preset?: ContactModalPreset;
   readonly onClose: () => void;
 }
 
@@ -44,7 +55,7 @@ function getFocusableElements(container: HTMLElement): HTMLElement[] {
   );
 }
 
-export default function ContactModal({ topic, onClose }: ContactModalProps) {
+export default function ContactModal({ topic, preset, onClose }: ContactModalProps) {
   const [email, setEmail] = useState('');
   const [message, setMessage] = useState('');
   const [errors, setErrors] = useState<ContactFormValidationResult>({});
@@ -61,7 +72,14 @@ export default function ContactModal({ topic, onClose }: ContactModalProps) {
   const mountedRef = useRef(true);
 
   const isSubmitting = status === 'submitting';
-  const topicMeta = CONTACT_TOPICS[topic];
+  const baseTopicMeta = CONTACT_TOPICS[topic];
+  const topicMeta = {
+    eyebrow: preset?.eyebrow ?? 'Contact',
+    title: preset?.title ?? baseTopicMeta.title,
+    description: preset?.description ?? baseTopicMeta.description,
+    placeholder: preset?.placeholder ?? baseTopicMeta.placeholder,
+    submitLabel: preset?.submitLabel ?? 'Send message',
+  };
 
   useEffect(() => {
     mountedRef.current = true;
@@ -203,11 +221,15 @@ export default function ContactModal({ topic, onClose }: ContactModalProps) {
     setStatus('submitting');
 
     const trimmedEmail = email.trim();
+    const trimmedMessage = message.trim();
+    const prefixedMessage = preset?.messagePrefix
+      ? `${preset.messagePrefix}\n\n${trimmedMessage}`.slice(0, CONTACT_MESSAGE_MAX_LENGTH)
+      : trimmedMessage;
     const result = await submitContactRequest({
       email: trimmedEmail,
-      message: message.trim(),
+      message: prefixedMessage,
       topic,
-      page: window.location.pathname,
+      page: preset?.pageContext ?? window.location.pathname,
     });
 
     if (!mountedRef.current) return;
@@ -236,7 +258,7 @@ export default function ContactModal({ topic, onClose }: ContactModalProps) {
         aria-describedby="contact-modal-desc"
       >
         <header className="contact-modal__header">
-          <span className="section-eyebrow contact-modal__eyebrow">Contact</span>
+          <span className="section-eyebrow contact-modal__eyebrow">{topicMeta.eyebrow}</span>
           <h2 id="contact-modal-title" ref={titleRef} tabIndex={-1} className="contact-modal__title">
             {topicMeta.title}
           </h2>
@@ -407,7 +429,7 @@ export default function ContactModal({ topic, onClose }: ContactModalProps) {
                       Sending…
                     </>
                   ) : (
-                    'Send message'
+                    topicMeta.submitLabel
                   )}
                 </button>
               </div>

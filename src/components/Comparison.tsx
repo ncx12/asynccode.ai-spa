@@ -32,13 +32,14 @@ const COMPARISON_ROWS: readonly ComparisonRow[] = [
     asyncode: 'Yes (auto-split into child tickets, parallel agents, lossless conflict resolution & auto-merge)',
   },
   {
-    capability: 'Full specs & PRDs before code',
+    capability: 'Full specs, PRDs & Pre-Flight Execution Blueprint',
     ide: 'Manual',
     agents: 'Opaque',
     reviewBots: 'No',
     asyncode: (
       <>
-        Yes (<code>spec.md</code> + <code>plan.md</code> + <code>tasks.md</code>; a PRD becomes a chain of dependent tickets merged in order)
+        Yes (<code>spec.md</code> + <code>plan.md</code> + <code>tasks.md</code> + editable{' '}
+        <strong>Execution Blueprint</strong> with file-scope guardrails &amp; USD estimate before code)
       </>
     ),
   },
@@ -61,20 +62,20 @@ const COMPARISON_ROWS: readonly ComparisonRow[] = [
     asyncode: 'Yes (VS Code Extension + MCP Server)',
   },
   {
-    capability: 'Code Health context (Code Graph blast radius + Code Wiki)',
+    capability: '5-Pillar Code Health, SAST/SCA & Pre-Merge Health Delta',
     ide: 'Chat context only',
     agents: 'Web DeepWiki (Devin)',
-    reviewBots: 'No',
-    asyncode: 'Yes (blast radius before planning + Code Wiki in Web & VS Code + Insight → FR)',
+    reviewBots: 'Lint comments only',
+    asyncode: 'Yes (SOLID/DRY/SAST/SCA + Git churn hotspots + Pre-Merge Delta Gate + Advisor → 1-click FR)',
   },
   {
-    capability: 'End-to-end design flow + Preview URLs',
+    capability: 'Live Sandboxes & Click-to-PR directly from the running UI',
     ide: 'No',
     agents: 'Limited',
     reviewBots: 'No',
     asyncode: (
       <>
-        Yes (<code>ui-spec.md</code> → implementation → Visual Audit on private <code>*.asyncode.dev</code> previews)
+        Yes (<code>ui-spec.md</code> + multi-DB <code>*.asyncode.dev</code> sandboxes + Click-to-PR overlay with DOM selector + Visual Audit)
       </>
     ),
   },
@@ -83,7 +84,15 @@ const COMPARISON_ROWS: readonly ComparisonRow[] = [
     ide: 'No',
     agents: 'Single-stack',
     reviewBots: 'Comments only',
-    asyncode: 'Yes (typecheck & tests first, then cross-model review + fix loops)',
+    asyncode: 'Yes (typecheck, tests, SAST & Health Delta first, then cross-model review + fix loops)',
+  },
+  {
+    capability: 'Release Pipelines, Post-Deploy Smoke Tests & 1-Click Rollback',
+    ide: 'No',
+    agents: 'No',
+    reviewBots: 'No',
+    asyncode:
+      'Yes (staging → prod via SSH/Webhook/Actions, Release Risk Card, HTTP + Playwright Smoke Tests, 1-click Rollback & Sentry → Fix FR)',
   },
   {
     capability: 'Cost & quality telemetry',

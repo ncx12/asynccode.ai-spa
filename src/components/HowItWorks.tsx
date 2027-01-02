@@ -6,6 +6,7 @@ import {
 } from '../constants/howItWorks';
 import { useScrollParallax } from '../hooks/useScrollParallax';
 import { HOW_GRID_SCROLL_PARALLAX_PX } from '../lib/parallax';
+import ExecutionBlueprintCard from './how-it-works/ExecutionBlueprintCard';
 import HowStageList from './how-it-works/HowStageList';
 import HowStepper from './how-it-works/HowStepper';
 import SdlcLoopDiagram from './how-it-works/SdlcLoopDiagram';
@@ -91,6 +92,8 @@ export default function HowItWorks() {
         <SdlcLoopDiagram />
 
         {layoutMode === 'tabs' ? <HowStepper /> : <HowStageList />}
+
+        <ExecutionBlueprintCard />
 
         <article className="how-constitutions" aria-labelledby="how-constitutions-heading">
           <h3 id="how-constitutions-heading" className="how-constitutions-title">

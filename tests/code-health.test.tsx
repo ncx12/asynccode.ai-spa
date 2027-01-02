@@ -43,7 +43,7 @@ afterEach(() => {
 describe('Code Health constants and panel (#755 T002)', () => {
   it('defines the 4 canonical Code Health items without forbidden promises', () => {
     expect(CODE_HEALTH_HEADING).toBe(
-      'Code Health: keep the codebase maintainable with every change',
+      'Code Health Engine: 5-pillar scoring, SAST/SCA & Pre-Merge Health Delta',
     );
     expect(CODE_HEALTH_LEAD).toContain('not a separate scan');
     expect(CODE_HEALTH_ITEMS.map((item) => item.id)).toEqual([

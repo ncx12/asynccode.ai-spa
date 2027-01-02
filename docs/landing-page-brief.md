@@ -77,17 +77,17 @@ The twelve direct sections of `main` follow the order in `src/App.tsx`.
 
 ### 1. Hero
 
-**Stay in the engineering flow. Multiple remotes, from one place.**
+**Run a multi-agent software factory. Blueprint first. Code Health gated.**
 
-Lead with the engineer guiding agents, reviewing diffs and merging from VS Code. Offer “Start free and get $5 AI credits”, “Explore VS Code Extension” (`#vscode`) and “Book a live demo”.
+Lead with specialized multi-agent execution across GitHub, GitLab, and local repos, the Pre-Flight Execution Blueprint (subtasks, file scope, USD estimate), 5-pillar Code Health & SAST gates, and filing FRs directly from live `*.asyncode.dev` sandboxes. Offer “Start free and get $5 AI credits”, “Explore VS Code Extension” (`#vscode`) and “Book a live demo”.
 
 ### 2. The Shift
 
-“IDE copilots speed up typing. They still bottleneck on one human per terminal.” Show where the engineer spends time waiting and which independent tasks agents can take on concurrently.
+“IDE copilots speed up typing. They still bottleneck on one human per terminal.” Contrast single-IDE chat loops against a multi-agent factory with Execution Blueprints, Code Health gates, and Click-to-PR live sandboxes.
 
 ### 3. VS Code & MCP
 
-“Product delegates from the browser. Engineers stay in the process across multiple remotes from VS Code.” Follow the handoff through Virtual Diff, File-Collision Radar, Multi-Project and Code Wiki. Show “Live Environments & Click-to-PR in VS Code” alongside the companion MCP server.
+“Product delegates from the browser. Engineers stay in the process across multiple remotes from VS Code.” Follow the handoff through Virtual Diff, File-Collision Radar, Multi-Project and Code Wiki. Show “File Feature Requests Directly from Live Sandboxes” (`*.asyncode.dev` overlay in browser + VS Code Simple Browser) alongside the companion MCP server.
 
 ### 4. AI Assistant
 
@@ -98,20 +98,20 @@ Lead with the engineer guiding agents, reviewing diffs and merging from VS Code.
 
 ### 5. How it works
 
-Show the seven stages from Intake through Spec/UI, Implementation, Quality Gate, Preview and Merge to Maintenance. Compare runs after merge and turn an insight into the next Feature Request. Use four interactive steps to explore delivery.
+Show the seven stages from Intake through Spec/UI, Implementation, Quality Gate, Preview and Merge to Maintenance. Compare runs after merge and turn an insight into the next Feature Request. Use four interactive steps plus the dedicated **Pre-Flight Execution Blueprint** card (`#execution-blueprint`) to explore delivery.
 
 1. **Connect Repo & Delegate** — select the repository and describe the change.
-2. **Architecture, Spec & UI Contract** — inspect affected code and review `spec.md`, `plan.md`, `tasks.md` and, where relevant, `ui-spec.md`.
+2. **Architecture, Spec & Execution Blueprint** — inspect affected code, review `spec.md`, `plan.md`, `tasks.md`, and edit subtasks, File Scope Guardrails, per-role models, and calibrated USD cost at Plan Gate.
 3. **Parallel Implementation in Isolated Worktrees** — run independent work together and respect dependencies.
-4. **Visual Audit, Cross-Model Review & Merge** — inspect the preview and reviewed diff before approving the merge.
+4. **Visual Audit, Review, Merge & Deploy** — inspect the preview, merge, and ship via Release Pipelines (SSH, Webhook, GitHub Actions) with Release Risk Cards, HTTP + Playwright Smoke Tests, 1-click Rollback, and Sentry → 1-click Fix FR.
 
 Explain how Factory Constitutions apply SOLID, DRY, KISS and Zero Placeholder rules across roles.
 
 ### 6. Quality Gate
 
-“Deterministic tests first. A second model next. You stay in control throughout.” Show the Deterministic Code Test Gate before Cross-Model Review. A reviewer from a different model family audits the work. Engineers can inspect the live stream, answer questions and request targeted changes.
+“Deterministic tests first. A second model next. You stay in control throughout.” Show the Deterministic Code Test Gate (typecheck, lint, tests, SAST OpenGrep/SARIF, Pre-merge Code Health Delta) before Cross-Model Review. A reviewer from a different model family audits the work. Engineers can inspect the live stream, answer questions and request targeted changes.
 
-Code Health connects Code Graph blast radius checks before planning, Code Wiki, Factory Constitutions and run evidence from Time Points and the AI Telemetry Analyst.
+Code Health Engine scores 5 pillars (placeholders, SOLID, type hygiene, SAST/SCA, tests & Git churn), enforces the Pre-Merge Health Delta Gate, pairs with Code Graph / Code Wiki / Code Health Advisor → 1-click FR, Factory Constitutions, and run evidence from Time Points and the AI Telemetry Analyst.
 
 ### 7. Cost Control
 

@@ -304,12 +304,14 @@ export interface VscodeEnvPoint {
   readonly icon: ReactNode;
 }
 
-export const VSCODE_ENV_EYEBROW = 'LIVE ENVIRONMENTS · SIMPLE BROWSER · CLICK-TO-PR';
-export const VSCODE_ENV_HEADING = 'Live Environments & Click-to-PR in VS Code';
+export const VSCODE_ENV_EYEBROW = 'LIVE SANDBOXES · OVERLAY · CLICK-TO-PR';
+export const VSCODE_ENV_HEADING = 'File Feature Requests Directly from Live Sandboxes';
 export const VSCODE_ENV_LEAD: ReactNode = (
   <>
-    Spin up remote preview environments for any branch, inspect the running app in VS Code&apos;s
-    Simple Browser, and turn any clicked UI element into a tested Pull Request.
+    Every branch boots an isolated Docker preview with a real database on{' '}
+    <code>*.asyncode.dev</code>. Engineers, PMs, QA, or clients open the live sandbox in any
+    browser or VS Code&apos;s Simple Browser, click any UI element, and spawn a scoped Feature
+    Request straight into the multi-agent pipeline.
   </>
 );
 
@@ -317,9 +319,9 @@ export const VSCODE_ENV_POINTS: readonly VscodeEnvPoint[] = [
   {
     id: 'remote-multi-project',
     number: '01',
-    title: '100% remote multi-project workflow',
+    title: 'Isolated Docker sandboxes with real databases',
     description:
-      'Create, edit, and run preview environments for all your projects directly from VS Code without cloning repositories locally.',
+      'Spin up per-branch preview environments (Node, Laravel/PHP, Python + PostgreSQL, MySQL, SQLite, or MongoDB) across all projects without cloning locally.',
     icon: (
       <path d="M6.5 19h11a4 4 0 0 0 .8-7.9A5.5 5.5 0 0 0 7.6 9.5 3.5 3.5 0 0 0 6.5 19Z" />
     ),
@@ -327,11 +329,11 @@ export const VSCODE_ENV_POINTS: readonly VscodeEnvPoint[] = [
   {
     id: 'one-click-logs',
     number: '02',
-    title: 'One-click start & live logs',
+    title: 'One-click start & live build logs',
     description: (
       <>
-        Start a preview for any branch with one click and stream build and startup logs straight in
-        the <code>VS Code Output Channel</code>.
+        Start or restart a branch sandbox in one click and stream container build and runtime logs
+        in Web or the <code>VS Code Output Channel</code>.
       </>
     ),
     icon: (
@@ -345,9 +347,9 @@ export const VSCODE_ENV_POINTS: readonly VscodeEnvPoint[] = [
   {
     id: 'simple-browser-auth',
     number: '03',
-    title: 'Built-in Simple Browser with auto-authorized overlay',
+    title: 'Auto-authorized sandbox overlay (Browser + VS Code)',
     description:
-      'Preview the live application right beside your editor with automatic overlay authorization, no extra login required.',
+      'Inspect the running app in any browser or right beside your editor in VS Code Simple Browser - overlay auth attaches automatically with zero extra login.',
     icon: (
       <>
         <rect x="3" y="4" width="18" height="16" rx="2" />
@@ -359,12 +361,13 @@ export const VSCODE_ENV_POINTS: readonly VscodeEnvPoint[] = [
   {
     id: 'click-to-pr',
     number: '04',
-    title: 'Click-to-PR from the live UI',
+    title: 'FR straight from the running sandbox (Click-to-PR)',
     description: (
       <>
-        Point at any element on the page, dictate or type the change, and the <code>DOM selector</code>,{' '}
-        <code>route</code>, and <code>viewport</code> attach automatically, followed by implementation,
-        tests, Playwright visual audit, and a ready PR.
+        Point at any broken button, layout, or component in the live preview and describe the
+        change - <code>DOM selector</code>, <code>route</code>, <code>viewport</code>, and screenshot
+        attach automatically, followed by implementation, tests, Playwright visual audit, and a
+        ready PR.
       </>
     ),
     icon: (

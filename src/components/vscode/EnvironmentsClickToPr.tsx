@@ -16,11 +16,11 @@ import {
 export const VSCODE_ENV_VIDEO_SRC = '/assets/video/vscode-envs-demo.mp4';
 export const VSCODE_ENV_POSTER_SRC = '/assets/video/vscode-envs-poster.png';
 
-const VSCODE_ENV_WINDOW_TITLE = 'VS Code · Live Environments & Click-to-PR';
+const VSCODE_ENV_WINDOW_TITLE = 'Live Sandbox (*.asyncode.dev) · Click-to-PR Overlay';
 const VSCODE_ENV_VIDEO_ARIA_LABEL =
-  'VS Code multi-project cockpit demo showing 3 remote repositories, SDLC stage progress bars (Specify, Design, Implement, Test Gate, Review, Visual Audit, PR), built-in Simple Browser preview, and Click-to-PR from the live UI';
+  'Live sandbox and Click-to-PR walkthrough showing isolated branch environments, SDLC stage progress, Simple Browser and web preview overlay, and creating a Feature Request directly from a clicked UI element';
 const VSCODE_ENV_CAPTION =
-  'Track remote projects across SDLC stages, open branch previews in Simple Browser, and click any UI element to attach DOM selector, route, and viewport to a new Feature Request.';
+  'Open any branch sandbox in the browser or VS Code Simple Browser, click a UI element in the overlay, and attach its DOM selector, route, and viewport directly to a new Feature Request.';
 
 export default function EnvironmentsClickToPr() {
   const {

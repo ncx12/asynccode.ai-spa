@@ -134,24 +134,25 @@ export const HOW_STAGES: readonly HowStage[] = [
   {
     id: 'spec',
     number: '02',
-    title: 'Architecture, Spec & UI Contract',
+    title: 'Architecture, Spec & Execution Blueprint',
     description: (
       <>
         Using your repository&apos;s Code Graph, the Architect generates <code>spec.md</code>,{' '}
-        <code>plan.md</code>, and atomic <code>tasks.md</code>. For UI work, the Designer uses{' '}
-        <code>ui-spec.md</code> to define design tokens, reusable components, and responsive layouts.
-        Large multi-module requests can split into an Epic automatically.
+        <code>plan.md</code>, <code>tasks.md</code>, and an editable <strong>Execution Blueprint</strong>{' '}
+        with File Scope Guardrails, per-role model routing, and calibrated USD cost before Plan Gate
+        approval. For UI work, the Designer uses <code>ui-spec.md</code> to define design tokens,
+        reusable components, and responsive layouts.
       </>
     ),
     contract: {
-      you: 'Read and accept the plan before any code exists.',
+      you: 'Edit subtasks, file scope, or models in the Execution Blueprint before any code exists.',
       factory:
-        'The Architect reads your Code Graph and applies built-in Factory Constitutions (SOLID, DRY, zero placeholders). The Designer documents token rules, component usage, and how layouts adapt across screen sizes.',
-      artifacts: ['spec.md', 'plan.md', 'tasks.md', 'ui-spec.md'],
+        'The Architect reads your Code Graph, computes blast radius, and compiles the Execution Blueprint under built-in Factory Constitutions (SOLID, DRY, zero placeholders). The Designer defines token and responsive rules in ui-spec.md.',
+      artifacts: ['spec.md', 'plan.md', 'tasks.md', 'Execution Blueprint', 'ui-spec.md'],
       edge: {
         agent: 'Architect + Designer · model class routed by tier',
-        gate: <><code>Code Graph</code> + <code>ui-spec.md</code> contract</>,
-        vsOneshot: 'A reviewed plan exists before any code.',
+        gate: <><code>Execution Blueprint</code> + <code>File Scope Guardrails</code> at Plan Gate</>,
+        vsOneshot: 'Exact subtasks, allowed files, and USD cost reviewed before code runs.',
       },
     },
     roles: ['Architect', 'Designer'],
@@ -258,23 +259,25 @@ export const HOW_STAGES: readonly HowStage[] = [
   {
     id: 'merge',
     number: '04',
-    title: 'Visual Audit, Cross-Model Review & Merge',
+    title: 'Visual Audit, Review, Merge & Deploy',
     description: (
       <>
         UI work is visually audited on a live ephemeral environment; an independent Reviewer from
-        another LLM family audits the PR and triggers automated fixes until <code>APPROVED</code>.
-        Preview live on <code>*.asyncode.dev</code> and merge with one click-or let auto-merge close
-        the loop.
+        another LLM family audits the PR until <code>APPROVED</code>. Preview live on{' '}
+        <code>*.asyncode.dev</code>, merge, and ship through built-in Release Pipelines (staging to
+        production via SSH, Webhook, or GitHub Actions) with Release Risk Cards, HTTP + Playwright
+        Smoke Tests, and 1-click Rollback.
       </>
     ),
     contract: {
-      you: 'Open the preview and merge with one click.',
-      factory: 'Visual UI audit plus cross-model review with automated fix loops.',
-      artifacts: ['APPROVED', '*.asyncode.dev', 'per-step cost log'],
+      you: 'Open the preview, merge, and approve staging-to-production release with 1-click Rollback.',
+      factory:
+        'Visual UI audit, cross-model review, Release Risk Card, Post-Deploy Smoke Tests, and Sentry incident correlation.',
+      artifacts: ['APPROVED', '*.asyncode.dev', 'Release Risk Card', 'Smoke Tests'],
       edge: {
-        agent: 'Reviewer · different LLM family than the Developer',
-        gate: <>Visual audit on a live <code>*.asyncode.dev</code> preview</>,
-        vsOneshot: 'A second model reviews, not the author; fix loops capped at 2.',
+        agent: 'Reviewer · different LLM family + Release Pipeline',
+        gate: <>Visual audit on <code>*.asyncode.dev</code> + HTTP &amp; Playwright Smoke Tests</>,
+        vsOneshot: 'A second model reviews, Smoke Tests verify deploy, and 1-click Rollback protects prod.',
       },
     },
     roles: ['Designer', 'Reviewer'],
@@ -381,14 +384,15 @@ export const HOW_SDLC_LOOP: readonly HowLoopStep[] = [
   },
   {
     id: 'merge',
-    label: 'Merge',
-    description: 'Request changes or merge the reviewed pull request.',
+    label: 'Merge & Deploy',
+    description:
+      'Merge and ship via Release Pipelines (SSH, Webhook, GitHub Actions) with Release Risk Cards, Smoke Tests, and 1-click Rollback.',
   },
   {
     id: 'maintenance',
     label: 'Maintenance',
     description:
-      'Compare runs and turn an insight into the next Feature Request. The loop starts again.',
+      'Track production incidents (Sentry, SSH logs, Synthetic Monitoring), compare runs, and create a 1-click Fix FR. The loop starts again.',
   },
 ];
 

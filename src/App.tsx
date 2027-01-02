@@ -20,6 +20,7 @@ import { useActiveSection } from './hooks/useActiveSection';
 import { useCookieConsent } from './hooks/useCookieConsent';
 import { useSectionFade } from './hooks/useSectionFade';
 import { activateChatwoot } from './lib/chatwoot';
+import { activateRedditPixel } from './lib/redditPixel';
 import { resolveRoute } from './lib/route';
 import LegalPage from './pages/LegalPage';
 
@@ -181,7 +182,13 @@ export default function App() {
   const { consent, chooseConsent } = useCookieConsent();
 
   useLayoutEffect(() => {
-    if (consent === 'accepted') return activateChatwoot();
+    if (consent !== 'accepted') return;
+    const stopChatwoot = activateChatwoot();
+    const stopRedditPixel = activateRedditPixel();
+    return () => {
+      stopChatwoot();
+      stopRedditPixel();
+    };
   }, [consent]);
 
   const legalDocument = route === 'terms' ? TERMS_OF_SERVICE : PRIVACY_POLICY;

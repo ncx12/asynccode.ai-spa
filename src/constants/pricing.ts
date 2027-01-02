@@ -392,3 +392,74 @@ export const COMPANY_AUTOMATION_PILLARS: readonly CompanyAutomationPillar[] = [
       'Hands-on onboarding for CTOs, tech leads, and Product Owners-plus ongoing support as you scale automations company-wide.',
   },
 ];
+
+export interface DesignPartnerColumn {
+  readonly id: 'benefits' | 'commitment';
+  readonly index: string;
+  readonly title: string;
+  readonly items: readonly string[];
+}
+
+export interface DesignPartnerProgram {
+  readonly eyebrow: string;
+  readonly badge: string;
+  readonly heading: string;
+  readonly lead: string;
+  readonly columns: readonly DesignPartnerColumn[];
+  readonly ctaLabel: string;
+  readonly note: string;
+  readonly modalPreset: {
+    readonly eyebrow: string;
+    readonly title: string;
+    readonly description: string;
+    readonly placeholder: string;
+    readonly submitLabel: string;
+    readonly pageContext: string;
+    readonly messagePrefix: string;
+  };
+}
+
+export const DESIGN_PARTNER_PROGRAM: DesignPartnerProgram = {
+  eyebrow: 'EARLY DESIGN PARTNER PROGRAM',
+  badge: '5 SPOTS OPEN · Q1 2027',
+  heading: 'Ship with us hands-on. 3 months of Team ($0) + founder-led setup.',
+  lead:
+    'Building in Next.js, Node, Laravel, or Python on GitHub or GitLab? We are onboarding 5 engineering teams and agencies directly—we wire up your first repo, isolated *.asyncode.dev Docker previews, and Click-to-PR workflow together on a 15-minute call.',
+  columns: [
+    {
+      id: 'benefits',
+      index: '01 · WHAT YOU GET',
+      title: 'Zero setup risk, full Team power',
+      items: [
+        '3 months of Team plan ($447 value) at $0 — unlimited seats',
+        '$25 in Managed AI starter credits (or BYOK at 0% markup from day one)',
+        '1-on-1 setup with the founder: first repo, live Docker sandbox & Click-to-PR',
+        'Direct engineering channel & priority input on the product roadmap',
+      ],
+    },
+    {
+      id: 'commitment',
+      index: '02 · WHAT WE ASK',
+      title: 'Real usage & honest engineering feedback',
+      items: [
+        '1 active production or staging repository (GitHub, GitLab, or local)',
+        'Run real backlog tickets through Asyncode during the 90-day pilot',
+        '15-minute weekly check-in with our team to sharpen rough edges',
+        'Permission for a short case study or logo once we save you real hours',
+      ],
+    },
+  ],
+  ctaLabel: 'Apply for a Design Partner spot',
+  note: '5 teams max · 15-min setup call · Zero obligation after 90 days',
+  modalPreset: {
+    eyebrow: 'Design Partner Program',
+    title: 'Apply for the Design Partner Program',
+    description:
+      '5 spots open for Q1 2027 · 3 months of Team ($0) + $25 AI credits + 1-on-1 founder setup. Tell us about your stack and we will reply within 24 hours.',
+    placeholder:
+      'Tech stack (e.g. Next.js, Laravel, Python), GitHub or GitLab, team size, and your company website or LinkedIn…',
+    submitLabel: 'Submit application',
+    pageContext: '/#design-partners',
+    messagePrefix: '[Design Partner Program — Q1 2027]',
+  },
+};

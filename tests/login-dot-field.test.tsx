@@ -253,8 +253,8 @@ describe('login dot effect mounted by Hero', () => {
     expect(browser.samples).toHaveLength(0);
     expect(browser.frames.size).toBe(0);
     expect(browser.observe).not.toHaveBeenCalled();
-    expect(host.querySelector('#hero-heading')?.textContent).toContain('Stay in the engineering flow.');
-    expect(host.querySelector('#hero .hero-actions a.hero-demo-link[href="#contact"]')?.textContent).toBe('Book a live demo');
+    expect(host.querySelector('#hero-heading')?.textContent).toContain('Run a multi-agent software factory.');
+    expect(host.querySelector('#hero .hero-actions a.hero-demo-link[href="#design-partners"]')?.textContent).toBe('Design Partners: 3 mo Team free (5 spots)');
   });
 
   it('renders the decorative canvas and CTAs on the server without running browser effects', () => {
@@ -264,7 +264,7 @@ describe('login dot effect mounted by Hero', () => {
     const markup = renderToString(<Hero />);
     expect(markup).toContain('<canvas class="hero-dot-field" aria-hidden="true"></canvas>');
     expect(markup).toContain('Start free and get $5 AI credits');
-    expect(markup).toContain('href="#contact"');
+    expect(markup).toContain('href="#design-partners"');
     expect(browser.getContext).not.toHaveBeenCalled();
     expect(browser.frames.size).toBe(0);
   });

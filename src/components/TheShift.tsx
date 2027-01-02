@@ -18,16 +18,16 @@ const SHIFT_COLUMNS: readonly ShiftColumn[] = [
     title: 'Single IDE Assistant',
     subtitle: '(IDE Copilots & Terminal Agents)',
     points: [
-      'One engineer is tied to one local branch and one prompt loop at a time.',
-      'Switching projects forces manual branch juggling, git stash, and lost engineering flow.',
-      'No shared specification or UI contract before edits touch production files.',
-      'Long single-model sessions drift and keep Product or QA outside the delivery loop.',
+      'One engineer is tied to one local branch and one synchronous prompt loop at a time.',
+      'No Execution Blueprint, file-scope guardrails, or cost estimate before code touches your repo.',
+      'AI-generated diffs silently add placeholders, duplication, and SAST regressions with no health gate.',
+      'Reviewing UI changes means screenshots in Slack instead of clicking directly inside a live sandbox.',
     ],
   },
   {
     id: 'asynchronous',
-    badge: 'CLOSED-LOOP SDLC',
-    title: 'Closed-Loop Multi-Project SDLC',
+    badge: 'MULTI-AGENT SOFTWARE FACTORY',
+    title: 'Multi-Agent Closed-Loop SDLC',
     subtitle: (
       <>
         (<code>asyncode.ai</code>)
@@ -36,18 +36,19 @@ const SHIFT_COLUMNS: readonly ShiftColumn[] = [
     emphasized: true,
     points: [
       <>
-        One engineer orchestrates parallel tickets across multiple remote repos, each in an isolated <code>git worktree</code>.
+        Specialized roles (Architect, Designer, Developer, Reviewer) execute parallel tickets in isolated{' '}
+        <code>git worktree</code> and Docker sandboxes.
       </>,
       <>
-        Closed-loop artifacts before code: <code>spec.md</code>, <code>ui-spec.md</code>,{' '}
-        <code>plan.md</code>, and atomic <code>tasks.md</code>.
+        Pre-Flight <strong>Execution Blueprint</strong> before code: editable <code>tasks.md</code>, file-scope
+        guardrails, per-role model routing, and calibrated USD cost at Plan Gate.
       </>,
-      'Deterministic test gate followed by independent cross-model review with capped fix loops.',
-      'Live streams, Q&A checkpoints, and per-branch *.asyncode.dev previews keep the engineer in control.',
+      '5-pillar Code Health + SAST/SCA + Deterministic Test Gate + Cross-Model Review stop AI slop before merge.',
       <>
-        Stay in VS Code: the native extension and MCP Server bring Virtual Diffs, File-Collision
-        Radar, and Code Wiki right alongside your local work.
+        File new FRs directly from live <code>*.asyncode.dev</code> sandboxes (with DOM selector, route &amp;
+        viewport) and inspect Virtual Diffs or File-Collision Radar in VS Code.
       </>,
+      'Built-in Release Pipelines (staging to prod via SSH, Webhook, or GitHub Actions) with Release Risk Cards, Post-Deploy Smoke Tests, 1-click Rollback, and Sentry-to-Fix-FR.',
     ],
   },
 ];

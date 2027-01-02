@@ -19,6 +19,8 @@ const DETERMINISTIC_CHECKS: readonly string[] = [
   'typecheck',
   'lint',
   'unit & integration tests',
+  'SAST (OpenGrep / SARIF)',
+  'Pre-merge Code Health Delta',
 ];
 
 const REVIEW_LOOP_STEPS: readonly ReviewStep[] = [
